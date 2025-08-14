@@ -12,114 +12,113 @@ document.addEventListener('DOMContentLoaded', function() {
 function initializeHotelRoomManagement() {
     // Initialize room management functionality
     updateRoomRemoveButtons();
+    updateRoomSummary();
+    
+    // Add event listeners for automatic summary updates
+    document.addEventListener('change', function(e) {
+        if (e.target.matches('input[name*="[room_count]"], input[name*="[adults]"], input[name*="[children]"]')) {
+            updateRoomSummary();
+        }
+    });
 }
 
 function createRoomHtml(roomIndex) {
     return `
-        <div class="hotel-room-card mb-3" style="border: 2px solid #007bff; border-radius: 8px; padding: 15px; background-color: #f8f9fa;">
-            <div class="d-flex justify-content-between align-items-center mb-3">
-                <h6 class="mb-0 text-primary">🏨 Room ${roomIndex + 1}</h6>
-                <button type="button" class="btn btn-sm btn-outline-danger" onclick="removeHotelRoom(this)">
+        <tr class="hotel-room-row" data-room-index="${roomIndex}">
+            <td class="text-center align-middle">
+                <span class="badge" style="background-color: #FFBF00; color: #000;">
+                    <i class="fas fa-bed me-1"></i>${roomIndex + 1}
+                </span>
+            </td>
+            <td>
+                <input type="number" name="rooms[${roomIndex}][room_count]" class="form-control form-control-sm" value="1" min="1" max="10" style="text-align: center;" onchange="updateRoomSummary()">
+            </td>
+            <td>
+                <select name="rooms[${roomIndex}][room_type]" class="form-select form-select-sm">
+                    <option value="">Select Type</option>
+                    <option value="Single Room">Single</option>
+                    <option value="Double Room">Double</option>
+                    <option value="Twin Room">Twin</option>
+                    <option value="Triple Room">Triple</option>
+                    <option value="Family Room">Family</option>
+                    <option value="Suite">Suite</option>
+                    <option value="Junior Suite">Junior Suite</option>
+                    <option value="Executive Suite">Executive Suite</option>
+                    <option value="Presidential Suite">Presidential Suite</option>
+                    <option value="Connecting Rooms">Connecting</option>
+                    <option value="Other">Other</option>
+                </select>
+            </td>
+            <td>
+                <select name="rooms[${roomIndex}][board_basis]" class="form-select form-select-sm">
+                    <option value="Room Only">Room Only</option>
+                    <option value="Bed & Breakfast (BB)">B&B</option>
+                    <option value="Half Board (HB)">Half Board</option>
+                    <option value="Full Board (FB)">Full Board</option>
+                    <option value="All Inclusive (AI)">All Inclusive</option>
+                    <option value="Ultra All Inclusive">Ultra AI</option>
+                </select>
+            </td>
+            <td>
+                <input type="date" name="rooms[${roomIndex}][checkin_date]" class="form-control form-control-sm" required>
+            </td>
+            <td>
+                <input type="date" name="rooms[${roomIndex}][checkout_date]" class="form-control form-control-sm" required>
+            </td>
+            <td>
+                <input type="number" name="rooms[${roomIndex}][adults]" class="form-control form-control-sm" value="2" min="1" max="6" style="text-align: center;" onchange="updateRoomSummary()">
+            </td>
+            <td>
+                <input type="number" name="rooms[${roomIndex}][children]" class="form-control form-control-sm" value="0" min="0" max="4" style="text-align: center;" onchange="updateRoomSummary()">
+            </td>
+            <td>
+                <input type="text" name="rooms[${roomIndex}][lead_passenger]" class="form-control form-control-sm" placeholder="Mr. YOUSEF">
+            </td>
+            <td class="text-center align-middle">
+                <button type="button" class="btn btn-sm btn-outline-danger" onclick="removeHotelRoom(this)" title="Remove Room">
                     <i class="fas fa-trash"></i>
                 </button>
-            </div>
-            
-            <div class="row mb-3">
-                <div class="col-md-3">
-                    <label class="form-label">Room Count</label>
-                    <input type="number" name="rooms[${roomIndex}][room_count]" class="form-control" value="1" min="1" max="10">
-                    <small class="text-muted">Rooms of this type</small>
-                </div>
-                <div class="col-md-4">
-                    <label class="form-label">Room Type</label>
-                    <select name="rooms[${roomIndex}][room_type]" class="form-control">
-                        <option value="">Select Room Type</option>
-                        <option value="Single Room">Single Room</option>
-                        <option value="Double Room">Double Room</option>
-                        <option value="Twin Room">Twin Room</option>
-                        <option value="Triple Room">Triple Room</option>
-                        <option value="Family Room">Family Room</option>
-                        <option value="Suite">Suite</option>
-                        <option value="Junior Suite">Junior Suite</option>
-                        <option value="Executive Suite">Executive Suite</option>
-                        <option value="Presidential Suite">Presidential Suite</option>
-                        <option value="Connecting Rooms">Connecting Rooms</option>
-                        <option value="Other">Other</option>
-                    </select>
-                </div>
-                <div class="col-md-5">
-                    <label class="form-label">Board Basis</label>
-                    <select name="rooms[${roomIndex}][board_basis]" class="form-control">
-                        <option value="Room Only">Room Only</option>
-                        <option value="Bed & Breakfast (BB)">Bed & Breakfast (BB)</option>
-                        <option value="Half Board (HB)">Half Board (HB)</option>
-                        <option value="Full Board (FB)">Full Board (FB)</option>
-                        <option value="All Inclusive (AI)">All Inclusive (AI)</option>
-                        <option value="Ultra All Inclusive">Ultra All Inclusive</option>
-                    </select>
-                </div>
-            </div>
-            
-            <div class="row mb-3">
-                <div class="col-md-6">
-                    <label class="form-label">Check-in Date</label>
-                    <input type="date" name="rooms[${roomIndex}][checkin_date]" class="form-control" required>
-                </div>
-                <div class="col-md-6">
-                    <label class="form-label">Check-out Date</label>
-                    <input type="date" name="rooms[${roomIndex}][checkout_date]" class="form-control" required>
-                </div>
-            </div>
-            
-            <div class="row mb-3">
-                <div class="col-md-4">
-                    <label class="form-label">Adults</label>
-                    <input type="number" name="rooms[${roomIndex}][adults]" class="form-control" value="2" min="1" max="6">
-                </div>
-                <div class="col-md-4">
-                    <label class="form-label">Children</label>
-                    <input type="number" name="rooms[${roomIndex}][children]" class="form-control" value="0" min="0" max="4">
-                </div>
-                <div class="col-md-4">
-                    <label class="form-label">Lead Passenger Name</label>
-                    <input type="text" name="rooms[${roomIndex}][lead_passenger]" class="form-control" placeholder="Mr. YOUSEF">
-                </div>
-            </div>
-        </div>
+            </td>
+        </tr>
     `;
 }
 
 function addHotelRoom() {
-    const container = document.getElementById('hotelRoomsContainer');
-    const roomCount = container.children.length;
+    const tbody = document.getElementById('hotelRoomsTableBody');
+    const roomCount = tbody.children.length;
     const newRoomIndex = roomCount;
     
     const newRoomHtml = createRoomHtml(newRoomIndex);
     
-    container.insertAdjacentHTML('beforeend', newRoomHtml);
+    tbody.insertAdjacentHTML('beforeend', newRoomHtml);
     updateRoomRemoveButtons();
+    updateRoomSummary();
 }
 
 function removeHotelRoom(button) {
-    const roomCard = button.closest('.hotel-room-card');
-    const container = document.getElementById('hotelRoomsContainer');
+    const roomRow = button.closest('.hotel-room-row');
+    const tbody = document.getElementById('hotelRoomsTableBody');
     
     // Don't allow removing the last room
-    if (container.children.length > 1) {
-        roomCard.remove();
+    if (tbody.children.length > 1) {
+        roomRow.remove();
         updateRoomNumbers();
         updateRoomRemoveButtons();
+        updateRoomSummary();
     }
 }
 
 function updateRoomNumbers() {
-    const container = document.getElementById('hotelRoomsContainer');
-    const rooms = container.querySelectorAll('.hotel-room-card');
+    const tbody = document.getElementById('hotelRoomsTableBody');
+    const rooms = tbody.querySelectorAll('.hotel-room-row');
     
     rooms.forEach((room, index) => {
-        // Update room title
-        const title = room.querySelector('h6');
-        title.textContent = `🏨 Room ${index + 1}`;
+        // Update room number badge
+        const badge = room.querySelector('.badge');
+        badge.innerHTML = `<i class="fas fa-bed me-1"></i>${index + 1}`;
+        
+        // Update data attribute
+        room.setAttribute('data-room-index', index);
         
         // Update field names
         const inputs = room.querySelectorAll('input, select');
@@ -134,17 +133,54 @@ function updateRoomNumbers() {
 }
 
 function updateRoomRemoveButtons() {
-    const container = document.getElementById('hotelRoomsContainer');
-    const removeButtons = container.querySelectorAll('.btn-outline-danger');
+    const tbody = document.getElementById('hotelRoomsTableBody');
+    const removeButtons = tbody.querySelectorAll('.btn-outline-danger');
     
     // Hide remove button if only one room, show for multiple rooms
     removeButtons.forEach((btn, index) => {
-        if (container.children.length === 1) {
-            btn.style.display = 'none';
+        if (tbody.children.length === 1) {
+            btn.classList.add('d-none');
         } else {
-            btn.style.display = 'inline-block';
+            btn.classList.remove('d-none');
         }
     });
+}
+
+function updateRoomSummary() {
+    const tbody = document.getElementById('hotelRoomsTableBody');
+    const rooms = tbody.querySelectorAll('.hotel-room-row');
+    
+    let totalRooms = 0;
+    let totalAdults = 0;
+    let totalChildren = 0;
+    
+    rooms.forEach(room => {
+        // Get room count
+        const roomCountInput = room.querySelector('input[name*="[room_count]"]');
+        const roomCount = parseInt(roomCountInput?.value || 1);
+        totalRooms += roomCount;
+        
+        // Get adults count
+        const adultsInput = room.querySelector('input[name*="[adults]"]');
+        const adults = parseInt(adultsInput?.value || 0);
+        totalAdults += (adults * roomCount);
+        
+        // Get children count
+        const childrenInput = room.querySelector('input[name*="[children]"]');
+        const children = parseInt(childrenInput?.value || 0);
+        totalChildren += (children * roomCount);
+    });
+    
+    // Update summary display
+    const totalRoomCountSpan = document.getElementById('totalRoomCount');
+    const totalGuestCountSpan = document.getElementById('totalGuestCount');
+    const totalAdultsSpan = document.getElementById('totalAdults');
+    const totalChildrenSpan = document.getElementById('totalChildren');
+    
+    if (totalRoomCountSpan) totalRoomCountSpan.textContent = totalRooms;
+    if (totalGuestCountSpan) totalGuestCountSpan.textContent = totalAdults + totalChildren;
+    if (totalAdultsSpan) totalAdultsSpan.textContent = totalAdults;
+    if (totalChildrenSpan) totalChildrenSpan.textContent = totalChildren;
 }
 
 // Room count management functions removed - each room now has its own count field
