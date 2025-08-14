@@ -209,17 +209,17 @@
         
         /* Navigation Menu */
         .nav-menu {
-            padding: 10px 0;
+            padding: 15px 0;
         }
         
         .nav-section {
-            margin-bottom: 8px;
+            margin-bottom: 4px;
         }
         
         .nav-section-header {
             display: flex;
             align-items: center;
-            padding: 12px 20px;
+            padding: 14px 20px;
             color: var(--nav-text);
             text-decoration: none;
             cursor: pointer;
@@ -228,8 +228,9 @@
             background: none;
             width: 100%;
             text-align: left;
-            font-weight: 600;
-            font-size: 14px;
+            font-weight: 500;
+            font-size: 15px;
+            line-height: 1.2;
         }
         
         .nav-section-header:hover {
@@ -238,19 +239,26 @@
         }
         
         .nav-section-icon {
-            width: 18px;
-            height: 18px;
-            margin-right: 12px;
+            width: 20px;
+            height: 20px;
+            margin-right: 14px;
             display: flex;
             align-items: center;
             justify-content: center;
             color: var(--primary-yellow);
+            flex-shrink: 0;
         }
         
         .nav-section-toggle {
             margin-left: auto;
             color: var(--nav-text);
             transition: transform 0.3s ease;
+            width: 16px;
+            height: 16px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
         }
         
         .nav-section.expanded .nav-section-toggle {
@@ -261,22 +269,24 @@
             max-height: 0;
             overflow: hidden;
             transition: max-height 0.3s ease;
-            background-color: rgba(0,0,0,0.1);
+            background-color: rgba(0,0,0,0.15);
         }
         
         .nav-section.expanded .nav-subitems {
-            max-height: 300px;
+            max-height: 400px;
         }
         
         .nav-sublink {
             display: flex;
             align-items: center;
-            padding: 10px 20px 10px 50px;
+            padding: 12px 20px 12px 54px;
             color: var(--nav-text);
             text-decoration: none;
             transition: all 0.3s ease;
             font-size: 14px;
             font-weight: 400;
+            line-height: 1.2;
+            margin: 1px 0;
         }
         
         .nav-sublink:hover,
@@ -294,17 +304,18 @@
             align-items: center;
             justify-content: center;
             color: var(--primary-yellow);
+            flex-shrink: 0;
         }
         
         /* Single nav items (non-grouped) */
         .nav-item {
-            margin: 0;
+            margin: 2px 0;
         }
         
         .nav-link {
             display: flex;
             align-items: center;
-            padding: 12px 20px;
+            padding: 14px 20px;
             color: var(--nav-text);
             text-decoration: none;
             transition: all 0.3s ease;
@@ -312,8 +323,9 @@
             background: none;
             width: 100%;
             text-align: left;
-            font-size: 14px;
+            font-size: 15px;
             font-weight: 500;
+            line-height: 1.2;
         }
         
         .nav-link:hover,
@@ -324,13 +336,14 @@
         }
         
         .nav-icon {
-            width: 18px;
-            height: 18px;
-            margin-right: 12px;
+            width: 20px;
+            height: 20px;
+            margin-right: 14px;
             display: flex;
             align-items: center;
             justify-content: center;
             color: var(--primary-yellow);
+            flex-shrink: 0;
         }
         
         /* Main Content */
