@@ -26,7 +26,7 @@
         :root {
             --sidebar-bg: #334155;
             --sidebar-width: 280px;
-            --header-height: 70px;
+            --header-height: 55px;
             --primary-yellow: #FFBF00;
             --text-white: #f1f5f9;
             --text-gray: #cbd5e1;
@@ -152,24 +152,9 @@
             background-color: var(--sidebar-bg);
             transition: left 0.3s ease;
             z-index: 1040;
-            overflow-y: auto;
+            overflow-y: hidden;
             overflow-x: hidden;
             box-shadow: 2px 0 10px rgba(0,0,0,0.1);
-            scrollbar-width: thin;
-            scrollbar-color: rgba(255,255,255,0.3) transparent;
-        }
-        
-        .sidebar::-webkit-scrollbar {
-            width: 6px;
-        }
-        
-        .sidebar::-webkit-scrollbar-track {
-            background: transparent;
-        }
-        
-        .sidebar::-webkit-scrollbar-thumb {
-            background-color: rgba(255,255,255,0.3);
-            border-radius: 3px;
         }
         
         .sidebar.show {
@@ -209,17 +194,20 @@
         
         /* Navigation Menu */
         .nav-menu {
-            padding: 15px 0;
+            padding: 8px 0;
+            display: flex;
+            flex-direction: column;
+            height: calc(100vh - var(--header-height) - 80px);
         }
         
         .nav-section {
-            margin-bottom: 4px;
+            margin-bottom: 2px;
         }
         
         .nav-section-header {
             display: flex;
             align-items: center;
-            padding: 14px 20px;
+            padding: 10px 18px;
             color: var(--nav-text);
             text-decoration: none;
             cursor: pointer;
@@ -229,8 +217,8 @@
             width: 100%;
             text-align: left;
             font-weight: 500;
-            font-size: 15px;
-            line-height: 1.2;
+            font-size: 14px;
+            line-height: 1.1;
         }
         
         .nav-section-header:hover {
@@ -239,9 +227,9 @@
         }
         
         .nav-section-icon {
-            width: 20px;
-            height: 20px;
-            margin-right: 14px;
+            width: 18px;
+            height: 18px;
+            margin-right: 12px;
             display: flex;
             align-items: center;
             justify-content: center;
@@ -253,8 +241,8 @@
             margin-left: auto;
             color: var(--nav-text);
             transition: transform 0.3s ease;
-            width: 16px;
-            height: 16px;
+            width: 14px;
+            height: 14px;
             display: flex;
             align-items: center;
             justify-content: center;
@@ -273,20 +261,19 @@
         }
         
         .nav-section.expanded .nav-subitems {
-            max-height: 400px;
+            max-height: 300px;
         }
         
         .nav-sublink {
             display: flex;
             align-items: center;
-            padding: 12px 20px 12px 54px;
+            padding: 8px 18px 8px 48px;
             color: var(--nav-text);
             text-decoration: none;
             transition: all 0.3s ease;
-            font-size: 14px;
+            font-size: 13px;
             font-weight: 400;
-            line-height: 1.2;
-            margin: 1px 0;
+            line-height: 1.1;
         }
         
         .nav-sublink:hover,
@@ -297,9 +284,9 @@
         }
         
         .nav-sublink-icon {
-            width: 16px;
-            height: 16px;
-            margin-right: 12px;
+            width: 14px;
+            height: 14px;
+            margin-right: 10px;
             display: flex;
             align-items: center;
             justify-content: center;
@@ -309,13 +296,13 @@
         
         /* Single nav items (non-grouped) */
         .nav-item {
-            margin: 2px 0;
+            margin: 1px 0;
         }
         
         .nav-link {
             display: flex;
             align-items: center;
-            padding: 14px 20px;
+            padding: 10px 18px;
             color: var(--nav-text);
             text-decoration: none;
             transition: all 0.3s ease;
@@ -323,9 +310,9 @@
             background: none;
             width: 100%;
             text-align: left;
-            font-size: 15px;
+            font-size: 14px;
             font-weight: 500;
-            line-height: 1.2;
+            line-height: 1.1;
         }
         
         .nav-link:hover,
@@ -336,9 +323,9 @@
         }
         
         .nav-icon {
-            width: 20px;
-            height: 20px;
-            margin-right: 14px;
+            width: 18px;
+            height: 18px;
+            margin-right: 12px;
             display: flex;
             align-items: center;
             justify-content: center;
