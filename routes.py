@@ -108,7 +108,7 @@ def dashboard():
         show_all_mode = True
     elif status_filter == 'confirmed':
         # Show confirmed bookings with relationships loaded
-        displayed_bookings = Booking.query.options(joinedload(Booking.user)).filter_by(status=STATUS_CONFIRMED).order_by(Booking.created_at.desc()).all()
+        displayed_bookings = Booking.query.options(joinedload(Booking.requester)).filter_by(status=STATUS_CONFIRMED).order_by(Booking.created_at.desc()).all()
         table_title = "Confirmed Bookings"
         show_all_mode = False
         print(f"DEBUG: Found {len(displayed_bookings)} confirmed bookings", file=sys.stderr)
