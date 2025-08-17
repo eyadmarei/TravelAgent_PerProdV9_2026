@@ -165,7 +165,7 @@ def dashboard():
     }
     
     return render_template(
-        'dashboard.html',
+        'dashboard_simple.html',
         bookings=bookings,
         status_counts=status_counts,
         search_params={

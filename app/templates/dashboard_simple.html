@@ -1,0 +1,254 @@
+{% extends 'base.html' %}
+
+{% block title %}Travel Book Pro - Dashboard{% endblock %}
+
+{% block content %}
+<div class="container-fluid mt-4">
+    <div class="row">
+        <div class="col-12">
+            <h1 class="mb-4"><i class="fas fa-tachometer-alt me-2" style="color: #FFC107;"></i>NEW TRAVEL OPERATIONS DASHBOARD</h1>
+            
+            <!-- Status Cards -->
+            <div class="row mb-4">
+                <div class="col-lg-3 col-md-6 mb-3">
+                    <a href="/dashboard?status=REQUEST" class="text-decoration-none">
+                        <div class="card h-100" style="cursor: pointer; border-left: 4px solid #6c757d;">
+                            <div class="card-body">
+                                <div class="d-flex justify-content-between align-items-center">
+                                    <div>
+                                        <h6 class="card-title text-muted mb-2">
+                                            <i class="fas fa-clipboard-list me-2"></i>New Requests
+                                        </h6>
+                                        <h2 class="mb-0 text-dark">{{ status_counts.request }}</h2>
+                                        <small class="text-muted">Pending review</small>
+                                    </div>
+                                    <div class="text-warning">
+                                        <i class="fas fa-hourglass-half fa-2x"></i>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </a>
+                </div>
+                
+                <div class="col-lg-3 col-md-6 mb-3">
+                    <a href="/dashboard?status=BOOKED" class="text-decoration-none">
+                        <div class="card h-100" style="cursor: pointer; border-left: 4px solid #007bff;">
+                            <div class="card-body">
+                                <div class="d-flex justify-content-between align-items-center">
+                                    <div>
+                                        <h6 class="card-title text-muted mb-2">
+                                            <i class="fas fa-calendar-check me-2"></i>Booked
+                                        </h6>
+                                        <h2 class="mb-0 text-dark">{{ status_counts.booked }}</h2>
+                                        <small class="text-muted">Awaiting confirmation</small>
+                                    </div>
+                                    <div class="text-primary">
+                                        <i class="fas fa-calendar-alt fa-2x"></i>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </a>
+                </div>
+                
+                <div class="col-lg-3 col-md-6 mb-3">
+                    <a href="/dashboard?status=IN_PROGRESS" class="text-decoration-none">
+                        <div class="card h-100" style="cursor: pointer; border-left: 4px solid #fd7e14;">
+                            <div class="card-body">
+                                <div class="d-flex justify-content-between align-items-center">
+                                    <div>
+                                        <h6 class="card-title text-muted mb-2">
+                                            <i class="fas fa-cogs me-2"></i>In Progress
+                                        </h6>
+                                        <h2 class="mb-0 text-dark">{{ status_counts.in_progress }}</h2>
+                                        <small class="text-muted">Being processed</small>
+                                    </div>
+                                    <div class="text-warning">
+                                        <i class="fas fa-spinner fa-2x"></i>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </a>
+                </div>
+                
+                <div class="col-lg-3 col-md-6 mb-3">
+                    <a href="/dashboard?status=CONFIRMED" class="text-decoration-none">
+                        <div class="card h-100" style="cursor: pointer; border-left: 4px solid #28a745;">
+                            <div class="card-body">
+                                <div class="d-flex justify-content-between align-items-center">
+                                    <div>
+                                        <h6 class="card-title text-muted mb-2">
+                                            <i class="fas fa-check-circle me-2"></i>Confirmed
+                                        </h6>
+                                        <h2 class="mb-0 text-dark">{{ status_counts.confirmed }}</h2>
+                                        <small class="text-muted">Ready to travel</small>
+                                    </div>
+                                    <div class="text-success">
+                                        <i class="fas fa-check-double fa-2x"></i>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </a>
+                </div>
+            </div>
+
+            <!-- Simple Search Form -->
+            <div class="card mb-4">
+                <div class="card-header bg-light">
+                    <h5 class="mb-0"><i class="fas fa-search me-2"></i>Quick Search</h5>
+                </div>
+                <div class="card-body">
+                    <form method="GET" action="/dashboard" class="row g-3">
+                        <div class="col-md-4">
+                            <input type="text" class="form-control" name="search" 
+                                   placeholder="Search by reference, customer name, or email..." 
+                                   value="{{ search_params.search or '' }}">
+                        </div>
+                        <div class="col-md-3">
+                            <select class="form-select" name="status">
+                                <option value="">All Statuses</option>
+                                <option value="REQUEST" {% if search_params.status == 'REQUEST' %}selected{% endif %}>New Requests</option>
+                                <option value="BOOKED" {% if search_params.status == 'BOOKED' %}selected{% endif %}>Booked</option>
+                                <option value="IN_PROGRESS" {% if search_params.status == 'IN_PROGRESS' %}selected{% endif %}>In Progress</option>
+                                <option value="CONFIRMED" {% if search_params.status == 'CONFIRMED' %}selected{% endif %}>Confirmed</option>
+                            </select>
+                        </div>
+                        <div class="col-md-2">
+                            <button type="submit" class="btn btn-primary w-100">
+                                <i class="fas fa-search"></i> Search
+                            </button>
+                        </div>
+                        <div class="col-md-2">
+                            <a href="/dashboard" class="btn btn-outline-secondary w-100">
+                                <i class="fas fa-times"></i> Clear
+                            </a>
+                        </div>
+                    </form>
+                </div>
+            </div>
+
+            <!-- Bookings Grid -->
+            <div class="card">
+                <div class="card-header bg-light d-flex justify-content-between align-items-center">
+                    <h5 class="mb-0">
+                        <i class="fas fa-list me-2"></i>
+                        Bookings
+                        <span class="badge bg-primary ms-2">{{ bookings|length }}</span>
+                    </h5>
+                </div>
+                
+                <div class="card-body">
+                    {% if bookings %}
+                    <div class="row">
+                        {% for booking in bookings %}
+                        <div class="col-xl-4 col-lg-6 mb-3">
+                            <div class="card h-100 shadow-sm">
+                                <div class="card-header bg-white border-bottom-0 pb-2">
+                                    <div class="d-flex justify-content-between align-items-start">
+                                        <h6 class="card-title mb-1">
+                                            <a href="{{ url_for('booking_detail', id=booking.id) }}" 
+                                               class="text-decoration-none fw-bold">
+                                                {{ booking.reference_number }}
+                                            </a>
+                                        </h6>
+                                        <span class="badge" style="background-color: 
+                                            {% if booking.status == 'REQUEST' %}#6c757d
+                                            {% elif booking.status == 'BOOKED' %}#007bff
+                                            {% elif booking.status == 'IN_PROGRESS' %}#fd7e14
+                                            {% elif booking.status == 'CONFIRMED' %}#28a745
+                                            {% else %}#6c757d{% endif %}; color: white;">
+                                            {{ booking.status.replace('_', ' ').title() }}
+                                        </span>
+                                    </div>
+                                    <small class="text-muted">
+                                        <i class="fas fa-calendar-alt me-1"></i>
+                                        {{ booking.created_at.strftime('%b %d, %Y at %I:%M %p') }}
+                                    </small>
+                                </div>
+                                
+                                <div class="card-body pt-2">
+                                    <div class="mb-2">
+                                        <strong><i class="fas fa-user me-1"></i>Customer:</strong>
+                                        <span class="text-muted">{{ booking.customer.name if booking.customer else 'Not assigned' }}</span>
+                                    </div>
+                                    
+                                    <div class="mb-2">
+                                        <strong><i class="fas fa-user-tie me-1"></i>Agent:</strong>
+                                        <span class="text-muted">{{ booking.requester.full_name if booking.requester else 'Unknown' }}</span>
+                                    </div>
+                                    
+                                    {% if booking.service_items %}
+                                    <div class="mb-2">
+                                        <strong><i class="fas fa-list me-1"></i>Services:</strong>
+                                        <div class="d-flex flex-wrap gap-1">
+                                            {% for item in booking.service_items[:3] %}
+                                            <span class="badge bg-light text-dark border">{{ item.service_type }}</span>
+                                            {% endfor %}
+                                            {% if booking.service_items|length > 3 %}
+                                            <span class="badge bg-secondary">+{{ booking.service_items|length - 3 }} more</span>
+                                            {% endif %}
+                                        </div>
+                                    </div>
+                                    {% endif %}
+                                    
+                                    <div class="mb-2">
+                                        <strong><i class="fas fa-dollar-sign me-1"></i>Amount:</strong>
+                                        <span class="text-success fw-bold">${{ "%.2f"|format(booking.total_amount) }}</span>
+                                    </div>
+                                    
+                                    {% if booking.payment_status %}
+                                    <div class="mb-2">
+                                        <strong><i class="fas fa-credit-card me-1"></i>Payment:</strong>
+                                        <span class="badge" style="background-color: #FFBF00; color: black;">
+                                            {{ booking.payment_status.replace('_', ' ').title() }}
+                                        </span>
+                                    </div>
+                                    {% endif %}
+                                </div>
+                                
+                                <div class="card-footer bg-light">
+                                    <div class="d-flex justify-content-between align-items-center">
+                                        <small class="text-muted">
+                                            Updated {{ booking.updated_at.strftime('%m/%d/%y') }}
+                                        </small>
+                                        <div class="btn-group btn-group-sm">
+                                            <a href="{{ url_for('booking_detail', id=booking.id) }}" 
+                                               class="btn btn-outline-primary btn-sm">
+                                                <i class="fas fa-eye"></i> View
+                                            </a>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        {% endfor %}
+                    </div>
+                    {% else %}
+                    <div class="text-center p-5">
+                        <i class="fas fa-search fa-3x text-muted mb-3"></i>
+                        <h5 class="text-muted">No bookings found</h5>
+                        <p class="text-muted">Try adjusting your search criteria or filters</p>
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+.card:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+    transition: all 0.3s ease;
+}
+
+.btn-group-sm > .btn {
+    padding: 0.25rem 0.5rem;
+    font-size: 0.875rem;
+}
+</style>
+{% endblock %}

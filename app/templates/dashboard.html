@@ -400,7 +400,7 @@
 
 <script>
 document.addEventListener('DOMContentLoaded', function() {
-    // Elements
+    // Elements - with null checks
     const statusCards = document.querySelectorAll('.status-card');
     const searchForm = document.getElementById('searchForm');
     const searchBtn = document.getElementById('searchBtn');
@@ -415,6 +415,12 @@ document.addEventListener('DOMContentLoaded', function() {
     const emptyState = document.getElementById('emptyState');
     const tableTitle = document.getElementById('tableTitle');
     const bookingCount = document.getElementById('bookingCount');
+    
+    // Check if required elements exist
+    if (!searchForm || !searchBtn || !clearBtn || !cardView) {
+        console.log('Some required elements not found, dashboard may not function properly');
+        return;
+    }
     
     // Current view state
     let currentView = 'cards';

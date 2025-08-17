@@ -40,6 +40,7 @@ Preferred communication style: Simple, everyday language.
 - **AI Integration**: Utilizes OpenAI for advanced document scanning (tickets, passports, hotel confirmations) for automated data extraction and form population.
 - **Communication**: Integrates with Twilio for SMS notifications and WhatsApp sharing with automatic PDF download.
 - **Workflow Automation**: Automates status updates, prevents service additions to invoiced bookings, and ensures sequential mapping of data from scanned documents.
+- **Modern Dashboard**: Rebuilt dashboard with smart search across multiple booking fields, status filtering, card/table views, and professional Bootstrap design (August 2025).
 
 ## External Dependencies
 
