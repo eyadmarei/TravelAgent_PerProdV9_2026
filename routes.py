@@ -1,8 +1,10 @@
 from flask import render_template, request, redirect, url_for, flash, jsonify, session
 import uuid
+import sys
 from datetime import datetime, timedelta
 import logging
 from werkzeug.security import check_password_hash
+from sqlalchemy.orm import joinedload
 
 from app import app, db
 from flask_login import login_user, logout_user, login_required, current_user
@@ -105,10 +107,11 @@ def dashboard():
         table_title = "All Bookings"
         show_all_mode = True
     elif status_filter == 'confirmed':
-        # Show confirmed bookings
-        displayed_bookings = Booking.query.filter_by(status=STATUS_CONFIRMED).order_by(Booking.created_at.desc()).all()
+        # Show confirmed bookings with relationships loaded
+        displayed_bookings = Booking.query.options(joinedload(Booking.user)).filter_by(status=STATUS_CONFIRMED).order_by(Booking.created_at.desc()).all()
         table_title = "Confirmed Bookings"
         show_all_mode = False
+        print(f"DEBUG: Found {len(displayed_bookings)} confirmed bookings", file=sys.stderr)
     elif status_filter == 'in_progress':
         # Show in-progress bookings
         displayed_bookings = Booking.query.filter_by(status=STATUS_IN_PROGRESS).order_by(Booking.created_at.desc()).all()
