@@ -21,10 +21,11 @@ logging.basicConfig(level=logging.DEBUG)
 def make_session_permanent():
     session.permanent = True
 from models import (
-    User, Agent, Booking, ServiceItem, Document, Payment,
+    User, Agent, Booking, ServiceItem, Document, Payment, Customer,
     STATUS_REQUEST, STATUS_BOOKED, STATUS_IN_PROGRESS, STATUS_CONFIRMED,
     SERVICE_FLIGHT, SERVICE_HOTEL, SERVICE_TRANSPORT, SERVICE_VISA, SERVICE_INSURANCE
 )
+from sqlalchemy.orm import joinedload
 from forms import NewBookingForm, ServiceItemForm, UpdateServiceStatusForm, DocumentUploadForm
 
 # Create a test user if none exists
@@ -57,15 +58,19 @@ def create_test_data():
 with app.app_context():
     create_test_data()
 
-# Dashboard route accepts POST for login too
+# Modern dashboard with smart search and filtering
 @app.route('/dashboard', methods=['GET', 'POST'])
+@login_required
 def dashboard():
-    # Handle login POST request 
+    """Smart dashboard with advanced search and filtering"""
+    from sqlalchemy import or_
+    from datetime import datetime, date
+    
+    # Handle login POST request (for demo purposes)
     if request.method == 'POST':
         username = request.form.get('username')
         password = request.form.get('password')
         
-        # Auto-login for demo purposes
         if username == 'testuser' and password == 'password':
             user = User.query.filter_by(username='testuser').first()
             if user:
@@ -73,7 +78,7 @@ def dashboard():
                 flash('You have been logged in as the test user!', 'success')
             else:
                 flash('Test user not found. Please run create_test_data() first.', 'danger')
-                return redirect(url_for('auth.login'))
+                return redirect(url_for('dashboard'))
         else:
             user = User.query.filter_by(username=username).first()
             if user and user.check_password(password):
@@ -81,71 +86,94 @@ def dashboard():
                 flash('You have been logged in successfully!', 'success')
             else:
                 flash('Login failed. Please check your username and password.', 'danger')
-                return redirect(url_for('auth.login'))
+                return redirect(url_for('dashboard'))
     
-    # GET request handling for dashboard view
-    # Get counts for each status
-    request_count = Booking.query.filter_by(status=STATUS_REQUEST).count()
-    booked_count = Booking.query.filter_by(status=STATUS_BOOKED).count()
-    in_progress_count = Booking.query.filter_by(status=STATUS_IN_PROGRESS).count()
-    completed_count = Booking.query.filter_by(status=STATUS_CONFIRMED).count()
+    # Get search parameters
+    search_term = request.args.get('search', '').strip()
+    status_filter = request.args.get('status', '').strip()
+    date_from = request.args.get('date_from', '').strip()
+    date_to = request.args.get('date_to', '').strip()
     
-    # Get service items for each service type
-    flight_items = ServiceItem.query.filter_by(service_type=SERVICE_FLIGHT).all()
-    hotel_items = ServiceItem.query.filter_by(service_type=SERVICE_HOTEL).all()
-    transport_items = ServiceItem.query.filter_by(service_type=SERVICE_TRANSPORT).all()
-    visa_items = ServiceItem.query.filter_by(service_type=SERVICE_VISA).all()
-    insurance_items = ServiceItem.query.filter_by(service_type=SERVICE_INSURANCE).all()
+    # Build base query with eager loading of relationships
+    query = Booking.query.options(
+        joinedload(Booking.requester),
+        joinedload(Booking.customer),
+        joinedload(Booking.service_items)
+    )
     
-    # Check what view is requested
-    show_all = request.args.get('show_all', 'false').lower() == 'true'
-    status_filter = request.args.get('status', 'request').lower()
+    # Apply search filters if search term provided
+    if search_term:
+        search_pattern = f"%{search_term}%"
+        # Create subqueries for user and customer joins
+        user_subquery = db.session.query(User.id).filter(
+            or_(
+                User.username.ilike(search_pattern),
+                User.first_name.ilike(search_pattern),
+                User.last_name.ilike(search_pattern),
+                User.email.ilike(search_pattern)
+            )
+        ).subquery()
+        
+        customer_subquery = db.session.query(Customer.id).filter(
+            or_(
+                Customer.first_name.ilike(search_pattern),
+                Customer.last_name.ilike(search_pattern),
+                Customer.email.ilike(search_pattern),
+                Customer.phone.ilike(search_pattern)
+            )
+        ).subquery()
+        
+        # Apply search filters to booking
+        query = query.filter(
+            or_(
+                Booking.reference_number.ilike(search_pattern),
+                Booking.user_id.in_(user_subquery),
+                Booking.customer_id.in_(customer_subquery)
+            )
+        )
     
-    if show_all:
-        # Show all bookings when requested
-        displayed_bookings = Booking.query.order_by(Booking.created_at.desc()).all()
-        table_title = "All Bookings"
-        show_all_mode = True
-    elif status_filter == 'confirmed':
-        # Show confirmed bookings with relationships loaded
-        displayed_bookings = Booking.query.options(joinedload(Booking.requester)).filter_by(status=STATUS_CONFIRMED).order_by(Booking.created_at.desc()).all()
-        table_title = "Confirmed Bookings"
-        show_all_mode = False
-        print(f"DEBUG: Found {len(displayed_bookings)} confirmed bookings", file=sys.stderr)
-    elif status_filter == 'in_progress':
-        # Show in-progress bookings
-        displayed_bookings = Booking.query.filter_by(status=STATUS_IN_PROGRESS).order_by(Booking.created_at.desc()).all()
-        table_title = "In-Progress Bookings"
-        show_all_mode = False
-    elif status_filter == 'booked':
-        # Show booked bookings
-        displayed_bookings = Booking.query.filter_by(status=STATUS_BOOKED).order_by(Booking.created_at.desc()).all()
-        table_title = "Booked Bookings"
-        show_all_mode = False
-    else:
-        # Show REQUEST status bookings by default
-        displayed_bookings = Booking.query.filter_by(status=STATUS_REQUEST).order_by(Booking.created_at.desc()).all() 
-        table_title = "Request Bookings"
-        show_all_mode = False
+    # Apply status filter
+    if status_filter:
+        query = query.filter(Booking.status == status_filter)
+    
+    # Apply date filters
+    if date_from:
+        try:
+            from_date = datetime.strptime(date_from, '%Y-%m-%d').date()
+            query = query.filter(Booking.created_at >= from_date)
+        except ValueError:
+            pass
+    
+    if date_to:
+        try:
+            to_date = datetime.strptime(date_to, '%Y-%m-%d').date()
+            # Add one day to include the entire end date
+            end_date = datetime.combine(to_date, datetime.max.time())
+            query = query.filter(Booking.created_at <= end_date)
+        except ValueError:
+            pass
+    
+    # Execute query with ordering
+    bookings = query.order_by(Booking.created_at.desc()).all()
+    
+    # Get status counts for dashboard cards
+    status_counts = {
+        'request': Booking.query.filter_by(status=STATUS_REQUEST).count(),
+        'booked': Booking.query.filter_by(status=STATUS_BOOKED).count(),
+        'in_progress': Booking.query.filter_by(status=STATUS_IN_PROGRESS).count(),
+        'confirmed': Booking.query.filter_by(status=STATUS_CONFIRMED).count()
+    }
     
     return render_template(
-        'dashboard.html',
-        status_counts={
-            'request': request_count,
-            'booked': booked_count,
-            'in_progress': in_progress_count,
-            'completed': completed_count
-        },
-        service_items={
-            'flight': flight_items,
-            'hotel': hotel_items,
-            'transport': transport_items,
-            'visa': visa_items,
-            'insurance': insurance_items
-        },
-        bookings=displayed_bookings,
-        table_title=table_title,
-        show_all_mode=show_all_mode
+        'dashboard_new.html',
+        bookings=bookings,
+        status_counts=status_counts,
+        search_params={
+            'search': search_term,
+            'status': status_filter,
+            'date_from': date_from,
+            'date_to': date_to
+        }
     )
 
 @app.route('/operations')
