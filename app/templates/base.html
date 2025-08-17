@@ -392,55 +392,13 @@
             margin-right: 5px;
         }
         
-        /* Sidebar Styles */
-        body {
-            display: flex;
-            min-height: 100vh;
-            flex-direction: column;
-        }
-        
-        .app-container {
-            display: flex;
-            flex: 1;
-            margin-top: 0; /* No navbar anymore */
-        }
-        
-        #sidebar {
-            width: 260px;
-            background-color: var(--sidebar-bg);
-            color: #fff;
-            position: fixed;
-            left: 0;
-            top: 0; /* Start from the top */
-            bottom: 0;
-            z-index: 1050;
-            transition: transform 0.3s ease;
-            box-shadow: 3px 0 5px rgba(0, 0, 0, 0.1);
-            transform: translateX(0);
-        }
-        
-        #sidebar.collapsed {
-            transform: translateX(-100%);
-        }
-        
-        #content {
-            flex: 1;
-            margin-left: 260px;
-            transition: margin 0.3s ease;
-            min-height: 100vh;
-            display: flex;
-            flex-direction: column;
-        }
-        
-        #content.expanded {
-            margin-left: 0;
-        }
+        /* Remove conflicting sidebar styles - using newer navigation system */
         
         .sidebar-header {
             padding: 20px;
             display: flex;
             align-items: center;
-            justify-content: space-between;
+            justify-content: center;
             border-bottom: 1px solid rgba(255, 255, 255, 0.1);
             flex-direction: column;
             gap: 15px;
