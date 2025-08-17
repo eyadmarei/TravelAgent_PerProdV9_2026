@@ -82,70 +82,25 @@ def dashboard():
 
 @main_bp.route('/operations')
 def operations_dashboard():
-    """View for the travel operations dashboard with filtering"""
-    from sqlalchemy import func, text
-    from datetime import datetime, timedelta
+    """View for the travel operations dashboard - OPTIMIZED"""
+    from sqlalchemy import func
     
-    # Get filter parameters
-    date_filter = request.args.get('date_filter', 'all')
-    status_filter = request.args.get('status_filter', 'all')
-    service_type_filter = request.args.get('service_type', 'all')
+    # PERFORMANCE FIX: Get all service type counts in single query
+    service_counts = db.session.query(
+        ServiceItem.service_type,
+        func.count(ServiceItem.id)
+    ).filter_by(status=STATUS_IN_PROGRESS).group_by(ServiceItem.service_type).all()
     
-    try:
-        # Get service type counts - simplified approach
-        counts = {}
-        service_types = ['FLIGHT', 'HOTEL', 'TRANSPORT', 'VISA', 'INSURANCE']
-        statuses = ['REQUEST', 'BOOKED', 'IN_PROGRESS', 'CONFIRMED']
-        
-        for service_type in service_types:
-            counts[service_type] = {'total': 0, 'REQUEST': 0, 'BOOKED': 0, 'IN_PROGRESS': 0, 'CONFIRMED': 0}
-            for status in statuses:
-                count = ServiceItem.query.join(Booking).filter(
-                    ServiceItem.service_type == service_type,
-                    ServiceItem.status == status
-                ).count()
-                counts[service_type][status] = count
-                counts[service_type]['total'] += count
-        
-        # Extract individual counts for cards
-        flight_count = counts.get('FLIGHT', {}).get('IN_PROGRESS', 0)
-        hotel_count = counts.get('HOTEL', {}).get('IN_PROGRESS', 0)
-        transport_count = counts.get('TRANSPORT', {}).get('IN_PROGRESS', 0)
-        visa_count = counts.get('VISA', {}).get('IN_PROGRESS', 0)
-        insurance_count = counts.get('INSURANCE', {}).get('IN_PROGRESS', 0)
-        
-        # Build query for recent bookings with filters
-        bookings_query = Booking.query
-        
-        # Apply date filter
-        if date_filter == 'today':
-            today = datetime.now().date()
-            bookings_query = bookings_query.filter(func.date(Booking.created_at) == today)
-        elif date_filter == 'week':
-            week_ago = datetime.now() - timedelta(days=7)
-            bookings_query = bookings_query.filter(Booking.created_at >= week_ago)
-        elif date_filter == 'month':
-            month_ago = datetime.now() - timedelta(days=30)
-            bookings_query = bookings_query.filter(Booking.created_at >= month_ago)
-        
-        # Apply status filter
-        if status_filter != 'all':
-            bookings_query = bookings_query.filter(Booking.status == status_filter)
-        
-        # Apply service type filter
-        if service_type_filter != 'all':
-            bookings_query = bookings_query.join(ServiceItem).filter(
-                ServiceItem.service_type == service_type_filter
-            ).distinct()
-        
-        recent_bookings = bookings_query.order_by(Booking.created_at.desc()).limit(50).all()
-        
-    except Exception as e:
-        app.logger.error(f"Error in operations dashboard: {e}")
-        # Fallback to simple data
-        counts = {}
-        flight_count = hotel_count = transport_count = visa_count = insurance_count = 0
-        recent_bookings = Booking.query.order_by(Booking.created_at.desc()).limit(10).all()
+    # Convert to dictionary for easy access
+    counts = {service_type: count for service_type, count in service_counts}
+    flight_count = counts.get('FLIGHT', 0)
+    hotel_count = counts.get('HOTEL', 0)
+    transport_count = counts.get('TRANSPORT', 0)
+    visa_count = counts.get('VISA', 0)
+    insurance_count = counts.get('INSURANCE', 0)
+    
+    # PERFORMANCE FIX: Limit in-progress bookings to reasonable number
+    in_progress_bookings = Booking.query.filter_by(status=STATUS_IN_PROGRESS).order_by(Booking.created_at.desc()).limit(20).all()
     
     return render_template(
         'operations_dashboard.html',
@@ -154,13 +109,7 @@ def operations_dashboard():
         transport_count=transport_count,
         visa_count=visa_count,
         insurance_count=insurance_count,
-        recent_bookings=recent_bookings,
-        counts=counts,
-        current_filters={
-            'date_filter': date_filter,
-            'status_filter': status_filter,
-            'service_type': service_type_filter
-        }
+        recent_bookings=in_progress_bookings
     )
 
 @main_bp.route('/search-history')

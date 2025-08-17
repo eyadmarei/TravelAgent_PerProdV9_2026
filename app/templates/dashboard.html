@@ -32,10 +32,10 @@
             </div>
         </div>
         <div class="col-md-3 mb-3">
-            <div class="card" style="background-color: white; color: #000080; border: 1px solid #E0E0E0; cursor: pointer;" onclick="filterBookings('CONFIRMED')">
+            <div class="card" style="background-color: white; color: #000080; border: 1px solid #E0E0E0; cursor: pointer;" onclick="filterBookings('COMPLETED')">
                 <div class="card-body">
-                    <h5 class="card-title"><i class="fas fa-check-circle me-2" style="color: #FFC107;"></i>Confirmed</h5>
-                    <p class="card-text display-4">{{ confirmed_count }}</p>
+                    <h5 class="card-title"><i class="fas fa-check-circle me-2" style="color: #FFC107;"></i>Completed</h5>
+                    <p class="card-text display-4">{{ completed_count }}</p>
                 </div>
             </div>
         </div>
@@ -57,7 +57,7 @@
                     </a>
                 {% else %}
                     <button id="showAllBtn" class="btn btn-sm" onclick="showAllBookings()" style="background-color: white; color: #000080; border: 1px solid #000080;">
-                        <i class="fas fa-list me-1"></i>Show All ({{ request_count + booked_count + in_progress_count + confirmed_count }})
+                        <i class="fas fa-list me-1"></i>Show All ({{ request_count + booked_count + in_progress_count + completed_count }})
                     </button>
                 {% endif %}
             </div>

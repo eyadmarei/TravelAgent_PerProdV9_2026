@@ -86,7 +86,7 @@ def dashboard():
     request_count = Booking.query.filter_by(status=STATUS_REQUEST).count()
     booked_count = Booking.query.filter_by(status=STATUS_BOOKED).count()
     in_progress_count = Booking.query.filter_by(status=STATUS_IN_PROGRESS).count()
-    confirmed_count = Booking.query.filter_by(status=STATUS_CONFIRMED).count()
+    completed_count = Booking.query.filter_by(status=STATUS_CONFIRMED).count()
     
     # Get service items for each service type
     flight_items = ServiceItem.query.filter_by(service_type=SERVICE_FLIGHT).all()
@@ -95,20 +95,14 @@ def dashboard():
     visa_items = ServiceItem.query.filter_by(service_type=SERVICE_VISA).all()
     insurance_items = ServiceItem.query.filter_by(service_type=SERVICE_INSURANCE).all()
     
-    # Check if user wants to see all bookings or filter by status
+    # Check if user wants to see all bookings
     show_all = request.args.get('show_all', 'false').lower() == 'true'
-    filter_status = request.args.get('filter')
     
     if show_all:
         # Show all bookings when requested
         displayed_bookings = Booking.query.order_by(Booking.created_at.desc()).all()
         table_title = "All Bookings"
         show_all_mode = True
-    elif filter_status:
-        # Filter by specific status
-        displayed_bookings = Booking.query.filter_by(status=filter_status).order_by(Booking.created_at.desc()).all()
-        table_title = f"{filter_status.title()} Bookings"
-        show_all_mode = False
     else:
         # Show REQUEST status bookings by default to match the highlighted count
         displayed_bookings = Booking.query.filter_by(status=STATUS_REQUEST).order_by(Booking.created_at.desc()).all() 
@@ -117,10 +111,12 @@ def dashboard():
     
     return render_template(
         'booking/dashboard.html',
-        request_count=request_count,
-        booked_count=booked_count,
-        in_progress_count=in_progress_count,
-        confirmed_count=confirmed_count,
+        status_counts={
+            'request': request_count,
+            'booked': booked_count,
+            'in_progress': in_progress_count,
+            'completed': completed_count
+        },
         service_items={
             'flight': flight_items,
             'hotel': hotel_items,
