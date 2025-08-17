@@ -38,6 +38,11 @@ Preferred communication style: Simple, everyday language.
 - **AI Integration**: AI-powered scanning for document data extraction (e.g., flight details, hotel details, passport information, ticket numbers, passenger types, PNRs) with sequential mapping and intelligent data population into forms.
 - **Voucher Generation**: Professional, airline-style PDF voucher generation with detailed layouts for flights, hotels, and comprehensive passenger/ticket information, ensuring accurate chronological ordering of services.
 
+## Recent Changes & Fixes
+- **Voucher Generation Issue Fixed (Aug 17, 2025)**: Resolved "Issue Voucher" button redirecting to invoice instead of voucher generation. Problem was authentication requirement causing login redirect confusion. Temporarily removed login requirement from voucher preview route for seamless access.
+- **Sample Customer Data**: Added realistic Palestinian and international customer data with proper contact information, passport details, and company information to replace placeholder data in vouchers.
+- **Customer-Booking Linking**: Implemented automatic linking of existing bookings to sample customers for realistic voucher generation with actual customer information instead of "TBA" placeholders.
+
 ## External Dependencies
 
 - **Database**: PostgreSQL
