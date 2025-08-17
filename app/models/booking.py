@@ -24,9 +24,8 @@ class Booking(db.Model):
     invoice_date = db.Column(db.DateTime, nullable=True)
     payment_date = db.Column(db.DateTime, nullable=True)
     
-    # Relationships
-    requester = db.relationship('User', backref='user_bookings', lazy=True)  # User who created booking
-    customer = db.relationship('Customer', backref='customer_bookings', lazy=True)  # Customer for booking
+    # Relationships - requester is created via backref from User.bookings
+    customer = db.relationship('Customer', lazy=True)  # Customer for booking
     service_items = db.relationship('ServiceItem', backref='booking', lazy=True, cascade="all, delete-orphan")
     payments = db.relationship('Payment', backref='booking', lazy=True, cascade="all, delete-orphan")
     # Removed supplier_prepayment_lines relationship to fix conflict
