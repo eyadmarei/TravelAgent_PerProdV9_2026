@@ -214,7 +214,7 @@ async function shareToWhatsApp() {
     
     try {
         // First, download the PDF
-        showNotification('⏳ Preparing PDF for sharing...', 'Generating voucher document', 'info');
+        console.log('⏳ Preparing PDF for sharing...');
         
         const response = await fetch('/booking/{{ booking.id }}/voucher', {
             method: 'POST',
@@ -235,7 +235,7 @@ async function shareToWhatsApp() {
             document.body.removeChild(a);
             window.URL.revokeObjectURL(url);
             
-            showNotification('✅ PDF Downloaded!', 'Now opening WhatsApp to share', 'success');
+            console.log('✅ PDF Downloaded! Opening WhatsApp...');
             
             // After download, open WhatsApp with message
             setTimeout(() => {
@@ -258,7 +258,7 @@ async function shareToWhatsApp() {
         }
     } catch (error) {
         console.error('Error downloading PDF:', error);
-        showNotification('❌ Error', 'Failed to prepare PDF. Opening WhatsApp without attachment.', 'error');
+        console.log('❌ Failed to prepare PDF. Opening WhatsApp without attachment.');
         
         // Fallback to original message
         const message = `🎫 *Travel Voucher Generated*\n\n` +
