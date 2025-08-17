@@ -95,22 +95,38 @@ def dashboard():
     visa_items = ServiceItem.query.filter_by(service_type=SERVICE_VISA).all()
     insurance_items = ServiceItem.query.filter_by(service_type=SERVICE_INSURANCE).all()
     
-    # Check if user wants to see all bookings
+    # Check what view is requested
     show_all = request.args.get('show_all', 'false').lower() == 'true'
+    status_filter = request.args.get('status', 'request').lower()
     
     if show_all:
         # Show all bookings when requested
         displayed_bookings = Booking.query.order_by(Booking.created_at.desc()).all()
         table_title = "All Bookings"
         show_all_mode = True
+    elif status_filter == 'confirmed':
+        # Show confirmed bookings
+        displayed_bookings = Booking.query.filter_by(status=STATUS_CONFIRMED).order_by(Booking.created_at.desc()).all()
+        table_title = "Confirmed Bookings"
+        show_all_mode = False
+    elif status_filter == 'in_progress':
+        # Show in-progress bookings
+        displayed_bookings = Booking.query.filter_by(status=STATUS_IN_PROGRESS).order_by(Booking.created_at.desc()).all()
+        table_title = "In-Progress Bookings"
+        show_all_mode = False
+    elif status_filter == 'booked':
+        # Show booked bookings
+        displayed_bookings = Booking.query.filter_by(status=STATUS_BOOKED).order_by(Booking.created_at.desc()).all()
+        table_title = "Booked Bookings"
+        show_all_mode = False
     else:
-        # Show REQUEST status bookings by default to match the highlighted count
+        # Show REQUEST status bookings by default
         displayed_bookings = Booking.query.filter_by(status=STATUS_REQUEST).order_by(Booking.created_at.desc()).all() 
         table_title = "Request Bookings"
         show_all_mode = False
     
     return render_template(
-        'booking/dashboard.html',
+        'dashboard.html',
         status_counts={
             'request': request_count,
             'booked': booked_count,

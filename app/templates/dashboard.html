@@ -8,36 +8,44 @@
 
     <div class="row mb-4">
         <div class="col-md-3 mb-3">
-            <div class="card" style="background-color: white; color: #000080; border: 1px solid #E0E0E0; cursor: pointer;" onclick="filterBookings('REQUEST')">
-                <div class="card-body">
-                    <h5 class="card-title"><i class="fas fa-clipboard-list me-2" style="color: #FFC107;"></i>Requests</h5>
-                    <p class="card-text display-4">{{ request_count }}</p>
+            <a href="{{ url_for('dashboard', status='request') }}" class="text-decoration-none">
+                <div class="card" style="background-color: white; color: #000080; border: 1px solid #E0E0E0; cursor: pointer;">
+                    <div class="card-body">
+                        <h5 class="card-title"><i class="fas fa-clipboard-list me-2" style="color: #FFC107;"></i>Requests</h5>
+                        <p class="card-text display-4">{{ request_count }}</p>
+                    </div>
                 </div>
-            </div>
+            </a>
         </div>
         <div class="col-md-3 mb-3">
-            <div class="card" style="background-color: white; color: #000080; border: 1px solid #E0E0E0; cursor: pointer;" onclick="filterBookings('BOOKED')">
-                <div class="card-body">
-                    <h5 class="card-title"><i class="fas fa-calendar-check me-2" style="color: #FFC107;"></i>Booked</h5>
-                    <p class="card-text display-4">{{ booked_count }}</p>
+            <a href="{{ url_for('dashboard', status='booked') }}" class="text-decoration-none">
+                <div class="card" style="background-color: white; color: #000080; border: 1px solid #E0E0E0; cursor: pointer;">
+                    <div class="card-body">
+                        <h5 class="card-title"><i class="fas fa-calendar-check me-2" style="color: #FFC107;"></i>Booked</h5>
+                        <p class="card-text display-4">{{ booked_count }}</p>
+                    </div>
                 </div>
-            </div>
+            </a>
         </div>
         <div class="col-md-3 mb-3">
-            <div class="card" style="background-color: white; color: #000080; border: 1px solid #E0E0E0; cursor: pointer;" onclick="filterBookings('IN_PROGRESS')">
-                <div class="card-body">
-                    <h5 class="card-title"><i class="fas fa-spinner me-2" style="color: #FFC107;"></i>In Progress</h5>
-                    <p class="card-text display-4">{{ in_progress_count }}</p>
+            <a href="{{ url_for('dashboard', status='in_progress') }}" class="text-decoration-none">
+                <div class="card" style="background-color: white; color: #000080; border: 1px solid #E0E0E0; cursor: pointer;">
+                    <div class="card-body">
+                        <h5 class="card-title"><i class="fas fa-spinner me-2" style="color: #FFC107;"></i>In Progress</h5>
+                        <p class="card-text display-4">{{ in_progress_count }}</p>
+                    </div>
                 </div>
-            </div>
+            </a>
         </div>
         <div class="col-md-3 mb-3">
-            <div class="card" style="background-color: white; color: #000080; border: 1px solid #E0E0E0; cursor: pointer;" onclick="filterBookings('COMPLETED')">
-                <div class="card-body">
-                    <h5 class="card-title"><i class="fas fa-check-circle me-2" style="color: #FFC107;"></i>Completed</h5>
-                    <p class="card-text display-4">{{ completed_count }}</p>
+            <a href="{{ url_for('dashboard', status='confirmed') }}" class="text-decoration-none">
+                <div class="card" style="background-color: white; color: #000080; border: 1px solid #E0E0E0; cursor: pointer;">
+                    <div class="card-body">
+                        <h5 class="card-title"><i class="fas fa-check-circle me-2" style="color: #FFC107;"></i>Completed</h5>
+                        <p class="card-text display-4">{{ completed_count }}</p>
+                    </div>
                 </div>
-            </div>
+            </a>
         </div>
     </div>
 
