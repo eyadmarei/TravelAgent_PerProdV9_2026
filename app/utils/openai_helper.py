@@ -424,7 +424,7 @@ def extract_ticket_numbers_only(image_data):
             model=MODEL_NAME,
             messages=[
                 {"role": "user", "content": [
-                    {"type": "text", "text": "Look at this airline ticket document. Find ALL ticket numbers and tell me the EXACT text you see. Quote the exact lines that contain ticket numbers. Return JSON: {\"exact_text_found\": \"what you see\", \"ticket_numbers\": [\"numbers you extract\"]}"},
+                    {"type": "text", "text": "Find ALL ticket numbers in this document. Extract the COMPLETE ticket number including any prefix digits. For example: if you see 'TICKET: QR/ETKT 176 2391548297', extract '1762391548297' (all 13 digits). Look for patterns like: [3 digits] [space] [10 digits]. Return JSON: {\"exact_text_found\": \"exact line you see\", \"ticket_numbers\": [\"complete numbers with all digits\"]}"},
                     {"type": "image_url", "image_url": {"url": data_uri}}
                 ]}
             ],
@@ -467,11 +467,14 @@ def extract_ticket_numbers_only(image_data):
                         ticket_numbers.extend(value)
                         break
             
-            # Clean and validate ticket numbers
+            # Clean and validate ticket numbers - accept 10-13 digit numbers
             clean_tickets = []
             for ticket in ticket_numbers:
-                if isinstance(ticket, str) and len(ticket) >= 10 and ticket.isdigit():
+                if isinstance(ticket, str) and ticket.isdigit() and len(ticket) >= 10:
                     clean_tickets.append(ticket)
+                elif isinstance(ticket, str) and ticket.replace(' ', '').isdigit():
+                    # Handle numbers with spaces like "176 2391548297"
+                    clean_tickets.append(ticket.replace(' ', ''))
             
             logger.info(f"Targeted ticket extraction found: {clean_tickets}")
             return clean_tickets
@@ -503,7 +506,7 @@ def extract_ticket_numbers_plain_text(image_data):
             model=MODEL_NAME,
             messages=[
                 {"role": "user", "content": [
-                    {"type": "text", "text": "Find the ticket number in this Qatar Airways document. Look for 'TICKET: QR/ETKT 157 2126932797' and extract ONLY the 10-digit number. Reply with just the number, nothing else."},
+                    {"type": "text", "text": "Find the complete ticket number in this document. Look for patterns like 'TICKET: QR/ETKT 176 2391548297' and extract ALL digits including the 3-digit prefix. For example: if you see '176 2391548297', reply with '1762391548297'. Reply with the complete 13-digit number, nothing else."},
                     {"type": "image_url", "image_url": {"url": data_uri}}
                 ]}
             ],
@@ -513,10 +516,15 @@ def extract_ticket_numbers_plain_text(image_data):
         content = response.choices[0].message.content.strip()
         logger.info(f"Plain text extraction response: '{content}'")
         
-        # Use regex to find 10+ digit numbers
+        # Use regex to find complete ticket numbers (13 digits, can be split by spaces)
         import re
-        numbers = re.findall(r'\b\d{10,13}\b', content)
-        logger.info(f"Numbers found via regex: {numbers}")
+        # Look for 13-digit numbers (with or without spaces)
+        numbers = re.findall(r'\b\d{13}\b', content)
+        if not numbers:
+            # Fallback: look for patterns like "176 2391548297" and join them
+            pattern_matches = re.findall(r'\b(\d{3})\s*(\d{10})\b', content)
+            numbers = [match[0] + match[1] for match in pattern_matches]
+        logger.info(f"Complete ticket numbers found via regex: {numbers}")
         
         return numbers if numbers else []
 
