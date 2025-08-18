@@ -73,7 +73,7 @@
                     </div>
                     
                     <div class="mt-3">
-                        <button type="button" class="btn btn-success" onclick="console.log('Button clicked'); if(typeof window.fillHotelForm === 'function') { window.fillHotelForm(); $('#hotelScannerModal').modal('hide'); } else { console.error('fillHotelForm not found'); alert('Function not loaded. Please refresh the page.'); }">
+                        <button type="button" class="btn btn-success" id="fillHotelFormBtn">
                             <i class="fas fa-check me-2"></i>Fill Form with Extracted Data
                         </button>
                         <button type="button" class="btn btn-secondary" onclick="resetModalForNewScan()">
@@ -193,35 +193,89 @@ document.addEventListener('DOMContentLoaded', function() {
         }
     });
 
-    // Fill form with extracted data
-    document.getElementById('fillHotelForm').addEventListener('click', function() {
-        // Store data globally for the external JS file to access
-        window.hotelScanData = extractedData;
-        
-        // Use the enhanced form population function from confirm_hotel.js
-        if (typeof fillHotelForm === 'function') {
-            fillHotelForm();
-        } else {
-            console.error('fillHotelForm function not found - falling back to basic filling');
-            // Fallback to basic field filling
-            if (extractedData.hotel_name) {
-                const hotelNameField = document.querySelector('input[name="hotel_name"]');
-                if (hotelNameField) hotelNameField.value = extractedData.hotel_name;
+    // Add event listener for the fill form button
+    document.addEventListener('click', function(e) {
+        if (e.target && e.target.id === 'fillHotelFormBtn') {
+            console.log('🔄 Fill Hotel Form button clicked');
+            console.log('📊 Extracted data:', extractedData);
+            
+            // Store data globally for access
+            window.hotelScanData = extractedData;
+            
+            // Try multiple ways to call the form filling function
+            let functionCalled = false;
+            
+            // Method 1: Call enhanced fillHotelForm from template
+            if (typeof window.fillHotelForm === 'function') {
+                console.log('✅ Calling window.fillHotelForm with data');
+                window.fillHotelForm(extractedData);
+                functionCalled = true;
+            }
+            // Method 2: Call populateHotelFormFromScan from confirm_hotel.js
+            else if (typeof window.populateHotelFormFromScan === 'function') {
+                console.log('✅ Calling window.populateHotelFormFromScan with data');
+                window.populateHotelFormFromScan(extractedData);
+                functionCalled = true;
+            }
+            // Method 3: Try global function
+            else if (typeof populateHotelFormFromScan === 'function') {
+                console.log('✅ Calling populateHotelFormFromScan with data');
+                populateHotelFormFromScan(extractedData);
+                functionCalled = true;
             }
             
-            if (extractedData.checkin_date) {
-                const checkinField = document.querySelector('input[name="from_date"]');
-                if (checkinField) checkinField.value = extractedData.checkin_date;
+            if (!functionCalled) {
+                console.error('❌ No hotel form function found - using fallback');
+                // Fallback to basic field filling
+                fillBasicHotelFields(extractedData);
             }
             
-            if (extractedData.checkout_date) {
-                const checkoutField = document.querySelector('input[name="to_date"]');
-                if (checkoutField) checkoutField.value = extractedData.checkout_date;
-            }
-            
-            // Close modal and show success message
+            // Close modal
             const modalInstance = bootstrap.Modal.getInstance(modal);
             modalInstance.hide();
+            
+            // Show success message
+            setTimeout(() => {
+                alert('✅ Hotel details filled successfully from the voucher!');
+            }, 500);
+        }
+    });
+    
+    // Fallback function for basic field filling
+    function fillBasicHotelFields(data) {
+        console.log('📝 Using fallback method to fill basic fields');
+        
+        if (data.hotel_name) {
+            const hotelNameField = document.querySelector('input[name="hotel_name"]');
+            if (hotelNameField) {
+                hotelNameField.value = data.hotel_name;
+                console.log('✅ Set hotel name:', data.hotel_name);
+            }
+        }
+        
+        if (data.checkin_date) {
+            const checkinField = document.querySelector('input[name="from_date"]');
+            if (checkinField) {
+                checkinField.value = data.checkin_date;
+                console.log('✅ Set check-in date:', data.checkin_date);
+            }
+        }
+        
+        if (data.checkout_date) {
+            const checkoutField = document.querySelector('input[name="to_date"]');
+            if (checkoutField) {
+                checkoutField.value = data.checkout_date;
+                console.log('✅ Set check-out date:', data.checkout_date);
+            }
+        }
+        
+        if (data.confirmation_number) {
+            const confirmationField = document.querySelector('input[name="confirmation_reference"]');
+            if (confirmationField) {
+                confirmationField.value = data.confirmation_number;
+                console.log('✅ Set confirmation reference:', data.confirmation_number);
+            }
+        }
             
             const alertDiv = document.createElement('div');
             alertDiv.className = 'alert alert-success alert-dismissible fade show';
