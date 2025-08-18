@@ -148,7 +148,12 @@ def analyze_flight_ticket(image_data):
         - **CRITICAL: E-ticket numbers** - Look VERY carefully for ticket numbers throughout the document:
           * 13-digit numbers (e.g., 1572345678901, 2351234567890)
           * Numbers starting with airline code + digits (e.g., QR1234567890123, EK9876543210987)
+          * **Qatar Airways special pattern**: "QR/ETKT [airline code digits] [13-digit number]" (e.g., "QR/ETKT 157 2126932797")
+          * **Emirates pattern**: "EK/ETKT [digits] [13-digit number]" 
+          * **Turkish Airlines pattern**: "TK/ETKT [digits] [13-digit number]"
           * May be labeled as "Ticket Number", "E-Ticket", "TKT", "Electronic Ticket", "Document Number"
+          * **CRITICAL**: Search for "TICKET:" or "FLIGHT TICKET(S)" sections at the bottom of documents
+          * Look for patterns like "TICKET: [AIRLINE]/ETKT [numbers] FOR [passenger name]"
           * **SEGMENT-LEVEL SEQUENTIAL MAPPING**: For EACH flight segment, ticket numbers MUST be mapped to passengers:
             - Assign ticket numbers to passengers per flight segment, not globally
             - Within each segment: First ticket → First passenger, Second ticket → Second passenger
@@ -200,10 +205,14 @@ def analyze_flight_ticket(image_data):
         - If round-trip, ensure both outbound AND return segments are captured
         - For multi-city, capture each city-to-city segment
         - **TICKET NUMBERS ARE THE TOP PRIORITY** - Look extremely carefully throughout the entire document:
+          * **HIGHEST PRIORITY**: Search for "FLIGHT TICKET(S)" section at bottom of document
+          * **Qatar Airways format**: "TICKET: QR/ETKT [3-digit code] [10-13 digit number] FOR [passenger name]"
+          * **Example**: "TICKET: QR/ETKT 157 2126932797 FOR HREISH/MOHAMMED MR" → extract "2126932797"
           * Search EVERYWHERE: passenger details, ticket summary, confirmation details, barcode areas, itinerary sections
-          * Look for ANY 10+ digit numbers that could be tickets (even if not explicitly labeled)
+          * Look for ANY 10+ digit numbers that could be tickets (even if not explicitly labeled)  
           * Check for patterns like consecutive numbers (1572345678901, 1572345678902, 1572345678903)
-          * Include ALL ticket numbers found - do not skip any
+          * **CRITICAL**: When you find "TICKET:" followed by airline code, extract the LONGEST number sequence
+          * Include ALL ticket numbers found and assign them to ALL flight segments for that passenger
           * **CRITICAL**: Order ticket numbers to match passenger order (first ticket for first passenger, etc.)
           * If you find ticket numbers but passenger names are unclear, still include all ticket numbers
         - If information is unclear, extract what you can confidently read
