@@ -134,26 +134,26 @@ document.addEventListener('DOMContentLoaded', function() {
         try {
             // Create form data
             const formData = new FormData();
-            formData.append('document', file);
+            formData.append('file', file);
 
             // Get CSRF token
             const csrfToken = document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') || 
                              document.querySelector('input[name="csrf_token"]')?.value || '';
             
-            // Send to backend
-            const response = await fetch('/booking/scan-flight-document', {
+            // Add CSRF token to form data
+            formData.append('csrf_token', csrfToken);
+            
+            // Send to backend using the correct endpoint
+            const response = await fetch('/tools/analyze-ticket', {
                 method: 'POST',
-                headers: {
-                    'X-CSRFToken': csrfToken
-                },
                 body: formData
             });
 
             const result = await response.json();
 
-            if (result.success && result.flight_data) {
+            if (result.success && result.results) {
                 // Store extracted data
-                extractedFlightData = result.flight_data;
+                extractedFlightData = result.results;
                 console.log('✅ Flight data extracted:', extractedFlightData);
                 
                 // Display flight information

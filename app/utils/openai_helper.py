@@ -255,7 +255,7 @@ def analyze_flight_ticket(image_data):
             
         logger.info(f"Raw response length: {len(content)} characters")
         logger.info(f"Finish reason: {finish_reason}")
-        logger.info(f"Raw response: {content[:200]}...")
+        logger.info(f"Raw response: {content}")  # Full response for debugging
 
         try:
             # Handle potential markdown JSON formatting and truncation
