@@ -1365,10 +1365,10 @@ def confirm_service(item_id):
         
         # Only mark as CONFIRMED if action is 'confirm', not for 'save_request'
         if action == 'confirm':
-            print(f"Marking service item {service_item.id} as CONFIRMED", file=sys.stderr)
+            print(f"🔄 CONFIRMING: Marking service item {service_item.id} as CONFIRMED (was {service_item.status})", file=sys.stderr)
             service_item.status = STATUS_CONFIRMED
         else:
-            print(f"Keeping service item {service_item.id} in current status: {service_item.status}", file=sys.stderr)
+            print(f"📝 SAVING: Keeping service item {service_item.id} in current status: {service_item.status} (action was: {action})", file=sys.stderr)
         
         try:
             db.session.commit()
