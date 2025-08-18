@@ -390,12 +390,16 @@ def analyze_flight_ticket(image_data):
             ticket_numbers_found = False
             for segment in result.get('segments', []):
                 tickets = segment.get('ticket_numbers', [])
+                logger.info(f"Checking segment tickets: {tickets}")
                 if tickets and len(tickets) > 0:
                     # Check for actual ticket numbers (not placeholder text)
-                    valid_tickets = [t for t in tickets if t and t not in ['Not Provided', 'N/A', '', 'None']]
+                    valid_tickets = [t for t in tickets if t and t not in ['Not Provided', 'N/A', '', 'None', 'not provided', 'not available']]
+                    logger.info(f"Valid tickets after filtering: {valid_tickets}")
                     if valid_tickets:
                         ticket_numbers_found = True
                         break
+            
+            logger.info(f"Final ticket_numbers_found status: {ticket_numbers_found}")
             
             if not ticket_numbers_found:
                 logger.warning("No ticket numbers found in main analysis, trying targeted extraction...")
