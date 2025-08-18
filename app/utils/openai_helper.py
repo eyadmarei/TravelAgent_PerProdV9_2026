@@ -423,14 +423,13 @@ def extract_ticket_numbers_only(image_data):
         response = client.chat.completions.create(
             model=MODEL_NAME,
             messages=[
-                {"role": "system", "content": ticket_only_prompt},
                 {"role": "user", "content": [
-                    {"type": "text", "text": "Extract ONLY the ticket numbers from this document. Return a simple JSON array."},
+                    {"type": "text", "text": "Look at this airline ticket document. Find ALL ticket numbers and tell me the EXACT text you see. Quote the exact lines that contain ticket numbers. Return JSON: {\"exact_text_found\": \"what you see\", \"ticket_numbers\": [\"numbers you extract\"]}"},
                     {"type": "image_url", "image_url": {"url": data_uri}}
                 ]}
             ],
             response_format={"type": "json_object"},
-            max_tokens=500
+            max_tokens=800
         )
 
         content = response.choices[0].message.content
@@ -448,11 +447,16 @@ def extract_ticket_numbers_only(image_data):
         try:
             result = json.loads(content)
             logger.info(f"Parsed targeted extraction result: {result}")
+            # Log what OpenAI actually saw in the document
+            if 'exact_text_found' in result:
+                logger.info(f"OpenAI reports seeing this exact text: {result['exact_text_found']}")
+            
             # Handle different response formats
             if isinstance(result, list):
                 ticket_numbers = result
             elif isinstance(result, dict) and 'ticket_numbers' in result:
                 ticket_numbers = result['ticket_numbers']
+                logger.info(f"Extracted ticket numbers: {ticket_numbers}")
             elif isinstance(result, dict) and 'tickets' in result:
                 ticket_numbers = result['tickets']
             else:
