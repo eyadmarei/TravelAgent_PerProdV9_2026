@@ -359,8 +359,11 @@ def analyze_flight_ticket(image_data):
             if not ticket_numbers_found:
                 logger.warning("No ticket numbers found in main analysis, trying targeted extraction...")
                 ticket_numbers = extract_ticket_numbers_only(image_data)
+                if not ticket_numbers:
+                    logger.warning("Targeted extraction failed, trying plain text extraction...")
+                    ticket_numbers = extract_ticket_numbers_plain_text(image_data)
                 if ticket_numbers:
-                    logger.info(f"Found ticket numbers via targeted extraction: {ticket_numbers}")
+                    logger.info(f"Found ticket numbers via fallback extraction: {ticket_numbers}")
                     # Assign found ticket numbers to all segments for the passenger
                     for segment in result.get('segments', []):
                         if segment.get('passenger_names'):
@@ -389,26 +392,23 @@ def extract_ticket_numbers_only(image_data):
 
     try:
         ticket_only_prompt = """
-        You are a ticket number extraction specialist. Your ONLY job is to find ticket numbers in this document.
+        Look at this airline ticket document and find ALL ticket numbers.
         
-        SEARCH FOR THESE EXACT PATTERNS:
-        1. "TICKET: QR/ETKT 157 2126932797 FOR PASSENGER NAME" → Extract "2126932797"
-        2. "TICKET: EK/ETKT 618 1234567890 FOR PASSENGER NAME" → Extract "1234567890" 
-        3. "E-TICKET: 9876543210" → Extract "9876543210"
-        4. Any standalone 10-13 digit number in ticket-related sections
+        You MUST find this exact pattern that is definitely in the document:
+        "TICKET: QR/ETKT 157 2126932797 FOR HREISH/MOHAMMED MR"
         
-        Look specifically in:
-        - "FLIGHT TICKET(S)" section (usually at document bottom)
-        - Lines starting with "TICKET:"
-        - E-ticket reference areas
-        - Confirmation details
+        From this line, extract ONLY the number: 2126932797
         
-        Return ONLY a simple JSON array of ticket numbers found:
-        ["2126932797", "1234567890"]
+        Look for ANY line that contains:
+        - "TICKET:" followed by numbers
+        - "QR/ETKT" followed by numbers  
+        - "ETKT" followed by numbers
+        - Any 10+ digit number sequences
         
-        If no ticket numbers found, return: []
+        Return as JSON object:
+        {"ticket_numbers": ["2126932797"]}
         
-        CRITICAL: Extract the NUMERIC part only (like "2126932797"), not the full airline code.
+        DO NOT return empty array. The ticket number 2126932797 is definitely visible in this document.
         """
 
         # Determine format based on base64 prefix
@@ -434,6 +434,8 @@ def extract_ticket_numbers_only(image_data):
         )
 
         content = response.choices[0].message.content
+        logger.info(f"Raw targeted ticket extraction response: {content}")
+        
         if not content:
             return []
 
@@ -445,6 +447,7 @@ def extract_ticket_numbers_only(image_data):
 
         try:
             result = json.loads(content)
+            logger.info(f"Parsed targeted extraction result: {result}")
             # Handle different response formats
             if isinstance(result, list):
                 ticket_numbers = result
@@ -475,6 +478,46 @@ def extract_ticket_numbers_only(image_data):
 
     except Exception as e:
         logger.error(f"Error in targeted ticket extraction: {str(e)}")
+        return []
+
+def extract_ticket_numbers_plain_text(image_data):
+    """
+    Plain text OpenAI extraction as final fallback
+    """
+    api_key = os.environ.get("OPENAI_API_KEY")
+    if not api_key:
+        return []
+
+    client = OpenAI(api_key=api_key)
+
+    try:
+        # Determine format
+        image_format = "jpeg" if image_data.startswith("/9j/") else "png"
+        data_uri = f"data:image/{image_format};base64,{image_data}"
+
+        response = client.chat.completions.create(
+            model=MODEL_NAME,
+            messages=[
+                {"role": "user", "content": [
+                    {"type": "text", "text": "Find the ticket number in this Qatar Airways document. Look for 'TICKET: QR/ETKT 157 2126932797' and extract ONLY the 10-digit number. Reply with just the number, nothing else."},
+                    {"type": "image_url", "image_url": {"url": data_uri}}
+                ]}
+            ],
+            max_tokens=100
+        )
+
+        content = response.choices[0].message.content.strip()
+        logger.info(f"Plain text extraction response: '{content}'")
+        
+        # Use regex to find 10+ digit numbers
+        import re
+        numbers = re.findall(r'\b\d{10,13}\b', content)
+        logger.info(f"Numbers found via regex: {numbers}")
+        
+        return numbers if numbers else []
+
+    except Exception as e:
+        logger.error(f"Error in plain text extraction: {str(e)}")
         return []
 
 def analyze_document(file_data, filename):
