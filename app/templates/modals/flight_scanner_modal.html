@@ -1,0 +1,458 @@
+<!-- Flight Ticket Scanner Modal -->
+<div class="modal fade" id="ticketScannerModal" tabindex="-1" aria-labelledby="ticketScannerModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <div class="modal-header bg-primary text-white">
+                <h5 class="modal-title" id="ticketScannerModalLabel"><i class="fas fa-plane me-2"></i>Flight Ticket Scanner</h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                <div class="alert alert-info">
+                    <i class="fas fa-info-circle me-2"></i>
+                    Upload a flight ticket or e-ticket to automatically extract flight details and ticket numbers.
+                </div>
+
+                <div id="modalUploadSection">
+                    <form id="modalTicketUploadForm" class="mb-4">
+                        <div class="mb-3">
+                            <label for="modalTicketImage" class="form-label">Upload Flight Ticket</label>
+                            <input type="file" class="form-control" id="modalTicketImage" accept="image/*,.pdf" required>
+                            <div class="form-text">Supported formats: JPG, JPEG, PNG, PDF</div>
+                        </div>
+                        <button type="submit" class="btn btn-primary">
+                            <i class="fas fa-search me-2"></i>Analyze Flight Ticket
+                        </button>
+                    </form>
+                </div>
+
+                <div id="modalLoadingSection" style="display: none;">
+                    <div class="text-center py-4">
+                        <div class="spinner-border text-primary" role="status">
+                            <span class="visually-hidden">Loading...</span>
+                        </div>
+                        <p class="mt-3">Analyzing flight ticket... This may take a moment.</p>
+                    </div>
+                </div>
+
+                <div id="modalResultsSection" style="display: none;">
+                    <div class="alert alert-success">
+                        <i class="fas fa-check-circle me-2"></i>
+                        Flight details extracted successfully!
+                    </div>
+                    
+                    <div class="row">
+                        <div class="col-md-6">
+                            <h6>Flight Information</h6>
+                            <div class="mb-2">
+                                <strong>Airline:</strong>
+                                <span id="extractedAirline">-</span>
+                            </div>
+                            <div class="mb-2">
+                                <strong>Flight Number:</strong>
+                                <span id="extractedFlightNumber">-</span>
+                            </div>
+                            <div class="mb-2">
+                                <strong>Route:</strong>
+                                <span id="extractedRoute">-</span>
+                            </div>
+                            <div class="mb-2">
+                                <strong>Date:</strong>
+                                <span id="extractedDate">-</span>
+                            </div>
+                            <div class="mb-2">
+                                <strong>PNR:</strong>
+                                <span id="extractedPNR">-</span>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <h6>Passenger Details</h6>
+                            <div id="extractedPassengersContainer">
+                                <!-- Dynamic passenger details will be populated here -->
+                            </div>
+                            <div class="mt-3">
+                                <h6>Ticket Numbers</h6>
+                                <div id="extractedTicketNumbersContainer">
+                                    <!-- Dynamic ticket numbers will be populated here -->
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="mt-3">
+                        <button type="button" class="btn btn-success" id="fillFlightFormBtn">
+                            <i class="fas fa-check me-2"></i>Fill Form with Extracted Data
+                        </button>
+                        <button type="button" class="btn btn-secondary" onclick="resetModalForNewTicketScan()">
+                            <i class="fas fa-camera me-2"></i>Scan Another Ticket
+                        </button>
+                    </div>
+                </div>
+
+                <div id="modalErrorSection" style="display: none;">
+                    <div class="alert alert-danger">
+                        <i class="fas fa-exclamation-triangle me-2"></i>
+                        <span id="errorMessage">Failed to extract flight details from the ticket.</span>
+                    </div>
+                    <button type="button" class="btn btn-primary" id="retryTicketScan">
+                        <i class="fas fa-redo me-2"></i>Try Again
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const modal = document.getElementById('ticketScannerModal');
+    const uploadForm = document.getElementById('modalTicketUploadForm');
+    const uploadSection = document.getElementById('modalUploadSection');
+    const loadingSection = document.getElementById('modalLoadingSection');
+    const resultsSection = document.getElementById('modalResultsSection');
+    const errorSection = document.getElementById('modalErrorSection');
+    
+    let extractedFlightData = {};
+
+    // Handle form submission
+    uploadForm.addEventListener('submit', async function(e) {
+        e.preventDefault();
+        
+        const fileInput = document.getElementById('modalTicketImage');
+        const file = fileInput.files[0];
+        
+        if (!file) {
+            alert('Please select a file');
+            return;
+        }
+
+        // Show loading
+        uploadSection.style.display = 'none';
+        loadingSection.style.display = 'block';
+        resultsSection.style.display = 'none';
+        errorSection.style.display = 'none';
+
+        try {
+            // Create form data
+            const formData = new FormData();
+            formData.append('document', file);
+
+            // Get CSRF token
+            const csrfToken = document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') || 
+                             document.querySelector('input[name="csrf_token"]')?.value || '';
+            
+            // Send to backend
+            const response = await fetch('/booking/scan-flight-document', {
+                method: 'POST',
+                headers: {
+                    'X-CSRFToken': csrfToken
+                },
+                body: formData
+            });
+
+            const result = await response.json();
+
+            if (result.success && result.flight_data) {
+                // Store extracted data
+                extractedFlightData = result.flight_data;
+                console.log('✅ Flight data extracted:', extractedFlightData);
+                
+                // Display flight information
+                displayFlightResults(extractedFlightData);
+                
+                // Show results
+                loadingSection.style.display = 'none';
+                resultsSection.style.display = 'block';
+            } else {
+                throw new Error(result.error || 'Failed to process ticket');
+            }
+        } catch (error) {
+            console.error('Error scanning flight ticket:', error);
+            document.getElementById('errorMessage').textContent = error.message;
+            loadingSection.style.display = 'none';
+            errorSection.style.display = 'block';
+        }
+    });
+
+    // Display flight results in the modal
+    function displayFlightResults(flightData) {
+        // Handle both old and new format
+        const segments = flightData.segments || [];
+        const firstSegment = segments[0] || flightData;
+        
+        // Basic flight information
+        document.getElementById('extractedAirline').textContent = firstSegment.airline || flightData.airline || '-';
+        document.getElementById('extractedFlightNumber').textContent = firstSegment.flight_number || flightData.flight_number || '-';
+        
+        // Route information
+        const route = firstSegment.departure_airport && firstSegment.arrival_airport 
+            ? `${firstSegment.departure_airport} → ${firstSegment.arrival_airport}`
+            : (flightData.departure_airport && flightData.arrival_airport 
+                ? `${flightData.departure_airport} → ${flightData.arrival_airport}` : '-');
+        document.getElementById('extractedRoute').textContent = route;
+        
+        // Date
+        const flightDate = firstSegment.flight_date || flightData.departure_date || '-';
+        document.getElementById('extractedDate').textContent = flightDate;
+        
+        // PNR
+        const pnr = firstSegment.pnr || flightData.booking_reference || flightData.pnr || '-';
+        document.getElementById('extractedPNR').textContent = pnr;
+        
+        // Passenger information
+        const passengersContainer = document.getElementById('extractedPassengersContainer');
+        passengersContainer.innerHTML = '';
+        
+        const passengerNames = firstSegment.passenger_names || flightData.passenger_names || [];
+        const passengerTypes = firstSegment.passenger_types || flightData.passenger_types || [];
+        
+        if (passengerNames.length > 0) {
+            passengerNames.forEach((name, index) => {
+                const type = passengerTypes[index] || 'Adult';
+                const passengerDiv = document.createElement('div');
+                passengerDiv.className = 'mb-2 p-2 border rounded bg-light';
+                passengerDiv.innerHTML = `
+                    <strong>${name}</strong><br>
+                    <small class="text-muted">${type}</small>
+                `;
+                passengersContainer.appendChild(passengerDiv);
+            });
+        } else {
+            passengersContainer.innerHTML = '<div class="text-muted">No passenger information found</div>';
+        }
+        
+        // Ticket numbers - THIS IS THE CRITICAL PART
+        const ticketContainer = document.getElementById('extractedTicketNumbersContainer');
+        ticketContainer.innerHTML = '';
+        
+        const ticketNumbers = firstSegment.ticket_numbers || flightData.ticket_numbers || [];
+        
+        console.log('🎫 Ticket numbers found:', ticketNumbers);
+        
+        if (ticketNumbers.length > 0) {
+            ticketNumbers.forEach((ticketNumber, index) => {
+                const passengerName = passengerNames[index] || `Passenger ${index + 1}`;
+                const ticketDiv = document.createElement('div');
+                ticketDiv.className = 'mb-2 p-2 border rounded bg-warning bg-opacity-25';
+                ticketDiv.innerHTML = `
+                    <strong>🎫 ${ticketNumber}</strong><br>
+                    <small class="text-muted">for ${passengerName}</small>
+                `;
+                ticketContainer.appendChild(ticketDiv);
+            });
+        } else {
+            ticketContainer.innerHTML = '<div class="text-muted text-danger">⚠️ No ticket numbers found</div>';
+        }
+    }
+
+    // Add event listener for the fill form button
+    document.addEventListener('click', function(e) {
+        if (e.target && e.target.id === 'fillFlightFormBtn') {
+            console.log('🔄 Fill Flight Form button clicked');
+            console.log('📊 Extracted flight data:', extractedFlightData);
+            
+            // Store data globally for access
+            window.flightScanData = extractedFlightData;
+            
+            // Call form filling function
+            fillFlightFormWithData(extractedFlightData);
+            
+            // Close modal
+            const modalInstance = bootstrap.Modal.getInstance(modal);
+            modalInstance.hide();
+            
+            // Show success message
+            setTimeout(() => {
+                alert('✅ Flight details filled successfully from the ticket!');
+            }, 500);
+        }
+    });
+    
+    // Function to fill flight form with extracted data
+    function fillFlightFormWithData(data) {
+        console.log('📝 Filling flight form with data:', data);
+        
+        const segments = data.segments || [];
+        const firstSegment = segments[0] || data;
+        
+        // Basic flight information - using correct field names from the form
+        if (firstSegment.airline || data.airline) {
+            const airlineField = document.querySelector('input[name="segments[0][airline]"]') || document.getElementById('airline-0');
+            if (airlineField) {
+                airlineField.value = firstSegment.airline || data.airline;
+                console.log('✅ Set airline:', firstSegment.airline || data.airline);
+            }
+        }
+        
+        if (firstSegment.flight_number || data.flight_number) {
+            const flightNumberField = document.querySelector('input[name="segments[0][flight_number]"]') || document.getElementById('flight-number-0');
+            if (flightNumberField) {
+                flightNumberField.value = firstSegment.flight_number || data.flight_number;
+                console.log('✅ Set flight number:', firstSegment.flight_number || data.flight_number);
+            }
+        }
+        
+        if (firstSegment.departure_airport || data.departure_airport) {
+            const departureField = document.querySelector('input[name="segments[0][departure_airport]"]') || document.getElementById('departure-airport-0');
+            if (departureField) {
+                departureField.value = firstSegment.departure_airport || data.departure_airport;
+                console.log('✅ Set departure airport:', firstSegment.departure_airport || data.departure_airport);
+            }
+        }
+        
+        if (firstSegment.arrival_airport || data.arrival_airport) {
+            const arrivalField = document.querySelector('input[name="segments[0][arrival_airport]"]') || document.getElementById('arrival-airport-0');
+            if (arrivalField) {
+                arrivalField.value = firstSegment.arrival_airport || data.arrival_airport;
+                console.log('✅ Set arrival airport:', firstSegment.arrival_airport || data.arrival_airport);
+            }
+        }
+        
+        if (firstSegment.flight_date || data.departure_date) {
+            const dateField = document.querySelector('input[name="segments[0][flight_date]"]') || document.getElementById('flight-date-0');
+            if (dateField) {
+                dateField.value = firstSegment.flight_date || data.departure_date;
+                console.log('✅ Set flight date:', firstSegment.flight_date || data.departure_date);
+            }
+        }
+        
+        if (firstSegment.departure_time || data.departure_time) {
+            const timeField = document.querySelector('input[name="segments[0][departure_time]"]') || document.getElementById('departure-time-0');
+            if (timeField) {
+                timeField.value = firstSegment.departure_time || data.departure_time;
+                console.log('✅ Set departure time:', firstSegment.departure_time || data.departure_time);
+            }
+        }
+        
+        if (firstSegment.arrival_time || data.arrival_time) {
+            const arrivalTimeField = document.querySelector('input[name="segments[0][arrival_time]"]') || document.getElementById('arrival-time-0');
+            if (arrivalTimeField) {
+                arrivalTimeField.value = firstSegment.arrival_time || data.arrival_time;
+                console.log('✅ Set arrival time:', firstSegment.arrival_time || data.arrival_time);
+            }
+        }
+        
+        // PNR - fill both segment-specific and general fields
+        const pnr = firstSegment.pnr || data.booking_reference || data.pnr;
+        if (pnr) {
+            const segmentPnrField = document.querySelector('input[name="segments[0][pnr]"]') || document.getElementById('segment-pnr-0');
+            const generalPnrField = document.querySelector('input[name="pnr"]') || document.getElementById('booking_reference');
+            
+            if (segmentPnrField) {
+                segmentPnrField.value = pnr;
+                console.log('✅ Set segment PNR:', pnr);
+            }
+            if (generalPnrField) {
+                generalPnrField.value = pnr;
+                console.log('✅ Set general PNR:', pnr);
+            }
+        }
+        
+        // CRITICAL: Fill passenger names and ticket numbers
+        const passengerNames = firstSegment.passenger_names || data.passenger_names || [];
+        const ticketNumbers = firstSegment.ticket_numbers || data.ticket_numbers || [];
+        
+        console.log('👥 Passenger names:', passengerNames);
+        console.log('🎫 Ticket numbers:', ticketNumbers);
+        
+        // Fill segment-specific passenger name and ticket number fields
+        const segmentPassengerNameInputs = document.querySelectorAll('input[name="segments[0][passenger_names][]"]');
+        const segmentTicketNumberInputs = document.querySelectorAll('input[name="segments[0][ticket_numbers][]"]');
+        
+        console.log(`Found ${segmentPassengerNameInputs.length} passenger name inputs`);
+        console.log(`Found ${segmentTicketNumberInputs.length} ticket number inputs`);
+        
+        // If we have segment-specific fields, use them
+        if (segmentPassengerNameInputs.length > 0 && segmentTicketNumberInputs.length > 0) {
+            passengerNames.forEach((name, index) => {
+                if (segmentPassengerNameInputs[index]) {
+                    segmentPassengerNameInputs[index].value = name;
+                    console.log(`✅ Set segment passenger ${index + 1} name:`, name);
+                }
+            });
+            
+            ticketNumbers.forEach((ticketNumber, index) => {
+                if (segmentTicketNumberInputs[index]) {
+                    segmentTicketNumberInputs[index].value = ticketNumber;
+                    console.log(`✅ Set segment ticket ${index + 1} number:`, ticketNumber);
+                } else {
+                    console.warn(`❌ No segment ticket input field found for ticket ${index + 1}`);
+                }
+            });
+            
+            // If we need more passenger rows, we need to add them
+            const maxPassengers = Math.max(passengerNames.length, ticketNumbers.length);
+            for (let i = segmentPassengerNameInputs.length; i < maxPassengers; i++) {
+                // Try to add a new passenger row for this segment
+                const addButton = document.querySelector('.add-segment-passenger[data-segment="0"]');
+                if (addButton) {
+                    addButton.click();
+                    console.log(`Added passenger row ${i + 1}`);
+                    
+                    // Wait a moment for the DOM to update, then fill the new fields
+                    setTimeout(() => {
+                        const newPassengerInputs = document.querySelectorAll('input[name="segments[0][passenger_names][]"]');
+                        const newTicketInputs = document.querySelectorAll('input[name="segments[0][ticket_numbers][]"]');
+                        
+                        if (newPassengerInputs[i] && passengerNames[i]) {
+                            newPassengerInputs[i].value = passengerNames[i];
+                            console.log(`✅ Set new passenger ${i + 1} name:`, passengerNames[i]);
+                        }
+                        
+                        if (newTicketInputs[i] && ticketNumbers[i]) {
+                            newTicketInputs[i].value = ticketNumbers[i];
+                            console.log(`✅ Set new ticket ${i + 1} number:`, ticketNumbers[i]);
+                        }
+                    }, 100);
+                }
+            }
+        } else {
+            console.warn('❌ No segment-specific inputs found, trying fallback fields');
+            
+            // Fallback to general ticket number field
+            if (ticketNumbers.length > 0) {
+                const singleTicketField = document.querySelector('input[name="ticket_number"]') || document.getElementById('ticket_number');
+                if (singleTicketField) {
+                    singleTicketField.value = ticketNumbers[0];
+                    console.log('✅ Set general ticket number field:', ticketNumbers[0]);
+                } else {
+                    console.error('❌ No ticket number input fields found at all!');
+                }
+            }
+        }
+        
+        // Update passenger count summary if needed
+        if (passengerNames.length > 0) {
+            const adultsField = document.querySelector('input[name="adults"]');
+            if (adultsField) {
+                adultsField.value = passengerNames.length;
+                console.log('✅ Set adults count:', passengerNames.length);
+            }
+        }
+        
+        // Fill travel class if available
+        if (data.travel_class || firstSegment.travel_class) {
+            const travelClassField = document.querySelector('select[name="travel_class"]');
+            if (travelClassField) {
+                const travelClass = data.travel_class || firstSegment.travel_class;
+                travelClassField.value = travelClass;
+                console.log('✅ Set travel class:', travelClass);
+            }
+        }
+    }
+    
+    // Reset modal for new scan
+    window.resetModalForNewTicketScan = function() {
+        uploadSection.style.display = 'block';
+        loadingSection.style.display = 'none';
+        resultsSection.style.display = 'none';
+        errorSection.style.display = 'none';
+        document.getElementById('modalTicketImage').value = '';
+        extractedFlightData = {};
+    };
+    
+    // Retry scan
+    document.getElementById('retryTicketScan').addEventListener('click', function() {
+        resetModalForNewTicketScan();
+    });
+});
+</script>
