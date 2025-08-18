@@ -303,172 +303,167 @@ document.addEventListener('DOMContentLoaded', function() {
         console.log('📝 Filling flight form with data:', data);
         
         const segments = data.segments || [];
-        const firstSegment = segments[0] || data;
         
-        // Basic flight information - using correct field names from the form
-        if (firstSegment.airline || data.airline) {
-            const airlineField = document.querySelector('input[name="segments[0][airline]"]') || document.getElementById('airline-0');
-            if (airlineField) {
-                airlineField.value = firstSegment.airline || data.airline;
-                console.log('✅ Set airline:', firstSegment.airline || data.airline);
+        // If we have multiple segments, set appropriate flight type
+        if (segments.length > 1) {
+            const flightTypeSelect = document.getElementById('flight_type');
+            if (flightTypeSelect) {
+                if (segments.length <= 2) {
+                    flightTypeSelect.value = 'round_trip';
+                } else {
+                    flightTypeSelect.value = 'multi_city';
+                }
+                console.log('✅ Set flight type:', flightTypeSelect.value);
+                
+                // Trigger the change event to create additional segment forms
+                flightTypeSelect.dispatchEvent(new Event('change'));
             }
         }
         
-        if (firstSegment.flight_number || data.flight_number) {
-            const flightNumberField = document.querySelector('input[name="segments[0][flight_number]"]') || document.getElementById('flight-number-0');
-            if (flightNumberField) {
-                flightNumberField.value = firstSegment.flight_number || data.flight_number;
-                console.log('✅ Set flight number:', firstSegment.flight_number || data.flight_number);
-            }
-        }
-        
-        if (firstSegment.departure_airport || data.departure_airport) {
-            const departureField = document.querySelector('input[name="segments[0][departure_airport]"]') || document.getElementById('departure-airport-0');
-            if (departureField) {
-                departureField.value = firstSegment.departure_airport || data.departure_airport;
-                console.log('✅ Set departure airport:', firstSegment.departure_airport || data.departure_airport);
-            }
-        }
-        
-        if (firstSegment.arrival_airport || data.arrival_airport) {
-            const arrivalField = document.querySelector('input[name="segments[0][arrival_airport]"]') || document.getElementById('arrival-airport-0');
-            if (arrivalField) {
-                arrivalField.value = firstSegment.arrival_airport || data.arrival_airport;
-                console.log('✅ Set arrival airport:', firstSegment.arrival_airport || data.arrival_airport);
-            }
-        }
-        
-        if (firstSegment.flight_date || data.departure_date) {
-            const dateField = document.querySelector('input[name="segments[0][flight_date]"]') || document.getElementById('flight-date-0');
-            if (dateField) {
-                dateField.value = firstSegment.flight_date || data.departure_date;
-                console.log('✅ Set flight date:', firstSegment.flight_date || data.departure_date);
-            }
-        }
-        
-        if (firstSegment.departure_time || data.departure_time) {
-            const timeField = document.querySelector('input[name="segments[0][departure_time]"]') || document.getElementById('departure-time-0');
-            if (timeField) {
-                timeField.value = firstSegment.departure_time || data.departure_time;
-                console.log('✅ Set departure time:', firstSegment.departure_time || data.departure_time);
-            }
-        }
-        
-        if (firstSegment.arrival_time || data.arrival_time) {
-            const arrivalTimeField = document.querySelector('input[name="segments[0][arrival_time]"]') || document.getElementById('arrival-time-0');
-            if (arrivalTimeField) {
-                arrivalTimeField.value = firstSegment.arrival_time || data.arrival_time;
-                console.log('✅ Set arrival time:', firstSegment.arrival_time || data.arrival_time);
-            }
-        }
-        
-        // PNR - fill both segment-specific and general fields
-        const pnr = firstSegment.pnr || data.booking_reference || data.pnr;
-        if (pnr) {
-            const segmentPnrField = document.querySelector('input[name="segments[0][pnr]"]') || document.getElementById('segment-pnr-0');
-            const generalPnrField = document.querySelector('input[name="pnr"]') || document.getElementById('booking_reference');
+        // Wait a moment for segment forms to be created, then fill them
+        setTimeout(() => {
+            fillAllSegmentData(segments, data);
+        }, 100);
+    }
+    
+    function fillAllSegmentData(segments, data) {
+        // Fill each segment
+        segments.forEach((segment, index) => {
+            console.log(`📝 Filling segment ${index}:`, segment);
             
+            // Create additional segment UI if it doesn't exist
+            if (index > 0 && typeof window.addFlightSegmentUI === 'function') {
+                window.addFlightSegmentUI(segment, index);
+            }
+            
+            fillSegmentFields(segment, index, data);
+        });
+        
+        // Set general information
+        if (data.booking_reference) {
+            const pnrField = document.getElementById('confirmation_reference');
+            if (pnrField) {
+                pnrField.value = data.booking_reference;
+                console.log('✅ Set general PNR:', data.booking_reference);
+            }
+        }
+        
+        if (data.travel_class) {
+            const travelClassSelect = document.getElementById('travel_class');
+            if (travelClassSelect) {
+                travelClassSelect.value = data.travel_class;
+                console.log('✅ Set travel class:', data.travel_class);
+            }
+        }
+    }
+    
+    function fillSegmentFields(segment, index, data) {
+        // Basic flight information
+        if (segment.airline) {
+            const airlineField = document.querySelector(`input[name="segments[${index}][airline]"]`) || document.getElementById(`airline-${index}`);
+            if (airlineField) {
+                airlineField.value = segment.airline;
+                console.log('✅ Set airline:', segment.airline);
+            }
+        }
+        
+        if (segment.flight_number) {
+            const flightNumberField = document.querySelector(`input[name="segments[${index}][flight_number]"]`) || document.getElementById(`flight-number-${index}`);
+            if (flightNumberField) {
+                flightNumberField.value = segment.flight_number;
+                console.log('✅ Set flight number:', segment.flight_number);
+            }
+        }
+        
+        if (segment.departure_airport) {
+            const departureField = document.querySelector(`input[name="segments[${index}][departure_airport]"]`) || document.getElementById(`departure-airport-${index}`);
+            if (departureField) {
+                departureField.value = segment.departure_airport;
+                console.log('✅ Set departure airport:', segment.departure_airport);
+            }
+        }
+        
+        if (segment.arrival_airport) {
+            const arrivalField = document.querySelector(`input[name="segments[${index}][arrival_airport]"]`) || document.getElementById(`arrival-airport-${index}`);
+            if (arrivalField) {
+                arrivalField.value = segment.arrival_airport;
+                console.log('✅ Set arrival airport:', segment.arrival_airport);
+            }
+        }
+        
+        // Date and time fields
+        if (segment.flight_date) {
+            const dateField = document.querySelector(`input[name="segments[${index}][flight_date]"]`) || document.getElementById(`flight-date-${index}`);
+            if (dateField) {
+                dateField.value = segment.flight_date;
+                console.log('✅ Set flight date:', segment.flight_date);
+            }
+        }
+        
+        if (segment.departure_time) {
+            const timeField = document.querySelector(`input[name="segments[${index}][departure_time]"]`) || document.getElementById(`departure-time-${index}`);
+            if (timeField) {
+                timeField.value = segment.departure_time;
+                console.log('✅ Set departure time:', segment.departure_time);
+            }
+        }
+        
+        if (segment.arrival_time) {
+            const arrivalTimeField = document.querySelector(`input[name="segments[${index}][arrival_time]"]`) || document.getElementById(`arrival-time-${index}`);
+            if (arrivalTimeField) {
+                arrivalTimeField.value = segment.arrival_time;
+                console.log('✅ Set arrival time:', segment.arrival_time);
+            }
+        }
+        
+        // PNR
+        const pnr = segment.pnr || data.booking_reference || data.pnr;
+        if (pnr) {
+            const segmentPnrField = document.querySelector(`input[name="segments[${index}][pnr]"]`) || document.getElementById(`segment-pnr-${index}`);
             if (segmentPnrField) {
                 segmentPnrField.value = pnr;
-                console.log('✅ Set segment PNR:', pnr);
-            }
-            if (generalPnrField) {
-                generalPnrField.value = pnr;
-                console.log('✅ Set general PNR:', pnr);
+                console.log(`✅ Set segment ${index} PNR:`, pnr);
             }
         }
         
-        // CRITICAL: Fill passenger names and ticket numbers
-        const passengerNames = firstSegment.passenger_names || data.passenger_names || [];
-        const ticketNumbers = firstSegment.ticket_numbers || data.ticket_numbers || [];
+        // Aircraft type
+        if (segment.aircraft_type) {
+            const aircraftField = document.querySelector(`input[name="segments[${index}][aircraft_type]"]`) || document.getElementById(`aircraft-type-${index}`);
+            if (aircraftField) {
+                aircraftField.value = segment.aircraft_type;
+                console.log(`✅ Set segment ${index} aircraft type:`, segment.aircraft_type);
+            }
+        }
         
-        console.log('👥 Passenger names:', passengerNames);
-        console.log('🎫 Ticket numbers:', ticketNumbers);
+        // Fill passenger names and ticket numbers for this segment
+        const passengerNames = segment.passenger_names || [];
+        const ticketNumbers = segment.ticket_numbers || [];
         
-        // Fill segment-specific passenger name and ticket number fields
-        const segmentPassengerNameInputs = document.querySelectorAll('input[name="segments[0][passenger_names][]"]');
-        const segmentTicketNumberInputs = document.querySelectorAll('input[name="segments[0][ticket_numbers][]"]');
+        console.log(`📝 Segment ${index} - Passenger names:`, passengerNames);
+        console.log(`📝 Segment ${index} - Ticket numbers:`, ticketNumbers);
         
-        console.log(`Found ${segmentPassengerNameInputs.length} passenger name inputs`);
-        console.log(`Found ${segmentTicketNumberInputs.length} ticket number inputs`);
-        
-        // If we have segment-specific fields, use them
-        if (segmentPassengerNameInputs.length > 0 && segmentTicketNumberInputs.length > 0) {
-            passengerNames.forEach((name, index) => {
-                if (segmentPassengerNameInputs[index]) {
-                    segmentPassengerNameInputs[index].value = name;
-                    console.log(`✅ Set segment passenger ${index + 1} name:`, name);
+        // Fill passenger data for this specific segment
+        setTimeout(() => {
+            const segmentPassengerNameInputs = document.querySelectorAll(`input[name="segments[${index}][passenger_names][]"]`);
+            const segmentTicketNumberInputs = document.querySelectorAll(`input[name="segments[${index}][ticket_numbers][]"]`);
+            
+            console.log(`Found ${segmentPassengerNameInputs.length} passenger inputs for segment ${index}`);
+            console.log(`Found ${segmentTicketNumberInputs.length} ticket inputs for segment ${index}`);
+            
+            passengerNames.forEach((name, passengerIndex) => {
+                if (segmentPassengerNameInputs[passengerIndex]) {
+                    segmentPassengerNameInputs[passengerIndex].value = name;
+                    console.log(`✅ Set segment ${index} passenger ${passengerIndex + 1} name:`, name);
                 }
             });
             
-            ticketNumbers.forEach((ticketNumber, index) => {
-                if (segmentTicketNumberInputs[index]) {
-                    segmentTicketNumberInputs[index].value = ticketNumber;
-                    console.log(`✅ Set segment ticket ${index + 1} number:`, ticketNumber);
-                } else {
-                    console.warn(`❌ No segment ticket input field found for ticket ${index + 1}`);
+            ticketNumbers.forEach((ticketNumber, passengerIndex) => {
+                if (segmentTicketNumberInputs[passengerIndex]) {
+                    segmentTicketNumberInputs[passengerIndex].value = ticketNumber;
+                    console.log(`✅ Set segment ${index} ticket ${passengerIndex + 1} number:`, ticketNumber);
                 }
             });
-            
-            // If we need more passenger rows, we need to add them
-            const maxPassengers = Math.max(passengerNames.length, ticketNumbers.length);
-            for (let i = segmentPassengerNameInputs.length; i < maxPassengers; i++) {
-                // Try to add a new passenger row for this segment
-                const addButton = document.querySelector('.add-segment-passenger[data-segment="0"]');
-                if (addButton) {
-                    addButton.click();
-                    console.log(`Added passenger row ${i + 1}`);
-                    
-                    // Wait a moment for the DOM to update, then fill the new fields
-                    setTimeout(() => {
-                        const newPassengerInputs = document.querySelectorAll('input[name="segments[0][passenger_names][]"]');
-                        const newTicketInputs = document.querySelectorAll('input[name="segments[0][ticket_numbers][]"]');
-                        
-                        if (newPassengerInputs[i] && passengerNames[i]) {
-                            newPassengerInputs[i].value = passengerNames[i];
-                            console.log(`✅ Set new passenger ${i + 1} name:`, passengerNames[i]);
-                        }
-                        
-                        if (newTicketInputs[i] && ticketNumbers[i]) {
-                            newTicketInputs[i].value = ticketNumbers[i];
-                            console.log(`✅ Set new ticket ${i + 1} number:`, ticketNumbers[i]);
-                        }
-                    }, 100);
-                }
-            }
-        } else {
-            console.warn('❌ No segment-specific inputs found, trying fallback fields');
-            
-            // Fallback to general ticket number field
-            if (ticketNumbers.length > 0) {
-                const singleTicketField = document.querySelector('input[name="ticket_number"]') || document.getElementById('ticket_number');
-                if (singleTicketField) {
-                    singleTicketField.value = ticketNumbers[0];
-                    console.log('✅ Set general ticket number field:', ticketNumbers[0]);
-                } else {
-                    console.error('❌ No ticket number input fields found at all!');
-                }
-            }
-        }
-        
-        // Update passenger count summary if needed
-        if (passengerNames.length > 0) {
-            const adultsField = document.querySelector('input[name="adults"]');
-            if (adultsField) {
-                adultsField.value = passengerNames.length;
-                console.log('✅ Set adults count:', passengerNames.length);
-            }
-        }
-        
-        // Fill travel class if available
-        if (data.travel_class || firstSegment.travel_class) {
-            const travelClassField = document.querySelector('select[name="travel_class"]');
-            if (travelClassField) {
-                const travelClass = data.travel_class || firstSegment.travel_class;
-                travelClassField.value = travelClass;
-                console.log('✅ Set travel class:', travelClass);
-            }
-        }
+        }, 200 * index); // Stagger the passenger filling for each segment
     }
     
     // Reset modal for new scan
