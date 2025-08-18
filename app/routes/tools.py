@@ -69,11 +69,30 @@ def analyze_ticket():
             current_app.logger.error(f"[{timestamp}] OpenAI analysis error: {error_msg}")
             return jsonify({'error': f"OpenAI analysis error: {error_msg}"}), 500
 
-        current_app.logger.info(
-            f"[{timestamp}] Success - Flight: {analysis_results.get('flight_number')}, "
-            f"Airline: {analysis_results.get('airline')}, "
-            f"{analysis_results.get('departure_airport')} → {analysis_results.get('arrival_airport')}"
-        )
+        # Handle both old format and new multi-segment format
+        segments = analysis_results.get('segments', [])
+        if segments:
+            first_segment = segments[0]
+            if len(segments) == 1:
+                current_app.logger.info(
+                    f"[{timestamp}] Success - Flight: {first_segment.get('flight_number')}, "
+                    f"Airline: {first_segment.get('airline')}, "
+                    f"{first_segment.get('departure_airport')} → {first_segment.get('arrival_airport')}"
+                )
+            else:
+                last_segment = segments[-1]
+                current_app.logger.info(
+                    f"[{timestamp}] Success - {len(segments)} segments: {first_segment.get('flight_number')} "
+                    f"({first_segment.get('departure_code')} → {last_segment.get('arrival_code')}), "
+                    f"Airline: {first_segment.get('airline')}, PNR: {analysis_results.get('booking_reference', 'N/A')}"
+                )
+        else:
+            # Fallback to old format
+            current_app.logger.info(
+                f"[{timestamp}] Success - Flight: {analysis_results.get('flight_number')}, "
+                f"Airline: {analysis_results.get('airline')}, "
+                f"{analysis_results.get('departure_airport')} → {analysis_results.get('arrival_airport')}"
+            )
 
         return jsonify({'success': True, 'results': analysis_results})
 

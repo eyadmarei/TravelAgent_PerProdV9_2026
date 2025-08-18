@@ -400,10 +400,18 @@ def analyze_flight_ticket(image_data):
                     ticket_numbers = extract_ticket_numbers_plain_text(image_data)
                 if ticket_numbers:
                     logger.info(f"Found ticket numbers via fallback extraction: {ticket_numbers}")
-                    # Assign found ticket numbers to all segments for the passenger
-                    for segment in result.get('segments', []):
+                    # Assign found ticket numbers to all segments for all passengers
+                    for i, segment in enumerate(result.get('segments', [])):
+                        logger.info(f"Segment {i}: passenger_names={segment.get('passenger_names')}, current_tickets={segment.get('ticket_numbers')}")
+                        # Assign the same ticket number to all segments (same passenger)
                         if segment.get('passenger_names'):
-                            segment['ticket_numbers'] = ticket_numbers[:len(segment['passenger_names'])]
+                            segment['ticket_numbers'] = ticket_numbers.copy()  # Assign all found tickets
+                            logger.info(f"Assigned tickets to segment {i}: {segment['ticket_numbers']}")
+                        
+                    # Also assign to the main result level for compatibility
+                    if 'ticket_numbers' in result:
+                        result['ticket_numbers'] = ticket_numbers.copy()
+                        logger.info(f"Assigned tickets to main result: {result['ticket_numbers']}")
 
             return result
 
