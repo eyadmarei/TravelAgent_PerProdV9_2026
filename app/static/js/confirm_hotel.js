@@ -266,51 +266,63 @@ function updateRoomNumbers() {
 
 // Function to populate hotel form from AI scanning
 function populateHotelFormFromScan(data) {
-    console.log('Populating hotel form from AI scan:', data);
+    console.log('🔧 Updated populateHotelFormFromScan called with:', data);
+    
+    // Call the enhanced fillHotelForm function from the template
+    if (window.fillHotelForm && typeof window.fillHotelForm === 'function') {
+        console.log('✅ Calling enhanced fillHotelForm function');
+        window.fillHotelForm(data);
+    } else {
+        console.error('❌ Enhanced fillHotelForm function not found');
+        // Fallback to basic population
+        populateBasicHotelInfo(data);
+    }
+}
+
+function populateBasicHotelInfo(data) {
+    console.log('📝 Fallback: Populating basic hotel info:', data);
     
     // Basic hotel information
     if (data.hotel_name) {
         const hotelNameInput = document.querySelector('input[name="hotel_name"]');
-        if (hotelNameInput) hotelNameInput.value = data.hotel_name;
+        if (hotelNameInput) {
+            hotelNameInput.value = data.hotel_name;
+            console.log('✅ Set hotel name:', data.hotel_name);
+        }
     }
     
     if (data.checkin_date) {
         const checkinInput = document.querySelector('input[name="from_date"]');
-        if (checkinInput) checkinInput.value = data.checkin_date;
+        if (checkinInput) {
+            checkinInput.value = data.checkin_date;
+            console.log('✅ Set check-in date:', data.checkin_date);
+        }
     }
     
     if (data.checkout_date) {
         const checkoutInput = document.querySelector('input[name="to_date"]');
-        if (checkoutInput) checkoutInput.value = data.checkout_date;
+        if (checkoutInput) {
+            checkoutInput.value = data.checkout_date;
+            console.log('✅ Set check-out date:', data.checkout_date);
+        }
     }
     
     if (data.confirmation_number) {
-        const confirmationInput = document.querySelector('input[name="confirmation_number"]');
-        if (confirmationInput) confirmationInput.value = data.confirmation_number;
+        const confirmationInput = document.querySelector('input[name="confirmation_reference"]');
+        if (confirmationInput) {
+            confirmationInput.value = data.confirmation_number;
+            console.log('✅ Set confirmation reference:', data.confirmation_number);
+        }
     }
     
-    // If room data is provided, populate the room structure
-    if (data.rooms && Array.isArray(data.rooms) && data.rooms.length > 0) {
-        // Clear existing rooms and add scanned rooms
-        const container = document.getElementById('hotelRoomsContainer');
-        container.innerHTML = '';
-        
-        data.rooms.forEach(roomData => {
-            addHotelRoom(roomData);
-        });
-    } else if (data.room_type || data.guests) {
-        // Legacy single room data - convert to new format
-        const container = document.getElementById('hotelRoomsContainer');
-        container.innerHTML = '';
-        
-        const roomData = {
-            room_type: data.room_type || '',
-            board_basis: data.meal_plan || 'Room Only',
-            adults: parseInt(data.guests) || 2,
-            children: 0,
-            lead_passenger: ''
-        };
-        
-        addHotelRoom(roomData);
+    if (data.total_cost) {
+        const costInput = document.querySelector('input[name="cost"]');
+        if (costInput) {
+            const numericCost = data.total_cost.toString().replace(/[^\d.]/g, '');
+            if (numericCost) {
+                costInput.value = numericCost;
+                console.log('✅ Set cost:', numericCost);
+            }
+        }
     }
 }
