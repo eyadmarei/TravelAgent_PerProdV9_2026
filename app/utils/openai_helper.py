@@ -254,7 +254,8 @@ def analyze_flight_ticket(image_data):
                 ]}
             ],
             response_format={"type": "json_object"},
-            max_tokens=3000
+            max_tokens=3000,
+            timeout=45
         )
 
         content = response.choices[0].message.content
@@ -376,6 +377,9 @@ def analyze_flight_ticket(image_data):
             logger.error(f"Raw content: {content}")
             return get_empty_result_template(f"Failed to parse response: {json_err}")
 
+    except (ConnectionError, TimeoutError, OSError) as conn_err:
+        logger.error(f"Network/SSL connection error with OpenAI API: {str(conn_err)}")
+        return get_empty_result_template("Unable to connect to AI analysis service. Please try again.")
     except Exception as e:
         logger.error(f"Error in OpenAI analysis: {str(e)}")
         return get_empty_result_template(f"Error analyzing ticket: {str(e)}")
@@ -429,7 +433,8 @@ def extract_ticket_numbers_only(image_data):
                 ]}
             ],
             response_format={"type": "json_object"},
-            max_tokens=800
+            max_tokens=800,
+            timeout=30
         )
 
         content = response.choices[0].message.content
@@ -483,6 +488,9 @@ def extract_ticket_numbers_only(image_data):
             logger.error(f"Failed to parse ticket extraction response: {content}")
             return []
 
+    except (ConnectionError, TimeoutError, OSError) as conn_err:
+        logger.error(f"Network/SSL connection error in targeted extraction: {str(conn_err)}")
+        return []
     except Exception as e:
         logger.error(f"Error in targeted ticket extraction: {str(e)}")
         return []
@@ -510,11 +518,17 @@ def extract_ticket_numbers_plain_text(image_data):
                     {"type": "image_url", "image_url": {"url": data_uri}}
                 ]}
             ],
-            max_tokens=100
+            max_tokens=100,
+            timeout=30
         )
 
-        content = response.choices[0].message.content.strip()
-        logger.info(f"Plain text extraction response: '{content}'")
+        content = response.choices[0].message.content
+        if content:
+            content = content.strip()
+            logger.info(f"Plain text extraction response: '{content}'")
+        else:
+            logger.warning("Plain text extraction returned no content")
+            return []
         
         # Use regex to find complete ticket numbers (13 digits, can be split by spaces)
         import re
@@ -528,6 +542,9 @@ def extract_ticket_numbers_plain_text(image_data):
         
         return numbers if numbers else []
 
+    except (ConnectionError, TimeoutError, OSError) as conn_err:
+        logger.error(f"Network/SSL connection error in plain text extraction: {str(conn_err)}")
+        return []  
     except Exception as e:
         logger.error(f"Error in plain text extraction: {str(e)}")
         return []
