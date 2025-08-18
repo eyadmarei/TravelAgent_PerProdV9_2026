@@ -145,26 +145,31 @@ def analyze_flight_ticket(image_data):
           * **Default**: If no age information found, classify as "Adult"
           * **Sequential matching**: passenger_types array must match passenger_names order
         - Passenger names per flight segment (not just globally)
-        - **CRITICAL: E-ticket numbers** - Look VERY carefully for ticket numbers throughout the document:
-          * 13-digit numbers (e.g., 1572345678901, 2351234567890)
-          * Numbers starting with airline code + digits (e.g., QR1234567890123, EK9876543210987)
-          * **Qatar Airways special pattern**: "QR/ETKT [airline code digits] [13-digit number]" (e.g., "QR/ETKT 157 2126932797")
-          * **Emirates pattern**: "EK/ETKT [digits] [13-digit number]" 
-          * **Turkish Airlines pattern**: "TK/ETKT [digits] [13-digit number]"
-          * May be labeled as "Ticket Number", "E-Ticket", "TKT", "Electronic Ticket", "Document Number"
-          * **CRITICAL**: Search for "TICKET:" or "FLIGHT TICKET(S)" sections at the bottom of documents
-          * Look for patterns like "TICKET: [AIRLINE]/ETKT [numbers] FOR [passenger name]"
-          * **SEGMENT-LEVEL SEQUENTIAL MAPPING**: For EACH flight segment, ticket numbers MUST be mapped to passengers:
-            - Assign ticket numbers to passengers per flight segment, not globally
-            - Within each segment: First ticket → First passenger, Second ticket → Second passenger
-            - If a passenger travels on multiple segments, they get different ticket numbers for each segment
-            - When ticket numbers appear consecutively (e.g., 1762384500337, 1762384500338), assign them to passengers in that segment
-          * Search in passenger tables, flight-specific sections, segment details, and barcode regions
-          * Include ALL ticket numbers found and assign them to the correct flight segment
-          * Example: 
-            - Segment 1 passengers [John Smith, Jane Smith] → tickets [123456, 123457]
-            - Segment 2 passengers [John Smith] → tickets [789012]
-          * If numbers are sequential (e.g., 1572345678901, 1572345678902), include all of them
+        - **CRITICAL: E-ticket numbers** - Look EXTREMELY carefully for ticket numbers throughout the document:
+          * **HIGHEST PRIORITY SEARCH AREAS**:
+            - **"FLIGHT TICKET(S)" section** - Usually at the bottom of documents
+            - **"TICKET:" lines** - Look for exact pattern "TICKET: QR/ETKT [3 digits] [10+ digits] FOR [passenger name]"
+            - **Example from document**: "TICKET: QR/ETKT 157 2126932797 FOR HREISH/MOHAMMED MR" → extract "2126932797"
+          * **Ticket number formats to find**:
+            - 10-13 digit numbers (e.g., 2126932797, 1572345678901, 2351234567890)
+            - Numbers with airline prefix (e.g., QR1234567890123, EK9876543210987)
+            - **Qatar Airways pattern**: "QR/ETKT [3-digit code] [10-13 digit number]" (e.g., "QR/ETKT 157 2126932797")
+            - **Emirates pattern**: "EK/ETKT [digits] [10-13 digit number]" 
+            - **Turkish Airlines pattern**: "TK/ETKT [digits] [10-13 digit number]"
+          * **Search locations**:
+            - Bottom sections labeled "FLIGHT TICKET(S)", "TICKETS", "E-TICKETS"
+            - Lines starting with "TICKET:" 
+            - Passenger details sections
+            - Confirmation/summary areas
+            - Barcode regions and reference sections
+          * **CRITICAL EXTRACTION RULE**: When you find "TICKET: QR/ETKT 157 2126932797 FOR PASSENGER", extract the NUMBER AFTER the 3-digit code
+            - From "QR/ETKT 157 2126932797" → extract "2126932797" 
+            - From "EK/ETKT 618 1234567890" → extract "1234567890"
+          * **ASSIGNMENT TO ALL SEGMENTS**: If only ONE ticket number is found (like "2126932797"), assign it to ALL flight segments for that passenger
+            - Single ticket for multi-segment journey: Same ticket number goes to all segments where that passenger travels
+            - Multiple tickets for multiple passengers: Assign sequentially per passenger per segment
+          * **SEARCH EVERYWHERE**: passenger tables, flight-specific sections, segment details, bottom of document
+          * **NEVER LEAVE EMPTY**: If you find ANY ticket number, assign it to the passenger across ALL their flight segments
         - Travel class (Economy, Business, First)
         - Seat assignments if shown
 
@@ -204,17 +209,26 @@ def analyze_flight_ticket(image_data):
         - For connecting flights, identify the connection airport correctly
         - If round-trip, ensure both outbound AND return segments are captured
         - For multi-city, capture each city-to-city segment
-        - **TICKET NUMBERS ARE THE TOP PRIORITY** - Look extremely carefully throughout the entire document:
-          * **HIGHEST PRIORITY**: Search for "FLIGHT TICKET(S)" section at bottom of document
-          * **Qatar Airways format**: "TICKET: QR/ETKT [3-digit code] [10-13 digit number] FOR [passenger name]"
-          * **Example**: "TICKET: QR/ETKT 157 2126932797 FOR HREISH/MOHAMMED MR" → extract "2126932797"
-          * Search EVERYWHERE: passenger details, ticket summary, confirmation details, barcode areas, itinerary sections
-          * Look for ANY 10+ digit numbers that could be tickets (even if not explicitly labeled)  
-          * Check for patterns like consecutive numbers (1572345678901, 1572345678902, 1572345678903)
-          * **CRITICAL**: When you find "TICKET:" followed by airline code, extract the LONGEST number sequence
-          * Include ALL ticket numbers found and assign them to ALL flight segments for that passenger
-          * **CRITICAL**: Order ticket numbers to match passenger order (first ticket for first passenger, etc.)
-          * If you find ticket numbers but passenger names are unclear, still include all ticket numbers
+        - **TICKET NUMBERS ARE THE TOP PRIORITY** - Look EXTREMELY carefully throughout the entire document:
+          * **MANDATORY SEARCH AREAS** (check ALL of these):
+            1. **"FLIGHT TICKET(S)" section** - Usually at document bottom
+            2. **Lines starting with "TICKET:"** - Most common location
+            3. **E-TICKET or ETKT sections** - Electronic ticket references
+            4. **Passenger detail tables** - May have ticket columns
+            5. **Confirmation/booking summary** - Reference numbers area
+          * **EXACT PATTERN EXAMPLES**:
+            - "TICKET: QR/ETKT 157 2126932797 FOR HREISH/MOHAMMED MR" → EXTRACT: "2126932797"
+            - "TICKET: EK/ETKT 618 1234567890 FOR SMITH/JOHN MR" → EXTRACT: "1234567890"
+            - "E-TICKET: 9876543210 PASSENGER: DOE/JANE MS" → EXTRACT: "9876543210"
+          * **NUMBER EXTRACTION RULES**:
+            - Look for 10-13 digit sequences after airline codes (QR/ETKT, EK/ETKT, etc.)
+            - Extract standalone long numbers (10+ digits) in ticket sections
+            - Include ALL ticket numbers found - never leave arrays empty if numbers exist
+          * **ASSIGNMENT STRATEGY**:
+            - If ONE ticket found: Assign SAME ticket to ALL segments for that passenger
+            - If multiple tickets found: Assign one per passenger per segment
+            - **CRITICAL**: Same passenger on multiple segments = SAME ticket number for ALL their segments
+          * **DEBUGGING**: If you find "TICKET: QR/ETKT 157 2126932797", you MUST extract "2126932797" and assign it
         - If information is unclear, extract what you can confidently read
         - Ticket number extraction is more important than other details - prioritize finding these numbers
         """
