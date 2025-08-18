@@ -104,6 +104,8 @@
 
 <script>
 document.addEventListener('DOMContentLoaded', function() {
+    console.log('🚁 Flight scanner modal script loading...');
+    
     const modal = document.getElementById('ticketScannerModal');
     const uploadForm = document.getElementById('modalTicketUploadForm');
     const uploadSection = document.getElementById('modalUploadSection');
@@ -111,6 +113,17 @@ document.addEventListener('DOMContentLoaded', function() {
     const resultsSection = document.getElementById('modalResultsSection');
     const errorSection = document.getElementById('modalErrorSection');
     
+    // Check if all elements exist
+    if (!modal || !uploadForm || !uploadSection) {
+        console.error('❌ Modal elements not found:', {
+            modal: !!modal,
+            uploadForm: !!uploadForm,
+            uploadSection: !!uploadSection
+        });
+        return;
+    }
+    
+    console.log('✅ All modal elements found');
     let extractedFlightData = {};
 
     // Handle form submission
@@ -132,6 +145,8 @@ document.addEventListener('DOMContentLoaded', function() {
         errorSection.style.display = 'none';
 
         try {
+            console.log('📤 Submitting file to OpenAI analysis:', file.name);
+            
             // Create form data
             const formData = new FormData();
             formData.append('file', file);
@@ -141,15 +156,31 @@ document.addEventListener('DOMContentLoaded', function() {
                              document.querySelector('input[name="csrf_token"]')?.value || '';
             
             // Add CSRF token to form data
-            formData.append('csrf_token', csrfToken);
+            if (csrfToken) {
+                formData.append('csrf_token', csrfToken);
+                console.log('🔐 CSRF token added');
+            } else {
+                console.warn('⚠️ No CSRF token found');
+            }
             
             // Send to backend using the correct endpoint
+            console.log('🚀 Sending request to /tools/analyze-ticket');
             const response = await fetch('/tools/analyze-ticket', {
                 method: 'POST',
                 body: formData
             });
 
+            console.log('📥 Response status:', response.status);
+            console.log('📥 Response headers:', response.headers.get('content-type'));
+
+            if (!response.ok) {
+                const errorText = await response.text();
+                console.error('❌ Response error:', errorText);
+                throw new Error(`HTTP ${response.status}: ${errorText.substring(0, 200)}`);
+            }
+
             const result = await response.json();
+            console.log('📊 API Response:', result);
 
             if (result.success && result.results) {
                 // Store extracted data

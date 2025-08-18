@@ -350,6 +350,22 @@ def analyze_flight_ticket(image_data):
                     if key not in segment:
                         segment[key] = ""
 
+            # Check if ticket numbers were found - if not, make a second targeted call
+            ticket_numbers_found = any(
+                segment.get('ticket_numbers') and len(segment['ticket_numbers']) > 0 
+                for segment in result.get('segments', [])
+            )
+            
+            if not ticket_numbers_found:
+                logger.warning("No ticket numbers found in main analysis, trying targeted extraction...")
+                ticket_numbers = extract_ticket_numbers_only(image_data)
+                if ticket_numbers:
+                    logger.info(f"Found ticket numbers via targeted extraction: {ticket_numbers}")
+                    # Assign found ticket numbers to all segments for the passenger
+                    for segment in result.get('segments', []):
+                        if segment.get('passenger_names'):
+                            segment['ticket_numbers'] = ticket_numbers[:len(segment['passenger_names'])]
+
             return result
 
         except json.JSONDecodeError as json_err:
@@ -360,6 +376,106 @@ def analyze_flight_ticket(image_data):
     except Exception as e:
         logger.error(f"Error in OpenAI analysis: {str(e)}")
         return get_empty_result_template(f"Error analyzing ticket: {str(e)}")
+
+def extract_ticket_numbers_only(image_data):
+    """
+    Make a targeted OpenAI call specifically to extract ticket numbers
+    """
+    api_key = os.environ.get("OPENAI_API_KEY")
+    if not api_key:
+        return []
+
+    client = OpenAI(api_key=api_key)
+
+    try:
+        ticket_only_prompt = """
+        You are a ticket number extraction specialist. Your ONLY job is to find ticket numbers in this document.
+        
+        SEARCH FOR THESE EXACT PATTERNS:
+        1. "TICKET: QR/ETKT 157 2126932797 FOR PASSENGER NAME" → Extract "2126932797"
+        2. "TICKET: EK/ETKT 618 1234567890 FOR PASSENGER NAME" → Extract "1234567890" 
+        3. "E-TICKET: 9876543210" → Extract "9876543210"
+        4. Any standalone 10-13 digit number in ticket-related sections
+        
+        Look specifically in:
+        - "FLIGHT TICKET(S)" section (usually at document bottom)
+        - Lines starting with "TICKET:"
+        - E-ticket reference areas
+        - Confirmation details
+        
+        Return ONLY a simple JSON array of ticket numbers found:
+        ["2126932797", "1234567890"]
+        
+        If no ticket numbers found, return: []
+        
+        CRITICAL: Extract the NUMERIC part only (like "2126932797"), not the full airline code.
+        """
+
+        # Determine format based on base64 prefix
+        image_format = "jpeg"
+        if image_data.startswith("/9j/"):
+            image_format = "jpeg"
+        elif image_data.startswith("iVBOR"):
+            image_format = "png"
+
+        data_uri = f"data:image/{image_format};base64,{image_data}"
+
+        response = client.chat.completions.create(
+            model=MODEL_NAME,
+            messages=[
+                {"role": "system", "content": ticket_only_prompt},
+                {"role": "user", "content": [
+                    {"type": "text", "text": "Extract ONLY the ticket numbers from this document. Return a simple JSON array."},
+                    {"type": "image_url", "image_url": {"url": data_uri}}
+                ]}
+            ],
+            response_format={"type": "json_object"},
+            max_tokens=500
+        )
+
+        content = response.choices[0].message.content
+        if not content:
+            return []
+
+        # Parse the response
+        if content.startswith('```json'):
+            content = content[7:-3].strip()
+        elif content.startswith('```'):
+            content = content[3:-3].strip()
+
+        try:
+            result = json.loads(content)
+            # Handle different response formats
+            if isinstance(result, list):
+                ticket_numbers = result
+            elif isinstance(result, dict) and 'ticket_numbers' in result:
+                ticket_numbers = result['ticket_numbers']
+            elif isinstance(result, dict) and 'tickets' in result:
+                ticket_numbers = result['tickets']
+            else:
+                # Try to extract from any array in the object
+                ticket_numbers = []
+                for value in result.values():
+                    if isinstance(value, list):
+                        ticket_numbers.extend(value)
+                        break
+            
+            # Clean and validate ticket numbers
+            clean_tickets = []
+            for ticket in ticket_numbers:
+                if isinstance(ticket, str) and len(ticket) >= 10 and ticket.isdigit():
+                    clean_tickets.append(ticket)
+            
+            logger.info(f"Targeted ticket extraction found: {clean_tickets}")
+            return clean_tickets
+
+        except json.JSONDecodeError:
+            logger.error(f"Failed to parse ticket extraction response: {content}")
+            return []
+
+    except Exception as e:
+        logger.error(f"Error in targeted ticket extraction: {str(e)}")
+        return []
 
 def analyze_document(file_data, filename):
     """
