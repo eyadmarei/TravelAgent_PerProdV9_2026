@@ -1494,18 +1494,12 @@ def confirm_service(item_id):
         
         # Only check for booking completion if we actually confirmed an item (not for save_request)
         if action == 'confirm':
-            # Check if all items are now confirmed
-            pending_items = ServiceItem.query.filter(
-                ServiceItem.booking_id == booking_id,
-                ServiceItem.status != STATUS_CONFIRMED
-            ).count()
-            
-            if pending_items == 0:
-                # All service items are confirmed, update booking status
-                booking = Booking.query.get(booking_id)
+            # Check if all items are now confirmed using the same logic as update_service_status
+            booking = Booking.query.get(booking_id)
+            if booking.can_complete():
                 booking.status = STATUS_CONFIRMED
                 db.session.commit()
-                flash('All services confirmed! Booking is now confirmed.', 'success')
+                flash('All services are confirmed. Booking marked as confirmed!', 'success')
         
         # Default behavior: redirect to the booking details page
         return redirect(url_for('booking.details', booking_id=booking_id))
