@@ -2,6 +2,8 @@ import os
 import json
 import base64
 import logging
+import httpx
+import ssl
 from openai import OpenAI
 from pdf2image import convert_from_bytes
 from PIL import Image
@@ -9,6 +11,39 @@ import io
 
 # the newest OpenAI model is "gpt-4o" which was released May 13, 2024.
 MODEL_NAME = "gpt-4o"
+
+# Create a more robust HTTP client with better SSL handling
+def create_robust_openai_client():
+    """Create OpenAI client with robust connection handling"""
+    try:
+        # Create SSL context with more permissive settings
+        ssl_context = ssl.create_default_context()
+        ssl_context.check_hostname = True
+        ssl_context.verify_mode = ssl.CERT_REQUIRED
+        
+        # Create httpx client with robust settings
+        http_client = httpx.Client(
+            timeout=httpx.Timeout(60.0, connect=10.0),  # 60s total, 10s connect
+            limits=httpx.Limits(max_connections=5, max_keepalive_connections=2),
+            verify=ssl_context,
+            follow_redirects=True,
+            max_redirects=3
+        )
+        
+        return OpenAI(
+            api_key=os.environ.get("OPENAI_API_KEY"),
+            http_client=http_client,
+            max_retries=3,
+            timeout=45.0
+        )
+    except Exception as e:
+        logger.error(f"Failed to create robust OpenAI client: {e}")
+        # Fallback to default client
+        return OpenAI(
+            api_key=os.environ.get("OPENAI_API_KEY"),
+            timeout=30.0,
+            max_retries=2
+        )
 
 # Initialize logging
 logging.basicConfig(level=logging.INFO)
@@ -83,7 +118,7 @@ def analyze_flight_ticket(image_data):
         logger.error("OpenAI API key not found in environment variables")
         return get_empty_result_template("OpenAI API key not configured")
 
-    client = OpenAI(api_key=api_key)
+    client = create_robust_openai_client()
 
     try:
         system_prompt = """
@@ -392,7 +427,7 @@ def extract_ticket_numbers_only(image_data):
     if not api_key:
         return []
 
-    client = OpenAI(api_key=api_key)
+    client = create_robust_openai_client()
 
     try:
         ticket_only_prompt = """
@@ -503,7 +538,7 @@ def extract_ticket_numbers_plain_text(image_data):
     if not api_key:
         return []
 
-    client = OpenAI(api_key=api_key)
+    client = create_robust_openai_client()
 
     try:
         # Determine format
@@ -625,7 +660,7 @@ def analyze_hotel_voucher(image_data):
         logger.error("OpenAI API key not found in environment variables")
         return get_empty_hotel_result_template("OpenAI API key not configured")
 
-    client = OpenAI(api_key=api_key)
+    client = create_robust_openai_client()
 
     try:
         system_prompt = """
