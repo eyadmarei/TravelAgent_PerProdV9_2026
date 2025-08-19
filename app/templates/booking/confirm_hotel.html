@@ -84,49 +84,59 @@
                 </select>
             </div>
         </div>
-        
-        <!-- Room Configuration -->
-        <div class="mb-4">
-            <h6 class="mt-3 mb-3">Room Configuration</h6>
-            
-            <div class="row mb-3">
-                <div class="col-md-3">
-                    <label class="form-label text-muted">Single Rooms</label>
-                    <input type="number" name="single_rooms" id="singleRooms" class="form-control" value="{{ confirmation_data.rooms.single|default(1) }}" min="0" max="20">
-                </div>
-                <div class="col-md-3">
-                    <label class="form-label text-muted">Double Rooms</label>
-                    <input type="number" name="double_rooms" id="doubleRooms" class="form-control" value="{{ confirmation_data.rooms.double|default(0) }}" min="0" max="20">
-                </div>
-                <div class="col-md-3">
-                    <label class="form-label text-muted">Triple Rooms</label>
-                    <input type="number" name="triple_rooms" id="tripleRooms" class="form-control" value="{{ confirmation_data.rooms.triple|default(0) }}" min="0" max="20">
-                </div>
-                <div class="col-md-3">
-                    <label class="form-label text-muted">Other Rooms</label>
-                    <input type="number" name="other_rooms" id="otherRooms" class="form-control" value="{{ confirmation_data.rooms.other|default(0) }}" min="0" max="20">
-                </div>
+    </div>
+</div>
+
+<!-- Room Configuration Section -->
+<div class="row mb-4">
+    <div class="col-12">
+        <div class="card">
+            <div class="card-header" style="background-color: #ffc107; color: #000;">
+                <h6 class="mb-0">
+                    <i class="fas fa-bed me-2"></i>Room Configuration
+                </h6>
             </div>
-            
-            <!-- Generate Room Table Button -->
-            <div class="d-flex justify-content-center mb-4">
-                <button type="button" id="generateRoomTable" class="btn btn-warning text-dark" style="background-color: #ffc107; border: 2px solid #ffca2c; font-weight: bold;">
-                    <i class="fas fa-table me-2"></i>Generate Room Table
-                </button>
+            <div class="card-body">
+                <div class="row mb-3">
+                    <div class="col-md-3">
+                        <label class="form-label text-muted">Single Rooms</label>
+                        <input type="number" name="single_rooms" id="singleRooms" class="form-control" value="{{ confirmation_data.rooms.single|default(1) }}" min="0" max="20">
+                    </div>
+                    <div class="col-md-3">
+                        <label class="form-label text-muted">Double Rooms</label>
+                        <input type="number" name="double_rooms" id="doubleRooms" class="form-control" value="{{ confirmation_data.rooms.double|default(0) }}" min="0" max="20">
+                    </div>
+                    <div class="col-md-3">
+                        <label class="form-label text-muted">Triple Rooms</label>
+                        <input type="number" name="triple_rooms" id="tripleRooms" class="form-control" value="{{ confirmation_data.rooms.triple|default(0) }}" min="0" max="20">
+                    </div>
+                    <div class="col-md-3">
+                        <label class="form-label text-muted">Other Rooms</label>
+                        <input type="number" name="other_rooms" id="otherRooms" class="form-control" value="{{ confirmation_data.rooms.other|default(0) }}" min="0" max="20">
+                    </div>
+                </div>
+                
+                <!-- Generate Room Table Button -->
+                <div class="d-flex justify-content-center mb-3">
+                    <button type="button" id="generateRoomTable" class="btn btn-warning text-dark" style="background-color: #ffc107; border: 2px solid #ffca2c; font-weight: bold;">
+                        <i class="fas fa-table me-2"></i>Generate Room Table
+                    </button>
+                </div>
             </div>
         </div>
-        
-        <!-- Enhanced Room Management Section -->
-        <div id="roomDetailsSection" class="mt-4">
-            <div class="row mb-4">
-                <div class="col-12">
-                    <div class="card">
-                        <div class="card-header bg-primary text-white">
-                            <h6 class="mb-0">
-                                <i class="fas fa-bed me-2"></i>Room Configuration & Details
-                            </h6>
-                        </div>
-                        <div class="card-body p-2">
+    </div>
+</div>
+
+<!-- Room Details Table Section -->
+<div class="row mb-4">
+    <div class="col-12">
+        <div class="card">
+            <div class="card-header bg-primary text-white">
+                <h6 class="mb-0">
+                    <i class="fas fa-list me-2"></i>Room Details Table
+                </h6>
+            </div>
+            <div class="card-body p-3">
                             <!-- AI Scan Data Preview -->
                             <div id="aiScanPreview" class="alert alert-info" style="display: none;">
                                 <h6><i class="fas fa-robot me-2"></i>AI Extracted Data Preview</h6>
@@ -160,9 +170,6 @@
                             </div>
                             
                             <!-- Room generation is controlled by the Generate Room Table button above -->
-                        </div>
-                    </div>
-                </div>
             </div>
         </div>
     </div>
