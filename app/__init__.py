@@ -60,8 +60,26 @@ def create_app():
         return pprint.pformat(value)
     
     with app.app_context():
-        # Import models to ensure they are registered with SQLAlchemy
-        from app.models import User
+        # Import essential models to ensure they are registered with SQLAlchemy
+        try:
+            from app.models import User
+            from app.models.user import Agent
+            from app.models.customer import Customer
+            from app.models.booking import Booking, Payment
+            from app.models.service import ServiceItem, Document
+            from app.models.supplier import Supplier, SupplierService, SupplierPayment, SupplierPrepaymentLine
+            from app.models.invoice import Invoice
+            from app.models.finance import Expense, ExpenseCategory
+            from app.models.oauth import OAuth
+        except ImportError as e:
+            print(f"Warning: Could not import some models: {e}")
+        
+        # Create all database tables
+        try:
+            db.create_all()
+            print("Database tables created successfully")
+        except Exception as e:
+            print(f"Database creation error: {e}")
         
         # Register blueprints
         from app.routes.main import main_bp
