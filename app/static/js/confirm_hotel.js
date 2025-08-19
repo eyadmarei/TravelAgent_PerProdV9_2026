@@ -359,4 +359,13 @@ function populateBasicHotelInfo(data) {
             }
         }
     }
+
+    console.log('Hotel form filled successfully from AI scan');
 }
+
+// Make the function globally available for AI scanner integration
+window.fillHotelFormFromScan = fillHotelFormFromScan;
+
+}); // Close the DOMContentLoaded event listener
+
+console.log('Hotel confirmation script loaded');
