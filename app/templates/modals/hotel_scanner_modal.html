@@ -304,19 +304,21 @@ document.addEventListener('DOMContentLoaded', function() {
                 console.log('✅ Set confirmation reference:', data.confirmation_number);
             }
         }
-            
-            const alertDiv = document.createElement('div');
-            alertDiv.className = 'alert alert-success alert-dismissible fade show';
-            alertDiv.innerHTML = `
-                <i class="fas fa-check-circle me-2"></i>
-                Hotel details filled successfully from scanned voucher!
-                <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
-            `;
-            
-            const form = document.querySelector('form');
+        
+        const alertDiv = document.createElement('div');
+        alertDiv.className = 'alert alert-success alert-dismissible fade show';
+        alertDiv.innerHTML = `
+            <i class="fas fa-check-circle me-2"></i>
+            Hotel details filled successfully from scanned voucher!
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        `;
+        
+        const form = document.querySelector('form');
+        if (form) {
             form.insertBefore(alertDiv, form.firstChild);
         }
-    });
+    }
+});
 
     // Scan another voucher
     document.getElementById('scanAnotherHotel').addEventListener('click', function() {

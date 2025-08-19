@@ -4,7 +4,7 @@ import logging
 import traceback
 from datetime import datetime
 from flask import Blueprint, render_template, request, jsonify, current_app
-from app.utils.openai_helper import analyze_flight_ticket, analyze_document
+from app.utils.openai_helper import analyze_flight_ticket, analyze_document, analyze_hotel_document
 
 # Create a blueprint for tool-related routes
 tools_bp = Blueprint('tools', __name__, url_prefix='/tools')
@@ -62,6 +62,16 @@ def analyze_ticket():
 
         current_app.logger.info(f"[{timestamp}] Sending document to OpenAI for analysis.")
 
+        # First try hotel analysis
+        analysis_results = analyze_hotel_document(file_data, file.filename)
+        
+        # Check if it's a hotel document
+        if analysis_results and 'error' not in analysis_results and analysis_results.get('hotel_name'):
+            current_app.logger.info(f"[{timestamp}] Successfully analyzed hotel document: {analysis_results.get('hotel_name')}")
+            return jsonify({'success': True, 'results': analysis_results})
+        
+        # If hotel analysis failed or no hotel data, try flight analysis
+        current_app.logger.info(f"[{timestamp}] Hotel analysis failed or no hotel data found, trying flight analysis")
         analysis_results = analyze_document(file_data, file.filename)
 
         if 'error' in analysis_results and analysis_results['error']:

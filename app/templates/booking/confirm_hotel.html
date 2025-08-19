@@ -139,17 +139,29 @@
                                 </button>
                             </div>
                             
-                            <!-- Room Cards Container -->
-                            <div id="hotelRoomsContainer" class="mb-3">
-                                <!-- Room cards will be dynamically added here -->
+                            <!-- Room Table -->
+                            <div class="d-flex justify-content-center">
+                                <div class="table-responsive" style="max-width: 1200px;">
+                                    <table class="table table-bordered table-striped text-center">
+                                        <thead class="table-primary">
+                                            <tr>
+                                                <th>Room #</th>
+                                                <th>Category</th>
+                                                <th>Hotel Option</th>
+                                                <th>Board Basis</th>
+                                                <th>Dietary Requirements</th>
+                                                <th>Check-in Date</th>
+                                                <th>Check-out Date</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody id="roomTableBody">
+                                            <!-- Room rows will be generated here -->
+                                        </tbody>
+                                    </table>
+                                </div>
                             </div>
                             
-                            <!-- Add Room Button -->
-                            <div class="text-center">
-                                <button type="button" class="btn btn-outline-primary" onclick="addHotelRoom()">
-                                    <i class="fas fa-plus me-2"></i>Add Room
-                                </button>
-                            </div>
+                            <!-- Room generation is controlled by the Generate Room Table button above -->
                         </div>
                     </div>
                 </div>

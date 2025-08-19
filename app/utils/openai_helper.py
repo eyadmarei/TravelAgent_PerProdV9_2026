@@ -601,9 +601,172 @@ def extract_ticket_numbers_plain_text(image_data):
         logger.error(f"Error in plain text extraction: {str(e)}")
         return []
 
+def analyze_hotel_document(file_data, filename):
+    """
+    Analyze a hotel booking/confirmation document for hotel information.
+    
+    Args:
+        file_data: Raw file data (bytes)
+        filename: Original filename to determine file type
+        
+    Returns:
+        Dictionary containing extracted hotel information
+    """
+    try:
+        # Check if it's a PDF
+        if filename.lower().endswith('.pdf'):
+            logger.info(f"Processing hotel PDF file: {filename}")
+            image_data = convert_pdf_to_image(file_data)
+            if not image_data:
+                return {"error": "Failed to convert PDF to image"}
+        else:
+            # It's an image file
+            logger.info(f"Processing hotel image file: {filename}")
+            image_data = base64.b64encode(file_data).decode('utf-8')
+
+        # Use OpenAI to analyze the hotel document
+        return analyze_hotel_image(image_data)
+        
+    except Exception as e:
+        logger.error(f"Error analyzing hotel document: {str(e)}")
+        return {"error": f"Error analyzing hotel document: {str(e)}"}
+
+def analyze_hotel_image(image_data):
+    """
+    Analyze a hotel document image using OpenAI Vision API
+    """
+    api_key = os.environ.get("OPENAI_API_KEY")
+    if not api_key:
+        return {"error": "OpenAI API key not configured"}
+
+    client = create_robust_openai_client()
+
+    try:
+        system_prompt = """
+        You are an expert at extracting hotel booking information from documents.
+        Analyze this hotel booking confirmation, voucher, or reservation document and extract all available information.
+        
+        Look for:
+        - Hotel name and location
+        - Check-in and check-out dates (format as YYYY-MM-DD)
+        - Room details (type, number of rooms, guests per room)
+        - Board basis (Room Only, Bed & Breakfast, Half Board, Full Board, All Inclusive)
+        - Confirmation/booking reference number
+        - Total cost and currency
+        - Guest names and room assignments
+        - Special requests or dietary requirements
+        - Contact information
+        
+        OUTPUT FORMAT - JSON ONLY:
+        {
+            "hotel_name": "Hotel Name",
+            "location": "City, Country",
+            "checkin_date": "2025-08-20",
+            "checkout_date": "2025-08-23",
+            "confirmation_number": "ABC123456",
+            "booking_reference": "REF789",
+            "total_cost": "1,200.00 USD",
+            "currency": "USD",
+            "rooms": [
+                {
+                    "room_type": "Deluxe Double Room",
+                    "board_basis": "Half Board",
+                    "adults": 2,
+                    "children": 0,
+                    "lead_passenger": "John Smith",
+                    "dietary_requirements": "Vegetarian",
+                    "checkin_date": "2025-08-20",
+                    "checkout_date": "2025-08-23"
+                }
+            ],
+            "special_notes": "Late check-in requested",
+            "supplier": "Hotel Direct",
+            "contact_phone": "+1234567890",
+            "contact_email": "info@hotel.com"
+        }
+        
+        If information is not available, use empty strings or appropriate default values.
+        For room counts: if not specified, assume 1 room with 2 adults and 0 children.
+        """
+
+        logger.info(f"Sending hotel document to OpenAI API with image of size {len(image_data)}")
+
+        # Determine format based on base64 prefix
+        image_format = "jpeg"
+        if image_data.startswith("/9j/"):
+            image_format = "jpeg"
+        elif image_data.startswith("iVBOR"):
+            image_format = "png"
+
+        data_uri = f"data:image/{image_format};base64,{image_data}"
+
+        response = client.chat.completions.create(
+            model=MODEL_NAME,
+            messages=[
+                {"role": "system", "content": system_prompt},
+                {"role": "user", "content": [
+                    {"type": "text", "text": "Please analyze this hotel booking document and extract all available information."},
+                    {"type": "image_url", "image_url": {"url": data_uri}}
+                ]}
+            ],
+            response_format={"type": "json_object"},
+            max_tokens=2000,
+            timeout=45
+        )
+
+        content = response.choices[0].message.content
+        if not content:
+            logger.error("Empty response from OpenAI API for hotel analysis")
+            return {"error": "Empty response from AI analysis"}
+
+        logger.info(f"Raw hotel analysis response length: {len(content)} characters")
+        logger.info(f"Raw hotel response: {content}")
+
+        try:
+            # Handle potential markdown JSON formatting
+            if content.startswith('```json'):
+                content = content[7:-3].strip()
+            elif content.startswith('```'):
+                content = content[3:-3].strip()
+            
+            result = json.loads(content)
+            logger.info("Successfully parsed OpenAI hotel response")
+
+            # Ensure rooms is a list
+            if 'rooms' not in result or not isinstance(result['rooms'], list):
+                result['rooms'] = []
+
+            # If no rooms found, create a default room
+            if not result['rooms']:
+                result['rooms'] = [{
+                    "room_type": "",
+                    "board_basis": "Room Only",
+                    "adults": 2,
+                    "children": 0,
+                    "lead_passenger": "",
+                    "dietary_requirements": "",
+                    "checkin_date": result.get("checkin_date", ""),
+                    "checkout_date": result.get("checkout_date", "")
+                }]
+
+            return result
+
+        except json.JSONDecodeError as json_err:
+            logger.error(f"Failed to parse hotel JSON: {json_err}")
+            logger.error(f"Raw content: {content}")
+            return {"error": f"Failed to parse response: {json_err}"}
+
+    except (ConnectionError, TimeoutError, OSError) as conn_err:
+        logger.error(f"Network/SSL connection error with OpenAI API: {str(conn_err)}")
+        return {"error": "Unable to connect to AI analysis service. Please try again."}
+    except Exception as e:
+        logger.error(f"Error in OpenAI hotel analysis: {str(e)}")
+        return {"error": f"Error analyzing hotel document: {str(e)}"}
+
 def analyze_document(file_data, filename):
     """
     Analyze a document (PDF or image) for travel information.
+    Determines document type and uses appropriate analysis function.
     
     Args:
         file_data: Raw file data (bytes)
@@ -613,6 +776,18 @@ def analyze_document(file_data, filename):
         Dictionary containing extracted travel information
     """
     try:
+        # For now, try to detect document type by analyzing content
+        # In the future, this could be more sophisticated
+        
+        # First try hotel analysis
+        hotel_result = analyze_hotel_document(file_data, filename)
+        if hotel_result and "error" not in hotel_result and hotel_result.get("hotel_name"):
+            logger.info("Document identified as hotel booking")
+            return hotel_result
+            
+        # Fallback to flight analysis
+        logger.info("Analyzing as flight document")
+        
         # Check if it's a PDF
         if filename.lower().endswith('.pdf'):
             logger.info(f"Processing PDF file: {filename}")
