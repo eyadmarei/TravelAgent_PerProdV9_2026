@@ -116,71 +116,43 @@
             </div>
         </div>
         
-        <!-- Room Details Table -->
+        <!-- Enhanced Room Management Section -->
         <div id="roomDetailsSection" class="mt-4">
-            <h6 class="mb-3 text-center">Room Details & Lead Passengers</h6>
-            <p class="text-muted small mb-3 text-center">Configure individual room details below. Use Master Configuration above to add/remove rooms.</p>
-            
-            <div class="row justify-content-center">
+            <div class="row mb-4">
                 <div class="col-12">
-                    <div class="table-responsive">
-                        <table class="table table-bordered table-hover mx-auto" id="roomDetailsTable" style="width: 100%; max-width: 1200px;">
-                            <thead class="table-dark">
-                                <tr>
-                                    <th class="text-center align-middle">Room #</th>
-                                    <th class="text-center align-middle">Room Category</th>
-                                    <th class="text-center align-middle">Hotel Room Option</th>
-                                    <th class="text-center align-middle">Board Basis / Meals</th>
-                                    <th class="text-center align-middle">Dietary Requirements</th>
-                                    <th class="text-center align-middle">Check-in</th>
-                                    <th class="text-center align-middle">Check-out</th>
-                                </tr>
-                            </thead>
-                            <tbody id="roomTableBody">
-                                <tr>
-                                    <td class="text-center align-middle"><strong>Room 1</strong></td>
-                                    <td class="text-center align-middle">
-                                        <select name="rooms[0][category]" class="form-select form-select-sm">
-                                            <option value="Single">Single</option>
-                                            <option value="Double">Double</option>
-                                            <option value="Triple">Triple</option>
-                                            <option value="Family">Family</option>
-                                            <option value="Suite">Suite</option>
-                                            <option value="Other">Other</option>
-                                        </select>
-                                    </td>
-                                    <td class="text-center align-middle">
-                                        <input type="text" name="rooms[0][hotel_option]" class="form-control form-control-sm text-center" placeholder="Premium, Premier Sea" value="">
-                                    </td>
-                                    <td class="text-center align-middle">
-                                        <select name="rooms[0][board_basis]" class="form-select form-select-sm">
-                                            <option value="Room Only">Room Only</option>
-                                            <option value="Bed & Breakfast">Bed & Breakfast</option>
-                                            <option value="Half Board">Half Board</option>
-                                            <option value="Full Board">Full Board</option>
-                                            <option value="All Inclusive">All Inclusive</option>
-                                            <option value="Ultra All Inclusive">Ultra All Inclusive</option>
-                                        </select>
-                                    </td>
-                                    <td class="text-center align-middle">
-                                        <input type="text" name="rooms[0][dietary]" class="form-control form-control-sm text-center" placeholder="Vegetarian, Halal, Gluten-free" value="">
-                                    </td>
-                                    <td class="text-center align-middle">
-                                        <input type="date" name="rooms[0][checkin]" class="form-control form-control-sm" value="{{ confirmation_data.from_date|default('') }}">
-                                    </td>
-                                    <td class="text-center align-middle">
-                                        <input type="date" name="rooms[0][checkout]" class="form-control form-control-sm" value="{{ confirmation_data.to_date|default('') }}">
-                                    </td>
-                                </tr>
-                            </tbody>
-                        </table>
+                    <div class="card">
+                        <div class="card-header bg-primary text-white">
+                            <h6 class="mb-0">
+                                <i class="fas fa-bed me-2"></i>Room Configuration & Details
+                            </h6>
+                        </div>
+                        <div class="card-body">
+                            <!-- AI Scan Data Preview -->
+                            <div id="aiScanPreview" class="alert alert-info" style="display: none;">
+                                <h6><i class="fas fa-robot me-2"></i>AI Extracted Data Preview</h6>
+                                <div id="scanDataPreview"></div>
+                                <button type="button" class="btn btn-sm btn-success mt-2" onclick="applyAIScanData()">
+                                    <i class="fas fa-check me-1"></i>Apply Data
+                                </button>
+                                <button type="button" class="btn btn-sm btn-secondary mt-2" onclick="hideAIScanPreview()">
+                                    <i class="fas fa-times me-1"></i>Dismiss
+                                </button>
+                            </div>
+                            
+                            <!-- Room Cards Container -->
+                            <div id="hotelRoomsContainer" class="mb-3">
+                                <!-- Room cards will be dynamically added here -->
+                            </div>
+                            
+                            <!-- Add Room Button -->
+                            <div class="text-center">
+                                <button type="button" class="btn btn-outline-primary" onclick="addHotelRoom()">
+                                    <i class="fas fa-plus me-2"></i>Add Room
+                                </button>
+                            </div>
+                        </div>
                     </div>
                 </div>
-            </div>
-            
-            <div class="alert alert-info mt-3">
-                <i class="fas fa-info-circle me-2"></i>
-                <strong>Tip:</strong> Use the Master Room Configuration above to automatically generate rooms. Individual room details can be edited in the table below.
             </div>
         </div>
     </div>
@@ -285,7 +257,10 @@ function createRoomRow(roomNumber, category) {
     return row;
 }
 
-// Enhanced fillHotelForm function for AI scanner
+// Global variable to store AI scan data
+let aiScanData = null;
+
+// Enhanced fillHotelForm function for AI scanner with preview
 window.fillHotelForm = function(data) {
     console.log('Enhanced fillHotelForm called with data:', data);
     
@@ -294,83 +269,135 @@ window.fillHotelForm = function(data) {
         return;
     }
     
-    // Fill basic hotel information
-    const hotelNameInput = document.querySelector('input[name="hotel_name"]');
-    if (hotelNameInput && data.hotel_name) {
-        hotelNameInput.value = data.hotel_name;
-        console.log('Set hotel name:', data.hotel_name);
-    }
+    // Store the data for preview
+    aiScanData = data;
     
-    // Fill dates from first room if available
-    if (data.rooms && data.rooms.length > 0) {
-        const firstRoom = data.rooms[0];
-        if (firstRoom.checkin_date) {
-            const checkinInputs = document.querySelectorAll('input[type="date"][name*="checkin"]');
-            checkinInputs.forEach(input => input.value = firstRoom.checkin_date);
-            console.log('Set check-in dates:', firstRoom.checkin_date);
-        }
-        
-        if (firstRoom.checkout_date) {
-            const checkoutInputs = document.querySelectorAll('input[type="date"][name*="checkout"]');
-            checkoutInputs.forEach(input => input.value = firstRoom.checkout_date);
-            console.log('Set check-out dates:', firstRoom.checkout_date);
-        }
-    }
-    
-    // Fill cost if available
-    const costInput = document.querySelector('input[name="cost"]');
-    if (costInput && data.total_cost) {
-        const numericCost = data.total_cost.toString().replace(/[^\d.]/g, '');
-        if (numericCost) {
-            costInput.value = numericCost;
-            console.log('Set cost:', numericCost);
-        }
-    }
-    
-    // Process rooms data to populate room counts and generate table
-    if (data.rooms && Array.isArray(data.rooms) && data.rooms.length > 0) {
-        console.log('Processing room data:', data.rooms);
-        
-        // Count room types from AI scan
-        let singleCount = 0, doubleCount = 0, tripleCount = 0, otherCount = 0;
-        
-        data.rooms.forEach(room => {
-            const roomType = room.room_type?.toLowerCase() || '';
-            const roomCount = parseInt(room.room_count) || 1;
-            
-            if (roomType.includes('single')) {
-                singleCount += roomCount;
-            } else if (roomType.includes('double')) {
-                doubleCount += roomCount;
-            } else if (roomType.includes('triple')) {
-                tripleCount += roomCount;
-            } else {
-                otherCount += roomCount;
-            }
-        });
-        
-        // Update room count inputs
-        document.getElementById('singleRooms').value = singleCount;
-        document.getElementById('doubleRooms').value = doubleCount;
-        document.getElementById('tripleRooms').value = tripleCount;
-        document.getElementById('otherRooms').value = otherCount;
-        
-        console.log(`Room counts - Single: ${singleCount}, Double: ${doubleCount}, Triple: ${tripleCount}, Other: ${otherCount}`);
-        
-        // Generate room table automatically
-        generateRoomTable();
-    }
+    // Show AI scan preview
+    showAIScanPreview(data);
     
     // Close modal
     const modal = bootstrap.Modal.getInstance(document.getElementById('hotelScannerModal'));
     if (modal) {
         modal.hide();
     }
+};
+
+// Show AI Scan Data Preview
+function showAIScanPreview(data) {
+    const previewContainer = document.getElementById('aiScanPreview');
+    const previewContent = document.getElementById('scanDataPreview');
+    
+    let previewHTML = '<div class="row">';
+    
+    // Hotel Information
+    previewHTML += '<div class="col-md-6">';
+    previewHTML += '<h6 class="text-primary">Hotel Information</h6>';
+    previewHTML += `<p><strong>Name:</strong> ${data.hotel_name || 'Not found'}</p>`;
+    previewHTML += `<p><strong>Check-in:</strong> ${data.checkin_date || 'Not found'}</p>`;
+    previewHTML += `<p><strong>Check-out:</strong> ${data.checkout_date || 'Not found'}</p>`;
+    previewHTML += `<p><strong>Total Cost:</strong> ${data.total_cost || 'Not found'}</p>`;
+    previewHTML += `<p><strong>Confirmation:</strong> ${data.confirmation_number || 'Not found'}</p>`;
+    previewHTML += '</div>';
+    
+    // Room Information
+    previewHTML += '<div class="col-md-6">';
+    previewHTML += '<h6 class="text-primary">Room Details</h6>';
+    if (data.rooms && data.rooms.length > 0) {
+        previewHTML += `<p><strong>Total Rooms:</strong> ${data.room_count || data.rooms.length}</p>`;
+        data.rooms.forEach((room, index) => {
+            previewHTML += `<div class="mb-2 p-2 border rounded">`;
+            previewHTML += `<strong>Room ${index + 1}:</strong><br>`;
+            previewHTML += `Type: ${room.room_type || 'Not specified'}<br>`;
+            previewHTML += `Board: ${room.board_basis || 'Not specified'}<br>`;
+            previewHTML += `Adults: ${room.adults || 2}, Children: ${room.children || 0}<br>`;
+            previewHTML += `Lead: ${room.lead_passenger || 'Not specified'}`;
+            previewHTML += `</div>`;
+        });
+    } else {
+        previewHTML += '<p>No room details found</p>';
+    }
+    previewHTML += '</div>';
+    previewHTML += '</div>';
+    
+    previewContent.innerHTML = previewHTML;
+    previewContainer.style.display = 'block';
+}
+
+// Apply AI Scan Data
+function applyAIScanData() {
+    if (!aiScanData) {
+        console.log('No AI scan data to apply');
+        return;
+    }
+    
+    const data = aiScanData;
+    
+    // Fill basic hotel information
+    if (data.hotel_name) {
+        const hotelNameInput = document.querySelector('input[name="hotel_name"]');
+        if (hotelNameInput) {
+            hotelNameInput.value = data.hotel_name;
+        }
+    }
+    
+    // Fill dates
+    if (data.checkin_date) {
+        const checkinInputs = document.querySelectorAll('input[name="from_date"]');
+        checkinInputs.forEach(input => input.value = data.checkin_date);
+    }
+    
+    if (data.checkout_date) {
+        const checkoutInputs = document.querySelectorAll('input[name="to_date"]');
+        checkoutInputs.forEach(input => input.value = data.checkout_date);
+    }
+    
+    // Fill confirmation reference
+    if (data.confirmation_number) {
+        const confirmationInput = document.querySelector('input[name="confirmation_reference"]');
+        if (confirmationInput) {
+            confirmationInput.value = data.confirmation_number;
+        }
+    }
+    
+    // Fill cost
+    if (data.total_cost) {
+        const costInput = document.querySelector('input[name="cost"]');
+        if (costInput) {
+            const numericCost = data.total_cost.toString().replace(/[^\d.]/g, '');
+            if (numericCost) {
+                costInput.value = numericCost;
+            }
+        }
+    }
+    
+    // Clear existing rooms and add new ones
+    const roomsContainer = document.getElementById('hotelRoomsContainer');
+    roomsContainer.innerHTML = '';
+    
+    // Add rooms from scan data
+    if (data.rooms && data.rooms.length > 0) {
+        data.rooms.forEach((roomData, index) => {
+            addHotelRoom(roomData);
+        });
+    } else {
+        // Add at least one default room
+        addHotelRoom();
+    }
+    
+    // Hide preview
+    hideAIScanPreview();
     
     // Show success message
-    alert('Hotel details filled successfully from the voucher! Check the room configuration and table below.');
-    console.log('Hotel form filling completed');
-};
+    alert('Hotel details applied successfully from the AI scan!');
+    console.log('AI scan data applied successfully');
+}
+
+// Hide AI Scan Preview
+function hideAIScanPreview() {
+    const previewContainer = document.getElementById('aiScanPreview');
+    previewContainer.style.display = 'none';
+    aiScanData = null;
+}
 
 // Initialize event listeners
 document.addEventListener('DOMContentLoaded', function() {

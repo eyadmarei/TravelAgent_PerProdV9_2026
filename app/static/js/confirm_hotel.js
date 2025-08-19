@@ -141,7 +141,15 @@ document.addEventListener('DOMContentLoaded', function() {
     };
     
     // Initialize existing rooms if available
-    setTimeout(loadExistingHotelRooms, 100);
+    setTimeout(() => {
+        loadExistingHotelRooms();
+        
+        // If no rooms were loaded, add a default room
+        const container = document.getElementById('hotelRoomsContainer');
+        if (container && container.children.length === 0) {
+            addHotelRoom();
+        }
+    }, 100);
 });
 
 // Global functions for room management
@@ -193,6 +201,17 @@ function addHotelRoom(roomData = null) {
         </div>
         
         <div class="row mb-3">
+            <div class="col-md-6">
+                <label class="form-label">Check-in Date</label>
+                <input type="date" name="rooms[${roomIndex}][checkin_date]" class="form-control">
+            </div>
+            <div class="col-md-6">
+                <label class="form-label">Check-out Date</label>
+                <input type="date" name="rooms[${roomIndex}][checkout_date]" class="form-control">
+            </div>
+        </div>
+        
+        <div class="row mb-3">
             <div class="col-md-4">
                 <label class="form-label">Adults</label>
                 <input type="number" name="rooms[${roomIndex}][adults]" class="form-control" value="2" min="1" max="6">
@@ -214,12 +233,16 @@ function addHotelRoom(roomData = null) {
     if (roomData) {
         const roomTypeSelect = roomCard.querySelector(`select[name="rooms[${roomIndex}][room_type]"]`);
         const boardBasisSelect = roomCard.querySelector(`select[name="rooms[${roomIndex}][board_basis]"]`);
+        const checkinInput = roomCard.querySelector(`input[name="rooms[${roomIndex}][checkin_date]"]`);
+        const checkoutInput = roomCard.querySelector(`input[name="rooms[${roomIndex}][checkout_date]"]`);
         const adultsInput = roomCard.querySelector(`input[name="rooms[${roomIndex}][adults]"]`);
         const childrenInput = roomCard.querySelector(`input[name="rooms[${roomIndex}][children]"]`);
         const leadPassengerInput = roomCard.querySelector(`input[name="rooms[${roomIndex}][lead_passenger]"]`);
         
         if (roomData.room_type) roomTypeSelect.value = roomData.room_type;
         if (roomData.board_basis) boardBasisSelect.value = roomData.board_basis;
+        if (roomData.checkin_date) checkinInput.value = roomData.checkin_date;
+        if (roomData.checkout_date) checkoutInput.value = roomData.checkout_date;
         if (roomData.adults) adultsInput.value = roomData.adults;
         if (roomData.children) childrenInput.value = roomData.children;
         if (roomData.lead_passenger) leadPassengerInput.value = roomData.lead_passenger;
@@ -276,6 +299,17 @@ function populateHotelFormFromScan(data) {
         console.error('❌ Enhanced fillHotelForm function not found');
         // Fallback to basic population
         populateBasicHotelInfo(data);
+        
+        // Also populate rooms
+        if (data.rooms && Array.isArray(data.rooms) && data.rooms.length > 0) {
+            const container = document.getElementById('hotelRoomsContainer');
+            if (container) {
+                container.innerHTML = ''; // Clear existing rooms
+                data.rooms.forEach(roomData => {
+                    addHotelRoom(roomData);
+                });
+            }
+        }
     }
 }
 
