@@ -19,13 +19,7 @@
 {% endblock %}
 
 {% block form_content %}
-<!-- Hidden fields to store pre-populated values for JavaScript to use -->
-<input type="hidden" name="supplier_value" value="{{ confirmation_data.supplier }}">
-<input type="hidden" name="meal_plan_value" value="{{ confirmation_data.meal_plan }}">
-<input type="hidden" name="status_value" value="{{ confirmation_data.status }}">
-<input type="hidden" name="currency_value" value="{{ confirmation_data.currency }}">
-
-<!-- AI Hotel Scanner (Matching Flight Design) -->
+<!-- AI Hotel Scanner Section -->
 <div class="mb-4">
     <div class="p-3" style="background-color: #1e3a8a; border-radius: 8px; border: 2px solid #1e40af;">
         <div class="d-flex justify-content-between align-items-center">
@@ -49,8 +43,6 @@
             <label class="form-label">Hotel Name</label>
             <input type="text" name="hotel_name" class="form-control" value="{{ confirmation_data.hotel_name|default('') }}" required>
         </div>
-        
-        <!-- Check-in/check-out dates moved to room level -->
         
         <div class="mb-3">
             <label class="form-label">Meal Plan</label>
@@ -93,11 +85,10 @@
             </div>
         </div>
         
-        <!-- Room Configuration (New Layout Matching Image) -->
+        <!-- Room Configuration -->
         <div class="mb-4">
             <h6 class="mt-3 mb-3">Room Configuration</h6>
             
-            <!-- Room Count Inputs (Matching your image) -->
             <div class="row mb-3">
                 <div class="col-md-3">
                     <label class="form-label text-muted">Single Rooms</label>
@@ -125,12 +116,11 @@
             </div>
         </div>
         
-        <!-- Room Details & Lead Passengers Table -->
+        <!-- Room Details Table -->
         <div id="roomDetailsSection" class="mt-4">
             <h6 class="mb-3 text-center">Room Details & Lead Passengers</h6>
             <p class="text-muted small mb-3 text-center">Configure individual room details below. Use Master Configuration above to add/remove rooms.</p>
             
-            <!-- Room Details Table - Properly Centered -->
             <div class="row justify-content-center">
                 <div class="col-12">
                     <div class="table-responsive">
@@ -147,9 +137,8 @@
                                 </tr>
                             </thead>
                             <tbody id="roomTableBody">
-                                <!-- Room rows will be generated here -->
                                 <tr>
-                                    <td class="text-center align-middle fw-bold">Room 1</td>
+                                    <td class="text-center align-middle"><strong>Room 1</strong></td>
                                     <td class="text-center align-middle">
                                         <select name="rooms[0][category]" class="form-select form-select-sm">
                                             <option value="Single">Single</option>
@@ -189,7 +178,6 @@
                 </div>
             </div>
             
-            <!-- Info Box -->
             <div class="alert alert-info mt-3">
                 <i class="fas fa-info-circle me-2"></i>
                 <strong>Tip:</strong> Use the Master Room Configuration above to automatically generate rooms. Individual room details can be edited in the table below.
@@ -201,20 +189,16 @@
 
 <!-- Hotel Scanner Modal Container -->
 <div id="hotelScannerModalContainer">
-    <!-- Include the Hotel Scanner Modal -->
     {% include 'modals/hotel_scanner_modal.html' %}
 </div>
-
-<!-- Removed duplicate script - moved to service_script block -->
 
 {% block service_script %}
 <script src="{{ url_for('static', filename='js/confirm_hotel.js') }}"></script>
 <script src="{{ url_for('static', filename='js/hotel_autocomplete_data.js') }}"></script>
 <script src="{{ url_for('static', filename='js/hotel_autocomplete.js') }}"></script>
 
-<!-- New Hotel Room Management Script -->
 <script>
-console.log('Loading improved fillHotelForm with room table generation');
+console.log('Loading hotel form filling script');
 
 // Room table generation functionality
 function generateRoomTable() {
@@ -263,9 +247,9 @@ function createRoomRow(roomNumber, category) {
     const checkoutDate = document.querySelector('input[name="rooms[0][checkout]"]')?.value || '';
     
     row.innerHTML = `
-        <td>Room ${roomNumber}</td>
-        <td>
-            <select name="rooms[${roomNumber-1}][category]" class="form-control form-control-sm">
+        <td class="text-center align-middle"><strong>Room ${roomNumber}</strong></td>
+        <td class="text-center align-middle">
+            <select name="rooms[${roomNumber-1}][category]" class="form-select form-select-sm">
                 <option value="Single" ${category === 'Single' ? 'selected' : ''}>Single</option>
                 <option value="Double" ${category === 'Double' ? 'selected' : ''}>Double</option>
                 <option value="Triple" ${category === 'Triple' ? 'selected' : ''}>Triple</option>
@@ -274,11 +258,11 @@ function createRoomRow(roomNumber, category) {
                 <option value="Other" ${category === 'Other' ? 'selected' : ''}>Other</option>
             </select>
         </td>
-        <td>
-            <input type="text" name="rooms[${roomNumber-1}][hotel_option]" class="form-control form-control-sm" placeholder="Premium, Premier Sea" value="">
+        <td class="text-center align-middle">
+            <input type="text" name="rooms[${roomNumber-1}][hotel_option]" class="form-control form-control-sm text-center" placeholder="Premium, Premier Sea" value="">
         </td>
-        <td>
-            <select name="rooms[${roomNumber-1}][board_basis]" class="form-control form-control-sm">
+        <td class="text-center align-middle">
+            <select name="rooms[${roomNumber-1}][board_basis]" class="form-select form-select-sm">
                 <option value="Room Only">Room Only</option>
                 <option value="Bed & Breakfast">Bed & Breakfast</option>
                 <option value="Half Board">Half Board</option>
@@ -287,13 +271,13 @@ function createRoomRow(roomNumber, category) {
                 <option value="Ultra All Inclusive">Ultra All Inclusive</option>
             </select>
         </td>
-        <td>
-            <input type="text" name="rooms[${roomNumber-1}][dietary]" class="form-control form-control-sm" placeholder="Vegetarian, Halal, Gluten-free" value="">
+        <td class="text-center align-middle">
+            <input type="text" name="rooms[${roomNumber-1}][dietary]" class="form-control form-control-sm text-center" placeholder="Vegetarian, Halal, Gluten-free" value="">
         </td>
-        <td>
+        <td class="text-center align-middle">
             <input type="date" name="rooms[${roomNumber-1}][checkin]" class="form-control form-control-sm" value="${checkinDate}">
         </td>
-        <td>
+        <td class="text-center align-middle">
             <input type="date" name="rooms[${roomNumber-1}][checkout]" class="form-control form-control-sm" value="${checkoutDate}">
         </td>
     `;
@@ -301,29 +285,20 @@ function createRoomRow(roomNumber, category) {
     return row;
 }
 
-// Enhanced fillHotelForm function
+// Enhanced fillHotelForm function for AI scanner
 window.fillHotelForm = function(data) {
-    console.log('=== ENHANCED FILL HOTEL FORM CALLED ===');
-    console.log('fillHotelForm called with data:', data);
-    
-    // Use stored data if no data passed
-    if (!data) {
-        data = window.hotelScanData;
-        console.log('Using stored data:', data);
-    }
+    console.log('Enhanced fillHotelForm called with data:', data);
     
     if (!data) {
         console.log('No hotel scan data available');
         return;
     }
     
-    console.log('Processing hotel data:', data);
-    
     // Fill basic hotel information
     const hotelNameInput = document.querySelector('input[name="hotel_name"]');
     if (hotelNameInput && data.hotel_name) {
         hotelNameInput.value = data.hotel_name;
-        console.log('✅ Set hotel name:', data.hotel_name);
+        console.log('Set hotel name:', data.hotel_name);
     }
     
     // Fill dates from first room if available
@@ -332,13 +307,13 @@ window.fillHotelForm = function(data) {
         if (firstRoom.checkin_date) {
             const checkinInputs = document.querySelectorAll('input[type="date"][name*="checkin"]');
             checkinInputs.forEach(input => input.value = firstRoom.checkin_date);
-            console.log('✅ Set check-in dates:', firstRoom.checkin_date);
+            console.log('Set check-in dates:', firstRoom.checkin_date);
         }
         
         if (firstRoom.checkout_date) {
             const checkoutInputs = document.querySelectorAll('input[type="date"][name*="checkout"]');
             checkoutInputs.forEach(input => input.value = firstRoom.checkout_date);
-            console.log('✅ Set check-out dates:', firstRoom.checkout_date);
+            console.log('Set check-out dates:', firstRoom.checkout_date);
         }
     }
     
@@ -348,7 +323,7 @@ window.fillHotelForm = function(data) {
         const numericCost = data.total_cost.toString().replace(/[^\d.]/g, '');
         if (numericCost) {
             costInput.value = numericCost;
-            console.log('✅ Set cost:', numericCost);
+            console.log('Set cost:', numericCost);
         }
     }
     
@@ -380,36 +355,10 @@ window.fillHotelForm = function(data) {
         document.getElementById('tripleRooms').value = tripleCount;
         document.getElementById('otherRooms').value = otherCount;
         
-        console.log(`✅ Room counts - Single: ${singleCount}, Double: ${doubleCount}, Triple: ${tripleCount}, Other: ${otherCount}`);
+        console.log(`Room counts - Single: ${singleCount}, Double: ${doubleCount}, Triple: ${tripleCount}, Other: ${otherCount}`);
         
         // Generate room table automatically
         generateRoomTable();
-        
-        // Fill additional room details in the table
-        data.rooms.forEach((room, index) => {
-            if (room.board_basis) {
-                const boardSelect = document.querySelector(`select[name="rooms[${index}][board_basis]"]`);
-                if (boardSelect) {
-                    // Try to match board basis
-                    const boardOptions = boardSelect.querySelectorAll('option');
-                    for (let option of boardOptions) {
-                        if (option.textContent.toLowerCase().includes(room.board_basis.toLowerCase()) || 
-                            room.board_basis.toLowerCase().includes(option.textContent.toLowerCase().replace(/[()]/g, ''))) {
-                            boardSelect.value = option.value;
-                            break;
-                        }
-                    }
-                }
-            }
-            
-            if (room.lead_passenger) {
-                // For now, add it to the dietary requirements field as a note
-                const dietaryInput = document.querySelector(`input[name="rooms[${index}][dietary]"]`);
-                if (dietaryInput) {
-                    dietaryInput.placeholder = `Lead: ${room.lead_passenger}`;
-                }
-            }
-        });
     }
     
     // Close modal
@@ -419,8 +368,8 @@ window.fillHotelForm = function(data) {
     }
     
     // Show success message
-    alert('✅ Hotel details filled successfully from the voucher! Check the room configuration and table below.');
-    console.log('✅ Hotel form filling completed');
+    alert('Hotel details filled successfully from the voucher! Check the room configuration and table below.');
+    console.log('Hotel form filling completed');
 };
 
 // Initialize event listeners
@@ -428,10 +377,10 @@ document.addEventListener('DOMContentLoaded', function() {
     const generateBtn = document.getElementById('generateRoomTable');
     if (generateBtn) {
         generateBtn.addEventListener('click', generateRoomTable);
-        console.log('✅ Generate room table button initialized');
+        console.log('Generate room table button initialized');
     }
 });
 
-console.log('✅ Enhanced hotel form filling script loaded');
+console.log('Hotel form filling script loaded');
 </script>
 {% endblock %}
