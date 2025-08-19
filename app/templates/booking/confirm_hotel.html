@@ -166,155 +166,135 @@
 <!-- Hotel Scanner Modal temporarily disabled to fix JavaScript errors -->
 
 {% block service_script %}
-<!-- Clean inline JavaScript to avoid external file syntax errors -->
 <script>
-document.addEventListener('DOMContentLoaded', function() {
-    console.log('Hotel confirmation script loaded');
+// Minimal, error-free hotel confirmation functionality
+(function() {
+    'use strict';
     
-    // Date range validation (check-out should be after check-in)
-    const fromDateInput = document.querySelector('input[name="from_date"]');
-    const toDateInput = document.querySelector('input[name="to_date"]');
-    
-    if (fromDateInput && toDateInput) {
-        const validateDateRange = () => {
-            if (fromDateInput.value && toDateInput.value) {
-                const fromDate = new Date(fromDateInput.value);
-                const toDate = new Date(toDateInput.value);
-                
-                if (toDate <= fromDate) {
-                    toDateInput.classList.add('is-invalid');
+    function initHotelConfirmation() {
+        // Date validation
+        const fromDate = document.querySelector('input[name="from_date"]');
+        const toDate = document.querySelector('input[name="to_date"]');
+        
+        if (fromDate && toDate) {
+            function validateDates() {
+                if (fromDate.value && toDate.value) {
+                    const from = new Date(fromDate.value);
+                    const to = new Date(toDate.value);
                     
-                    // Add validation message if doesn't exist
-                    let feedback = toDateInput.nextElementSibling;
-                    if (!feedback || !feedback.classList.contains('invalid-feedback')) {
-                        feedback = document.createElement('div');
-                        feedback.className = 'invalid-feedback';
-                        toDateInput.parentNode.appendChild(feedback);
-                    }
-                    
-                    feedback.textContent = 'Check-out date must be after check-in date';
-                } else {
-                    toDateInput.classList.remove('is-invalid');
-                    const feedback = toDateInput.nextElementSibling;
-                    if (feedback && feedback.classList.contains('invalid-feedback')) {
-                        feedback.remove();
-                    }
-                    
-                    // Calculate and display number of nights
-                    const nights = Math.round((toDate - fromDate) / (1000 * 60 * 60 * 24));
-                    const nightsSpan = document.getElementById('nightsCount');
-                    if (!nightsSpan) {
-                        const span = document.createElement('div');
-                        span.id = 'nightsCount';
-                        span.className = 'text-muted small mt-1';
-                        span.textContent = `${nights} night${nights !== 1 ? 's' : ''}`;
-                        toDateInput.parentNode.appendChild(span);
+                    if (to <= from) {
+                        toDate.style.borderColor = '#dc3545';
                     } else {
-                        nightsSpan.textContent = `${nights} night${nights !== 1 ? 's' : ''}`;
+                        toDate.style.borderColor = '';
+                        const nights = Math.round((to - from) / (1000 * 60 * 60 * 24));
+                        // Show nights count
+                        let nightsDiv = document.getElementById('nightsCount');
+                        if (!nightsDiv) {
+                            nightsDiv = document.createElement('small');
+                            nightsDiv.id = 'nightsCount';
+                            nightsDiv.className = 'text-muted';
+                            toDate.parentNode.appendChild(nightsDiv);
+                        }
+                        nightsDiv.textContent = nights + ' night' + (nights !== 1 ? 's' : '');
                     }
                 }
             }
-        };
+            
+            fromDate.addEventListener('change', validateDates);
+            toDate.addEventListener('change', validateDates);
+            validateDates();
+        }
         
-        fromDateInput.addEventListener('change', validateDateRange);
-        toDateInput.addEventListener('change', validateDateRange);
+        // Room table generation
+        const generateBtn = document.getElementById('generateRoomTable');
+        const roomTableBody = document.getElementById('roomTableBody');
         
-        // Initialize
-        validateDateRange();
+        if (generateBtn && roomTableBody) {
+            generateBtn.addEventListener('click', function() {
+                const single = parseInt(document.getElementById('singleRooms').value) || 0;
+                const double = parseInt(document.getElementById('doubleRooms').value) || 0;
+                const triple = parseInt(document.getElementById('tripleRooms').value) || 0;
+                const other = parseInt(document.getElementById('otherRooms').value) || 0;
+                
+                roomTableBody.innerHTML = '';
+                let roomNum = 0;
+                
+                // Add single rooms
+                for (let i = 0; i < single; i++) {
+                    roomNum++;
+                    addRoomRow(roomNum, 'Single');
+                }
+                
+                // Add double rooms
+                for (let i = 0; i < double; i++) {
+                    roomNum++;
+                    addRoomRow(roomNum, 'Double');
+                }
+                
+                // Add triple rooms
+                for (let i = 0; i < triple; i++) {
+                    roomNum++;
+                    addRoomRow(roomNum, 'Triple');
+                }
+                
+                // Add other rooms
+                for (let i = 0; i < other; i++) {
+                    roomNum++;
+                    addRoomRow(roomNum, 'Other');
+                }
+            });
+        }
+        
+        function addRoomRow(roomNumber, category) {
+            const row = document.createElement('tr');
+            const checkinVal = fromDate ? fromDate.value : '';
+            const checkoutVal = toDate ? toDate.value : '';
+            const index = roomNumber - 1;
+            
+            row.innerHTML = 
+                '<td class="text-center align-middle"><strong>Room ' + roomNumber + '</strong></td>' +
+                '<td class="text-center align-middle">' +
+                '<select name="rooms[' + index + '][category]" class="form-select form-select-sm">' +
+                '<option value="Single"' + (category === 'Single' ? ' selected' : '') + '>Single</option>' +
+                '<option value="Double"' + (category === 'Double' ? ' selected' : '') + '>Double</option>' +
+                '<option value="Triple"' + (category === 'Triple' ? ' selected' : '') + '>Triple</option>' +
+                '<option value="Family"' + (category === 'Family' ? ' selected' : '') + '>Family</option>' +
+                '<option value="Suite"' + (category === 'Suite' ? ' selected' : '') + '>Suite</option>' +
+                '<option value="Other"' + (category === 'Other' ? ' selected' : '') + '>Other</option>' +
+                '</select></td>' +
+                '<td class="text-center align-middle">' +
+                '<input type="text" name="rooms[' + index + '][hotel_option]" class="form-control form-control-sm text-center" placeholder="Premium, Premier Sea">' +
+                '</td>' +
+                '<td class="text-center align-middle">' +
+                '<select name="rooms[' + index + '][board_basis]" class="form-select form-select-sm">' +
+                '<option value="Room Only">Room Only</option>' +
+                '<option value="Bed & Breakfast">Bed & Breakfast</option>' +
+                '<option value="Half Board">Half Board</option>' +
+                '<option value="Full Board">Full Board</option>' +
+                '<option value="All Inclusive">All Inclusive</option>' +
+                '<option value="Ultra All Inclusive">Ultra All Inclusive</option>' +
+                '</select></td>' +
+                '<td class="text-center align-middle">' +
+                '<input type="text" name="rooms[' + index + '][dietary]" class="form-control form-control-sm text-center" placeholder="Vegetarian, Halal">' +
+                '</td>' +
+                '<td class="text-center align-middle">' +
+                '<input type="date" name="rooms[' + index + '][checkin]" class="form-control form-control-sm" value="' + checkinVal + '">' +
+                '</td>' +
+                '<td class="text-center align-middle">' +
+                '<input type="date" name="rooms[' + index + '][checkout]" class="form-control form-control-sm" value="' + checkoutVal + '">' +
+                '</td>';
+            
+            roomTableBody.appendChild(row);
+        }
     }
     
-    // Room table generation functionality
-    const generateBtn = document.getElementById('generateRoomTable');
-    if (generateBtn) {
-        generateBtn.addEventListener('click', generateRoomTable);
-        console.log('Generate room table button initialized');
+    // Initialize when DOM is ready
+    if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', initHotelConfirmation);
+    } else {
+        initHotelConfirmation();
     }
-});
-
-// Room table generation functions
-function generateRoomTable() {
-    console.log('Generating room table...');
-    
-    const singleRooms = parseInt(document.getElementById('singleRooms').value) || 0;
-    const doubleRooms = parseInt(document.getElementById('doubleRooms').value) || 0;
-    const tripleRooms = parseInt(document.getElementById('tripleRooms').value) || 0;
-    const otherRooms = parseInt(document.getElementById('otherRooms').value) || 0;
-    
-    const tbody = document.getElementById('roomTableBody');
-    tbody.innerHTML = '';
-    
-    let roomCount = 0;
-    
-    // Generate single rooms
-    for (let i = 0; i < singleRooms; i++) {
-        roomCount++;
-        tbody.appendChild(createRoomRow(roomCount, 'Single'));
-    }
-    
-    // Generate double rooms
-    for (let i = 0; i < doubleRooms; i++) {
-        roomCount++;
-        tbody.appendChild(createRoomRow(roomCount, 'Double'));
-    }
-    
-    // Generate triple rooms
-    for (let i = 0; i < tripleRooms; i++) {
-        roomCount++;
-        tbody.appendChild(createRoomRow(roomCount, 'Triple'));
-    }
-    
-    // Generate other rooms
-    for (let i = 0; i < otherRooms; i++) {
-        roomCount++;
-        tbody.appendChild(createRoomRow(roomCount, 'Other'));
-    }
-    
-    console.log(`Generated ${roomCount} rooms`);
-}
-
-function createRoomRow(roomNumber, category) {
-    const row = document.createElement('tr');
-    const checkinDate = document.querySelector('input[name="from_date"]')?.value || '';
-    const checkoutDate = document.querySelector('input[name="to_date"]')?.value || '';
-    
-    row.innerHTML = `
-        <td class="text-center align-middle"><strong>Room ${roomNumber}</strong></td>
-        <td class="text-center align-middle">
-            <select name="rooms[${roomNumber-1}][category]" class="form-select form-select-sm">
-                <option value="Single" ${category === 'Single' ? 'selected' : ''}>Single</option>
-                <option value="Double" ${category === 'Double' ? 'selected' : ''}>Double</option>
-                <option value="Triple" ${category === 'Triple' ? 'selected' : ''}>Triple</option>
-                <option value="Family" ${category === 'Family' ? 'selected' : ''}>Family</option>
-                <option value="Suite" ${category === 'Suite' ? 'selected' : ''}>Suite</option>
-                <option value="Other" ${category === 'Other' ? 'selected' : ''}>Other</option>
-            </select>
-        </td>
-        <td class="text-center align-middle">
-            <input type="text" name="rooms[${roomNumber-1}][hotel_option]" class="form-control form-control-sm text-center" placeholder="Premium, Premier Sea" value="">
-        </td>
-        <td class="text-center align-middle">
-            <select name="rooms[${roomNumber-1}][board_basis]" class="form-select form-select-sm">
-                <option value="Room Only">Room Only</option>
-                <option value="Bed & Breakfast">Bed & Breakfast</option>
-                <option value="Half Board">Half Board</option>
-                <option value="Full Board">Full Board</option>
-                <option value="All Inclusive">All Inclusive</option>
-                <option value="Ultra All Inclusive">Ultra All Inclusive</option>
-            </select>
-        </td>
-        <td class="text-center align-middle">
-            <input type="text" name="rooms[${roomNumber-1}][dietary]" class="form-control form-control-sm text-center" placeholder="Vegetarian, Halal, Gluten-free" value="">
-        </td>
-        <td class="text-center align-middle">
-            <input type="date" name="rooms[${roomNumber-1}][checkin]" class="form-control form-control-sm" value="${checkinDate}">
-        </td>
-        <td class="text-center align-middle">
-            <input type="date" name="rooms[${roomNumber-1}][checkout]" class="form-control form-control-sm" value="${checkoutDate}">
-        </td>
-    `;
-    
-    return row;
-}
+})();
 </script>
 
 <script>
