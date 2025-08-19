@@ -179,11 +179,64 @@
 </div>
 
 {% block service_script %}
-<!-- Temporarily loading scripts one by one to identify syntax errors -->
-<script src="{{ url_for('static', filename='js/confirm_hotel.js') }}"></script>
-<!-- <script src="{{ url_for('static', filename='js/hotel_autocomplete_data.js') }}"></script> -->
-<!-- <script src="{{ url_for('static', filename='js/hotel_autocomplete.js') }}"></script> -->
-<!-- Temporarily disabled AI scanner: <script src="{{ url_for('static', filename='js/hotel_scanner_modal.js') }}"></script> -->
+<!-- Clean inline JavaScript to avoid external file syntax errors -->
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    console.log('Hotel confirmation script loaded');
+    
+    // Date range validation (check-out should be after check-in)
+    const fromDateInput = document.querySelector('input[name="from_date"]');
+    const toDateInput = document.querySelector('input[name="to_date"]');
+    
+    if (fromDateInput && toDateInput) {
+        const validateDateRange = () => {
+            if (fromDateInput.value && toDateInput.value) {
+                const fromDate = new Date(fromDateInput.value);
+                const toDate = new Date(toDateInput.value);
+                
+                if (toDate <= fromDate) {
+                    toDateInput.classList.add('is-invalid');
+                    
+                    // Add validation message if doesn't exist
+                    let feedback = toDateInput.nextElementSibling;
+                    if (!feedback || !feedback.classList.contains('invalid-feedback')) {
+                        feedback = document.createElement('div');
+                        feedback.className = 'invalid-feedback';
+                        toDateInput.parentNode.appendChild(feedback);
+                    }
+                    
+                    feedback.textContent = 'Check-out date must be after check-in date';
+                } else {
+                    toDateInput.classList.remove('is-invalid');
+                    const feedback = toDateInput.nextElementSibling;
+                    if (feedback && feedback.classList.contains('invalid-feedback')) {
+                        feedback.remove();
+                    }
+                    
+                    // Calculate and display number of nights
+                    const nights = Math.round((toDate - fromDate) / (1000 * 60 * 60 * 24));
+                    const nightsSpan = document.getElementById('nightsCount');
+                    if (!nightsSpan) {
+                        const span = document.createElement('div');
+                        span.id = 'nightsCount';
+                        span.className = 'text-muted small mt-1';
+                        span.textContent = `${nights} night${nights !== 1 ? 's' : ''}`;
+                        toDateInput.parentNode.appendChild(span);
+                    } else {
+                        nightsSpan.textContent = `${nights} night${nights !== 1 ? 's' : ''}`;
+                    }
+                }
+            }
+        };
+        
+        fromDateInput.addEventListener('change', validateDateRange);
+        toDateInput.addEventListener('change', validateDateRange);
+        
+        // Initialize
+        validateDateRange();
+    }
+});
+</script>
 
 <script>
 console.log('Loading hotel form filling script');
