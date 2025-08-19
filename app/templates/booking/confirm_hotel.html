@@ -126,7 +126,7 @@
                                 <i class="fas fa-bed me-2"></i>Room Configuration & Details
                             </h6>
                         </div>
-                        <div class="card-body">
+                        <div class="card-body p-2">
                             <!-- AI Scan Data Preview -->
                             <div id="aiScanPreview" class="alert alert-info" style="display: none;">
                                 <h6><i class="fas fa-robot me-2"></i>AI Extracted Data Preview</h6>
@@ -140,25 +140,23 @@
                             </div>
                             
                             <!-- Room Table -->
-                            <div class="container-fluid px-0">
-                                <div class="table-responsive">
-                                    <table class="table table-bordered table-striped text-center" style="margin: 0; width: 100%;">
-                                        <thead class="table-primary">
-                                            <tr>
-                                                <th>Room #</th>
-                                                <th>Category</th>
-                                                <th>Hotel Option</th>
-                                                <th>Board Basis</th>
-                                                <th>Dietary Requirements</th>
-                                                <th>Check-in Date</th>
-                                                <th>Check-out Date</th>
-                                            </tr>
-                                        </thead>
-                                        <tbody id="roomTableBody">
-                                            <!-- Room rows will be generated here -->
-                                        </tbody>
-                                    </table>
-                                </div>
+                            <div style="overflow-x: auto;">
+                                <table class="table table-bordered table-striped text-center" style="width: 100%; min-width: 800px;">
+                                    <thead class="table-primary">
+                                        <tr>
+                                            <th>Room #</th>
+                                            <th>Category</th>
+                                            <th>Hotel Option</th>
+                                            <th>Board Basis</th>
+                                            <th>Dietary Requirements</th>
+                                            <th>Check-in Date</th>
+                                            <th>Check-out Date</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="roomTableBody">
+                                        <!-- Room rows will be generated here -->
+                                    </tbody>
+                                </table>
                             </div>
                             
                             <!-- Room generation is controlled by the Generate Room Table button above -->
