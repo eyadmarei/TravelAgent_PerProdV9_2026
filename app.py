@@ -1,6 +1,9 @@
 import os
 import logging
 
+# Force SQLite by overriding DATABASE_URL before any Flask imports
+os.environ['DATABASE_URL'] = 'sqlite:///travel_booking.db'
+
 from flask import Flask
 from flask_sqlalchemy import SQLAlchemy
 from sqlalchemy.orm import DeclarativeBase
@@ -22,8 +25,8 @@ csrf = CSRFProtect()
 app = Flask(__name__)
 app.secret_key = os.environ.get("SESSION_SECRET", "dev-secret-key")
 
-# Configure the database
-app.config["SQLALCHEMY_DATABASE_URI"] = "sqlite:///travel_booking.db"
+# Configure the database - Use SQLite
+app.config["SQLALCHEMY_DATABASE_URI"] = os.environ.get("DATABASE_URL", "sqlite:///travel_booking.db")
 app.config["SQLALCHEMY_ENGINE_OPTIONS"] = {
     "pool_recycle": 300,
     "pool_pre_ping": True,

@@ -19,9 +19,9 @@ def create_app():
     # Create the Flask app
     app = Flask(__name__)
     
-    # Configure secret key and database URI
+    # Configure secret key and database URI - Force SQLite for now
     app.secret_key = os.environ.get("SESSION_SECRET", "dev-key-for-testing")
-    app.config["SQLALCHEMY_DATABASE_URI"] = os.environ.get("DATABASE_URL", "sqlite:///app.db")
+    app.config["SQLALCHEMY_DATABASE_URI"] = "sqlite:///app.db"
     app.config["SQLALCHEMY_ENGINE_OPTIONS"] = {
         "pool_recycle": 300,
         "pool_pre_ping": True,
