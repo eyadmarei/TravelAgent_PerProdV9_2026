@@ -107,8 +107,8 @@ document.addEventListener('DOMContentLoaded', function() {
             }
         };
         
-        fromDateInput.addEventListener('change', validateDateRange);
-        toDateInput.addEventListener('change', validateDateRange);
+        if (fromDateInput) fromDateInput.addEventListener('change', validateDateRange);
+        if (toDateInput) toDateInput.addEventListener('change', validateDateRange);
         
         // Initialize
         validateDateRange();
