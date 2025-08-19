@@ -179,9 +179,10 @@
 </div>
 
 {% block service_script %}
+<!-- Temporarily loading scripts one by one to identify syntax errors -->
 <script src="{{ url_for('static', filename='js/confirm_hotel.js') }}"></script>
-<script src="{{ url_for('static', filename='js/hotel_autocomplete_data.js') }}"></script>
-<script src="{{ url_for('static', filename='js/hotel_autocomplete.js') }}"></script>
+<!-- <script src="{{ url_for('static', filename='js/hotel_autocomplete_data.js') }}"></script> -->
+<!-- <script src="{{ url_for('static', filename='js/hotel_autocomplete.js') }}"></script> -->
 <!-- Temporarily disabled AI scanner: <script src="{{ url_for('static', filename='js/hotel_scanner_modal.js') }}"></script> -->
 
 <script>
