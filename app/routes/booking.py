@@ -990,6 +990,68 @@ def confirm_service(item_id):
             else:
                 print(f"No supplier found with code: {supplier_code}", file=sys.stderr)
         
+        # Handle room table generation for hotels
+        if action == 'generate_rooms' and service_item.service_type == 'HOTEL':
+            # Generate room data from form inputs
+            single_rooms = int(request.form.get('single_rooms', 0))
+            double_rooms = int(request.form.get('double_rooms', 0))
+            triple_rooms = int(request.form.get('triple_rooms', 0))
+            other_rooms = int(request.form.get('other_rooms', 0))
+            
+            room_rows = []
+            
+            # Generate single rooms
+            for i in range(single_rooms):
+                room_rows.append({
+                    'category': 'Single',
+                    'hotel_option': '',
+                    'board_basis': 'Room Only',
+                    'dietary': '',
+                    'checkin': request.form.get('from_date', ''),
+                    'checkout': request.form.get('to_date', '')
+                })
+            
+            # Generate double rooms
+            for i in range(double_rooms):
+                room_rows.append({
+                    'category': 'Double',
+                    'hotel_option': '',
+                    'board_basis': 'Room Only',
+                    'dietary': '',
+                    'checkin': request.form.get('from_date', ''),
+                    'checkout': request.form.get('to_date', '')
+                })
+            
+            # Generate triple rooms
+            for i in range(triple_rooms):
+                room_rows.append({
+                    'category': 'Triple',
+                    'hotel_option': '',
+                    'board_basis': 'Room Only',
+                    'dietary': '',
+                    'checkin': request.form.get('from_date', ''),
+                    'checkout': request.form.get('to_date', '')
+                })
+            
+            # Generate other rooms
+            for i in range(other_rooms):
+                room_rows.append({
+                    'category': 'Other',
+                    'hotel_option': '',
+                    'board_basis': 'Room Only',
+                    'dietary': '',
+                    'checkin': request.form.get('from_date', ''),
+                    'checkout': request.form.get('to_date', '')
+                })
+            
+            print(f"Generated {len(room_rows)} room rows for hotel service", file=sys.stderr)
+            
+            # Store room data in session for the GET request
+            session[f'room_rows_{item_id}'] = room_rows
+            
+            # Return to GET request with room data
+            return redirect(url_for('booking.confirm_service', item_id=item_id))
+        
         # Handle different action types
         if action == 'save_request':
             # Save as draft without validation - just save the data
@@ -1730,12 +1792,19 @@ def confirm_service(item_id):
         # Generic confirmation form
         template = 'booking/confirm_generic.html'
     
+    # Get room data from session if available (for hotel service)
+    room_rows = None
+    if service_item.service_type == 'HOTEL':
+        room_rows = session.get(f'room_rows_{item_id}', None)
+        print(f"Retrieved room rows from session: {room_rows}", file=sys.stderr)
+    
     return render_template(template, 
                           service_item=service_item, 
                           confirmation_data=confirmation_data, 
                           confirmation_doc=confirmation_doc,
                           suppliers=service_type_suppliers,
-                          all_suppliers=all_suppliers)
+                          all_suppliers=all_suppliers,
+                          room_rows=room_rows)
 
 @booking_bp.route('/<int:booking_id>/generate_invoice', methods=['GET', 'POST'])
 def generate_invoice(booking_id):
