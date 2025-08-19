@@ -36,10 +36,14 @@ csrf.init_app(app)
 
 with app.app_context():
     # Import models to ensure tables are created
-    import models  # noqa: F401
-    
-    # Create all tables
-    db.create_all()
+    try:
+        import models  # noqa: F401
+        # Create all tables
+        db.create_all()
+        app.logger.info("Database tables created successfully")
+    except Exception as e:
+        app.logger.error(f"Database table creation error: {e}")
+        # Continue without database for demo purposes
 
 # Register blueprints
 from app.routes.voucher import voucher_bp
