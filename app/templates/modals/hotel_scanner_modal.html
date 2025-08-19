@@ -128,62 +128,50 @@ document.addEventListener('DOMContentLoaded', function() {
         try {
             // Create form data
             const formData = new FormData();
-            formData.append('image', file);
+            formData.append('file', file);
 
             // Get CSRF token
             const csrfToken = document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') || 
                              document.querySelector('input[name="csrf_token"]')?.value || '';
             
-            // Send to backend
-            const response = await fetch('/booking/api/scan-hotel-voucher', {
+            // Add CSRF token to form data
+            if (csrfToken) {
+                formData.append('csrf_token', csrfToken);
+                console.log('🔐 CSRF token added');
+            }
+            
+            // Send to backend using the same endpoint as flight scanner
+            console.log('🚀 Sending hotel document to /tools/analyze-ticket');
+            const response = await fetch('/tools/analyze-ticket', {
                 method: 'POST',
-                headers: {
-                    'X-CSRFToken': csrfToken
-                },
                 body: formData
             });
 
-            const result = await response.json();
+            console.log('📥 Response status:', response.status);
+            console.log('📥 Response headers:', response.headers.get('content-type'));
 
-            if (result.success) {
+            if (!response.ok) {
+                const errorText = await response.text();
+                console.error('❌ Response error:', errorText);
+                throw new Error(`HTTP ${response.status}: ${errorText.substring(0, 200)}`);
+            }
+
+            const result = await response.json();
+            console.log('📊 Hotel API Response:', result);
+
+            if (result.success && result.results) {
                 // Store extracted data
-                extractedData = result.data;
+                extractedData = result.results;
+                console.log('✅ Hotel data extracted:', extractedData);
                 
-                // Display basic hotel information
-                document.getElementById('extractedHotelName').textContent = result.data.hotel_name || '-';
-                document.getElementById('extractedCheckin').textContent = result.data.checkin_date || '-';
-                document.getElementById('extractedCheckout').textContent = result.data.checkout_date || '-';
-                document.getElementById('extractedConfirmation').textContent = result.data.confirmation_number || '-';
-                document.getElementById('extractedCost').textContent = result.data.total_cost || '-';
+                // Display hotel results
+                displayHotelResults(extractedData);
                 
-                // Display room details dynamically
-                const roomsContainer = document.getElementById('extractedRoomsContainer');
-                roomsContainer.innerHTML = '';
-                
-                if (result.data.rooms && Array.isArray(result.data.rooms) && result.data.rooms.length > 0) {
-                    result.data.rooms.forEach((room, index) => {
-                        const roomDiv = document.createElement('div');
-                        roomDiv.className = 'mb-3 p-2 border rounded bg-light';
-                        roomDiv.innerHTML = `
-                            <strong>Room ${index + 1}:</strong><br>
-                            <small>
-                                <strong>Type:</strong> ${room.room_type || 'N/A'}<br>
-                                <strong>Board:</strong> ${room.board_basis || 'N/A'}<br>
-                                <strong>Guests:</strong> ${room.adults || 0} Adults, ${room.children || 0} Children<br>
-                                <strong>Lead Passenger:</strong> ${room.lead_passenger || 'N/A'}
-                            </small>
-                        `;
-                        roomsContainer.appendChild(roomDiv);
-                    });
-                } else {
-                    roomsContainer.innerHTML = '<div class="text-muted">No room details extracted</div>';
-                }
-                
-                // Show results
+                // Show results section
                 loadingSection.style.display = 'none';
                 resultsSection.style.display = 'block';
             } else {
-                throw new Error(result.error || 'Failed to process image');
+                throw new Error(result.error || 'Failed to process hotel document');
             }
         } catch (error) {
             console.error('Error scanning hotel voucher:', error);
@@ -192,6 +180,46 @@ document.addEventListener('DOMContentLoaded', function() {
             errorSection.style.display = 'block';
         }
     });
+
+    // Display hotel results in the modal preview
+    function displayHotelResults(hotelData) {
+        console.log('📝 Displaying hotel results:', hotelData);
+        
+        // Basic hotel information
+        document.getElementById('extractedHotelName').textContent = hotelData.hotel_name || '-';
+        document.getElementById('extractedCheckin').textContent = hotelData.check_in_date || hotelData.checkin_date || '-';
+        document.getElementById('extractedCheckout').textContent = hotelData.check_out_date || hotelData.checkout_date || '-';
+        document.getElementById('extractedConfirmation').textContent = hotelData.confirmation_number || hotelData.booking_reference || '-';
+        document.getElementById('extractedCost').textContent = hotelData.total_cost || hotelData.cost || '-';
+        
+        // Room details
+        const roomsContainer = document.getElementById('extractedRoomsContainer');
+        roomsContainer.innerHTML = '';
+        
+        const rooms = hotelData.rooms || [];
+        console.log('🏨 Room details found:', rooms);
+        
+        if (rooms.length > 0) {
+            rooms.forEach((room, index) => {
+                const roomDiv = document.createElement('div');
+                roomDiv.className = 'mb-2 p-2 border rounded bg-light';
+                roomDiv.innerHTML = `
+                    <strong>Room ${index + 1}:</strong><br>
+                    <small class="text-muted">
+                        <strong>Type:</strong> ${room.room_type || room.category || 'N/A'}<br>
+                        <strong>Board:</strong> ${room.board_basis || room.meal_plan || 'N/A'}<br>
+                        <strong>Guests:</strong> ${room.adults || 0} Adults${room.children ? ', ' + room.children + ' Children' : ''}<br>
+                        ${room.lead_passenger ? '<strong>Lead:</strong> ' + room.lead_passenger : ''}
+                    </small>
+                `;
+                roomsContainer.appendChild(roomDiv);
+            });
+        } else {
+            roomsContainer.innerHTML = '<div class="text-muted">No room details found in document</div>';
+        }
+        
+        console.log('✅ Hotel results displayed in preview');
+    }
 
     // Add event listener for the fill form button
     document.addEventListener('click', function(e) {

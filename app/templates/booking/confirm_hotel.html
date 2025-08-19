@@ -126,63 +126,67 @@
         </div>
         
         <!-- Room Details & Lead Passengers Table -->
-        <div id="roomDetailsSection">
-            <h6 class="mb-3">Room Details & Lead Passengers</h6>
-            <p class="text-muted small mb-3">Configure individual room details below. Use Master Configuration above to add/remove rooms.</p>
+        <div id="roomDetailsSection" class="mt-4">
+            <h6 class="mb-3 text-center">Room Details & Lead Passengers</h6>
+            <p class="text-muted small mb-3 text-center">Configure individual room details below. Use Master Configuration above to add/remove rooms.</p>
             
-            <!-- Room Details Table -->
-            <div class="table-responsive">
-                <table class="table table-bordered table-hover" id="roomDetailsTable" style="margin: 0 auto;">
-                    <thead style="background-color: #2c3e50; color: white;">
-                        <tr>
-                            <th style="text-align: center; vertical-align: middle;">Room #</th>
-                            <th style="text-align: center; vertical-align: middle;">Room Category</th>
-                            <th style="text-align: center; vertical-align: middle;">Hotel Room Option</th>
-                            <th style="text-align: center; vertical-align: middle;">Board Basis / Meals</th>
-                            <th style="text-align: center; vertical-align: middle;">Dietary Requirements</th>
-                            <th style="text-align: center; vertical-align: middle;">Check-in</th>
-                            <th style="text-align: center; vertical-align: middle;">Check-out</th>
-                        </tr>
-                    </thead>
-                    <tbody id="roomTableBody">
-                        <!-- Room rows will be generated here -->
-                        <tr>
-                            <td style="text-align: center; vertical-align: middle; font-weight: bold;">Room 1</td>
-                            <td style="text-align: center; vertical-align: middle;">
-                                <select name="rooms[0][category]" class="form-control form-control-sm">
-                                    <option value="Single">Single</option>
-                                    <option value="Double">Double</option>
-                                    <option value="Triple">Triple</option>
-                                    <option value="Family">Family</option>
-                                    <option value="Suite">Suite</option>
-                                    <option value="Other">Other</option>
-                                </select>
-                            </td>
-                            <td style="text-align: center; vertical-align: middle;">
-                                <input type="text" name="rooms[0][hotel_option]" class="form-control form-control-sm text-center" placeholder="Premium, Premier Sea" value="">
-                            </td>
-                            <td style="text-align: center; vertical-align: middle;">
-                                <select name="rooms[0][board_basis]" class="form-control form-control-sm">
-                                    <option value="Room Only">Room Only</option>
-                                    <option value="Bed & Breakfast">Bed & Breakfast</option>
-                                    <option value="Half Board">Half Board</option>
-                                    <option value="Full Board">Full Board</option>
-                                    <option value="All Inclusive">All Inclusive</option>
-                                    <option value="Ultra All Inclusive">Ultra All Inclusive</option>
-                                </select>
-                            </td>
-                            <td style="text-align: center; vertical-align: middle;">
-                                <input type="text" name="rooms[0][dietary]" class="form-control form-control-sm text-center" placeholder="Vegetarian, Halal, Gluten-free" value="">
-                            </td>
-                            <td style="text-align: center; vertical-align: middle;">
-                                <input type="date" name="rooms[0][checkin]" class="form-control form-control-sm" value="{{ confirmation_data.from_date|default('') }}">
-                            </td>
-                            <td style="text-align: center; vertical-align: middle;">
-                                <input type="date" name="rooms[0][checkout]" class="form-control form-control-sm" value="{{ confirmation_data.to_date|default('') }}">
-                            </td>
-                        </tr>
-                    </tbody>
-                </table>
+            <!-- Room Details Table - Properly Centered -->
+            <div class="row justify-content-center">
+                <div class="col-12">
+                    <div class="table-responsive">
+                        <table class="table table-bordered table-hover mx-auto" id="roomDetailsTable" style="width: 100%; max-width: 1200px;">
+                            <thead class="table-dark">
+                                <tr>
+                                    <th class="text-center align-middle">Room #</th>
+                                    <th class="text-center align-middle">Room Category</th>
+                                    <th class="text-center align-middle">Hotel Room Option</th>
+                                    <th class="text-center align-middle">Board Basis / Meals</th>
+                                    <th class="text-center align-middle">Dietary Requirements</th>
+                                    <th class="text-center align-middle">Check-in</th>
+                                    <th class="text-center align-middle">Check-out</th>
+                                </tr>
+                            </thead>
+                            <tbody id="roomTableBody">
+                                <!-- Room rows will be generated here -->
+                                <tr>
+                                    <td class="text-center align-middle fw-bold">Room 1</td>
+                                    <td class="text-center align-middle">
+                                        <select name="rooms[0][category]" class="form-select form-select-sm">
+                                            <option value="Single">Single</option>
+                                            <option value="Double">Double</option>
+                                            <option value="Triple">Triple</option>
+                                            <option value="Family">Family</option>
+                                            <option value="Suite">Suite</option>
+                                            <option value="Other">Other</option>
+                                        </select>
+                                    </td>
+                                    <td class="text-center align-middle">
+                                        <input type="text" name="rooms[0][hotel_option]" class="form-control form-control-sm text-center" placeholder="Premium, Premier Sea" value="">
+                                    </td>
+                                    <td class="text-center align-middle">
+                                        <select name="rooms[0][board_basis]" class="form-select form-select-sm">
+                                            <option value="Room Only">Room Only</option>
+                                            <option value="Bed & Breakfast">Bed & Breakfast</option>
+                                            <option value="Half Board">Half Board</option>
+                                            <option value="Full Board">Full Board</option>
+                                            <option value="All Inclusive">All Inclusive</option>
+                                            <option value="Ultra All Inclusive">Ultra All Inclusive</option>
+                                        </select>
+                                    </td>
+                                    <td class="text-center align-middle">
+                                        <input type="text" name="rooms[0][dietary]" class="form-control form-control-sm text-center" placeholder="Vegetarian, Halal, Gluten-free" value="">
+                                    </td>
+                                    <td class="text-center align-middle">
+                                        <input type="date" name="rooms[0][checkin]" class="form-control form-control-sm" value="{{ confirmation_data.from_date|default('') }}">
+                                    </td>
+                                    <td class="text-center align-middle">
+                                        <input type="date" name="rooms[0][checkout]" class="form-control form-control-sm" value="{{ confirmation_data.to_date|default('') }}">
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
             </div>
             
             <!-- Info Box -->
