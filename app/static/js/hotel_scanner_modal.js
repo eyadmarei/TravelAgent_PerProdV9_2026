@@ -52,7 +52,17 @@ document.addEventListener('DOMContentLoaded', function() {
                 }
             } catch (error) {
                 console.error('Analysis error:', error);
-                showErrorState('Network error occurred. Please try again.');
+                let errorMessage = 'Network error occurred. ';
+                
+                if (error.message.includes('fetch')) {
+                    errorMessage += 'Please check your internet connection and try again.';
+                } else if (error.message.includes('OpenAI')) {
+                    errorMessage += 'AI service is temporarily unavailable. Please try again in a few minutes.';
+                } else {
+                    errorMessage += 'Please try again or contact support if the problem persists.';
+                }
+                
+                showErrorState(errorMessage);
             }
         });
     }
