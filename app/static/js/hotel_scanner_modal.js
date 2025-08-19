@@ -42,6 +42,19 @@ document.addEventListener('DOMContentLoaded', function() {
                     body: formData
                 });
 
+                // Check if response is OK
+                if (!response.ok) {
+                    throw new Error(`Server error: ${response.status} ${response.statusText}`);
+                }
+
+                // Check if response is JSON
+                const contentType = response.headers.get('content-type');
+                if (!contentType || !contentType.includes('application/json')) {
+                    const text = await response.text();
+                    console.error('Non-JSON response:', text.substring(0, 200));
+                    throw new Error('Server returned invalid response format');
+                }
+
                 const result = await response.json();
 
                 if (result.success && result.results) {
@@ -52,12 +65,14 @@ document.addEventListener('DOMContentLoaded', function() {
                 }
             } catch (error) {
                 console.error('Analysis error:', error);
-                let errorMessage = 'Network error occurred. ';
+                let errorMessage = 'AI scanning failed. ';
                 
-                if (error.message.includes('fetch')) {
+                if (error.message.includes('Server error')) {
+                    errorMessage += 'Server is experiencing issues. Please try again in a moment.';
+                } else if (error.message.includes('invalid response')) {
+                    errorMessage += 'Server response error. The AI service may be temporarily unavailable.';
+                } else if (error.message.includes('NetworkError') || error.message.includes('fetch')) {
                     errorMessage += 'Please check your internet connection and try again.';
-                } else if (error.message.includes('OpenAI')) {
-                    errorMessage += 'AI service is temporarily unavailable. Please try again in a few minutes.';
                 } else {
                     errorMessage += 'Please try again or contact support if the problem persists.';
                 }
