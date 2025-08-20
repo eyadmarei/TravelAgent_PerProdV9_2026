@@ -998,53 +998,159 @@ def confirm_service(item_id):
             triple_rooms = int(request.form.get('triple_rooms', 0))
             other_rooms = int(request.form.get('other_rooms', 0))
             
+            # Get meal plan from form (may be set by AI scanning)
+            meal_plan = request.form.get('meal_plan', 'Room Only')
+            
+            # Check if we have AI-extracted room data in session
+            ai_room_data = session.get(f'ai_room_data_{item_id}')
+            
             room_rows = []
             
-            # Generate single rooms
-            for i in range(single_rooms):
-                room_rows.append({
-                    'category': 'Single',
-                    'hotel_option': '',
-                    'board_basis': 'Room Only',
-                    'dietary': '',
-                    'checkin': request.form.get('from_date', ''),
-                    'checkout': request.form.get('to_date', '')
-                })
+            if ai_room_data and 'rooms' in ai_room_data:
+                # Use AI-extracted room data with proper mapping to room configuration
+                ai_rooms = ai_room_data['rooms']
+                print(f"Using AI-extracted room data: {len(ai_rooms)} rooms found", file=sys.stderr)
+                
+                # Generate rooms based on configuration but populate with AI data when available
+                room_index = 0
+                
+                # Generate single rooms
+                for i in range(single_rooms):
+                    ai_room = ai_rooms[room_index] if room_index < len(ai_rooms) else {}
+                    room_rows.append({
+                        'category': 'Single',
+                        'hotel_option': ai_room.get('room_type', ''),
+                        'board_basis': ai_room.get('board_basis', meal_plan),
+                        'dietary': '',
+                        'checkin': ai_room.get('checkin_date', request.form.get('from_date', '')),
+                        'checkout': ai_room.get('checkout_date', request.form.get('to_date', '')),
+                        'adults': ai_room.get('adults', 1),
+                        'children': ai_room.get('children', 0),
+                        'infants': ai_room.get('infants', 0),
+                        'extra_beds': ai_room.get('extra_beds', 0)
+                    })
+                    room_index += 1
+                
+                # Generate double rooms
+                for i in range(double_rooms):
+                    ai_room = ai_rooms[room_index] if room_index < len(ai_rooms) else {}
+                    room_rows.append({
+                        'category': 'Double',
+                        'hotel_option': ai_room.get('room_type', ''),
+                        'board_basis': ai_room.get('board_basis', meal_plan),
+                        'dietary': '',
+                        'checkin': ai_room.get('checkin_date', request.form.get('from_date', '')),
+                        'checkout': ai_room.get('checkout_date', request.form.get('to_date', '')),
+                        'adults': ai_room.get('adults', 2),
+                        'children': ai_room.get('children', 0),
+                        'infants': ai_room.get('infants', 0),
+                        'extra_beds': ai_room.get('extra_beds', 0)
+                    })
+                    room_index += 1
+                
+                # Generate triple rooms
+                for i in range(triple_rooms):
+                    ai_room = ai_rooms[room_index] if room_index < len(ai_rooms) else {}
+                    room_rows.append({
+                        'category': 'Triple',
+                        'hotel_option': ai_room.get('room_type', ''),
+                        'board_basis': ai_room.get('board_basis', meal_plan),
+                        'dietary': '',
+                        'checkin': ai_room.get('checkin_date', request.form.get('from_date', '')),
+                        'checkout': ai_room.get('checkout_date', request.form.get('to_date', '')),
+                        'adults': ai_room.get('adults', 3),
+                        'children': ai_room.get('children', 0),
+                        'infants': ai_room.get('infants', 0),
+                        'extra_beds': ai_room.get('extra_beds', 0)
+                    })
+                    room_index += 1
+                
+                # Generate other rooms
+                for i in range(other_rooms):
+                    ai_room = ai_rooms[room_index] if room_index < len(ai_rooms) else {}
+                    room_rows.append({
+                        'category': 'Other',
+                        'hotel_option': ai_room.get('room_type', ''),
+                        'board_basis': ai_room.get('board_basis', meal_plan),
+                        'dietary': '',
+                        'checkin': ai_room.get('checkin_date', request.form.get('from_date', '')),
+                        'checkout': ai_room.get('checkout_date', request.form.get('to_date', '')),
+                        'adults': ai_room.get('adults', 2),
+                        'children': ai_room.get('children', 0),
+                        'infants': ai_room.get('infants', 0),
+                        'extra_beds': ai_room.get('extra_beds', 0)
+                    })
+                    room_index += 1
+                
+                # Clear AI data after use
+                session.pop(f'ai_room_data_{item_id}', None)
+                print(f"Generated {len(room_rows)} rooms using AI data", file=sys.stderr)
+                
+            else:
+                # Generate rooms with default values (no AI data available)
+                print("No AI data available, generating rooms with defaults", file=sys.stderr)
+                
+                # Generate single rooms
+                for i in range(single_rooms):
+                    room_rows.append({
+                        'category': 'Single',
+                        'hotel_option': '',
+                        'board_basis': meal_plan,
+                        'dietary': '',
+                        'checkin': request.form.get('from_date', ''),
+                        'checkout': request.form.get('to_date', ''),
+                        'adults': 1,  # Default for single room
+                        'children': 0,
+                        'infants': 0,
+                        'extra_beds': 0
+                    })
+                
+                # Generate double rooms
+                for i in range(double_rooms):
+                    room_rows.append({
+                        'category': 'Double',
+                        'hotel_option': '',
+                        'board_basis': meal_plan,
+                        'dietary': '',
+                        'checkin': request.form.get('from_date', ''),
+                        'checkout': request.form.get('to_date', ''),
+                        'adults': 2,  # Default for double room
+                        'children': 0,
+                        'infants': 0,
+                        'extra_beds': 0
+                    })
+                
+                # Generate triple rooms
+                for i in range(triple_rooms):
+                    room_rows.append({
+                        'category': 'Triple',
+                        'hotel_option': '',
+                        'board_basis': meal_plan,
+                        'dietary': '',
+                        'checkin': request.form.get('from_date', ''),
+                        'checkout': request.form.get('to_date', ''),
+                        'adults': 3,  # Default for triple room
+                        'children': 0,
+                        'infants': 0,
+                        'extra_beds': 0
+                    })
+                
+                # Generate other rooms
+                for i in range(other_rooms):
+                    room_rows.append({
+                        'category': 'Other',
+                        'hotel_option': '',
+                        'board_basis': meal_plan,
+                        'dietary': '',
+                        'checkin': request.form.get('from_date', ''),
+                        'checkout': request.form.get('to_date', ''),
+                        'adults': 2,  # Default for other room type
+                        'children': 0,
+                        'infants': 0,
+                        'extra_beds': 0
+                    })
             
-            # Generate double rooms
-            for i in range(double_rooms):
-                room_rows.append({
-                    'category': 'Double',
-                    'hotel_option': '',
-                    'board_basis': 'Room Only',
-                    'dietary': '',
-                    'checkin': request.form.get('from_date', ''),
-                    'checkout': request.form.get('to_date', '')
-                })
-            
-            # Generate triple rooms
-            for i in range(triple_rooms):
-                room_rows.append({
-                    'category': 'Triple',
-                    'hotel_option': '',
-                    'board_basis': 'Room Only',
-                    'dietary': '',
-                    'checkin': request.form.get('from_date', ''),
-                    'checkout': request.form.get('to_date', '')
-                })
-            
-            # Generate other rooms
-            for i in range(other_rooms):
-                room_rows.append({
-                    'category': 'Other',
-                    'hotel_option': '',
-                    'board_basis': 'Room Only',
-                    'dietary': '',
-                    'checkin': request.form.get('from_date', ''),
-                    'checkout': request.form.get('to_date', '')
-                })
-            
-            print(f"Generated {len(room_rows)} room rows for hotel service", file=sys.stderr)
+                    print(f"Generated {len(room_rows)} room rows for hotel service", file=sys.stderr)
             
             # Store room data in session for the GET request
             session[f'room_rows_{item_id}'] = room_rows
@@ -2359,6 +2465,25 @@ def scan_hotel_voucher():
     except Exception as e:
         print(f"Error in hotel voucher analysis: {str(e)}")
         return jsonify({'error': str(e)}), 500
+
+@booking_bp.route('/api/store-ai-data', methods=['POST'])
+def store_ai_data():
+    """Store AI-extracted data in session for room generation"""
+    try:
+        data = request.get_json()
+        item_id = data.get('item_id')
+        ai_data = data.get('ai_data')
+        
+        if item_id and ai_data:
+            session[f'ai_room_data_{item_id}'] = ai_data
+            print(f"Stored AI data for item {item_id}", file=sys.stderr)
+            return jsonify({'success': True})
+        else:
+            return jsonify({'success': False, 'message': 'Missing item_id or ai_data'})
+            
+    except Exception as e:
+        print(f"Error storing AI data: {e}", file=sys.stderr)
+        return jsonify({'success': False, 'message': str(e)})
 
 @booking_bp.route('/booking/<int:booking_id>/add_credit_line', methods=['POST'])
 def add_credit_line(booking_id):
