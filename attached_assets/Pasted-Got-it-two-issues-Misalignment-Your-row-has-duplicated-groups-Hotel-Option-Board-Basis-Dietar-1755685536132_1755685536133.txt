@@ -1,0 +1,162 @@
+Got it—two issues:
+
+Misalignment
+Your row has duplicated groups (Hotel Option / Board Basis / Dietary repeated), so headers ≠ cells. Also the table lacks fixed layout rules, so cells reflow.
+
+Delete not working
+In deleteRoom(roomIndex) you look for
+
+document.querySelector(`input[name="rooms[${roomIndex}][category]"]`)
+
+
+but category is a <select>, not an <input> → the selector returns null, so nothing deletes.
+
+Fixes (drop-in)
+1) Clean row markup (one set of columns only)
+
+Replace the row template inside your {% for room_data in room_rows %} with this:
+
+<tr>
+  <td class="text-center align-middle"><strong>Room {{ loop.index }}</strong></td>
+
+  <td class="text-center align-middle">
+    <select name="rooms[{{ loop.index0 }}][category]" class="form-select form-select-sm">
+      <option value="Single" {{ 'selected' if room_data.category == 'Single' else '' }}>Single</option>
+      <option value="Double" {{ 'selected' if room_data.category == 'Double' else '' }}>Double</option>
+      <option value="Triple" {{ 'selected' if room_data.category == 'Triple' else '' }}>Triple</option>
+      <option value="Family" {{ 'selected' if room_data.category == 'Family' else '' }}>Family</option>
+      <option value="Suite"  {{ 'selected' if room_data.category == 'Suite'  else '' }}>Suite</option>
+      <option value="Other"  {{ 'selected' if room_data.category == 'Other'  else '' }}>Other</option>
+    </select>
+  </td>
+
+  <td class="text-center align-middle">
+    <input type="text" name="rooms[{{ loop.index0 }}][lead_guest]" class="form-control form-control-sm text-center" placeholder="Guest name" value="{{ room_data.lead_guest|default('') }}">
+  </td>
+
+  <td class="text-center align-middle">
+    <input type="number" name="rooms[{{ loop.index0 }}][adults]" class="form-control form-control-sm text-center" min="0" max="10" value="{{ room_data.adults|default(2) }}">
+  </td>
+  <td class="text-center align-middle">
+    <input type="number" name="rooms[{{ loop.index0 }}][children]" class="form-control form-control-sm text-center" min="0" max="10" value="{{ room_data.children|default(0) }}">
+  </td>
+  <td class="text-center align-middle">
+    <input type="number" name="rooms[{{ loop.index0 }}][infants]" class="form-control form-control-sm text-center" min="0" max="10" value="{{ room_data.infants|default(0) }}">
+  </td>
+  <td class="text-center align-middle">
+    <input type="number" name="rooms[{{ loop.index0 }}][extra_beds]" class="form-control form-control-sm text-center" min="0" max="5" value="{{ room_data.extra_beds|default(0) }}">
+  </td>
+
+  <td class="text-center align-middle">
+    <input type="text" name="rooms[{{ loop.index0 }}][hotel_option]" class="form-control form-control-sm text-center" placeholder="Premium, Premier Sea" value="{{ room_data.hotel_option|default('') }}">
+  </td>
+
+  <td class="text-center align-middle">
+    <select name="rooms[{{ loop.index0 }}][board_basis]" class="form-select form-select-sm">
+      <option value="Room Only"         {{ 'selected' if room_data.board_basis == 'Room Only'         else '' }}>Room Only</option>
+      <option value="Bed & Breakfast"   {{ 'selected' if room_data.board_basis == 'Bed & Breakfast'   else '' }}>Bed & Breakfast</option>
+      <option value="Half Board"        {{ 'selected' if room_data.board_basis == 'Half Board'        else '' }}>Half Board</option>
+      <option value="Full Board"        {{ 'selected' if room_data.board_basis == 'Full Board'        else '' }}>Full Board</option>
+      <option value="All Inclusive"     {{ 'selected' if room_data.board_basis == 'All Inclusive'     else '' }}>All Inclusive</option>
+      <option value="Ultra All Inclusive" {{ 'selected' if room_data.board_basis == 'Ultra All Inclusive' else '' }}>Ultra All Inclusive</option>
+    </select>
+  </td>
+
+  <td class="text-center align-middle">
+    <input type="text" name="rooms[{{ loop.index0 }}][dietary]" class="form-control form-control-sm text-center" placeholder="Vegetarian, Halal, Gluten-free" value="{{ room_data.dietary|default('') }}">
+  </td>
+
+  <td class="text-center align-middle">
+    <input type="date" name="rooms[{{ loop.index0 }}][checkin]" class="form-control form-control-sm" value="{{ room_data.checkin|default(confirmation_data.from_date) }}">
+  </td>
+  <td class="text-center align-middle">
+    <input type="date" name="rooms[{{ loop.index0 }}][checkout]" class="form-control form-control-sm" value="{{ room_data.checkout|default(confirmation_data.to_date) }}">
+  </td>
+
+  <td class="text-center align-middle">
+    <button type="button" class="btn btn-warning btn-sm" onclick="deleteRoom(this)" title="Delete Room">
+      <i class="fas fa-trash"></i>
+    </button>
+  </td>
+</tr>
+
+2) Lock column widths + prevent wrap (alignment)
+
+Add this CSS near the table:
+
+<style>
+  #roomTable { table-layout: fixed; width: 1200px; } /* wider than container so horizontal scroll shows */
+  #roomTable th, #roomTable td { white-space: nowrap; vertical-align: middle; }
+  #roomTable th { font-weight: 600; }
+  /* optional: tighter inputs */
+  #roomTable .form-control-sm, #roomTable .form-select-sm { padding-top:.25rem; padding-bottom:.25rem; }
+</style>
+
+
+And update the table tag to include an id and col sizes:
+
+<table id="roomTable" class="table table-bordered table-striped text-center">
+  <colgroup>
+    <col style="width:70px">
+    <col style="width:100px">
+    <col style="width:150px">
+    <col style="width:80px">
+    <col style="width:90px">
+    <col style="width:90px">
+    <col style="width:100px">
+    <col style="width:150px">
+    <col style="width:140px">
+    <col style="width:140px">
+    <col style="width:130px">
+    <col style="width:130px">
+    <col style="width:80px">
+  </colgroup>
+  ...
+</table>
+
+
+(Keep the surrounding <div style="overflow-x:auto"> so users can scroll horizontally.)
+
+3) Make delete work reliably
+
+Change the button to pass this (already done above), then replace your deleteRoom function with this index-free version:
+
+<script>
+window.deleteRoom = function(btnEl) {
+  if (!confirm('Are you sure you want to delete this room?')) return;
+
+  const row = btnEl.closest('tr');
+  if (!row) return;
+
+  row.remove();
+
+  // Renumber remaining rows & fix names
+  const rows = document.querySelectorAll('#roomTableBody tr');
+  rows.forEach((r, idx) => {
+    // Display number
+    const label = r.querySelector('td:first-child strong');
+    if (label) label.textContent = `Room ${idx + 1}`;
+
+    // Update all input/select name indices rooms[0] -> rooms[idx]
+    r.querySelectorAll('input[name^="rooms["], select[name^="rooms["]').forEach(el => {
+      el.name = el.name.replace(/rooms\[\d+\]/, `rooms[${idx}]`);
+    });
+
+    // Update the delete button handler
+    const del = r.querySelector('button[onclick*="deleteRoom"]');
+    if (del) del.setAttribute('onclick', 'deleteRoom(this)');
+  });
+
+  // If no rows left, show empty state
+  if (rows.length === 0) {
+    document.getElementById('roomTableBody').innerHTML = `
+      <tr>
+        <td colspan="13" class="text-center text-muted">
+          <i class="fas fa-info-circle me-2"></i>
+          Click "Generate Room Table" above to create room details based on your room counts
+        </td>
+      </tr>
+    `;
+  }
+};
+</script>

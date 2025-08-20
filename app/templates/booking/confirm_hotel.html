@@ -216,22 +216,6 @@
                                                     <input type="text" name="rooms[{{ loop.index0 }}][dietary]" class="form-control form-control-sm text-center" placeholder="Vegetarian, Halal, Gluten-free" value="{{ room_data.dietary|default('') }}">
                                                 </td>
                                                 <td class="text-center align-middle">
-                                                    <input type="text" name="rooms[{{ loop.index0 }}][hotel_option]" class="form-control form-control-sm text-center" placeholder="Premium, Premier Sea" value="{{ room_data.hotel_option|default('') }}">
-                                                </td>
-                                                <td class="text-center align-middle">
-                                                    <select name="rooms[{{ loop.index0 }}][board_basis]" class="form-select form-select-sm">
-                                                        <option value="Room Only" {{ 'selected' if room_data.board_basis == 'Room Only' else '' }}>Room Only</option>
-                                                        <option value="Bed & Breakfast" {{ 'selected' if room_data.board_basis == 'Bed & Breakfast' else '' }}>Bed & Breakfast</option>
-                                                        <option value="Half Board" {{ 'selected' if room_data.board_basis == 'Half Board' else '' }}>Half Board</option>
-                                                        <option value="Full Board" {{ 'selected' if room_data.board_basis == 'Full Board' else '' }}>Full Board</option>
-                                                        <option value="All Inclusive" {{ 'selected' if room_data.board_basis == 'All Inclusive' else '' }}>All Inclusive</option>
-                                                        <option value="Ultra All Inclusive" {{ 'selected' if room_data.board_basis == 'Ultra All Inclusive' else '' }}>Ultra All Inclusive</option>
-                                                    </select>
-                                                </td>
-                                                <td class="text-center align-middle">
-                                                    <input type="text" name="rooms[{{ loop.index0 }}][dietary]" class="form-control form-control-sm text-center" placeholder="Vegetarian, Halal, Gluten-free" value="{{ room_data.dietary|default('') }}">
-                                                </td>
-                                                <td class="text-center align-middle">
                                                     <input type="date" name="rooms[{{ loop.index0 }}][checkin]" class="form-control form-control-sm" value="{{ room_data.checkin|default(confirmation_data.from_date) }}">
                                                 </td>
                                                 <td class="text-center align-middle">
@@ -518,6 +502,7 @@ document.addEventListener('DOMContentLoaded', function() {
             if (hotelNameInput) {
                 hotelNameInput.value = data.hotel_name;
                 hotelNameInput.dispatchEvent(new Event('change'));
+                console.log('Filled hotel name:', data.hotel_name);
             }
         }
         
