@@ -45,6 +45,16 @@
         </div>
         
         <div class="mb-3">
+            <label class="form-label">Guest Name</label>
+            <input type="text" name="guest_name" class="form-control" value="{{ confirmation_data.guest_name|default('') }}" placeholder="Lead passenger name">
+        </div>
+        
+        <div class="mb-3">
+            <label class="form-label">Hotel Address</label>
+            <textarea name="hotel_address" class="form-control" rows="2" placeholder="Hotel address">{{ confirmation_data.hotel_address|default('') }}</textarea>
+        </div>
+        
+        <div class="mb-3">
             <label class="form-label">Meal Plan</label>
             <select name="meal_plan" class="form-select">
                 <option value="Room Only" {% if confirmation_data.meal_plan == 'Room Only' %}selected{% endif %}>Room Only</option>
@@ -138,11 +148,15 @@
                             
                             <!-- Room Table -->
                             <div style="overflow-x: auto;">
-                                <table class="table table-bordered table-striped text-center" style="width: 100%; min-width: 800px;">
+                                <table class="table table-bordered table-striped text-center" style="width: 100%; min-width: 1200px;">
                                     <thead class="table-primary">
                                         <tr>
                                             <th>Room #</th>
                                             <th>Category</th>
+                                            <th>Adults</th>
+                                            <th>Children</th>
+                                            <th>Infants</th>
+                                            <th>Extra Beds</th>
                                             <th>Hotel Option</th>
                                             <th>Board Basis</th>
                                             <th>Dietary Requirements</th>
@@ -164,6 +178,18 @@
                                                         <option value="Suite" {{ 'selected' if room_data.category == 'Suite' else '' }}>Suite</option>
                                                         <option value="Other" {{ 'selected' if room_data.category == 'Other' else '' }}>Other</option>
                                                     </select>
+                                                </td>
+                                                <td class="text-center align-middle">
+                                                    <input type="number" name="rooms[{{ loop.index0 }}][adults]" class="form-control form-control-sm text-center" min="0" max="10" value="{{ room_data.adults|default(2) }}">
+                                                </td>
+                                                <td class="text-center align-middle">
+                                                    <input type="number" name="rooms[{{ loop.index0 }}][children]" class="form-control form-control-sm text-center" min="0" max="10" value="{{ room_data.children|default(0) }}">
+                                                </td>
+                                                <td class="text-center align-middle">
+                                                    <input type="number" name="rooms[{{ loop.index0 }}][infants]" class="form-control form-control-sm text-center" min="0" max="10" value="{{ room_data.infants|default(0) }}">
+                                                </td>
+                                                <td class="text-center align-middle">
+                                                    <input type="number" name="rooms[{{ loop.index0 }}][extra_beds]" class="form-control form-control-sm text-center" min="0" max="5" value="{{ room_data.extra_beds|default(0) }}">
                                                 </td>
                                                 <td class="text-center align-middle">
                                                     <input type="text" name="rooms[{{ loop.index0 }}][hotel_option]" class="form-control form-control-sm text-center" placeholder="Premium, Premier Sea" value="{{ room_data.hotel_option|default('') }}">
@@ -333,6 +359,35 @@ document.addEventListener('DOMContentLoaded', function() {
             if (preview) preview.value = data.total_cost;
         }
         
+        if (data.address) {
+            const preview = document.getElementById('previewAddress');
+            if (preview) preview.value = data.address;
+        }
+        
+        // Populate guest name from first room's lead passenger
+        if (data.rooms && Array.isArray(data.rooms) && data.rooms.length > 0) {
+            const guestName = data.rooms[0].lead_passenger;
+            if (guestName) {
+                const preview = document.getElementById('previewGuestName');
+                if (preview) preview.value = guestName;
+            }
+        }
+        
+        // Populate guest details from first room
+        if (data.rooms && Array.isArray(data.rooms) && data.rooms.length > 0) {
+            const firstRoom = data.rooms[0];
+            
+            const adultsPreview = document.getElementById('previewAdults');
+            const childrenPreview = document.getElementById('previewChildren');
+            const infantsPreview = document.getElementById('previewInfants');
+            const extraBedsPreview = document.getElementById('previewExtraBeds');
+            
+            if (adultsPreview && firstRoom.adults) adultsPreview.value = firstRoom.adults;
+            if (childrenPreview && firstRoom.children) childrenPreview.value = firstRoom.children;
+            if (infantsPreview && firstRoom.infants) infantsPreview.value = firstRoom.infants || 0;
+            if (extraBedsPreview && firstRoom.extra_beds) extraBedsPreview.value = firstRoom.extra_beds || 0;
+        }
+        
         // Populate room counts from extracted data
         if (data.rooms && Array.isArray(data.rooms)) {
             let singleCount = 0, doubleCount = 0, tripleCount = 0, otherCount = 0;
@@ -445,6 +500,27 @@ document.addEventListener('DOMContentLoaded', function() {
             if (confirmationInput) {
                 confirmationInput.value = data.confirmation_number || data.booking_reference;
                 confirmationInput.dispatchEvent(new Event('change'));
+            }
+        }
+        
+        // Fill guest name
+        if (data.rooms && Array.isArray(data.rooms) && data.rooms.length > 0) {
+            const guestName = data.rooms[0].lead_passenger;
+            if (guestName) {
+                const guestInput = document.querySelector('input[name="guest_name"]');
+                if (guestInput) {
+                    guestInput.value = guestName;
+                    guestInput.dispatchEvent(new Event('change'));
+                }
+            }
+        }
+        
+        // Fill hotel address
+        if (data.address) {
+            const addressInput = document.querySelector('textarea[name="hotel_address"]');
+            if (addressInput) {
+                addressInput.value = data.address;
+                addressInput.dispatchEvent(new Event('change'));
             }
         }
         
