@@ -262,6 +262,89 @@
     </div>
 </div>
 
+<!-- Room Edit Modal -->
+<div class="modal fade" id="roomEditModal" tabindex="-1" aria-labelledby="roomEditModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="roomEditModalLabel">
+                    <i class="fas fa-edit me-2"></i>Edit Room <span id="editRoomNumber">1</span>
+                </h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                <input type="hidden" id="editRoomIndex" value="">
+                <div class="row">
+                    <div class="col-md-6 mb-3">
+                        <label for="editCategory" class="form-label">Room Category</label>
+                        <select id="editCategory" class="form-select">
+                            <option value="Single">Single</option>
+                            <option value="Double">Double</option>
+                            <option value="Triple">Triple</option>
+                            <option value="Family">Family</option>
+                            <option value="Suite">Suite</option>
+                            <option value="Other">Other</option>
+                        </select>
+                    </div>
+                    <div class="col-md-6 mb-3">
+                        <label for="editLeadGuest" class="form-label">Lead Guest</label>
+                        <input type="text" id="editLeadGuest" class="form-control" placeholder="Guest name">
+                    </div>
+                    <div class="col-md-4 mb-3">
+                        <label for="editAdults" class="form-label">Adults</label>
+                        <input type="number" id="editAdults" class="form-control" min="0" max="10" value="1">
+                    </div>
+                    <div class="col-md-4 mb-3">
+                        <label for="editChildren" class="form-label">Children</label>
+                        <input type="number" id="editChildren" class="form-control" min="0" max="10" value="0">
+                    </div>
+                    <div class="col-md-4 mb-3">
+                        <label for="editInfants" class="form-label">Infants</label>
+                        <input type="number" id="editInfants" class="form-control" min="0" max="10" value="0">
+                    </div>
+                    <div class="col-md-6 mb-3">
+                        <label for="editExtraBeds" class="form-label">Extra Beds</label>
+                        <input type="number" id="editExtraBeds" class="form-control" min="0" max="5" value="0">
+                    </div>
+                    <div class="col-md-6 mb-3">
+                        <label for="editHotelOption" class="form-label">Room Type</label>
+                        <input type="text" id="editHotelOption" class="form-control" placeholder="Premium, Sea View, etc.">
+                    </div>
+                    <div class="col-md-6 mb-3">
+                        <label for="editBoardBasis" class="form-label">Board Basis</label>
+                        <select id="editBoardBasis" class="form-select">
+                            <option value="Room Only">Room Only</option>
+                            <option value="Bed & Breakfast">Bed & Breakfast</option>
+                            <option value="Half Board">Half Board</option>
+                            <option value="Full Board">Full Board</option>
+                            <option value="All Inclusive">All Inclusive</option>
+                            <option value="Ultra All Inclusive">Ultra All Inclusive</option>
+                        </select>
+                    </div>
+                    <div class="col-md-6 mb-3">
+                        <label for="editDietary" class="form-label">Dietary Requirements</label>
+                        <input type="text" id="editDietary" class="form-control" placeholder="Vegetarian, Halal, Gluten-free">
+                    </div>
+                    <div class="col-md-6 mb-3">
+                        <label for="editCheckin" class="form-label">Check-in Date</label>
+                        <input type="date" id="editCheckin" class="form-control">
+                    </div>
+                    <div class="col-md-6 mb-3">
+                        <label for="editCheckout" class="form-label">Check-out Date</label>
+                        <input type="date" id="editCheckout" class="form-control">
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                <button type="button" class="btn btn-primary" onclick="saveRoomEdit()">
+                    <i class="fas fa-save me-2"></i>Save Changes
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
 <!-- Hidden form fields for room counts (needed by backend) -->
 <div style="display: none;">
     <input type="number" name="single_rooms" id="singleRooms" value="0">
@@ -729,9 +812,97 @@ document.addEventListener('DOMContentLoaded', function() {
         }
     };
     
-    // Function to edit room (opens modal)
+    // Function to edit room (opens detailed edit modal)
     window.editRoom = function(roomIndex) {
-        alert('Edit functionality would open a detailed room edit modal for Room ' + (roomIndex + 1));
+        const roomRow = document.querySelector(`tr[data-room-index="${roomIndex}"]`);
+        if (!roomRow) return;
+        
+        // Get current room data from hidden inputs
+        const currentData = {
+            category: document.querySelector(`input[name="rooms[${roomIndex}][category]"]`)?.value || 'Single',
+            lead_guest: document.querySelector(`input[name="rooms[${roomIndex}][lead_guest]"]`)?.value || '',
+            adults: document.querySelector(`input[name="rooms[${roomIndex}][adults]"]`)?.value || 1,
+            children: document.querySelector(`input[name="rooms[${roomIndex}][children]"]`)?.value || 0,
+            infants: document.querySelector(`input[name="rooms[${roomIndex}][infants]"]`)?.value || 0,
+            extra_beds: document.querySelector(`input[name="rooms[${roomIndex}][extra_beds]"]`)?.value || 0,
+            hotel_option: document.querySelector(`input[name="rooms[${roomIndex}][hotel_option]"]`)?.value || '',
+            board_basis: document.querySelector(`input[name="rooms[${roomIndex}][board_basis]"]`)?.value || 'Room Only',
+            dietary: document.querySelector(`input[name="rooms[${roomIndex}][dietary]"]`)?.value || '',
+            checkin: document.querySelector(`input[name="rooms[${roomIndex}][checkin]"]`)?.value || '',
+            checkout: document.querySelector(`input[name="rooms[${roomIndex}][checkout]"]`)?.value || ''
+        };
+        
+        // Populate edit modal
+        document.getElementById('editRoomIndex').value = roomIndex;
+        document.getElementById('editRoomNumber').textContent = roomIndex + 1;
+        document.getElementById('editCategory').value = currentData.category;
+        document.getElementById('editLeadGuest').value = currentData.lead_guest;
+        document.getElementById('editAdults').value = currentData.adults;
+        document.getElementById('editChildren').value = currentData.children;
+        document.getElementById('editInfants').value = currentData.infants;
+        document.getElementById('editExtraBeds').value = currentData.extra_beds;
+        document.getElementById('editHotelOption').value = currentData.hotel_option;
+        document.getElementById('editBoardBasis').value = currentData.board_basis;
+        document.getElementById('editDietary').value = currentData.dietary;
+        document.getElementById('editCheckin').value = currentData.checkin;
+        document.getElementById('editCheckout').value = currentData.checkout;
+        
+        // Show modal
+        const modal = new bootstrap.Modal(document.getElementById('roomEditModal'));
+        modal.show();
+    };
+    
+    // Function to save room edits
+    window.saveRoomEdit = function() {
+        const roomIndex = document.getElementById('editRoomIndex').value;
+        const roomRow = document.querySelector(`tr[data-room-index="${roomIndex}"]`);
+        
+        if (!roomRow) return;
+        
+        // Get edited values
+        const editedData = {
+            category: document.getElementById('editCategory').value,
+            lead_guest: document.getElementById('editLeadGuest').value,
+            adults: document.getElementById('editAdults').value,
+            children: document.getElementById('editChildren').value,
+            infants: document.getElementById('editInfants').value,
+            extra_beds: document.getElementById('editExtraBeds').value,
+            hotel_option: document.getElementById('editHotelOption').value,
+            board_basis: document.getElementById('editBoardBasis').value,
+            dietary: document.getElementById('editDietary').value,
+            checkin: document.getElementById('editCheckin').value,
+            checkout: document.getElementById('editCheckout').value
+        };
+        
+        // Update hidden form inputs
+        for (const [field, value] of Object.entries(editedData)) {
+            const input = document.querySelector(`input[name="rooms[${roomIndex}][${field}]"]`);
+            if (input) input.value = value;
+        }
+        
+        // Update table display
+        const summaryCell = roomRow.querySelector('.room-summary');
+        const hotelName = document.querySelector('input[name="hotel_name"]')?.value || 'Hotel Name';
+        summaryCell.innerHTML = `
+            <strong>${editedData.lead_guest}</strong> | 
+            ${hotelName} | 
+            ${editedData.hotel_option || 'Room Type'} | 
+            ${editedData.board_basis} | 
+            ${editedData.checkin} to ${editedData.checkout}
+        `;
+        
+        // Update other table cells
+        roomRow.querySelector('td:nth-child(3) .badge').textContent = editedData.category;
+        roomRow.querySelector('td:nth-child(4)').textContent = editedData.adults;
+        roomRow.querySelector('td:nth-child(5)').textContent = editedData.children;
+        roomRow.querySelector('td:nth-child(6)').textContent = editedData.checkin;
+        roomRow.querySelector('td:nth-child(7)').textContent = editedData.checkout;
+        
+        // Close modal
+        const modal = bootstrap.Modal.getInstance(document.getElementById('roomEditModal'));
+        if (modal) modal.hide();
+        
+        console.log(`Updated Room ${parseInt(roomIndex) + 1} with new data`);
     };
     
     // Function to generate rooms from manual configuration modal
