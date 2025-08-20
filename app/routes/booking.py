@@ -1004,6 +1004,8 @@ def confirm_service(item_id):
             triple_rooms = int(request.form.get('triple_rooms', 0))
             other_rooms = int(request.form.get('other_rooms', 0))
             
+            print(f"Room generation requested: S={single_rooms}, D={double_rooms}, T={triple_rooms}, O={other_rooms}", file=sys.stderr)
+            
             # Get meal plan from form (may be set by AI scanning)
             meal_plan = request.form.get('meal_plan', 'Room Only')
             
@@ -1016,6 +1018,7 @@ def confirm_service(item_id):
                 # Use AI-extracted room data with proper mapping to room configuration
                 ai_rooms = ai_room_data['rooms']
                 print(f"Using AI-extracted room data: {len(ai_rooms)} rooms found", file=sys.stderr)
+                print(f"AI room data: {ai_rooms}", file=sys.stderr)
                 
                 # Generate rooms based on configuration but populate with AI data when available
                 room_index = 0
