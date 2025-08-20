@@ -45,32 +45,15 @@
         </div>
         
         <div class="mb-3">
-            <label class="form-label">Guest Name</label>
-            <input type="text" name="guest_name" class="form-control" value="{{ confirmation_data.guest_name|default('') }}" placeholder="Lead passenger name">
-        </div>
-        
-        <div class="mb-3">
             <label class="form-label">Hotel Address</label>
             <textarea name="hotel_address" class="form-control" rows="2" placeholder="Hotel address">{{ confirmation_data.hotel_address|default('') }}</textarea>
-        </div>
-        
-        <div class="mb-3">
-            <label class="form-label">Meal Plan</label>
-            <select name="meal_plan" class="form-select">
-                <option value="Room Only" {% if confirmation_data.meal_plan == 'Room Only' %}selected{% endif %}>Room Only</option>
-                <option value="Breakfast" {% if confirmation_data.meal_plan == 'Breakfast' %}selected{% endif %}>Breakfast</option>
-                <option value="Half Board" {% if confirmation_data.meal_plan == 'Half Board' %}selected{% endif %}>Half Board</option>
-                <option value="Full Board" {% if confirmation_data.meal_plan == 'Full Board' %}selected{% endif %}>Full Board</option>
-                <option value="All Inclusive" {% if confirmation_data.meal_plan == 'All Inclusive' %}selected{% endif %}>All Inclusive</option>
-                <option value="Ultra All Inclusive" {% if confirmation_data.meal_plan == 'Ultra All Inclusive' %}selected{% endif %}>Ultra All Inclusive</option>
-            </select>
         </div>
         
 
     </div>
     
     <div class="col-md-6">
-        <h5>Room Information</h5>
+        <h5>Booking Information</h5>
         <div class="mb-3">
             <label class="form-label">Status</label>
             <select name="status" class="form-select">
@@ -758,6 +741,12 @@ document.addEventListener('DOMContentLoaded', function() {
         const tripleRooms = document.getElementById('modalTripleRooms').value;
         const otherRooms = document.getElementById('modalOtherRooms').value;
         
+        // Close the modal first
+        const modal = bootstrap.Modal.getInstance(document.getElementById('roomConfigModal'));
+        if (modal) {
+            modal.hide();
+        }
+        
         // Create a form and submit it
         const form = document.createElement('form');
         form.method = 'POST';
@@ -786,6 +775,13 @@ document.addEventListener('DOMContentLoaded', function() {
         
         document.body.appendChild(form);
         form.submit();
+    };
+    
+    // Debug function to test modal
+    window.testModal = function() {
+        console.log('Testing modal...');
+        const modal = new bootstrap.Modal(document.getElementById('roomConfigModal'));
+        modal.show();
     };
 });
 </script>
