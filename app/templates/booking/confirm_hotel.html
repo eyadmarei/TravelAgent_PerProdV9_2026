@@ -279,6 +279,14 @@
     </div>
 </div>
 
+<!-- Hidden form fields for room counts (needed by backend) -->
+<div style="display: none;">
+    <input type="number" name="single_rooms" id="singleRooms" value="0">
+    <input type="number" name="double_rooms" id="doubleRooms" value="0">
+    <input type="number" name="triple_rooms" id="tripleRooms" value="0">
+    <input type="number" name="other_rooms" id="otherRooms" value="0">
+</div>
+
 {% block service_script %}
 <!-- Hotel Scanner JavaScript -->
 <script>
@@ -619,6 +627,39 @@ document.addEventListener('DOMContentLoaded', function() {
         }
         
         console.log('Hotel form filled successfully');
+        
+        // Auto-generate room table if AI data was applied
+        if (data.rooms && Array.isArray(data.rooms) && data.rooms.length > 0) {
+            console.log('Auto-generating room table from AI data');
+            setTimeout(() => {
+                // Trigger room generation automatically
+                const form = document.createElement('form');
+                form.method = 'POST';
+                form.action = window.location.href;
+                
+                // Add CSRF token and action
+                const csrfToken = document.querySelector('input[name="csrf_token"]').value;
+                const fields = {
+                    'csrf_token': csrfToken,
+                    'action': 'generate_rooms',
+                    'single_rooms': document.getElementById('singleRooms')?.value || 0,
+                    'double_rooms': document.getElementById('doubleRooms')?.value || 0,
+                    'triple_rooms': document.getElementById('tripleRooms')?.value || 0,
+                    'other_rooms': document.getElementById('otherRooms')?.value || 0
+                };
+                
+                for (const [name, value] of Object.entries(fields)) {
+                    const input = document.createElement('input');
+                    input.type = 'hidden';
+                    input.name = name;
+                    input.value = value;
+                    form.appendChild(input);
+                }
+                
+                document.body.appendChild(form);
+                form.submit();
+            }, 500);
+        }
     }
     
     // Global function to delete a room row
