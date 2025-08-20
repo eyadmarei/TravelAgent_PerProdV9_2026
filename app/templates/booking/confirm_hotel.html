@@ -257,14 +257,43 @@ document.addEventListener('DOMContentLoaded', function() {
                 // Hide loading state
                 modalLoadingSection.style.display = 'none';
                 
-                if (data.success && data.data) {
+                console.log('AI scan response:', data);
+                
+                if (data.success && data.data && !data.data.error) {
                     // Show results section with extracted data
+                    console.log('Extracted hotel data:', data.data);
                     populatePreviewFields(data.data);
                     modalResultsSection.style.display = 'block';
                 } else {
-                    // Show error and return to upload
-                    alert(data.message || 'Failed to analyze the document');
-                    modalUploadSection.style.display = 'block';
+                    // Handle error from AI analysis
+                    console.log('AI scan error:', data);
+                    let errorMessage = 'Failed to analyze the document';
+                    
+                    if (data.data?.error) {
+                        errorMessage = data.data.error;
+                    } else if (data.message) {
+                        errorMessage = data.message;
+                    } else if (data.error) {
+                        errorMessage = data.error;
+                    }
+                    
+                    // Show error section instead of alert
+                    const errorSection = document.getElementById('modalErrorSection');
+                    const errorMessageSpan = document.getElementById('errorMessage');
+                    
+                    if (errorSection && errorMessageSpan) {
+                        errorMessageSpan.textContent = errorMessage;
+                        errorSection.style.display = 'block';
+                        
+                        // Show error footer
+                        const defaultFooter = document.getElementById('defaultFooter');
+                        const errorFooter = document.getElementById('errorFooter');
+                        if (defaultFooter) defaultFooter.style.display = 'none';
+                        if (errorFooter) errorFooter.style.display = 'block';
+                    } else {
+                        alert(errorMessage);
+                        modalUploadSection.style.display = 'block';
+                    }
                 }
             })
             .catch(error => {
@@ -358,6 +387,19 @@ document.addEventListener('DOMContentLoaded', function() {
         modalUploadSection.style.display = 'block';
         modalLoadingSection.style.display = 'none';
         modalResultsSection.style.display = 'none';
+        
+        // Hide error section
+        const errorSection = document.getElementById('modalErrorSection');
+        if (errorSection) errorSection.style.display = 'none';
+        
+        // Reset footer display
+        const defaultFooter = document.getElementById('defaultFooter');
+        const resultsFooter = document.getElementById('resultsFooter');
+        const errorFooter = document.getElementById('errorFooter');
+        
+        if (defaultFooter) defaultFooter.style.display = 'block';
+        if (resultsFooter) resultsFooter.style.display = 'none';
+        if (errorFooter) errorFooter.style.display = 'none';
         
         // Clear file input
         const fileInput = document.getElementById('modalHotelImage');
