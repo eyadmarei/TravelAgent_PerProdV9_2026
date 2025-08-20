@@ -1160,7 +1160,8 @@ def confirm_service(item_id):
             
                     print(f"Generated {len(room_rows)} room rows for hotel service", file=sys.stderr)
             
-            # Store room data in session for the GET request
+            # Clear any existing room data and store new data
+            session.pop(f'room_rows_{item_id}', None)
             session[f'room_rows_{item_id}'] = room_rows
             
             # Return to GET request with room data

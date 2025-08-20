@@ -148,21 +148,22 @@
                             
                             <!-- Room Table -->
                             <div style="overflow-x: auto;">
-                                <table class="table table-bordered table-striped text-center" style="width: 100%; min-width: 1400px;">
+                                <table class="table table-bordered table-striped text-center" style="width: 100%; font-size: 0.85rem;">
                                     <thead class="table-primary">
                                         <tr>
-                                            <th>Room #</th>
-                                            <th>Category</th>
-                                            <th>Lead Guest</th>
-                                            <th>Adults</th>
-                                            <th>Children</th>
-                                            <th>Infants</th>
-                                            <th>Extra Beds</th>
-                                            <th>Hotel Option</th>
-                                            <th>Board Basis</th>
-                                            <th>Dietary Requirements</th>
-                                            <th>Check-in Date</th>
-                                            <th>Check-out Date</th>
+                                            <th style="width: 60px;">Room #</th>
+                                            <th style="width: 90px;">Category</th>
+                                            <th style="width: 120px;">Lead Guest</th>
+                                            <th style="width: 70px;">Adults</th>
+                                            <th style="width: 70px;">Children</th>
+                                            <th style="width: 70px;">Infants</th>
+                                            <th style="width: 80px;">Extra Beds</th>
+                                            <th style="width: 120px;">Hotel Option</th>
+                                            <th style="width: 110px;">Board Basis</th>
+                                            <th style="width: 120px;">Dietary</th>
+                                            <th style="width: 110px;">Check-in</th>
+                                            <th style="width: 110px;">Check-out</th>
+                                            <th style="width: 60px;">Action</th>
                                         </tr>
                                     </thead>
                                     <tbody id="roomTableBody">
@@ -233,11 +234,16 @@
                                                 <td class="text-center align-middle">
                                                     <input type="date" name="rooms[{{ loop.index0 }}][checkout]" class="form-control form-control-sm" value="{{ room_data.checkout|default(confirmation_data.to_date) }}">
                                                 </td>
+                                                <td class="text-center align-middle">
+                                                    <button type="button" class="btn btn-danger btn-sm" onclick="deleteRoom({{ loop.index0 }})" title="Delete Room">
+                                                        <i class="fas fa-trash"></i>
+                                                    </button>
+                                                </td>
                                             </tr>
                                             {% endfor %}
                                         {% else %}
                                             <tr>
-                                                <td colspan="12" class="text-center text-muted">
+                                                <td colspan="13" class="text-center text-muted">
                                                     <i class="fas fa-info-circle me-2"></i>
                                                     Click "Generate Room Table" above to create room details based on your room counts
                                                 </td>
@@ -601,6 +607,54 @@ document.addEventListener('DOMContentLoaded', function() {
         
         console.log('Hotel form filled successfully');
     }
+    
+    // Global function to delete a room row
+    window.deleteRoom = function(roomIndex) {
+        if (confirm('Are you sure you want to delete this room?')) {
+            const roomRow = document.querySelector(`tr:has(input[name="rooms[${roomIndex}][category]"])`);
+            if (roomRow) {
+                roomRow.remove();
+                
+                // Renumber remaining rooms
+                const roomRows = document.querySelectorAll('#roomTableBody tr');
+                roomRows.forEach((row, index) => {
+                    // Update room number display
+                    const roomNumberCell = row.querySelector('td:first-child strong');
+                    if (roomNumberCell) {
+                        roomNumberCell.textContent = `Room ${index + 1}`;
+                    }
+                    
+                    // Update all input names to use the new index
+                    const inputs = row.querySelectorAll('input, select');
+                    inputs.forEach(input => {
+                        const name = input.getAttribute('name');
+                        if (name && name.startsWith('rooms[')) {
+                            const newName = name.replace(/rooms\[\d+\]/, `rooms[${index}]`);
+                            input.setAttribute('name', newName);
+                        }
+                    });
+                    
+                    // Update delete button onclick
+                    const deleteBtn = row.querySelector('button[onclick*="deleteRoom"]');
+                    if (deleteBtn) {
+                        deleteBtn.setAttribute('onclick', `deleteRoom(${index})`);
+                    }
+                });
+                
+                // If no rooms left, show the empty message
+                if (roomRows.length === 0) {
+                    document.getElementById('roomTableBody').innerHTML = `
+                        <tr>
+                            <td colspan="13" class="text-center text-muted">
+                                <i class="fas fa-info-circle me-2"></i>
+                                Click "Generate Room Table" above to create room details based on your room counts
+                            </td>
+                        </tr>
+                    `;
+                }
+            }
+        }
+    };
 });
 </script>
 {% endblock %}
