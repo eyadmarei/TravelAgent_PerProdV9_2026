@@ -574,23 +574,19 @@ document.addEventListener('DOMContentLoaded', function() {
                 }
             });
             
-            // Fill room count inputs
+            // Fill room count inputs and clear all first
             const singleInput = document.getElementById('singleRooms');
             const doubleInput = document.getElementById('doubleRooms');
             const tripleInput = document.getElementById('tripleRooms');
             const otherInput = document.getElementById('otherRooms');
             
-            // Clear all inputs first
+            // Set all values (including zeros to clear existing counts)
             if (singleInput) singleInput.value = singleCount;
             if (doubleInput) doubleInput.value = doubleCount;
             if (tripleInput) tripleInput.value = tripleCount;
             if (otherInput) otherInput.value = otherCount;
             
-            // Trigger change events for the non-zero values only
-            if (singleCount > 0 && singleInput) singleInput.dispatchEvent(new Event('change'));
-            if (doubleCount > 0 && doubleInput) doubleInput.dispatchEvent(new Event('change'));
-            if (tripleCount > 0 && tripleInput) tripleInput.dispatchEvent(new Event('change'));
-            if (otherCount > 0 && otherInput) otherInput.dispatchEvent(new Event('change'));
+            console.log(`Room counts set: Single=${singleCount}, Double=${doubleCount}, Triple=${tripleCount}, Other=${otherCount}`);
         }
         
         console.log('Hotel form filled successfully');
@@ -599,7 +595,9 @@ document.addEventListener('DOMContentLoaded', function() {
     // Global function to delete a room row
     window.deleteRoom = function(roomIndex) {
         if (confirm('Are you sure you want to delete this room?')) {
-            const roomRow = document.querySelector(`input[name="rooms[${roomIndex}][category]"]`).closest('tr');
+            const categoryInput = document.querySelector(`input[name="rooms[${roomIndex}][category]"]`) || 
+                                 document.querySelector(`select[name="rooms[${roomIndex}][category]"]`);
+            const roomRow = categoryInput ? categoryInput.closest('tr') : null;
             if (roomRow) {
                 roomRow.remove();
                 
