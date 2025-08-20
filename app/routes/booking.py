@@ -991,7 +991,13 @@ def confirm_service(item_id):
                 print(f"No supplier found with code: {supplier_code}", file=sys.stderr)
         
         # Handle room table generation for hotels
-        if action == 'generate_rooms' and service_item.service_type == 'HOTEL':
+        if action == 'clear_rooms' and service_item.service_type == 'HOTEL':
+            # Clear session room data
+            session.pop(f'room_rows_{item_id}', None)
+            flash('Room table cleared', 'info')
+            return redirect(url_for('booking.confirm_service', item_id=item_id))
+            
+        elif action == 'generate_rooms' and service_item.service_type == 'HOTEL':
             # Generate room data from form inputs
             single_rooms = int(request.form.get('single_rooms', 0))
             double_rooms = int(request.form.get('double_rooms', 0))
