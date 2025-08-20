@@ -1912,6 +1912,20 @@ def confirm_service(item_id):
     if service_item.service_type == 'HOTEL':
         room_rows = session.get(f'room_rows_{item_id}', None)
         print(f"Retrieved room rows from session: {room_rows}", file=sys.stderr)
+        
+        # Fix old room data that might be missing new fields
+        if room_rows:
+            for room in room_rows:
+                if 'lead_guest' not in room:
+                    room['lead_guest'] = ''
+                if 'adults' not in room:
+                    room['adults'] = 2
+                if 'children' not in room:
+                    room['children'] = 0
+                if 'infants' not in room:
+                    room['infants'] = 0
+                if 'extra_beds' not in room:
+                    room['extra_beds'] = 0
     
     return render_template(template, 
                           service_item=service_item, 
