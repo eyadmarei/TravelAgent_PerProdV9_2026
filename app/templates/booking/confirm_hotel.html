@@ -148,11 +148,12 @@
                             
                             <!-- Room Table -->
                             <div style="overflow-x: auto;">
-                                <table class="table table-bordered table-striped text-center" style="width: 100%; min-width: 1200px;">
+                                <table class="table table-bordered table-striped text-center" style="width: 100%; min-width: 1400px;">
                                     <thead class="table-primary">
                                         <tr>
                                             <th>Room #</th>
                                             <th>Category</th>
+                                            <th>Lead Guest</th>
                                             <th>Adults</th>
                                             <th>Children</th>
                                             <th>Infants</th>
@@ -178,6 +179,9 @@
                                                         <option value="Suite" {{ 'selected' if room_data.category == 'Suite' else '' }}>Suite</option>
                                                         <option value="Other" {{ 'selected' if room_data.category == 'Other' else '' }}>Other</option>
                                                     </select>
+                                                </td>
+                                                <td class="text-center align-middle">
+                                                    <input type="text" name="rooms[{{ loop.index0 }}][lead_guest]" class="form-control form-control-sm text-center" placeholder="Guest name" value="{{ room_data.lead_guest|default('') }}">
                                                 </td>
                                                 <td class="text-center align-middle">
                                                     <input type="number" name="rooms[{{ loop.index0 }}][adults]" class="form-control form-control-sm text-center" min="0" max="10" value="{{ room_data.adults|default(2) }}">
@@ -233,7 +237,7 @@
                                             {% endfor %}
                                         {% else %}
                                             <tr>
-                                                <td colspan="7" class="text-center text-muted">
+                                                <td colspan="12" class="text-center text-muted">
                                                     <i class="fas fa-info-circle me-2"></i>
                                                     Click "Generate Room Table" above to create room details based on your room counts
                                                 </td>
@@ -555,16 +559,25 @@ document.addEventListener('DOMContentLoaded', function() {
             }
         }
         
-        // Fill room counts from extracted data
+        // Fill room counts from extracted data intelligently
         if (data.rooms && Array.isArray(data.rooms)) {
             let singleCount = 0, doubleCount = 0, tripleCount = 0, otherCount = 0;
             
             data.rooms.forEach(room => {
                 const roomType = (room.room_type || '').toLowerCase();
-                if (roomType.includes('single')) singleCount++;
-                else if (roomType.includes('double')) doubleCount++;
-                else if (roomType.includes('triple')) tripleCount++;
-                else otherCount++;
+                const adults = room.adults || 2;
+                
+                // Smart categorization based on both room type and occupancy
+                if (roomType.includes('single') || adults === 1) {
+                    singleCount++;
+                } else if (roomType.includes('double') || adults === 2) {
+                    doubleCount++;
+                } else if (roomType.includes('triple') || adults === 3) {
+                    tripleCount++;
+                } else {
+                    // For complex room types like "DELUXE ROOM CONNECTION", categorize as other
+                    otherCount++;
+                }
             });
             
             // Fill room count inputs
@@ -573,22 +586,17 @@ document.addEventListener('DOMContentLoaded', function() {
             const tripleInput = document.getElementById('tripleRooms');
             const otherInput = document.getElementById('otherRooms');
             
-            if (singleInput && singleCount > 0) {
-                singleInput.value = singleCount;
-                singleInput.dispatchEvent(new Event('change'));
-            }
-            if (doubleInput && doubleCount > 0) {
-                doubleInput.value = doubleCount;
-                doubleInput.dispatchEvent(new Event('change'));
-            }
-            if (tripleInput && tripleCount > 0) {
-                tripleInput.value = tripleCount;
-                tripleInput.dispatchEvent(new Event('change'));
-            }
-            if (otherInput && otherCount > 0) {
-                otherInput.value = otherCount;
-                otherInput.dispatchEvent(new Event('change'));
-            }
+            // Clear all inputs first
+            if (singleInput) singleInput.value = singleCount;
+            if (doubleInput) doubleInput.value = doubleCount;
+            if (tripleInput) tripleInput.value = tripleCount;
+            if (otherInput) otherInput.value = otherCount;
+            
+            // Trigger change events for the non-zero values only
+            if (singleCount > 0 && singleInput) singleInput.dispatchEvent(new Event('change'));
+            if (doubleCount > 0 && doubleInput) doubleInput.dispatchEvent(new Event('change'));
+            if (tripleCount > 0 && tripleInput) tripleInput.dispatchEvent(new Event('change'));
+            if (otherCount > 0 && otherInput) otherInput.dispatchEvent(new Event('change'));
         }
         
         console.log('Hotel form filled successfully');

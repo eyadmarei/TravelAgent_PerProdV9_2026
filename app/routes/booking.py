@@ -1019,6 +1019,7 @@ def confirm_service(item_id):
                     ai_room = ai_rooms[room_index] if room_index < len(ai_rooms) else {}
                     room_rows.append({
                         'category': 'Single',
+                        'lead_guest': ai_room.get('lead_passenger', ''),
                         'hotel_option': ai_room.get('room_type', ''),
                         'board_basis': ai_room.get('board_basis', meal_plan),
                         'dietary': '',
@@ -1036,6 +1037,7 @@ def confirm_service(item_id):
                     ai_room = ai_rooms[room_index] if room_index < len(ai_rooms) else {}
                     room_rows.append({
                         'category': 'Double',
+                        'lead_guest': ai_room.get('lead_passenger', ''),
                         'hotel_option': ai_room.get('room_type', ''),
                         'board_basis': ai_room.get('board_basis', meal_plan),
                         'dietary': '',
@@ -1053,6 +1055,7 @@ def confirm_service(item_id):
                     ai_room = ai_rooms[room_index] if room_index < len(ai_rooms) else {}
                     room_rows.append({
                         'category': 'Triple',
+                        'lead_guest': ai_room.get('lead_passenger', ''),
                         'hotel_option': ai_room.get('room_type', ''),
                         'board_basis': ai_room.get('board_basis', meal_plan),
                         'dietary': '',
@@ -1065,11 +1068,12 @@ def confirm_service(item_id):
                     })
                     room_index += 1
                 
-                # Generate other rooms
+                # Generate other rooms  
                 for i in range(other_rooms):
                     ai_room = ai_rooms[room_index] if room_index < len(ai_rooms) else {}
                     room_rows.append({
                         'category': 'Other',
+                        'lead_guest': ai_room.get('lead_passenger', ''),
                         'hotel_option': ai_room.get('room_type', ''),
                         'board_basis': ai_room.get('board_basis', meal_plan),
                         'dietary': '',
@@ -1094,6 +1098,7 @@ def confirm_service(item_id):
                 for i in range(single_rooms):
                     room_rows.append({
                         'category': 'Single',
+                        'lead_guest': '',
                         'hotel_option': '',
                         'board_basis': meal_plan,
                         'dietary': '',
@@ -1109,6 +1114,7 @@ def confirm_service(item_id):
                 for i in range(double_rooms):
                     room_rows.append({
                         'category': 'Double',
+                        'lead_guest': '',
                         'hotel_option': '',
                         'board_basis': meal_plan,
                         'dietary': '',
@@ -1124,6 +1130,7 @@ def confirm_service(item_id):
                 for i in range(triple_rooms):
                     room_rows.append({
                         'category': 'Triple',
+                        'lead_guest': '',
                         'hotel_option': '',
                         'board_basis': meal_plan,
                         'dietary': '',
@@ -1139,6 +1146,7 @@ def confirm_service(item_id):
                 for i in range(other_rooms):
                     room_rows.append({
                         'category': 'Other',
+                        'lead_guest': '',
                         'hotel_option': '',
                         'board_basis': meal_plan,
                         'dietary': '',
