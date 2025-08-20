@@ -624,6 +624,14 @@ document.addEventListener('DOMContentLoaded', function() {
             if (otherInput) otherInput.value = otherCount;
             
             console.log(`Room counts set: Single=${singleCount}, Double=${doubleCount}, Triple=${tripleCount}, Other=${otherCount}`);
+            
+            // Store for auto-generation
+            window.aiRoomCounts = {
+                single: singleCount,
+                double: doubleCount,
+                triple: tripleCount,
+                other: otherCount
+            };
         }
         
         console.log('Hotel form filled successfully');
@@ -639,14 +647,17 @@ document.addEventListener('DOMContentLoaded', function() {
                 
                 // Add CSRF token and action
                 const csrfToken = document.querySelector('input[name="csrf_token"]').value;
+                const roomCounts = window.aiRoomCounts || { single: 0, double: 0, triple: 0, other: 0 };
                 const fields = {
                     'csrf_token': csrfToken,
                     'action': 'generate_rooms',
-                    'single_rooms': document.getElementById('singleRooms')?.value || 0,
-                    'double_rooms': document.getElementById('doubleRooms')?.value || 0,
-                    'triple_rooms': document.getElementById('tripleRooms')?.value || 0,
-                    'other_rooms': document.getElementById('otherRooms')?.value || 0
+                    'single_rooms': roomCounts.single,
+                    'double_rooms': roomCounts.double,
+                    'triple_rooms': roomCounts.triple,
+                    'other_rooms': roomCounts.other
                 };
+                
+                console.log('Auto-submitting with room counts:', fields);
                 
                 for (const [name, value] of Object.entries(fields)) {
                     const input = document.createElement('input');

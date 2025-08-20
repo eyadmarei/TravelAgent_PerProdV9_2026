@@ -1006,6 +1006,13 @@ def confirm_service(item_id):
             
             print(f"Room generation requested: S={single_rooms}, D={double_rooms}, T={triple_rooms}, O={other_rooms}", file=sys.stderr)
             
+            # If all room counts are 0 but we have AI data, try to infer room count
+            total_rooms = single_rooms + double_rooms + triple_rooms + other_rooms
+            if total_rooms == 0 and ai_room_data and 'rooms' in ai_room_data:
+                ai_rooms = ai_room_data['rooms']
+                other_rooms = len(ai_rooms)  # Default all AI rooms to "other" category
+                print(f"No room counts provided, defaulting to {other_rooms} other rooms from AI data", file=sys.stderr)
+            
             # Get meal plan from form (may be set by AI scanning)
             meal_plan = request.form.get('meal_plan', 'Room Only')
             
