@@ -2,6 +2,13 @@
 
 document.addEventListener('DOMContentLoaded', function() {
     console.log('Payment JS loaded');
+    
+    // Check if we're on a payment-enabled page before initializing
+    const paymentContainer = document.getElementById('payment-section') || document.getElementById('payment-records-table');
+    if (!paymentContainer) {
+        console.log('Payment JS: Not on a payment page, skipping initialization');
+        return;
+    }
 
     // Elements for payment handling
     const paymentForm = document.getElementById('payment-form');
@@ -188,19 +195,4 @@ document.addEventListener('DOMContentLoaded', function() {
     initializeExistingPayments();
 });
 
-// Ensure DOM is ready before attaching event listeners
-document.addEventListener('DOMContentLoaded', function() {
-    // Add safety checks for all event listeners
-    const paymentForm = document.getElementById('paymentForm');
-    const generateVoucherBtn = document.querySelector('[onclick*="generateVoucher"]');
-
-    // Only attach listeners if elements exist
-    if (paymentForm) {
-        // Payment form listeners
-        console.log("Payment form found and listeners attached");
-    }
-
-    if (generateVoucherBtn) {
-        console.log("Generate voucher button found");
-    }
-});
+// Additional payment form functionality (already handled in main DOMContentLoaded above)

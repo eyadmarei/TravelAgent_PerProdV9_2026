@@ -208,8 +208,242 @@
 </div>
 {% endblock %}
 
-<!-- Hotel Scanner Modal temporarily disabled to fix JavaScript errors -->
+<!-- Include Hotel Scanner Modal -->
+{% include 'modals/hotel_scanner_modal.html' %}
 
 {% block service_script %}
-<!-- JavaScript disabled - using server-side room generation -->
+<!-- Hotel Scanner JavaScript -->
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    console.log('Hotel scanner script loaded');
+    
+    // Hotel scanner modal functionality
+    const modalUploadForm = document.getElementById('modalHotelUploadForm');
+    const modalUploadSection = document.getElementById('modalUploadSection');
+    const modalLoadingSection = document.getElementById('modalLoadingSection');
+    const modalResultsSection = document.getElementById('modalResultsSection');
+    
+    if (modalUploadForm) {
+        modalUploadForm.addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            const fileInput = document.getElementById('modalHotelImage');
+            const file = fileInput.files[0];
+            
+            if (!file) {
+                alert('Please select a file to upload');
+                return;
+            }
+            
+            // Show loading state
+            modalUploadSection.style.display = 'none';
+            modalLoadingSection.style.display = 'block';
+            modalResultsSection.style.display = 'none';
+            
+            // Create FormData for file upload
+            const formData = new FormData();
+            formData.append('image', file); // API expects 'image' parameter
+            
+            // Upload and analyze the file
+            fetch('/booking/api/scan-hotel-voucher', {
+                method: 'POST',
+                body: formData,
+                headers: {
+                    'X-CSRFToken': document.querySelector('meta[name="csrf-token"]').getAttribute('content')
+                }
+            })
+            .then(response => response.json())
+            .then(data => {
+                // Hide loading state
+                modalLoadingSection.style.display = 'none';
+                
+                if (data.success && data.data) {
+                    // Show results section with extracted data
+                    populatePreviewFields(data.data);
+                    modalResultsSection.style.display = 'block';
+                } else {
+                    // Show error and return to upload
+                    alert(data.message || 'Failed to analyze the document');
+                    modalUploadSection.style.display = 'block';
+                }
+            })
+            .catch(error => {
+                console.error('Error:', error);
+                modalLoadingSection.style.display = 'none';
+                modalUploadSection.style.display = 'block';
+                alert('An error occurred while analyzing the document');
+            });
+        });
+    }
+    
+    // Function to populate preview fields with extracted data
+    function populatePreviewFields(data) {
+        // Populate preview fields
+        if (data.hotel_name) {
+            const preview = document.getElementById('previewHotelName');
+            if (preview) preview.value = data.hotel_name;
+        }
+        
+        if (data.confirmation_number) {
+            const preview = document.getElementById('previewConfirmation');
+            if (preview) preview.value = data.confirmation_number;
+        }
+        
+        if (data.checkin_date) {
+            const preview = document.getElementById('previewCheckin');
+            if (preview) preview.value = data.checkin_date;
+        }
+        
+        if (data.checkout_date) {
+            const preview = document.getElementById('previewCheckout');
+            if (preview) preview.value = data.checkout_date;
+        }
+        
+        if (data.total_cost) {
+            const preview = document.getElementById('previewCost');
+            if (preview) preview.value = data.total_cost;
+        }
+        
+        // Populate room counts from extracted data
+        if (data.rooms && Array.isArray(data.rooms)) {
+            let singleCount = 0, doubleCount = 0, tripleCount = 0, otherCount = 0;
+            
+            data.rooms.forEach(room => {
+                const roomType = (room.room_type || '').toLowerCase();
+                if (roomType.includes('single')) singleCount++;
+                else if (roomType.includes('double')) doubleCount++;
+                else if (roomType.includes('triple')) tripleCount++;
+                else otherCount++;
+            });
+            
+            const singlePreview = document.getElementById('previewSingleRooms');
+            const doublePreview = document.getElementById('previewDoubleRooms');
+            const triplePreview = document.getElementById('previewTripleRooms');
+            const otherPreview = document.getElementById('previewOtherRooms');
+            
+            if (singlePreview) singlePreview.value = singleCount;
+            if (doublePreview) doublePreview.value = doubleCount;
+            if (triplePreview) triplePreview.value = tripleCount;
+            if (otherPreview) otherPreview.value = otherCount;
+        }
+        
+        // Store the data globally for the apply button
+        window.hotelScanData = data;
+        
+        // Show results footer
+        const defaultFooter = document.getElementById('defaultFooter');
+        const resultsFooter = document.getElementById('resultsFooter');
+        if (defaultFooter) defaultFooter.style.display = 'none';
+        if (resultsFooter) resultsFooter.style.display = 'block';
+    }
+    
+    // Global function for Apply to Form button (called by onclick in modal)
+    window.applyPreviewDataToForm = function() {
+        if (window.hotelScanData) {
+            fillHotelForm(window.hotelScanData);
+            
+            // Close the modal
+            const modal = bootstrap.Modal.getInstance(document.getElementById('hotelScannerModal'));
+            if (modal) modal.hide();
+            
+            // Show success message
+            console.log('Hotel data applied to form successfully');
+        } else {
+            console.error('No scanned data available to apply');
+        }
+    };
+    
+    // Global function for reset scanner (called by onclick in modal)
+    window.resetModalScanner = function() {
+        modalUploadSection.style.display = 'block';
+        modalLoadingSection.style.display = 'none';
+        modalResultsSection.style.display = 'none';
+        
+        // Clear file input
+        const fileInput = document.getElementById('modalHotelImage');
+        if (fileInput) fileInput.value = '';
+        
+        // Clear scan data
+        window.hotelScanData = null;
+    };
+    
+    // Function to fill the main form with scanned data
+    function fillHotelForm(data) {
+        console.log('Filling hotel form with:', data);
+        
+        // Fill hotel name
+        if (data.hotel_name) {
+            const hotelNameInput = document.querySelector('input[name="hotel_name"]');
+            if (hotelNameInput) {
+                hotelNameInput.value = data.hotel_name;
+                hotelNameInput.dispatchEvent(new Event('change'));
+            }
+        }
+        
+        // Fill dates
+        if (data.checkin_date) {
+            const checkinInput = document.querySelector('input[name="from_date"]');
+            if (checkinInput) {
+                checkinInput.value = data.checkin_date;
+                checkinInput.dispatchEvent(new Event('change'));
+            }
+        }
+        
+        if (data.checkout_date) {
+            const checkoutInput = document.querySelector('input[name="to_date"]');
+            if (checkoutInput) {
+                checkoutInput.value = data.checkout_date;
+                checkoutInput.dispatchEvent(new Event('change'));
+            }
+        }
+        
+        // Fill confirmation reference
+        if (data.confirmation_number || data.booking_reference) {
+            const confirmationInput = document.querySelector('input[name="confirmation_reference"]');
+            if (confirmationInput) {
+                confirmationInput.value = data.confirmation_number || data.booking_reference;
+                confirmationInput.dispatchEvent(new Event('change'));
+            }
+        }
+        
+        // Fill room counts from extracted data
+        if (data.rooms && Array.isArray(data.rooms)) {
+            let singleCount = 0, doubleCount = 0, tripleCount = 0, otherCount = 0;
+            
+            data.rooms.forEach(room => {
+                const roomType = (room.room_type || '').toLowerCase();
+                if (roomType.includes('single')) singleCount++;
+                else if (roomType.includes('double')) doubleCount++;
+                else if (roomType.includes('triple')) tripleCount++;
+                else otherCount++;
+            });
+            
+            // Fill room count inputs
+            const singleInput = document.getElementById('singleRooms');
+            const doubleInput = document.getElementById('doubleRooms');
+            const tripleInput = document.getElementById('tripleRooms');
+            const otherInput = document.getElementById('otherRooms');
+            
+            if (singleInput && singleCount > 0) {
+                singleInput.value = singleCount;
+                singleInput.dispatchEvent(new Event('change'));
+            }
+            if (doubleInput && doubleCount > 0) {
+                doubleInput.value = doubleCount;
+                doubleInput.dispatchEvent(new Event('change'));
+            }
+            if (tripleInput && tripleCount > 0) {
+                tripleInput.value = tripleCount;
+                tripleInput.dispatchEvent(new Event('change'));
+            }
+            if (otherInput && otherCount > 0) {
+                otherInput.value = otherCount;
+                otherInput.dispatchEvent(new Event('change'));
+            }
+        }
+        
+        console.log('Hotel form filled successfully');
+    }
+});
+</script>
 {% endblock %}
