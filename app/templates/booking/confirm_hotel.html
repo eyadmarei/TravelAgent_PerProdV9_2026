@@ -890,13 +890,27 @@ document.addEventListener('DOMContentLoaded', function() {
         form.method = 'POST';
         form.action = window.location.href;
         
+        // Get current form data to preserve it during room generation
+        const hotelName = document.querySelector('input[name="hotel_name"]')?.value || '';
+        const hotelAddress = document.querySelector('textarea[name="hotel_address"]')?.value || '';
+        const supplier = document.querySelector('select[name="supplier"]')?.value || '';
+        const status = document.querySelector('select[name="status"]')?.value || '';
+        const cost = document.querySelector('input[name="cost"]')?.value || '';
+        const currency = document.querySelector('select[name="currency"]')?.value || '';
+        
         // Add form fields
         const fields = {
             'action': 'generate_rooms',
             'single_rooms': singleRooms,
             'double_rooms': doubleRooms,
             'triple_rooms': tripleRooms,
-            'other_rooms': otherRooms
+            'other_rooms': otherRooms,
+            'hotel_name': hotelName,
+            'hotel_address': hotelAddress,
+            'supplier': supplier,
+            'status': status,
+            'cost': cost,
+            'currency': currency
         };
         
         // Add CSRF token
