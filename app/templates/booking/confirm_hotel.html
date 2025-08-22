@@ -696,13 +696,28 @@ document.addEventListener('DOMContentLoaded', function() {
                 // Add CSRF token and action
                 const csrfToken = document.querySelector('input[name="csrf_token"]').value;
                 const roomCounts = window.aiRoomCounts || { single: 0, double: 0, triple: 0, other: 0 };
+                
+                // Get current form data to preserve it during room generation
+                const hotelName = document.querySelector('input[name="hotel_name"]')?.value || '';
+                const hotelAddress = document.querySelector('textarea[name="hotel_address"]')?.value || '';
+                const supplier = document.querySelector('select[name="supplier"]')?.value || '';
+                const status = document.querySelector('select[name="status"]')?.value || '';
+                const cost = document.querySelector('input[name="cost"]')?.value || '';
+                const currency = document.querySelector('select[name="currency"]')?.value || '';
+                
                 const fields = {
                     'csrf_token': csrfToken,
                     'action': 'generate_rooms',
                     'single_rooms': roomCounts.single,
                     'double_rooms': roomCounts.double,
                     'triple_rooms': roomCounts.triple,
-                    'other_rooms': roomCounts.other
+                    'other_rooms': roomCounts.other,
+                    'hotel_name': hotelName,
+                    'hotel_address': hotelAddress,
+                    'supplier': supplier,
+                    'status': status,
+                    'cost': cost,
+                    'currency': currency
                 };
                 
                 console.log('Auto-submitting with room counts:', fields);

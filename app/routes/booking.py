@@ -1019,6 +1019,20 @@ def confirm_service(item_id):
             # Check if we have AI-extracted room data in session
             ai_room_data = session.get(f'ai_room_data_{item_id}')
             
+            # PRESERVE FORM DATA: When generating rooms, preserve the hotel form data that was submitted
+            # This prevents loss of hotel_name, address, etc. when the page reloads after room generation
+            temp_form_data = {
+                'hotel_name': request.form.get('hotel_name', ''),
+                'hotel_address': request.form.get('hotel_address', ''),
+                'supplier': request.form.get('supplier', ''),
+                'status': request.form.get('status', ''),
+                'cost': request.form.get('cost', ''),
+                'currency': request.form.get('currency', '')
+            }
+            # Store this temporarily in session so it can be retrieved after redirect
+            session[f'temp_hotel_form_{item_id}'] = temp_form_data
+            print(f"Preserving hotel form data during room generation: {temp_form_data}", file=sys.stderr)
+            
             room_rows = []
             
             if ai_room_data and 'rooms' in ai_room_data:
@@ -1865,6 +1879,17 @@ def confirm_service(item_id):
         except (json.JSONDecodeError, TypeError) as e:
             # If parsing fails, we keep our defaults
             print(f"Error parsing JSON: {str(e)}", file=sys.stderr)
+    
+    # RETRIEVE PRESERVED FORM DATA: Check if we have temporarily preserved form data from room generation
+    # This restores hotel_name, address, etc. after the page reloads from room generation
+    temp_form_data = session.pop(f'temp_hotel_form_{item_id}', None)
+    if temp_form_data and service_item.service_type == 'HOTEL':
+        print(f"Restoring preserved hotel form data: {temp_form_data}", file=sys.stderr)
+        # Update confirmation_data with preserved form data
+        for key, value in temp_form_data.items():
+            if value:  # Only update if we have a non-empty value
+                confirmation_data[key] = value
+        print(f"Updated confirmation_data with preserved form data", file=sys.stderr)
     
     # Get suppliers from database for the dropdown
     from app.models.supplier import Supplier, SupplierService
