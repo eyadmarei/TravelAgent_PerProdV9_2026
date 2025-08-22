@@ -68,7 +68,7 @@
         <div class="border rounded p-3 bg-light">
             <h6 class="mb-3"><i class="fas fa-bed me-2"></i>Room Configuration</h6>
             <div class="d-flex flex-wrap gap-2">
-                <button type="button" class="btn btn-outline-primary" data-bs-toggle="modal" data-bs-target="#roomConfigModal">
+                <button type="button" class="btn btn-outline-primary" onclick="openManualSetupModal()">
                     <i class="fas fa-cog me-1"></i>Manual Setup
                 </button>
                 <button type="button" class="btn btn-outline-success" data-bs-toggle="modal" data-bs-target="#hotelScannerModal">
@@ -311,14 +311,22 @@
 document.addEventListener('DOMContentLoaded', function() {
     console.log('Hotel scanner script loaded');
     
-    // Hotel scanner modal functionality - add null checks
-    const modalUploadForm = document.getElementById('modalHotelUploadForm');
-    const modalUploadSection = document.getElementById('modalUploadSection');
-    const modalLoadingSection = document.getElementById('modalLoadingSection');
-    const modalResultsSection = document.getElementById('modalResultsSection');
-    
-    if (modalUploadForm && modalUploadSection && modalLoadingSection && modalResultsSection) {
-        modalUploadForm.addEventListener('submit', function(e) {
+    // Hotel scanner modal functionality - add comprehensive null checks
+    try {
+        const modalUploadForm = document.getElementById('modalHotelUploadForm');
+        const modalUploadSection = document.getElementById('modalUploadSection');
+        const modalLoadingSection = document.getElementById('modalLoadingSection');
+        const modalResultsSection = document.getElementById('modalResultsSection');
+        
+        console.log('Modal elements found:', {
+            modalUploadForm: !!modalUploadForm,
+            modalUploadSection: !!modalUploadSection,
+            modalLoadingSection: !!modalLoadingSection,
+            modalResultsSection: !!modalResultsSection
+        });
+        
+        if (modalUploadForm && modalUploadSection && modalLoadingSection && modalResultsSection) {
+            modalUploadForm.addEventListener('submit', function(e) {
             e.preventDefault();
             
             const fileInput = document.getElementById('modalHotelImage');
@@ -397,6 +405,11 @@ document.addEventListener('DOMContentLoaded', function() {
                 alert('An error occurred while analyzing the document');
             });
         });
+        } else {
+            console.warn('Some hotel scanner modal elements not found - AI scanning may not work');
+        }
+    } catch (error) {
+        console.error('Error initializing hotel scanner:', error);
     }
     
     // Function to populate preview fields with extracted data
@@ -818,9 +831,28 @@ document.addEventListener('DOMContentLoaded', function() {
         document.getElementById('editCheckin').value = currentData.checkin;
         document.getElementById('editCheckout').value = currentData.checkout;
         
-        // Show modal
-        const modal = new bootstrap.Modal(document.getElementById('roomEditModal'));
-        modal.show();
+        // Show modal with error handling
+        try {
+            const editModalElement = document.getElementById('roomEditModal');
+            if (!editModalElement) {
+                console.error('Edit modal element not found');
+                alert('Edit window not found. Please refresh the page.');
+                return;
+            }
+            
+            if (typeof bootstrap === 'undefined') {
+                console.error('Bootstrap not loaded');
+                alert('System not ready. Please refresh the page.');
+                return;
+            }
+            
+            const modal = new bootstrap.Modal(editModalElement);
+            modal.show();
+            console.log('Room edit modal opened successfully for room:', roomIndex);
+        } catch (error) {
+            console.error('Error opening edit modal:', error);
+            alert('Error opening edit window. Please refresh the page and try again.');
+        }
     };
     
     // Function to save room edits
@@ -869,9 +901,19 @@ document.addEventListener('DOMContentLoaded', function() {
         roomRow.querySelector('td:nth-child(6)').textContent = editedData.checkin;
         roomRow.querySelector('td:nth-child(7)').textContent = editedData.checkout;
         
-        // Close modal
-        const modal = bootstrap.Modal.getInstance(document.getElementById('roomEditModal'));
-        if (modal) modal.hide();
+        // Close modal safely
+        try {
+            const modalElement = document.getElementById('roomEditModal');
+            if (modalElement && typeof bootstrap !== 'undefined') {
+                const modal = bootstrap.Modal.getInstance(modalElement);
+                if (modal) {
+                    modal.hide();
+                    console.log('Edit modal closed successfully');
+                }
+            }
+        } catch (error) {
+            console.error('Error closing edit modal:', error);
+        }
         
         console.log(`Updated Room ${parseInt(roomIndex) + 1} with new data`);
     };
@@ -936,16 +978,51 @@ document.addEventListener('DOMContentLoaded', function() {
         form.submit();
     };
     
-    // Debug function to test modal
+    // Debug function to test modal  
     window.testModal = function() {
         console.log('Testing modal...');
-        const modalElement = document.getElementById('roomConfigModal');
-        if (modalElement) {
-            console.log('Modal element found, showing modal...');
+        try {
+            const modalElement = document.getElementById('roomConfigModal');
+            if (modalElement && typeof bootstrap !== 'undefined') {
+                console.log('Modal element found, showing modal...');
+                const modal = new bootstrap.Modal(modalElement);
+                modal.show();
+            } else {
+                console.error('Modal element or Bootstrap not found!', {
+                    modalElement: !!modalElement,
+                    bootstrap: typeof bootstrap
+                });
+            }
+        } catch (error) {
+            console.error('Error opening modal:', error);
+            alert('Error opening configuration window. Please refresh the page.');
+        }
+    };
+    
+    // Function to safely open manual setup modal
+    window.openManualSetupModal = function() {
+        console.log('Opening manual setup modal...');
+        try {
+            const modalElement = document.getElementById('roomConfigModal');
+            if (!modalElement) {
+                console.error('Modal element roomConfigModal not found');
+                alert('Configuration window not found. Please refresh the page.');
+                return;
+            }
+            
+            if (typeof bootstrap === 'undefined') {
+                console.error('Bootstrap not loaded');
+                alert('System not ready. Please refresh the page.');
+                return;
+            }
+            
+            // Initialize and show modal
             const modal = new bootstrap.Modal(modalElement);
             modal.show();
-        } else {
-            console.error('Modal element not found!');
+            console.log('Manual setup modal opened successfully');
+        } catch (error) {
+            console.error('Error opening manual setup modal:', error);
+            alert('Error opening configuration window. Please refresh the page and try again.');
         }
     };
     
@@ -955,7 +1032,8 @@ document.addEventListener('DOMContentLoaded', function() {
         generateRoomsFromModal: typeof window.generateRoomsFromModal,
         testModal: typeof window.testModal,
         clearRoomTable: typeof window.clearRoomTable,
-        deleteRoom: typeof window.deleteRoom
+        deleteRoom: typeof window.deleteRoom,
+        openManualSetupModal: typeof window.openManualSetupModal
     });
 });
 </script>

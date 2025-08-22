@@ -1,0 +1,46 @@
+Unrecognized feature: 'navigation-override'.Understand this warning
+6Unrecognized feature: 'oversized-images'.Understand this warning
+6Unrecognized feature: 'publickey-credentials'.Understand this warning
+6Unrecognized feature: 'speaker-selection'.Understand this warning
+6Unrecognized feature: 'unoptimized-images'.Understand this warning
+6Unrecognized feature: 'unsized-media'.Understand this warning
+framework-ee051b735e2eada6.js:1 Unrecognized feature: 'pointer-lock'.
+_ @ framework-ee051b735e2eada6.js:1Understand this warning
+6Allow attribute will take precedence over 'allowfullscreen'.Understand this warning
+6Allow attribute will take precedence over 'allowpaymentrequest'.Understand this warning
+_app-93eb3240ec099ac8.js:16 task queue exceeded allotted deadline by 44ms
+(anonymous) @ _app-93eb3240ec099ac8.js:16Understand this warning
+10TravelAgentProV7Dev:1 Uncaught (in promise) Error: A listener indicated an asynchronous response by returning true, but the message channel closed before a response was receivedUnderstand this error
+_app-93eb3240ec099ac8.js:16 task queue exceeded allotted deadline by 150ms
+(anonymous) @ _app-93eb3240ec099ac8.js:16Understand this warning
+TravelAgentProV7Dev:1 Access to fetch at 'https://sp.replit.com/v1/m' from origin 'https://replit.com' has been blocked by CORS policy: No 'Access-Control-Allow-Origin' header is present on the requested resource.Understand this error
+sp.replit.com/v1/m:1  Failed to load resource: net::ERR_FAILEDUnderstand this error
+_app-93eb3240ec099ac8.js:16 Error sending segment performance metrics TypeError: Failed to fetch
+    at _app-93eb3240ec099ac8.js:16:9046
+    at _app-93eb3240ec099ac8.js:1:138066
+    at o (_app-93eb3240ec099ac8.js:1:335254)
+    at o (sdk.min.js:1:23763)
+    at t.<anonymous> (remote-metrics.ts:138:12)
+    at tslib.es6.js:103:23
+    at Object.next (tslib.es6.js:108:37)
+    at tslib.es6.js:80:8
+    at new Promise (<anonymous>)
+    at u (tslib.es6.js:72:27)
+    at t.send (sdk.min.js:1:22021)
+    at t.<anonymous> (remote-metrics.ts:125:16)
+    at tslib.es6.js:103:23
+    at Object.next (tslib.es6.js:108:37)
+    at tslib.es6.js:80:8
+    at new Promise (<anonymous>)
+    at u (tslib.es6.js:72:27)
+    at t.flush (sdk.min.js:1:21754)
+    at l (remote-metrics.ts:83:14)
+    at n (_app-93eb3240ec099ac8.js:16:2959)
+(anonymous) @ _app-93eb3240ec099ac8.js:16Understand this error
+64c2a7df-e5f3-4416-9…t.dev/dashboard:945 Uncaught TypeError: Cannot read properties of null (reading 'addEventListener')Understand this error
+Console.js:61 Payment JS loaded
+Console.js:61 Payment JS: Not on a payment page, skipping initialization
+Console.js:61 Confirmation base script loaded
+Console.js:61 Hotel scanner script loaded
+Console.js:61 All window functions defined: Object
+3modal.js:313 Uncaught TypeError: Cannot read properties of undefined (reading 'classList')
