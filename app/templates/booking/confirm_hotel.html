@@ -795,6 +795,20 @@ document.addEventListener('DOMContentLoaded', function() {
     // Function to edit room (opens detailed edit modal)
     window.editRoom = function(roomIndex) {
         console.log('Edit room called for index:', roomIndex);
+        
+        // Check if edit modal exists first
+        const editModalElement = document.getElementById('roomEditModal');
+        console.log('Edit modal element found:', editModalElement);
+        
+        if (!editModalElement) {
+            console.error('Edit modal element roomEditModal not found');
+            // List available modals for debugging
+            const allModals = document.querySelectorAll('.modal');
+            console.log('Available modals:', Array.from(allModals).map(m => m.id));
+            alert('Edit window not found. Please refresh the page.');
+            return;
+        }
+        
         const roomRow = document.querySelector(`tr[data-room-index="${roomIndex}"]`);
         if (!roomRow) {
             console.error('Room row not found for index:', roomIndex);
@@ -1002,29 +1016,62 @@ document.addEventListener('DOMContentLoaded', function() {
     // Function to safely open manual setup modal
     window.openManualSetupModal = function() {
         console.log('Opening manual setup modal...');
-        try {
-            const modalElement = document.getElementById('roomConfigModal');
-            if (!modalElement) {
-                console.error('Modal element roomConfigModal not found');
-                alert('Configuration window not found. Please refresh the page.');
-                return;
+        
+        // First attempt
+        const attemptOpen = () => {
+            try {
+                const modalElement = document.getElementById('roomConfigModal');
+                console.log('Modal element found:', modalElement);
+                
+                if (!modalElement) {
+                    console.error('Modal element roomConfigModal not found');
+                    
+                    // List all elements with 'modal' in the name for debugging
+                    const allElements = document.querySelectorAll('[id*="modal"], [class*="modal"]');
+                    console.log('Elements with "modal":', Array.from(allElements).map(el => ({id: el.id, className: el.className})));
+                    
+                    alert('Configuration window not found. Please refresh the page.');
+                    return false;
+                }
+                
+                if (typeof bootstrap === 'undefined') {
+                    console.error('Bootstrap not loaded');
+                    alert('System not ready. Please refresh the page.');
+                    return false;
+                }
+                
+                // Initialize and show modal
+                const modal = new bootstrap.Modal(modalElement);
+                modal.show();
+                console.log('Manual setup modal opened successfully');
+                return true;
+            } catch (error) {
+                console.error('Error opening manual setup modal:', error);
+                return false;
             }
-            
-            if (typeof bootstrap === 'undefined') {
-                console.error('Bootstrap not loaded');
-                alert('System not ready. Please refresh the page.');
-                return;
-            }
-            
-            // Initialize and show modal
-            const modal = new bootstrap.Modal(modalElement);
-            modal.show();
-            console.log('Manual setup modal opened successfully');
-        } catch (error) {
-            console.error('Error opening manual setup modal:', error);
-            alert('Error opening configuration window. Please refresh the page and try again.');
+        };
+        
+        // Try immediately, if fails, wait a moment and try again
+        if (!attemptOpen()) {
+            console.log('First attempt failed, trying again in 500ms...');
+            setTimeout(() => {
+                if (!attemptOpen()) {
+                    alert('Error opening configuration window. Please refresh the page and try again.');
+                }
+            }, 500);
         }
     };
+    
+    // Debug modal elements on page load
+    console.log('Checking for modal elements on page load:');
+    console.log('roomConfigModal found:', !!document.getElementById('roomConfigModal'));
+    console.log('roomEditModal found:', !!document.getElementById('roomEditModal'));
+    console.log('hotelScannerModal found:', !!document.getElementById('hotelScannerModal'));
+    console.log('Bootstrap available:', typeof bootstrap);
+    
+    // List all modals on page
+    const allModals = document.querySelectorAll('.modal');
+    console.log('All modals found on page:', Array.from(allModals).map(m => m.id));
     
     // Add debugging for button clicks
     console.log('All window functions defined:', {
