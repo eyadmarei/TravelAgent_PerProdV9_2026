@@ -311,13 +311,13 @@
 document.addEventListener('DOMContentLoaded', function() {
     console.log('Hotel scanner script loaded');
     
-    // Hotel scanner modal functionality
+    // Hotel scanner modal functionality - add null checks
     const modalUploadForm = document.getElementById('modalHotelUploadForm');
     const modalUploadSection = document.getElementById('modalUploadSection');
     const modalLoadingSection = document.getElementById('modalLoadingSection');
     const modalResultsSection = document.getElementById('modalResultsSection');
     
-    if (modalUploadForm) {
+    if (modalUploadForm && modalUploadSection && modalLoadingSection && modalResultsSection) {
         modalUploadForm.addEventListener('submit', function(e) {
             e.preventDefault();
             
@@ -781,8 +781,12 @@ document.addEventListener('DOMContentLoaded', function() {
     
     // Function to edit room (opens detailed edit modal)
     window.editRoom = function(roomIndex) {
+        console.log('Edit room called for index:', roomIndex);
         const roomRow = document.querySelector(`tr[data-room-index="${roomIndex}"]`);
-        if (!roomRow) return;
+        if (!roomRow) {
+            console.error('Room row not found for index:', roomIndex);
+            return;
+        }
         
         // Get current room data from hidden inputs
         const currentData = {
@@ -874,10 +878,13 @@ document.addEventListener('DOMContentLoaded', function() {
     
     // Function to generate rooms from manual configuration modal
     window.generateRoomsFromModal = function() {
-        const singleRooms = document.getElementById('modalSingleRooms').value;
-        const doubleRooms = document.getElementById('modalDoubleRooms').value;
-        const tripleRooms = document.getElementById('modalTripleRooms').value;
-        const otherRooms = document.getElementById('modalOtherRooms').value;
+        console.log('Generate rooms from modal called');
+        const singleRooms = document.getElementById('modalSingleRooms')?.value || 0;
+        const doubleRooms = document.getElementById('modalDoubleRooms')?.value || 0;
+        const tripleRooms = document.getElementById('modalTripleRooms')?.value || 0;
+        const otherRooms = document.getElementById('modalOtherRooms')?.value || 0;
+        
+        console.log('Room counts:', { singleRooms, doubleRooms, tripleRooms, otherRooms });
         
         // Close the modal first
         const modal = bootstrap.Modal.getInstance(document.getElementById('roomConfigModal'));
@@ -932,9 +939,24 @@ document.addEventListener('DOMContentLoaded', function() {
     // Debug function to test modal
     window.testModal = function() {
         console.log('Testing modal...');
-        const modal = new bootstrap.Modal(document.getElementById('roomConfigModal'));
-        modal.show();
+        const modalElement = document.getElementById('roomConfigModal');
+        if (modalElement) {
+            console.log('Modal element found, showing modal...');
+            const modal = new bootstrap.Modal(modalElement);
+            modal.show();
+        } else {
+            console.error('Modal element not found!');
+        }
     };
+    
+    // Add debugging for button clicks
+    console.log('All window functions defined:', {
+        editRoom: typeof window.editRoom,
+        generateRoomsFromModal: typeof window.generateRoomsFromModal,
+        testModal: typeof window.testModal,
+        clearRoomTable: typeof window.clearRoomTable,
+        deleteRoom: typeof window.deleteRoom
+    });
 });
 </script>
 {% endblock %}
