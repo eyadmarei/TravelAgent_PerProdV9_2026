@@ -5,6 +5,20 @@
 {% block confirmation_subtitle %}Enter additional hotel details for booking #{{ service_item.booking.reference_number }}{% endblock %}
 {% block breadcrumb_active %}Hotel Details{% endblock %}
 {% block form_title %}Hotel Details{% endblock %}
+
+{% block header_buttons %}
+<div class="d-flex gap-2">
+    <button type="button" class="btn btn-outline-light btn-sm" onclick="openManualSetupModal()">
+        <i class="fas fa-cog me-1"></i>Setup
+    </button>
+    <button type="button" class="btn btn-outline-light btn-sm" data-bs-toggle="modal" data-bs-target="#hotelScannerModal">
+        <i class="fas fa-scan me-1"></i>AI Scan
+    </button>
+    <button type="button" class="btn btn-outline-light btn-sm" onclick="clearRoomTable()">
+        <i class="fas fa-trash me-1"></i>Clear
+    </button>
+</div>
+{% endblock %}
 {% block service_type %}HOTEL{% endblock %}
 
 {% block supplier_options %}
@@ -67,21 +81,10 @@
 <div class="row mb-4">
     <div class="col-12">
         <div class="card">
-            <div class="card-header bg-primary text-white d-flex justify-content-between align-items-center">
+            <div class="card-header bg-primary text-white">
                 <h6 class="mb-0">
                     <i class="fas fa-list me-2"></i>Room Details Table
                 </h6>
-                <div class="d-flex gap-2">
-                    <button type="button" class="btn btn-outline-light btn-sm" onclick="openManualSetupModal()">
-                        <i class="fas fa-cog me-1"></i>Setup
-                    </button>
-                    <button type="button" class="btn btn-outline-light btn-sm" data-bs-toggle="modal" data-bs-target="#hotelScannerModal">
-                        <i class="fas fa-scan me-1"></i>AI Scan
-                    </button>
-                    <button type="button" class="btn btn-outline-light btn-sm" onclick="clearRoomTable()">
-                        <i class="fas fa-trash me-1"></i>Clear
-                    </button>
-                </div>
             </div>
             <div class="card-body p-3">
                             <!-- Room Table -->

@@ -17,9 +17,12 @@
     </div>
     
     <div class="card shadow-sm">
-        <div class="card-header bg-primary text-white d-flex align-items-center">
-            <i class="fas {% block service_icon %}fa-check-circle{% endblock %} me-2"></i>
-            <h4 class="m-0">{% block form_title %}Service Confirmation{% endblock %}</h4>
+        <div class="card-header bg-primary text-white d-flex align-items-center justify-content-between">
+            <div class="d-flex align-items-center">
+                <i class="fas {% block service_icon %}fa-check-circle{% endblock %} me-2"></i>
+                <h4 class="m-0">{% block form_title %}Service Confirmation{% endblock %}</h4>
+            </div>
+            {% block header_buttons %}{% endblock %}
         </div>
         <div class="card-body">
             <p class="lead mb-4">{% block confirmation_subtitle %}Enter confirmation details for this service item{% endblock %}</p>
