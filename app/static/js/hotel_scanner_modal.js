@@ -253,6 +253,8 @@ document.addEventListener('DOMContentLoaded', function() {
         // Trigger room table generation if the function exists
         if (typeof generateRoomTable === 'function') {
             generateRoomTable();
+        } else {
+            console.log('generateRoomTable function not found - room table will not be auto-generated');
         }
     }
 
