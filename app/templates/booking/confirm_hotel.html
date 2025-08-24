@@ -1,285 +1,117 @@
-{% extends 'booking/confirmation_base.html' %}
+{% extends "booking/confirmation_base.html" %}
 
-{% block service_icon %}fa-hotel{% endblock %}
-{% block confirmation_title %}Hotel Additional Details{% endblock %}
-{% block confirmation_subtitle %}Enter additional hotel details for booking #{{ service_item.booking.reference_number }}{% endblock %}
-{% block breadcrumb_active %}Hotel Details{% endblock %}
-{% block form_title %}Hotel Details{% endblock %}
+{% block title %}Confirm Hotel Service{% endblock %}
 
-{% block header_buttons %}
-<div class="d-flex gap-2">
-    <button type="button" class="btn btn-outline-light btn-sm" onclick="openManualSetupModal()">
-        <i class="fas fa-cog me-1"></i>Setup
-    </button>
-    <button type="button" class="btn btn-outline-light btn-sm" data-bs-toggle="modal" data-bs-target="#hotelScannerModal">
-        <i class="fas fa-scan me-1"></i>AI Scan
-    </button>
-    <button type="button" class="btn btn-outline-light btn-sm" onclick="clearRoomTable()">
-        <i class="fas fa-trash me-1"></i>Clear
-    </button>
-</div>
-{% endblock %}
-{% block service_type %}HOTEL{% endblock %}
-
-{% block supplier_options %}
-<!-- Dynamic hotel suppliers from database -->
-{% for supplier in suppliers %}
-<option value="{{ supplier.code }}" {% if confirmation_data.supplier == supplier.code %}selected{% endif %}>{{ supplier.name }}</option>
-{% endfor %}
-{% if not suppliers %}
-<!-- Fallback options if no suppliers in database -->
-<option value="Direct Booking" {% if confirmation_data.supplier == 'Direct Booking' %}selected{% endif %}>Direct Booking</option>
-{% endif %}
-{% endblock %}
-
-{% block form_content %}
-
-
-<div class="row mb-4">
-    <div class="col-md-6">
-        <h5>Hotel Information</h5>
-        <div class="mb-3">
-            <label class="form-label">Hotel Name</label>
-            <input type="text" name="hotel_name" class="form-control" value="{{ confirmation_data.hotel_name|default('') }}" required>
+{% block service_content %}
+<!-- Room Details Table -->
+<div class="card mb-4">
+    <div class="card-header text-white d-flex justify-content-between align-items-center" 
+         style="background: linear-gradient(135deg, #1e3c72 0%, #2a5298 100%);">
+        <h5 class="mb-0">
+            <i class="fas fa-bed me-2"></i>Room Details
+        </h5>
+        <div class="btn-group">
+            <button type="button" class="btn btn-light btn-sm" onclick="openManualSetupModal()" 
+                    title="Setup room configuration manually">
+                <i class="fas fa-cog me-1"></i>Setup
+            </button>
+            <button type="button" class="btn btn-light btn-sm" onclick="window.openHotelScannerModal && window.openHotelScannerModal()" 
+                    title="AI-powered document scanning">
+                <i class="fas fa-magic me-1"></i>AI Scan
+            </button>
+            <button type="button" class="btn btn-outline-light btn-sm" onclick="clearRoomTable()" 
+                    title="Clear all room data">
+                <i class="fas fa-trash me-1"></i>Clear
+            </button>
         </div>
-        
-        <div class="mb-3">
-            <label class="form-label">Hotel Address</label>
-            <textarea name="hotel_address" class="form-control" rows="2" placeholder="Hotel address">{{ confirmation_data.hotel_address|default('') }}</textarea>
-        </div>
-        
-
     </div>
     
-    <div class="col-md-6">
-        <h5>Booking Information</h5>
-        <div class="mb-3">
-            <label class="form-label">Status</label>
-            <select name="status" class="form-select">
-                <option value="confirmed" {% if confirmation_data.status == 'confirmed' %}selected{% endif %}>Confirmed</option>
-                <option value="pending" {% if confirmation_data.status == 'pending' %}selected{% endif %}>Pending</option>
-                <option value="on_request" {% if confirmation_data.status == 'on_request' %}selected{% endif %}>On Request</option>
-            </select>
-        </div>
-        
-        <div class="mb-3">
-            <label class="form-label">Cost</label>
-            <div class="input-group">
-                <input type="number" name="cost" step="0.01" class="form-control" value="{{ confirmation_data.cost|default(service_item.amount) }}">
-                <select name="currency" class="form-select" style="max-width: 100px;">
-                    <option value="USD" {% if confirmation_data.currency == 'USD' %}selected{% endif %}>USD</option>
-                    <option value="EUR" {% if confirmation_data.currency == 'EUR' %}selected{% endif %}>EUR</option>
-                    <option value="GBP" {% if confirmation_data.currency == 'GBP' %}selected{% endif %}>GBP</option>
-                </select>
-            </div>
+    <div class="card-body p-0">
+        <div class="table-responsive">
+            <table class="table table-hover mb-0">
+                <thead class="table-light">
+                    <tr>
+                        <th style="width: 8%;">Room</th>
+                        <th style="width: 35%;">Summary</th>
+                        <th style="width: 12%;">Type</th>
+                        <th style="width: 15%;">Occupancy</th>
+                        <th style="width: 12%;">Board</th>
+                        <th style="width: 15%;">Dates</th>
+                        <th style="width: 10%;">Dietary</th>
+                        <th style="width: 8%;">Action</th>
+                    </tr>
+                </thead>
+                <tbody id="roomTableBody">
+                    {% if room_rows and room_rows|length > 0 %}
+                        {% for room in room_rows %}
+                        <tr data-room-index="{{ loop.index0 }}">
+                            <!-- Hidden inputs for form submission -->
+                            <input type="hidden" name="rooms[{{ loop.index0 }}][category]" value="{{ room.category }}">
+                            <input type="hidden" name="rooms[{{ loop.index0 }}][lead_guest]" value="{{ room.lead_guest }}">
+                            <input type="hidden" name="rooms[{{ loop.index0 }}][adults]" value="{{ room.adults }}">
+                            <input type="hidden" name="rooms[{{ loop.index0 }}][children]" value="{{ room.children }}">
+                            <input type="hidden" name="rooms[{{ loop.index0 }}][infants]" value="{{ room.infants }}">
+                            <input type="hidden" name="rooms[{{ loop.index0 }}][extra_beds]" value="{{ room.extra_beds }}">
+                            <input type="hidden" name="rooms[{{ loop.index0 }}][hotel_option]" value="{{ room.hotel_option }}">
+                            <input type="hidden" name="rooms[{{ loop.index0 }}][board_basis]" value="{{ room.board_basis }}">
+                            <input type="hidden" name="rooms[{{ loop.index0 }}][dietary]" value="{{ room.dietary }}">
+                            <input type="hidden" name="rooms[{{ loop.index0 }}][checkin]" value="{{ room.checkin }}">
+                            <input type="hidden" name="rooms[{{ loop.index0 }}][checkout]" value="{{ room.checkout }}">
+                            
+                            <td class="text-center align-middle">
+                                <strong>Room {{ loop.index }}</strong>
+                            </td>
+                            <td class="room-summary">
+                                {{ room.lead_guest or 'Guest' }} | {{ confirmation_data.hotel_name or 'Hotel' }} | {{ room.category }} | {{ room.board_basis }} | {{ room.checkin or 'Check-in' }} to {{ room.checkout or 'Check-out' }}
+                            </td>
+                            <td>{{ room.category }}</td>
+                            <td>
+                                <strong>{{ room.adults }}</strong> adults
+                                {% if room.children > 0 %}
+                                    <br><small class="text-muted">{{ room.children }} children</small>
+                                {% endif %}
+                                {% if room.infants > 0 %}
+                                    <br><small class="text-muted">{{ room.infants }} infants</small>
+                                {% endif %}
+                            </td>
+                            <td>{{ room.board_basis }}</td>
+                            <td>
+                                <strong>In:</strong> {{ room.checkin or 'Not set' }}<br>
+                                <strong>Out:</strong> {{ room.checkout or 'Not set' }}
+                            </td>
+                            <td>{{ room.dietary or 'None' }}</td>
+                            <td class="text-center">
+                                <div class="btn-group btn-group-sm">
+                                    <button type="button" class="btn btn-outline-primary btn-sm" 
+                                            onclick="editRoom({{ loop.index0 }})" title="Edit room details">
+                                        <i class="fas fa-edit"></i>
+                                    </button>
+                                    <button type="button" class="btn btn-outline-danger btn-sm" 
+                                            onclick="deleteRoom({{ loop.index0 }})" title="Delete room">
+                                        <i class="fas fa-trash"></i>
+                                    </button>
+                                </div>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    {% else %}
+                        <tr>
+                            <td colspan="8" class="text-center text-muted py-4">
+                                <i class="fas fa-info-circle me-2"></i>
+                                Use "Setup" or "AI Scan" buttons above to create room details
+                            </td>
+                        </tr>
+                    {% endif %}
+                </tbody>
+            </table>
         </div>
     </div>
 </div>
 
-
-<!-- Room Details Table Section -->
-<div class="row mb-4">
-    <div class="col-12">
-                            <!-- Room Table -->
-                            <div style="overflow-x: auto;">
-                                <table class="table table-bordered table-hover" style="width: 100%; min-width: 1200px; font-size: 0.9rem;">
-                                    <thead class="bg-primary text-white">
-                                        <tr>
-                                            <th style="width: 80px;">Room #</th>
-                                            <th style="width: 400px;">Room Summary</th>
-                                            <th style="width: 100px;">Category</th>
-                                            <th style="width: 80px;">Adults</th>
-                                            <th style="width: 80px;">Children</th>
-                                            <th style="width: 120px;">Check-in</th>
-                                            <th style="width: 120px;">Check-out</th>
-                                            <th style="width: 80px;">Actions</th>
-                                        </tr>
-                                    </thead>
-                                    <tbody id="roomTableBody">
-                                        {% if room_rows %}
-                                            {% for room_data in room_rows %}
-                                            <tr onclick="showRoomDetails({{ loop.index0 }})" style="cursor: pointer;" data-room-index="{{ loop.index0 }}">
-                                                <td class="text-center align-middle"><strong>Room {{ loop.index }}</strong></td>
-                                                <td class="align-middle">
-                                                    <div class="room-summary">
-                                                        <strong>{{ room_data.lead_guest|default('Guest Name') }}</strong> | 
-                                                        {{ confirmation_data.hotel_name|default('Hotel Name') }} | 
-                                                        {{ room_data.hotel_option|default('Room Type') }} | 
-                                                        {{ room_data.board_basis|default('Board Basis') }} | 
-                                                        {{ room_data.checkin|default('Check-in') }} to {{ room_data.checkout|default('Check-out') }}
-                                                    </div>
-                                                </td>
-                                                <td class="text-center align-middle">
-                                                    <span class="badge bg-secondary">{{ room_data.category|default('Single') }}</span>
-                                                </td>
-                                                <td class="text-center align-middle">{{ room_data.adults|default(1) }}</td>
-                                                <td class="text-center align-middle">{{ room_data.children|default(0) }}</td>
-                                                <td class="text-center align-middle">{{ room_data.checkin|default(confirmation_data.from_date) }}</td>
-                                                <td class="text-center align-middle">{{ room_data.checkout|default(confirmation_data.to_date) }}</td>
-                                                <td class="text-center align-middle">
-                                                    <button type="button" class="btn btn-primary btn-sm me-1" onclick="event.stopPropagation(); editRoom({{ loop.index0 }})" title="Edit Room">
-                                                        <i class="fas fa-edit"></i>
-                                                    </button>
-                                                    <button type="button" class="btn btn-danger btn-sm" onclick="event.stopPropagation(); deleteRoom({{ loop.index0 }})" title="Delete Room">
-                                                        <i class="fas fa-trash"></i>
-                                                    </button>
-                                                </td>
-                                                
-                                                <!-- Hidden inputs for form submission -->
-                                                <input type="hidden" name="rooms[{{ loop.index0 }}][category]" value="{{ room_data.category|default('Single') }}">
-                                                <input type="hidden" name="rooms[{{ loop.index0 }}][lead_guest]" value="{{ room_data.lead_guest|default('') }}">
-                                                <input type="hidden" name="rooms[{{ loop.index0 }}][adults]" value="{{ room_data.adults|default(1) }}">
-                                                <input type="hidden" name="rooms[{{ loop.index0 }}][children]" value="{{ room_data.children|default(0) }}">
-                                                <input type="hidden" name="rooms[{{ loop.index0 }}][infants]" value="{{ room_data.infants|default(0) }}">
-                                                <input type="hidden" name="rooms[{{ loop.index0 }}][extra_beds]" value="{{ room_data.extra_beds|default(0) }}">
-                                                <input type="hidden" name="rooms[{{ loop.index0 }}][hotel_option]" value="{{ room_data.hotel_option|default('') }}">
-                                                <input type="hidden" name="rooms[{{ loop.index0 }}][board_basis]" value="{{ room_data.board_basis|default('Room Only') }}">
-                                                <input type="hidden" name="rooms[{{ loop.index0 }}][dietary]" value="{{ room_data.dietary|default('') }}">
-                                                <input type="hidden" name="rooms[{{ loop.index0 }}][checkin]" value="{{ room_data.checkin|default(confirmation_data.from_date) }}">
-                                                <input type="hidden" name="rooms[{{ loop.index0 }}][checkout]" value="{{ room_data.checkout|default(confirmation_data.to_date) }}">
-                                            </tr>
-                                            {% endfor %}
-                                        {% else %}
-                                            <tr>
-                                                <td colspan="8" class="text-center text-muted py-4">
-                                                    <i class="fas fa-info-circle me-2"></i>
-                                                    Use "Manual Configuration" or "AI-Powered Generation" above to create room details
-                                                </td>
-                                            </tr>
-                                        {% endif %}
-                                    </tbody>
-                                </table>
-                            </div>
-    </div>
-</div>
-
-<!-- Include Hotel Scanner Modal -->
+<!-- Include modal templates -->
+{% include 'modals/room_config_modal.html' %}
+{% include 'modals/room_edit_modal.html' %}
 {% include 'modals/hotel_scanner_modal.html' %}
-
-<!-- Room Configuration Modal -->
-<div class="modal fade" id="roomConfigModal" tabindex="-1" aria-labelledby="roomConfigModalLabel" aria-hidden="true">
-    <div class="modal-dialog">
-        <div class="modal-content">
-            <div class="modal-header">
-                <h5 class="modal-title" id="roomConfigModalLabel">
-                    <i class="fas fa-cogs me-2"></i>Room Configuration
-                </h5>
-                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
-            </div>
-            <div class="modal-body">
-                <form id="roomConfigForm">
-                    <div class="row">
-                        <div class="col-md-6 mb-3">
-                            <label for="modalSingleRooms" class="form-label">Single Rooms</label>
-                            <input type="number" id="modalSingleRooms" class="form-control" value="0" min="0" max="20">
-                        </div>
-                        <div class="col-md-6 mb-3">
-                            <label for="modalDoubleRooms" class="form-label">Double Rooms</label>
-                            <input type="number" id="modalDoubleRooms" class="form-control" value="0" min="0" max="20">
-                        </div>
-                        <div class="col-md-6 mb-3">
-                            <label for="modalTripleRooms" class="form-label">Triple Rooms</label>
-                            <input type="number" id="modalTripleRooms" class="form-control" value="0" min="0" max="20">
-                        </div>
-                        <div class="col-md-6 mb-3">
-                            <label for="modalOtherRooms" class="form-label">Other Rooms</label>
-                            <input type="number" id="modalOtherRooms" class="form-control" value="0" min="0" max="20">
-                        </div>
-                    </div>
-                </form>
-            </div>
-            <div class="modal-footer">
-                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
-                <button type="button" class="btn btn-primary" onclick="generateRoomsFromModal()">
-                    <i class="fas fa-table me-2"></i>Generate Rooms
-                </button>
-            </div>
-        </div>
-    </div>
-</div>
-
-<!-- Room Edit Modal -->
-<div class="modal fade" id="roomEditModal" tabindex="-1" aria-labelledby="roomEditModalLabel" aria-hidden="true">
-    <div class="modal-dialog modal-lg">
-        <div class="modal-content">
-            <div class="modal-header">
-                <h5 class="modal-title" id="roomEditModalLabel">
-                    <i class="fas fa-edit me-2"></i>Edit Room <span id="editRoomNumber">1</span>
-                </h5>
-                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
-            </div>
-            <div class="modal-body">
-                <input type="hidden" id="editRoomIndex" value="">
-                <div class="row">
-                    <div class="col-md-6 mb-3">
-                        <label for="editCategory" class="form-label">Room Category</label>
-                        <select id="editCategory" class="form-select">
-                            <option value="Single">Single</option>
-                            <option value="Double">Double</option>
-                            <option value="Triple">Triple</option>
-                            <option value="Family">Family</option>
-                            <option value="Suite">Suite</option>
-                            <option value="Other">Other</option>
-                        </select>
-                    </div>
-                    <div class="col-md-6 mb-3">
-                        <label for="editLeadGuest" class="form-label">Lead Guest</label>
-                        <input type="text" id="editLeadGuest" class="form-control" placeholder="Guest name">
-                    </div>
-                    <div class="col-md-4 mb-3">
-                        <label for="editAdults" class="form-label">Adults</label>
-                        <input type="number" id="editAdults" class="form-control" min="0" max="10" value="1">
-                    </div>
-                    <div class="col-md-4 mb-3">
-                        <label for="editChildren" class="form-label">Children</label>
-                        <input type="number" id="editChildren" class="form-control" min="0" max="10" value="0">
-                    </div>
-                    <div class="col-md-4 mb-3">
-                        <label for="editInfants" class="form-label">Infants</label>
-                        <input type="number" id="editInfants" class="form-control" min="0" max="10" value="0">
-                    </div>
-                    <div class="col-md-6 mb-3">
-                        <label for="editExtraBeds" class="form-label">Extra Beds</label>
-                        <input type="number" id="editExtraBeds" class="form-control" min="0" max="5" value="0">
-                    </div>
-                    <div class="col-md-6 mb-3">
-                        <label for="editHotelOption" class="form-label">Room Type</label>
-                        <input type="text" id="editHotelOption" class="form-control" placeholder="Premium, Sea View, etc.">
-                    </div>
-                    <div class="col-md-6 mb-3">
-                        <label for="editBoardBasis" class="form-label">Board Basis</label>
-                        <select id="editBoardBasis" class="form-select">
-                            <option value="Room Only">Room Only</option>
-                            <option value="Bed & Breakfast">Bed & Breakfast</option>
-                            <option value="Half Board">Half Board</option>
-                            <option value="Full Board">Full Board</option>
-                            <option value="All Inclusive">All Inclusive</option>
-                            <option value="Ultra All Inclusive">Ultra All Inclusive</option>
-                        </select>
-                    </div>
-                    <div class="col-md-6 mb-3">
-                        <label for="editDietary" class="form-label">Dietary Requirements</label>
-                        <input type="text" id="editDietary" class="form-control" placeholder="Vegetarian, Halal, Gluten-free">
-                    </div>
-                    <div class="col-md-6 mb-3">
-                        <label for="editCheckin" class="form-label">Check-in Date</label>
-                        <input type="date" id="editCheckin" class="form-control">
-                    </div>
-                    <div class="col-md-6 mb-3">
-                        <label for="editCheckout" class="form-label">Check-out Date</label>
-                        <input type="date" id="editCheckout" class="form-control">
-                    </div>
-                </div>
-            </div>
-            <div class="modal-footer">
-                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
-                <button type="button" class="btn btn-primary" onclick="saveRoomEdit()">
-                    <i class="fas fa-save me-2"></i>Save Changes
-                </button>
-            </div>
-        </div>
-    </div>
-</div>
 
 <!-- Hidden form fields for room counts (needed by backend) -->
 <div style="display: none;">
@@ -298,189 +130,21 @@
 <script>
 document.addEventListener('DOMContentLoaded', function() {
     console.log('Hotel room management script loaded');
-        modalResultsSection.style.display = 'none';
-        
-        // Hide error section
-        const errorSection = document.getElementById('modalErrorSection');
-        if (errorSection) errorSection.style.display = 'none';
-        
-        // Reset footer display
-        const defaultFooter = document.getElementById('defaultFooter');
-        const resultsFooter = document.getElementById('resultsFooter');
-        const errorFooter = document.getElementById('errorFooter');
-        
-        if (defaultFooter) defaultFooter.style.display = 'block';
-        if (resultsFooter) resultsFooter.style.display = 'none';
-        if (errorFooter) errorFooter.style.display = 'none';
-        
-        // Clear file input
-        const fileInput = document.getElementById('modalHotelImage');
-        if (fileInput) fileInput.value = '';
-        
-        // Clear scan data
-        window.hotelScanData = null;
+    
+    // Essential room management functions
+    window.clearRoomTable = function() {
+        if (confirm('Are you sure you want to clear all room data?')) {
+            document.getElementById('roomTableBody').innerHTML = `
+                <tr>
+                    <td colspan="8" class="text-center text-muted py-4">
+                        <i class="fas fa-info-circle me-2"></i>
+                        Use "Setup" or "AI Scan" buttons above to create room details
+                    </td>
+                </tr>
+            `;
+        }
     };
     
-    // Function to fill the main form with scanned data
-    function fillHotelForm(data) {
-        console.log('Filling hotel form with:', data);
-        
-        // Fill hotel name
-        if (data.hotel_name) {
-            const hotelNameInput = document.querySelector('input[name="hotel_name"]');
-            if (hotelNameInput) {
-                hotelNameInput.value = data.hotel_name;
-                hotelNameInput.dispatchEvent(new Event('change'));
-                console.log('Filled hotel name:', data.hotel_name);
-            }
-        }
-        
-        // Fill dates
-        if (data.checkin_date) {
-            const checkinInput = document.querySelector('input[name="from_date"]');
-            if (checkinInput) {
-                checkinInput.value = data.checkin_date;
-                checkinInput.dispatchEvent(new Event('change'));
-            }
-        }
-        
-        if (data.checkout_date) {
-            const checkoutInput = document.querySelector('input[name="to_date"]');
-            if (checkoutInput) {
-                checkoutInput.value = data.checkout_date;
-                checkoutInput.dispatchEvent(new Event('change'));
-            }
-        }
-        
-        // Fill confirmation reference
-        if (data.confirmation_number || data.booking_reference) {
-            const confirmationInput = document.querySelector('input[name="confirmation_reference"]');
-            if (confirmationInput) {
-                confirmationInput.value = data.confirmation_number || data.booking_reference;
-                confirmationInput.dispatchEvent(new Event('change'));
-            }
-        }
-        
-        // Fill guest name
-        if (data.rooms && Array.isArray(data.rooms) && data.rooms.length > 0) {
-            const guestName = data.rooms[0].lead_passenger;
-            if (guestName) {
-                const guestInput = document.querySelector('input[name="guest_name"]');
-                if (guestInput) {
-                    guestInput.value = guestName;
-                    guestInput.dispatchEvent(new Event('change'));
-                }
-            }
-        }
-        
-        // Fill hotel address
-        if (data.address) {
-            const addressInput = document.querySelector('textarea[name="hotel_address"]');
-            if (addressInput) {
-                addressInput.value = data.address;
-                addressInput.dispatchEvent(new Event('change'));
-            }
-        }
-        
-        // Fill room counts from extracted data intelligently
-        if (data.rooms && Array.isArray(data.rooms)) {
-            let singleCount = 0, doubleCount = 0, tripleCount = 0, otherCount = 0;
-            
-            data.rooms.forEach(room => {
-                const roomType = (room.room_type || '').toLowerCase();
-                const adults = room.adults || 2;
-                
-                // Smart categorization based on both room type and occupancy
-                if (roomType.includes('single') || adults === 1) {
-                    singleCount++;
-                } else if (roomType.includes('double') || adults === 2) {
-                    doubleCount++;
-                } else if (roomType.includes('triple') || adults === 3) {
-                    tripleCount++;
-                } else {
-                    // For complex room types like "DELUXE ROOM CONNECTION", categorize as other
-                    otherCount++;
-                }
-            });
-            
-            // Fill room count inputs and clear all first
-            const singleInput = document.getElementById('singleRooms');
-            const doubleInput = document.getElementById('doubleRooms');
-            const tripleInput = document.getElementById('tripleRooms');
-            const otherInput = document.getElementById('otherRooms');
-            
-            // Set all values (including zeros to clear existing counts)
-            if (singleInput) singleInput.value = singleCount;
-            if (doubleInput) doubleInput.value = doubleCount;
-            if (tripleInput) tripleInput.value = tripleCount;
-            if (otherInput) otherInput.value = otherCount;
-            
-            console.log(`Room counts set: Single=${singleCount}, Double=${doubleCount}, Triple=${tripleCount}, Other=${otherCount}`);
-            
-            // Store for auto-generation
-            window.aiRoomCounts = {
-                single: singleCount,
-                double: doubleCount,
-                triple: tripleCount,
-                other: otherCount
-            };
-        }
-        
-        console.log('Hotel form filled successfully');
-        
-        // Auto-generate room table if AI data was applied
-        if (data.rooms && Array.isArray(data.rooms) && data.rooms.length > 0) {
-            console.log('Auto-generating room table from AI data');
-            setTimeout(() => {
-                // Trigger room generation automatically
-                const form = document.createElement('form');
-                form.method = 'POST';
-                form.action = window.location.href;
-                
-                // Add CSRF token and action
-                const csrfToken = document.querySelector('input[name="csrf_token"]').value;
-                const roomCounts = window.aiRoomCounts || { single: 0, double: 0, triple: 0, other: 0 };
-                
-                // Get current form data to preserve it during room generation
-                const hotelName = document.querySelector('input[name="hotel_name"]')?.value || '';
-                const hotelAddress = document.querySelector('textarea[name="hotel_address"]')?.value || '';
-                const supplier = document.querySelector('select[name="supplier"]')?.value || '';
-                const status = document.querySelector('select[name="status"]')?.value || '';
-                const cost = document.querySelector('input[name="cost"]')?.value || '';
-                const currency = document.querySelector('select[name="currency"]')?.value || '';
-                
-                const fields = {
-                    'csrf_token': csrfToken,
-                    'action': 'generate_rooms',
-                    'single_rooms': roomCounts.single,
-                    'double_rooms': roomCounts.double,
-                    'triple_rooms': roomCounts.triple,
-                    'other_rooms': roomCounts.other,
-                    'hotel_name': hotelName,
-                    'hotel_address': hotelAddress,
-                    'supplier': supplier,
-                    'status': status,
-                    'cost': cost,
-                    'currency': currency
-                };
-                
-                console.log('Auto-submitting with room counts:', fields);
-                
-                for (const [name, value] of Object.entries(fields)) {
-                    const input = document.createElement('input');
-                    input.type = 'hidden';
-                    input.name = name;
-                    input.value = value;
-                    form.appendChild(input);
-                }
-                
-                document.body.appendChild(form);
-                form.submit();
-            }, 500);
-        }
-    }
-    
-    // Global function to delete a room row
     window.deleteRoom = function(roomIndex) {
         if (confirm('Are you sure you want to delete this room?')) {
             const categoryInput = document.querySelector(`input[name="rooms[${roomIndex}][category]"]`) || 
@@ -488,353 +152,70 @@ document.addEventListener('DOMContentLoaded', function() {
             const roomRow = categoryInput ? categoryInput.closest('tr') : null;
             if (roomRow) {
                 roomRow.remove();
-                
-                // Renumber remaining rooms
-                const roomRows = document.querySelectorAll('#roomTableBody tr');
-                roomRows.forEach((row, index) => {
-                    // Update room number display
-                    const roomNumberCell = row.querySelector('td:first-child strong');
-                    if (roomNumberCell) {
-                        roomNumberCell.textContent = `Room ${index + 1}`;
-                    }
-                    
-                    // Update all input names to use the new index
-                    const inputs = row.querySelectorAll('input, select');
-                    inputs.forEach(input => {
-                        const name = input.getAttribute('name');
-                        if (name && name.startsWith('rooms[')) {
-                            const newName = name.replace(/rooms\[\d+\]/, `rooms[${index}]`);
-                            input.setAttribute('name', newName);
-                        }
-                    });
-                    
-                    // Update delete button onclick
-                    const deleteBtn = row.querySelector('button[onclick*="deleteRoom"]');
-                    if (deleteBtn) {
-                        deleteBtn.setAttribute('onclick', `deleteRoom(${index})`);
-                    }
-                });
-                
-                // If no rooms left, show the empty message
-                if (roomRows.length === 0) {
-                    document.getElementById('roomTableBody').innerHTML = `
-                        <tr>
-                            <td colspan="13" class="text-center text-muted">
-                                <i class="fas fa-info-circle me-2"></i>
-                                Click "Generate Room Table" above to create room details based on your room counts
-                            </td>
-                        </tr>
-                    `;
-                }
+                console.log('Room deleted successfully');
             }
         }
     };
     
-    // Function to clear the entire room table
-    window.clearRoomTable = function() {
-        if (confirm('Are you sure you want to clear all room data?')) {
-            document.getElementById('roomTableBody').innerHTML = `
-                <tr>
-                    <td colspan="8" class="text-center text-muted py-4">
-                        <i class="fas fa-info-circle me-2"></i>
-                        Use "Manual Configuration" or "AI-Powered Generation" above to create room details
-                    </td>
-                </tr>
-            `;
-        }
-    };
-    
-    // Function to show room details on row click
-    window.showRoomDetails = function(roomIndex) {
-        const roomRow = document.querySelector(`tr[data-room-index="${roomIndex}"]`);
-        if (roomRow) {
-            const summary = roomRow.querySelector('.room-summary').textContent;
-            alert('Room Details:\n\n' + summary);
-        }
-    };
-    
-    // Function to edit room (opens detailed edit modal)
     window.editRoom = function(roomIndex) {
         console.log('Edit room called for index:', roomIndex);
-        
-        // Check if edit modal exists first
         const editModalElement = document.getElementById('roomEditModal');
-        console.log('Edit modal element found:', editModalElement);
-        
-        if (!editModalElement) {
-            console.error('Edit modal element roomEditModal not found');
-            // List available modals for debugging
-            const allModals = document.querySelectorAll('.modal');
-            console.log('Available modals:', Array.from(allModals).map(m => m.id));
-            alert('Edit window not found. Please refresh the page.');
-            return;
-        }
-        
-        const roomRow = document.querySelector(`tr[data-room-index="${roomIndex}"]`);
-        if (!roomRow) {
-            console.error('Room row not found for index:', roomIndex);
-            return;
-        }
-        
-        // Get current room data from hidden inputs
-        const currentData = {
-            category: document.querySelector(`input[name="rooms[${roomIndex}][category]"]`)?.value || 'Single',
-            lead_guest: document.querySelector(`input[name="rooms[${roomIndex}][lead_guest]"]`)?.value || '',
-            adults: document.querySelector(`input[name="rooms[${roomIndex}][adults]"]`)?.value || 1,
-            children: document.querySelector(`input[name="rooms[${roomIndex}][children]"]`)?.value || 0,
-            infants: document.querySelector(`input[name="rooms[${roomIndex}][infants]"]`)?.value || 0,
-            extra_beds: document.querySelector(`input[name="rooms[${roomIndex}][extra_beds]"]`)?.value || 0,
-            hotel_option: document.querySelector(`input[name="rooms[${roomIndex}][hotel_option]"]`)?.value || '',
-            board_basis: document.querySelector(`input[name="rooms[${roomIndex}][board_basis]"]`)?.value || 'Room Only',
-            dietary: document.querySelector(`input[name="rooms[${roomIndex}][dietary]"]`)?.value || '',
-            checkin: document.querySelector(`input[name="rooms[${roomIndex}][checkin]"]`)?.value || '',
-            checkout: document.querySelector(`input[name="rooms[${roomIndex}][checkout]"]`)?.value || ''
-        };
-        
-        // Populate edit modal
-        document.getElementById('editRoomIndex').value = roomIndex;
-        document.getElementById('editRoomNumber').textContent = roomIndex + 1;
-        document.getElementById('editCategory').value = currentData.category;
-        document.getElementById('editLeadGuest').value = currentData.lead_guest;
-        document.getElementById('editAdults').value = currentData.adults;
-        document.getElementById('editChildren').value = currentData.children;
-        document.getElementById('editInfants').value = currentData.infants;
-        document.getElementById('editExtraBeds').value = currentData.extra_beds;
-        document.getElementById('editHotelOption').value = currentData.hotel_option;
-        document.getElementById('editBoardBasis').value = currentData.board_basis;
-        document.getElementById('editDietary').value = currentData.dietary;
-        document.getElementById('editCheckin').value = currentData.checkin;
-        document.getElementById('editCheckout').value = currentData.checkout;
-        
-        // Show modal with error handling
-        try {
-            const editModalElement = document.getElementById('roomEditModal');
-            if (!editModalElement) {
-                console.error('Edit modal element not found');
-                alert('Edit window not found. Please refresh the page.');
-                return;
-            }
-            
-            if (typeof bootstrap === 'undefined') {
-                console.error('Bootstrap not loaded');
-                alert('System not ready. Please refresh the page.');
-                return;
-            }
-            
+        if (editModalElement && typeof bootstrap !== 'undefined') {
             const modal = new bootstrap.Modal(editModalElement);
             modal.show();
-            console.log('Room edit modal opened successfully for room:', roomIndex);
-        } catch (error) {
-            console.error('Error opening edit modal:', error);
-            alert('Error opening edit window. Please refresh the page and try again.');
+        } else {
+            alert('Edit window not found. Please refresh the page.');
         }
     };
     
-    // Function to save room edits
-    window.saveRoomEdit = function() {
-        const roomIndex = document.getElementById('editRoomIndex').value;
-        const roomRow = document.querySelector(`tr[data-room-index="${roomIndex}"]`);
-        
-        if (!roomRow) return;
-        
-        // Get edited values
-        const editedData = {
-            category: document.getElementById('editCategory').value,
-            lead_guest: document.getElementById('editLeadGuest').value,
-            adults: document.getElementById('editAdults').value,
-            children: document.getElementById('editChildren').value,
-            infants: document.getElementById('editInfants').value,
-            extra_beds: document.getElementById('editExtraBeds').value,
-            hotel_option: document.getElementById('editHotelOption').value,
-            board_basis: document.getElementById('editBoardBasis').value,
-            dietary: document.getElementById('editDietary').value,
-            checkin: document.getElementById('editCheckin').value,
-            checkout: document.getElementById('editCheckout').value
-        };
-        
-        // Update hidden form inputs
-        for (const [field, value] of Object.entries(editedData)) {
-            const input = document.querySelector(`input[name="rooms[${roomIndex}][${field}]"]`);
-            if (input) input.value = value;
+    window.openManualSetupModal = function() {
+        console.log('Opening manual setup modal...');
+        const modalElement = document.getElementById('roomConfigModal');
+        if (modalElement && typeof bootstrap !== 'undefined') {
+            const modal = new bootstrap.Modal(modalElement);
+            modal.show();
+        } else {
+            alert('Configuration window not found. Please refresh the page.');
         }
-        
-        // Update table display
-        const summaryCell = roomRow.querySelector('.room-summary');
-        const hotelName = document.querySelector('input[name="hotel_name"]')?.value || 'Hotel Name';
-        summaryCell.innerHTML = `
-            <strong>${editedData.lead_guest}</strong> | 
-            ${hotelName} | 
-            ${editedData.hotel_option || 'Room Type'} | 
-            ${editedData.board_basis} | 
-            ${editedData.checkin} to ${editedData.checkout}
-        `;
-        
-        // Update other table cells
-        roomRow.querySelector('td:nth-child(3) .badge').textContent = editedData.category;
-        roomRow.querySelector('td:nth-child(4)').textContent = editedData.adults;
-        roomRow.querySelector('td:nth-child(5)').textContent = editedData.children;
-        roomRow.querySelector('td:nth-child(6)').textContent = editedData.checkin;
-        roomRow.querySelector('td:nth-child(7)').textContent = editedData.checkout;
-        
-        // Close modal safely
-        try {
-            const modalElement = document.getElementById('roomEditModal');
-            if (modalElement && typeof bootstrap !== 'undefined') {
-                const modal = bootstrap.Modal.getInstance(modalElement);
-                if (modal) {
-                    modal.hide();
-                    console.log('Edit modal closed successfully');
-                }
-            }
-        } catch (error) {
-            console.error('Error closing edit modal:', error);
-        }
-        
-        console.log(`Updated Room ${parseInt(roomIndex) + 1} with new data`);
     };
     
-    // Function to generate rooms from manual configuration modal
     window.generateRoomsFromModal = function() {
-        console.log('Generate rooms from modal called');
-        const singleRooms = document.getElementById('modalSingleRooms')?.value || 0;
-        const doubleRooms = document.getElementById('modalDoubleRooms')?.value || 0;
-        const tripleRooms = document.getElementById('modalTripleRooms')?.value || 0;
-        const otherRooms = document.getElementById('modalOtherRooms')?.value || 0;
+        const singleRooms = parseInt(document.getElementById('modalSingleRooms').value) || 0;
+        const doubleRooms = parseInt(document.getElementById('modalDoubleRooms').value) || 0;
+        const tripleRooms = parseInt(document.getElementById('modalTripleRooms').value) || 0;
+        const otherRooms = parseInt(document.getElementById('modalOtherRooms').value) || 0;
         
-        console.log('Room counts:', { singleRooms, doubleRooms, tripleRooms, otherRooms });
+        if (singleRooms + doubleRooms + tripleRooms + otherRooms === 0) {
+            alert('Please select at least one room to generate the room table.');
+            return;
+        }
         
-        // Close the modal first
+        document.getElementById('singleRooms').value = singleRooms;
+        document.getElementById('doubleRooms').value = doubleRooms;
+        document.getElementById('tripleRooms').value = tripleRooms;
+        document.getElementById('otherRooms').value = otherRooms;
+        
         const modal = bootstrap.Modal.getInstance(document.getElementById('roomConfigModal'));
-        if (modal) {
-            modal.hide();
-        }
+        if (modal) modal.hide();
         
-        // Create a form and submit it
-        const form = document.createElement('form');
-        form.method = 'POST';
-        form.action = window.location.href;
-        
-        // Get current form data to preserve it during room generation
-        const hotelName = document.querySelector('input[name="hotel_name"]')?.value || '';
-        const hotelAddress = document.querySelector('textarea[name="hotel_address"]')?.value || '';
-        const supplier = document.querySelector('select[name="supplier"]')?.value || '';
-        const status = document.querySelector('select[name="status"]')?.value || '';
-        const cost = document.querySelector('input[name="cost"]')?.value || '';
-        const currency = document.querySelector('select[name="currency"]')?.value || '';
-        
-        // Add form fields
-        const fields = {
-            'action': 'generate_rooms',
-            'single_rooms': singleRooms,
-            'double_rooms': doubleRooms,
-            'triple_rooms': tripleRooms,
-            'other_rooms': otherRooms,
-            'hotel_name': hotelName,
-            'hotel_address': hotelAddress,
-            'supplier': supplier,
-            'status': status,
-            'cost': cost,
-            'currency': currency
-        };
-        
-        // Add CSRF token
-        const csrfToken = document.querySelector('input[name="csrf_token"]').value;
-        fields['csrf_token'] = csrfToken;
-        
-        for (const [name, value] of Object.entries(fields)) {
-            const input = document.createElement('input');
-            input.type = 'hidden';
-            input.name = name;
-            input.value = value;
-            form.appendChild(input);
-        }
-        
-        document.body.appendChild(form);
+        const form = document.querySelector('form');
+        const actionInput = document.createElement('input');
+        actionInput.type = 'hidden';
+        actionInput.name = 'action';
+        actionInput.value = 'generate_rooms';
+        form.appendChild(actionInput);
         form.submit();
     };
     
-    // Debug function to test modal  
-    window.testModal = function() {
-        console.log('Testing modal...');
-        try {
-            const modalElement = document.getElementById('roomConfigModal');
-            if (modalElement && typeof bootstrap !== 'undefined') {
-                console.log('Modal element found, showing modal...');
-                const modal = new bootstrap.Modal(modalElement);
-                modal.show();
-            } else {
-                console.error('Modal element or Bootstrap not found!', {
-                    modalElement: !!modalElement,
-                    bootstrap: typeof bootstrap
-                });
-            }
-        } catch (error) {
-            console.error('Error opening modal:', error);
-            alert('Error opening configuration window. Please refresh the page.');
-        }
-    };
-    
-    // Function to safely open manual setup modal
-    window.openManualSetupModal = function() {
-        console.log('Opening manual setup modal...');
-        
-        // First attempt
-        const attemptOpen = () => {
-            try {
-                const modalElement = document.getElementById('roomConfigModal');
-                console.log('Modal element found:', modalElement);
-                
-                if (!modalElement) {
-                    console.error('Modal element roomConfigModal not found');
-                    
-                    // List all elements with 'modal' in the name for debugging
-                    const allElements = document.querySelectorAll('[id*="modal"], [class*="modal"]');
-                    console.log('Elements with "modal":', Array.from(allElements).map(el => ({id: el.id, className: el.className})));
-                    
-                    alert('Configuration window not found. Please refresh the page.');
-                    return false;
-                }
-                
-                if (typeof bootstrap === 'undefined') {
-                    console.error('Bootstrap not loaded');
-                    alert('System not ready. Please refresh the page.');
-                    return false;
-                }
-                
-                // Initialize and show modal
-                const modal = new bootstrap.Modal(modalElement);
-                modal.show();
-                console.log('Manual setup modal opened successfully');
-                return true;
-            } catch (error) {
-                console.error('Error opening manual setup modal:', error);
-                return false;
-            }
-        };
-        
-        // Try immediately, if fails, wait a moment and try again
-        if (!attemptOpen()) {
-            console.log('First attempt failed, trying again in 500ms...');
-            setTimeout(() => {
-                if (!attemptOpen()) {
-                    alert('Error opening configuration window. Please refresh the page and try again.');
-                }
-            }, 500);
-        }
-    };
-    
-    // Debug modal elements on page load
     console.log('Checking for modal elements on page load:');
     console.log('roomConfigModal found:', !!document.getElementById('roomConfigModal'));
     console.log('roomEditModal found:', !!document.getElementById('roomEditModal'));
     console.log('hotelScannerModal found:', !!document.getElementById('hotelScannerModal'));
     console.log('Bootstrap available:', typeof bootstrap);
     
-    // List all modals on page
     const allModals = document.querySelectorAll('.modal');
     console.log('All modals found on page:', Array.from(allModals).map(m => m.id));
     
-    // Add debugging for button clicks
     console.log('All window functions defined:', {
         editRoom: typeof window.editRoom,
         generateRoomsFromModal: typeof window.generateRoomsFromModal,
