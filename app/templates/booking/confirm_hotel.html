@@ -288,21 +288,11 @@
     </div>
 </div>
 
-<!-- Hidden form fields for room counts (needed by backend) -->
-<div style="display: none;">
-    <input type="number" name="single_rooms" id="singleRooms" value="0">
-    <input type="number" name="double_rooms" id="doubleRooms" value="0">
-    <input type="number" name="triple_rooms" id="tripleRooms" value="0">
-    <input type="number" name="other_rooms" id="otherRooms" value="0">
-</div>
-
 {% endblock %}
 
 {% block service_script %}
-<!-- Hotel Scanner JavaScript -->
 <script>
 document.addEventListener('DOMContentLoaded', function() {
-    console.log('Hotel scanner script loaded');
     
     // Hotel scanner modal functionality - add comprehensive null checks
     try {
@@ -337,10 +327,11 @@ document.addEventListener('DOMContentLoaded', function() {
             
             // Create FormData for file upload
             const formData = new FormData();
-            formData.append('image', file); // API expects 'image' parameter
+            formData.append('file', file); // API expects 'file' parameter
+            formData.append('csrf_token', document.querySelector('input[name="csrf_token"]').value);
             
             // Upload and analyze the file
-            fetch('/booking/api/scan-hotel-voucher', {
+            fetch('/tools/analyze-ticket', {
                 method: 'POST',
                 body: formData,
                 headers: {
