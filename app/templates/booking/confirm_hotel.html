@@ -230,9 +230,6 @@
     </div>
 </div>
 
-<!-- Include Hotel Scanner Modal -->
-{% include 'modals/hotel_scanner_modal.html' %}
-
 <!-- Hidden form fields for room counts (needed by backend) -->
 <div style="display: none;">
     <input type="number" name="single_rooms" id="singleRooms" value="0">
@@ -242,6 +239,9 @@
 </div>
 
 {% endblock %}
+
+<!-- Modals need to be outside the content blocks -->
+{% include 'modals/hotel_scanner_modal.html' %}
 
 {% block service_script %}
 <!-- Include external hotel scanner modal script -->
