@@ -16,16 +16,28 @@ document.addEventListener('DOMContentLoaded', function() {
 
     // Handle form submission
     if (uploadForm) {
+        console.log('Hotel scanner form event listener attached');
         uploadForm.addEventListener('submit', async function(e) {
             e.preventDefault();
+            console.log('Hotel scanner form submitted');
             
             const fileInput = document.getElementById('modalHotelImage');
+            console.log('File input found:', !!fileInput);
+            console.log('Files selected:', fileInput ? fileInput.files.length : 'input not found');
+            
+            if (!fileInput) {
+                alert('File input not found. Please refresh the page and try again.');
+                return;
+            }
+            
             const file = fileInput.files[0];
             
             if (!file) {
-                alert('Please select a file');
+                alert('Please select a file to upload');
                 return;
             }
+            
+            console.log('File selected:', file.name, file.type, file.size);
 
             // Show loading state
             showLoadingState();
