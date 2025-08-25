@@ -2,49 +2,55 @@
 document.addEventListener('DOMContentLoaded', function() {
     console.log('Hotel scanner modal script loaded');
     
-    const modal = document.getElementById('hotelScannerModal');
-    const uploadForm = document.getElementById('modalHotelUploadForm');
-    const uploadSection = document.getElementById('modalUploadSection');
-    const loadingSection = document.getElementById('modalLoadingSection');
-    const resultsSection = document.getElementById('modalResultsSection');
-    const errorSection = document.getElementById('modalErrorSection');
-    
-    // Footer sections
-    const defaultFooter = document.getElementById('defaultFooter');
-    const resultsFooter = document.getElementById('resultsFooter');
-    const errorFooter = document.getElementById('errorFooter');
-    
-    console.log('Modal elements check:', {
-        modal: !!modal,
-        uploadForm: !!uploadForm,
-        uploadSection: !!uploadSection,
-        loadingSection: !!loadingSection,
-        resultsSection: !!resultsSection,
-        errorSection: !!errorSection
-    });
-    
-    let extractedData = {};
-    
-    // Add a test function to verify file input
-    window.testFileInput = function() {
-        const fileInput = document.getElementById('modalHotelImage');
-        console.log('Test - File input found:', !!fileInput);
-        if (fileInput) {
-            console.log('Test - Files selected:', fileInput.files.length);
-            console.log('Test - Input value:', fileInput.value);
-            if (fileInput.files.length > 0) {
-                console.log('Test - File details:', {
-                    name: fileInput.files[0].name,
-                    size: fileInput.files[0].size,
-                    type: fileInput.files[0].type
-                });
-            }
+    function initializeModal() {
+        const modal = document.getElementById('hotelScannerModal');
+        const uploadForm = document.getElementById('modalHotelUploadForm');
+        const uploadSection = document.getElementById('modalUploadSection');
+        const loadingSection = document.getElementById('modalLoadingSection');
+        const resultsSection = document.getElementById('modalResultsSection');
+        const errorSection = document.getElementById('modalErrorSection');
+        
+        // Footer sections
+        const defaultFooter = document.getElementById('defaultFooter');
+        const resultsFooter = document.getElementById('resultsFooter');
+        const errorFooter = document.getElementById('errorFooter');
+        
+        console.log('Modal elements check:', {
+            modal: !!modal,
+            uploadForm: !!uploadForm,
+            uploadSection: !!uploadSection,
+            loadingSection: !!loadingSection,
+            resultsSection: !!resultsSection,
+            errorSection: !!errorSection
+        });
+        
+        if (!uploadForm) {
+            console.warn('Upload form not found, retrying in 500ms...');
+            setTimeout(initializeModal, 500);
+            return;
         }
-        return fileInput;
-    };
+        
+        let extractedData = {};
+        
+        // Add a test function to verify file input
+        window.testFileInput = function() {
+            const fileInput = document.getElementById('modalHotelImage');
+            console.log('Test - File input found:', !!fileInput);
+            if (fileInput) {
+                console.log('Test - Files selected:', fileInput.files.length);
+                console.log('Test - Input value:', fileInput.value);
+                if (fileInput.files.length > 0) {
+                    console.log('Test - File details:', {
+                        name: fileInput.files[0].name,
+                        size: fileInput.files[0].size,
+                        type: fileInput.files[0].type
+                    });
+                }
+            }
+            return fileInput;
+        };
 
-    // Handle form submission
-    if (uploadForm) {
+        // Handle form submission
         console.log('Hotel scanner form event listener attached');
         uploadForm.addEventListener('submit', async function(e) {
             e.preventDefault();
@@ -344,5 +350,8 @@ document.addEventListener('DOMContentLoaded', function() {
         });
     }
 
-    console.log('Hotel scanner modal script loaded');
+    }
+    
+    // Start the initialization
+    initializeModal();
 });
