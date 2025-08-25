@@ -146,8 +146,127 @@
 
 <!-- Include modals -->
 {% include 'modals/hotel_scanner_modal.html' %}
-{% include 'modals/room_configuration_modal.html' %}
-{% include 'modals/room_edit_modal.html' %}
+
+<!-- Room Configuration Modal -->
+<div class="modal fade" id="roomConfigModal" tabindex="-1" aria-labelledby="roomConfigModalLabel" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header bg-primary text-white">
+                <h5 class="modal-title" id="roomConfigModalLabel">
+                    <i class="fas fa-bed me-2"></i>Room Configuration
+                </h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                <p>Configure the number of rooms for this hotel booking:</p>
+                <div class="row g-3">
+                    <div class="col-md-6">
+                        <label for="modalSingleRooms" class="form-label">Single Rooms</label>
+                        <input type="number" class="form-control" id="modalSingleRooms" min="0" max="10" value="0">
+                    </div>
+                    <div class="col-md-6">
+                        <label for="modalDoubleRooms" class="form-label">Double Rooms</label>
+                        <input type="number" class="form-control" id="modalDoubleRooms" min="0" max="10" value="1">
+                    </div>
+                    <div class="col-md-6">
+                        <label for="modalTripleRooms" class="form-label">Triple Rooms</label>
+                        <input type="number" class="form-control" id="modalTripleRooms" min="0" max="10" value="0">
+                    </div>
+                    <div class="col-md-6">
+                        <label for="modalOtherRooms" class="form-label">Other Rooms</label>
+                        <input type="number" class="form-control" id="modalOtherRooms" min="0" max="10" value="0">
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                <button type="button" class="btn btn-primary" onclick="generateRoomsFromModal()">
+                    <i class="fas fa-check me-2"></i>Generate Rooms
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Room Edit Modal -->
+<div class="modal fade" id="roomEditModal" tabindex="-1" aria-labelledby="roomEditModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <div class="modal-header bg-primary text-white">
+                <h5 class="modal-title" id="roomEditModalLabel">
+                    <i class="fas fa-edit me-2"></i>Edit Room Details
+                </h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                <input type="hidden" id="editRoomIndex" value="">
+                <div class="row g-3">
+                    <div class="col-md-6 mb-3">
+                        <label for="editCategory" class="form-label">Room Category</label>
+                        <select id="editCategory" class="form-select">
+                            <option value="Single">Single</option>
+                            <option value="Double">Double</option>
+                            <option value="Triple">Triple</option>
+                            <option value="Other">Other</option>
+                        </select>
+                    </div>
+                    <div class="col-md-6 mb-3">
+                        <label for="editLeadGuest" class="form-label">Lead Guest</label>
+                        <input type="text" id="editLeadGuest" class="form-control" placeholder="Lead passenger name">
+                    </div>
+                    <div class="col-md-3 mb-3">
+                        <label for="editAdults" class="form-label">Adults</label>
+                        <input type="number" id="editAdults" class="form-control" min="1" max="10" value="1">
+                    </div>
+                    <div class="col-md-3 mb-3">
+                        <label for="editChildren" class="form-label">Children</label>
+                        <input type="number" id="editChildren" class="form-control" min="0" max="10" value="0">
+                    </div>
+                    <div class="col-md-3 mb-3">
+                        <label for="editInfants" class="form-label">Infants</label>
+                        <input type="number" id="editInfants" class="form-control" min="0" max="10" value="0">
+                    </div>
+                    <div class="col-md-3 mb-3">
+                        <label for="editExtraBeds" class="form-label">Extra Beds</label>
+                        <input type="number" id="editExtraBeds" class="form-control" min="0" max="10" value="0">
+                    </div>
+                    <div class="col-md-6 mb-3">
+                        <label for="editHotelOption" class="form-label">Room Type</label>
+                        <input type="text" id="editHotelOption" class="form-control" placeholder="e.g., Deluxe, Standard, Suite">
+                    </div>
+                    <div class="col-md-6 mb-3">
+                        <label for="editBoardBasis" class="form-label">Board Basis</label>
+                        <select id="editBoardBasis" class="form-select">
+                            <option value="Room Only">Room Only</option>
+                            <option value="Bed & Breakfast">Bed & Breakfast</option>
+                            <option value="Half Board">Half Board</option>
+                            <option value="Full Board">Full Board</option>
+                            <option value="All Inclusive">All Inclusive</option>
+                        </select>
+                    </div>
+                    <div class="col-md-12 mb-3">
+                        <label for="editDietary" class="form-label">Dietary Requirements</label>
+                        <input type="text" id="editDietary" class="form-control" placeholder="Any dietary requirements">
+                    </div>
+                    <div class="col-md-6 mb-3">
+                        <label for="editCheckin" class="form-label">Check-in Date</label>
+                        <input type="date" id="editCheckin" class="form-control">
+                    </div>
+                    <div class="col-md-6 mb-3">
+                        <label for="editCheckout" class="form-label">Check-out Date</label>
+                        <input type="date" id="editCheckout" class="form-control">
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                <button type="button" class="btn btn-primary" onclick="saveRoomEdit()">
+                    <i class="fas fa-save me-2"></i>Save Changes
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
 
 {% endblock %}
 
