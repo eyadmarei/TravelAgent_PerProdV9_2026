@@ -2,18 +2,23 @@
 document.addEventListener('DOMContentLoaded', function() {
     console.log('Hotel scanner modal script loaded');
     
+    // Global references to modal elements
+    let modal, uploadForm, uploadSection, loadingSection, resultsSection, errorSection;
+    let defaultFooter, resultsFooter, errorFooter;
+    let extractedData = {};
+
     function initializeModal() {
-        const modal = document.getElementById('hotelScannerModal');
-        const uploadForm = document.getElementById('modalHotelUploadForm');
-        const uploadSection = document.getElementById('modalUploadSection');
-        const loadingSection = document.getElementById('modalLoadingSection');
-        const resultsSection = document.getElementById('modalResultsSection');
-        const errorSection = document.getElementById('modalErrorSection');
+        modal = document.getElementById('hotelScannerModal');
+        uploadForm = document.getElementById('modalHotelUploadForm');
+        uploadSection = document.getElementById('modalUploadSection');
+        loadingSection = document.getElementById('modalLoadingSection');
+        resultsSection = document.getElementById('modalResultsSection');
+        errorSection = document.getElementById('modalErrorSection');
         
         // Footer sections
-        const defaultFooter = document.getElementById('defaultFooter');
-        const resultsFooter = document.getElementById('resultsFooter');
-        const errorFooter = document.getElementById('errorFooter');
+        defaultFooter = document.getElementById('defaultFooter');
+        resultsFooter = document.getElementById('resultsFooter');
+        errorFooter = document.getElementById('errorFooter');
         
         console.log('Modal elements check:', {
             modal: !!modal,
@@ -24,13 +29,11 @@ document.addEventListener('DOMContentLoaded', function() {
             errorSection: !!errorSection
         });
         
-        if (!uploadForm) {
-            console.warn('Upload form not found, retrying in 500ms...');
+        if (!uploadForm || !modal) {
+            console.warn('Required modal elements not found, retrying in 500ms...');
             setTimeout(initializeModal, 500);
             return;
         }
-        
-        let extractedData = {};
         
         // Add a test function to verify file input
         window.testFileInput = function() {
@@ -60,25 +63,44 @@ document.addEventListener('DOMContentLoaded', function() {
             console.log('File input found:', !!fileInput);
             
             if (!fileInput) {
-                alert('File input not found. Please refresh the page and try again.');
+                showErrorState('File input not found. Please refresh the page and try again.');
                 return;
             }
             
             console.log('Files available:', fileInput.files.length);
             console.log('File input value:', fileInput.value);
             
+            // Check if a file is actually selected
+            if (!fileInput.files || fileInput.files.length === 0) {
+                console.error('No file selected');
+                showErrorState('Please select a hotel voucher file first. Click "Choose File" and select an image or PDF document.');
+                return;
+            }
+            
             const file = fileInput.files[0];
             
-            if (!file || fileInput.files.length === 0) {
-                console.error('FILE SELECTION ISSUE:', {
-                    hasFile: !!file,
-                    filesLength: fileInput.files.length,
-                    inputValue: fileInput.value,
-                    inputType: fileInput.type,
-                    inputAccept: fileInput.accept
-                });
-                
-                alert('SELECT ITEM FROM LIST - Please select a hotel voucher file first by clicking "Choose file" and selecting an image or PDF document.');
+            // Validate file exists and has content
+            if (!file) {
+                console.error('File object is null');
+                showErrorState('Invalid file selected. Please choose a valid image or PDF file.');
+                return;
+            }
+            
+            // Validate file size
+            if (file.size === 0) {
+                console.error('File is empty');
+                showErrorState('Selected file is empty. Please choose a valid hotel voucher document.');
+                return;
+            }
+            
+            // Validate file type
+            const validTypes = ['image/jpeg', 'image/jpg', 'image/png', 'application/pdf'];
+            const validExtensions = ['.jpg', '.jpeg', '.png', '.pdf'];
+            const fileExtension = file.name.toLowerCase().substr(file.name.lastIndexOf('.'));
+            
+            if (!validTypes.includes(file.type) && !validExtensions.includes(fileExtension)) {
+                console.error('Invalid file type:', file.type, fileExtension);
+                showErrorState('Invalid file type. Please upload a JPG, PNG, or PDF file.');
                 return;
             }
             
@@ -343,13 +365,12 @@ document.addEventListener('DOMContentLoaded', function() {
         }, 5000);
     }
 
-    // Reset when modal is closed
-    if (modal) {
-        modal.addEventListener('hidden.bs.modal', function() {
-            resetModalScanner();
-        });
-    }
-
+        // Reset when modal is closed
+        if (modal) {
+            modal.addEventListener('hidden.bs.modal', function() {
+                resetModalScanner();
+            });
+        }
     }
     
     // Start the initialization
