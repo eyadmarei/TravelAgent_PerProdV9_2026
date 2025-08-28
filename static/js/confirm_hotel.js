@@ -167,174 +167,27 @@ function resetModalForNewScan() {
 }
 
 function initializeHotelScanning() {
-    // Hotel scanning modal and AI functionality
-    const modal = document.getElementById('hotelScannerModal');
-    const uploadForm = document.getElementById('modalHotelUploadForm');
-    
-    if (uploadForm) {
-        uploadForm.addEventListener('submit', function(e) {
-            e.preventDefault();
-            analyzeHotelVoucher();
-        });
-    }
-    
-    // Ensure Fill Form button is properly connected
-    setTimeout(() => {
-        const fillButton = document.getElementById('fillHotelForm');
-        if (fillButton && !fillButton.hasListener) {
-            fillButton.addEventListener('click', function(e) {
-                e.preventDefault();
-                fillHotelForm();
-            });
-            fillButton.hasListener = true;
-        }
-    }, 500);
+    // Hotel scanning is now handled by hotel_scanner_modal.js
+    // This function is disabled to prevent conflicts
+    console.log('Old hotel scanning disabled - new modal system active');
 }
 
 function analyzeHotelVoucher() {
-    const fileInput = document.getElementById('modalHotelImage');
-    const file = fileInput.files[0];
-    
-    if (!file) {
-        alert('Please select a file first');
-        return;
-    }
-    
-    // Show loading state
-    document.getElementById('modalUploadSection').style.display = 'none';
-    document.getElementById('modalLoadingSection').style.display = 'block';
-    document.getElementById('modalResultsSection').style.display = 'none';
-    
-    // Create FormData for file upload
-    const formData = new FormData();
-    formData.append('image', file);
-    
-    // Use the existing API endpoint
-    fetch('/booking/api/scan-hotel-voucher', {
-        method: 'POST',
-        body: formData
-    })
-    .then(response => response.json())
-    .then(data => {
-        console.log('Hotel voucher analysis result:', data);
-        
-        // Hide loading
-        document.getElementById('modalLoadingSection').style.display = 'none';
-        
-        if (data.error) {
-            alert('Error analyzing voucher: ' + data.error);
-            document.getElementById('modalUploadSection').style.display = 'block';
-            return;
-        }
-        
-        // Show results
-        displayHotelScanResults(data);
-        document.getElementById('modalResultsSection').style.display = 'block';
-    })
-    .catch(error => {
-        console.error('Error:', error);
-        document.getElementById('modalLoadingSection').style.display = 'none';
-        document.getElementById('modalUploadSection').style.display = 'block';
-        alert('Error analyzing voucher: ' + error.message);
-    });
+    // This function is disabled to prevent conflicts with the new hotel scanner modal
+    // Analysis is now handled by hotel_scanner_modal.js
+    console.log('Old hotel voucher analysis disabled');
 }
 
 function displayHotelScanResults(data) {
-    // Display basic hotel information
-    document.getElementById('extractedHotelName').textContent = data.hotel_name || '-';
-    document.getElementById('extractedCheckin').textContent = data.checkin_date || '-';
-    document.getElementById('extractedCheckout').textContent = data.checkout_date || '-';
-    document.getElementById('extractedConfirmation').textContent = data.confirmation_number || '-';
-    document.getElementById('extractedCost').textContent = data.total_cost || '-';
-    
-    // Display room details
-    const roomsContainer = document.getElementById('extractedRoomsContainer');
-    roomsContainer.innerHTML = '';
-    
-    if (data.rooms && data.rooms.length > 0) {
-        data.rooms.forEach((room, index) => {
-            const roomHtml = `
-                <div class="mb-2 p-2 bg-light rounded">
-                    <strong>Room ${index + 1}:</strong> ${room.room_type || 'N/A'}<br>
-                    <small>
-                        <strong>🏨 Room Count:</strong> <span class="fw-bold text-primary">${room.room_count || 1} rooms</span> |
-                        <strong>Board:</strong> ${room.board_basis || 'N/A'}<br>
-                        <strong>Guests:</strong> ${room.adults || 0} adults, ${room.children || 0} children |
-                        <strong>Lead Guest:</strong> ${room.lead_passenger || 'N/A'}
-                    </small>
-                </div>
-            `;
-            roomsContainer.insertAdjacentHTML('beforeend', roomHtml);
-        });
-    } else {
-        roomsContainer.innerHTML = '<div class="text-muted">No room details found</div>';
-    }
-    
-    // Store data for form filling
-    window.hotelScanData = data;
-    console.log('Stored hotel scan data:', data);
+    // This function is disabled to prevent conflicts with the new hotel scanner modal
+    // Results display is now handled by hotel_scanner_modal.js
+    console.log('Old hotel results display disabled');
 }
 
-// Make fillHotelForm globally accessible
+// OLD fillHotelForm function - DISABLED to prevent conflicts
+// Form filling is now handled by the new hotel scanner modal
 window.fillHotelForm = function(data) {
-    // If data is not passed, use stored data
-    if (!data) {
-        data = window.hotelScanData;
-    }
-    
-    if (!data) {
-        console.log('No hotel scan data available');
-        return;
-    }
-
-    
-    // Fill basic hotel information
-    const hotelNameInput = document.querySelector('input[name="hotel_name"]');
-    if (hotelNameInput && data.hotel_name) {
-        hotelNameInput.value = data.hotel_name;
-    }
-    
-    // Check-in and check-out dates are now at room level - handled in fillRoomData function
-    
-    // Fill cost if available
-    const costInput = document.querySelector('input[name="cost"]');
-    if (costInput && data.total_cost) {
-        // Extract numeric value from cost string
-        const numericCost = data.total_cost.replace(/[^\d.]/g, '');
-        if (numericCost) {
-            costInput.value = numericCost;
-        }
-    }
-    
-    // Clear existing rooms and create new ones based on scanned data
-    if (data.rooms && data.rooms.length > 0) {
-        const container = document.getElementById('hotelRoomsContainer');
-        
-        // Clear all existing rooms
-        container.innerHTML = '';
-        
-        // For each room type detected, create room cards
-        data.rooms.forEach((room, index) => {
-            // Create room card
-            const roomHtml = createRoomHtml(index);
-            container.insertAdjacentHTML('beforeend', roomHtml);
-            
-            // Fill room data immediately
-            fillRoomData(index, room);
-        });
-        
-        updateRoomRemoveButtons();
-    }
-
-    
-    // Close modal
-    const modal = bootstrap.Modal.getInstance(document.getElementById('hotelScannerModal'));
-    if (modal) {
-        modal.hide();
-    }
-    
-    // Show success message
-    alert('Hotel details filled successfully from the voucher!');
+    console.log('Old fillHotelForm function disabled - new system handles form filling');
 };
 
 function fillRoomData(roomIndex, roomData) {
