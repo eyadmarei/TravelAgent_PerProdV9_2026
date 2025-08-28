@@ -1,355 +1,369 @@
-// Hotel Scanner Modal JavaScript
-document.addEventListener('DOMContentLoaded', function() {
-    console.log('Hotel scanner modal script loaded');
-    
-    // Global references to modal elements
-    let modal, uploadForm, uploadSection, loadingSection, resultsSection, errorSection;
-    let defaultFooter, resultsFooter, errorFooter;
-    let extractedData = {};
+// Hotel Scanner Modal JavaScript - Rebuilt for Table Preview
+console.log('🏨 Hotel Scanner Modal v2.0 - Loading...');
 
-    function initializeModal() {
-        modal = document.getElementById('hotelScannerModal');
-        uploadForm = document.getElementById('modalHotelUploadForm');
-        uploadSection = document.getElementById('modalUploadSection');
-        loadingSection = document.getElementById('modalLoadingSection');
-        resultsSection = document.getElementById('modalResultsSection');
-        errorSection = document.getElementById('modalErrorSection');
+document.addEventListener('DOMContentLoaded', function() {
+    console.log('🏨 Hotel Scanner Modal - DOM loaded, initializing...');
+    
+    // Global variables
+    let extractedData = {};
+    let isEditMode = false;
+    
+    // Initialize modal after DOM is ready
+    function initializeHotelScannerModal() {
+        const modal = document.getElementById('hotelScannerModal');
+        const uploadForm = document.getElementById('modalHotelUploadForm');
         
-        // Footer sections
-        defaultFooter = document.getElementById('defaultFooter');
-        resultsFooter = document.getElementById('resultsFooter');
-        errorFooter = document.getElementById('errorFooter');
-        
-        console.log('Modal elements check:', {
+        console.log('🔍 Checking modal elements:', {
             modal: !!modal,
-            uploadForm: !!uploadForm,
-            uploadSection: !!uploadSection,
-            loadingSection: !!loadingSection,
-            resultsSection: !!resultsSection,
-            errorSection: !!errorSection
+            uploadForm: !!uploadForm
         });
         
-        if (!uploadForm || !modal) {
-            console.warn('Required modal elements not found, retrying in 500ms...');
-            setTimeout(initializeModal, 500);
+        if (!modal || !uploadForm) {
+            console.warn('⚠️ Modal elements not found, retrying in 1 second...');
+            setTimeout(initializeHotelScannerModal, 1000);
             return;
         }
         
-        // Add a test function to verify file input
-        window.testFileInput = function() {
-            const fileInput = document.getElementById('modalHotelImage');
-            console.log('Test - File input found:', !!fileInput);
-            if (fileInput) {
-                console.log('Test - Files selected:', fileInput.files.length);
-                console.log('Test - Input value:', fileInput.value);
-                if (fileInput.files.length > 0) {
-                    console.log('Test - File details:', {
-                        name: fileInput.files[0].name,
-                        size: fileInput.files[0].size,
-                        type: fileInput.files[0].type
-                    });
-                }
-            }
-            return fileInput;
-        };
-
-        // Handle form submission
-        console.log('Hotel scanner form event listener attached');
-        uploadForm.addEventListener('submit', async function(e) {
-            e.preventDefault();
-            console.log('Hotel scanner form submitted');
+        console.log('✅ Modal elements found, setting up event listeners...');
+        
+        // Set up form submission
+        uploadForm.addEventListener('submit', handleFileUpload);
+        
+        // Set up modal reset on close
+        modal.addEventListener('hidden.bs.modal', resetModalToInitialState);
+        
+        console.log('🎉 Hotel Scanner Modal fully initialized!');
+    }
+    
+    // Handle file upload and analysis
+    async function handleFileUpload(event) {
+        event.preventDefault();
+        console.log('📤 File upload initiated...');
+        
+        const fileInput = document.getElementById('modalHotelImage');
+        
+        // Validate file selection
+        if (!fileInput || !fileInput.files || fileInput.files.length === 0) {
+            showErrorState('Please select a hotel voucher file first. Click "Choose File" and select an image or PDF document.');
+            return;
+        }
+        
+        const file = fileInput.files[0];
+        
+        // Validate file
+        if (!file || file.size === 0) {
+            showErrorState('Selected file is empty or invalid. Please choose a valid hotel voucher document.');
+            return;
+        }
+        
+        // Validate file type
+        const validExtensions = ['.jpg', '.jpeg', '.png', '.pdf'];
+        const fileExtension = file.name.toLowerCase().substr(file.name.lastIndexOf('.'));
+        
+        if (!validExtensions.includes(fileExtension)) {
+            showErrorState('Invalid file type. Please upload a JPG, PNG, or PDF file.');
+            return;
+        }
+        
+        console.log('✅ File validation passed:', file.name, file.type, file.size);
+        
+        // Show loading state
+        showLoadingState();
+        
+        try {
+            // Create form data
+            const formData = new FormData();
+            formData.append('file', file);
             
-            const fileInput = document.getElementById('modalHotelImage');
-            console.log('File input found:', !!fileInput);
-            
-            if (!fileInput) {
-                showErrorState('File input not found. Please refresh the page and try again.');
-                return;
-            }
-            
-            console.log('Files available:', fileInput.files.length);
-            console.log('File input value:', fileInput.value);
-            
-            // Check if a file is actually selected
-            if (!fileInput.files || fileInput.files.length === 0) {
-                console.error('No file selected');
-                showErrorState('Please select a hotel voucher file first. Click "Choose File" and select an image or PDF document.');
-                return;
-            }
-            
-            const file = fileInput.files[0];
-            
-            // Validate file exists and has content
-            if (!file) {
-                console.error('File object is null');
-                showErrorState('Invalid file selected. Please choose a valid image or PDF file.');
-                return;
-            }
-            
-            // Validate file size
-            if (file.size === 0) {
-                console.error('File is empty');
-                showErrorState('Selected file is empty. Please choose a valid hotel voucher document.');
-                return;
-            }
-            
-            // Validate file type
-            const validTypes = ['image/jpeg', 'image/jpg', 'image/png', 'application/pdf'];
-            const validExtensions = ['.jpg', '.jpeg', '.png', '.pdf'];
-            const fileExtension = file.name.toLowerCase().substr(file.name.lastIndexOf('.'));
-            
-            if (!validTypes.includes(file.type) && !validExtensions.includes(fileExtension)) {
-                console.error('Invalid file type:', file.type, fileExtension);
-                showErrorState('Invalid file type. Please upload a JPG, PNG, or PDF file.');
-                return;
+            // Get CSRF token
+            const csrfToken = document.querySelector('input[name="csrf_token"]');
+            if (csrfToken) {
+                formData.append('csrf_token', csrfToken.value);
             }
             
-            console.log('File selected successfully:', file.name, file.type, file.size);
-
-            // Show loading state
-            showLoadingState();
-
-            try {
-                // Create form data
-                const formData = new FormData();
-                formData.append('file', file);
-                formData.append('csrf_token', document.querySelector('input[name="csrf_token"]').value);
-
-                // Send to analysis endpoint
-                const response = await fetch('/tools/analyze-ticket', {
-                    method: 'POST',
-                    body: formData
-                });
-
-                // Check if response is OK
-                if (!response.ok) {
-                    throw new Error(`Server error: ${response.status} ${response.statusText}`);
-                }
-
-                // Check if response is JSON
-                const contentType = response.headers.get('content-type');
-                if (!contentType || !contentType.includes('application/json')) {
-                    const text = await response.text();
-                    console.error('Non-JSON response:', text.substring(0, 200));
-                    throw new Error('Server returned invalid response format');
-                }
-
-                const result = await response.json();
-
-                if (result.success && result.results) {
+            console.log('🚀 Sending to AI analysis endpoint...');
+            
+            // Send to analysis endpoint
+            const response = await fetch('/tools/analyze-ticket', {
+                method: 'POST',
+                body: formData
+            });
+            
+            if (!response.ok) {
+                throw new Error(`Server error: ${response.status} ${response.statusText}`);
+            }
+            
+            const result = await response.json();
+            console.log('📊 AI Analysis Result:', result);
+            
+            if (result.success && result.results) {
+                // Check if we got hotel data
+                if (result.results.hotel_name || result.results.confirmation_number || 
+                    result.results.checkin_date || result.results.checkout_date) {
+                    
                     extractedData = result.results;
                     showResultsState(result.results);
                 } else {
-                    showErrorState(result.error || 'Failed to analyze hotel voucher');
+                    showErrorState('No hotel information could be extracted from this document. Please make sure you\'ve uploaded a hotel booking confirmation or voucher.');
                 }
-            } catch (error) {
-                console.error('Analysis error:', error);
-                let errorMessage = 'AI scanning failed. ';
-                
-                if (error.message.includes('Server error')) {
-                    errorMessage += 'Server is experiencing issues. Please try again in a moment.';
-                } else if (error.message.includes('invalid response')) {
-                    errorMessage += 'Server response error. The AI service may be temporarily unavailable.';
-                } else if (error.message.includes('NetworkError') || error.message.includes('fetch')) {
-                    errorMessage += 'Please check your internet connection and try again.';
-                } else {
-                    errorMessage += 'Please try again or contact support if the problem persists.';
-                }
-                
-                showErrorState(errorMessage);
+            } else {
+                showErrorState(result.error || 'Failed to analyze the hotel document. Please try again.');
             }
-        });
+            
+        } catch (error) {
+            console.error('❌ Analysis error:', error);
+            let errorMessage = 'AI analysis failed. ';
+            
+            if (error.message.includes('Server error')) {
+                errorMessage += 'The server is experiencing issues. Please try again in a moment.';
+            } else if (error.message.includes('NetworkError') || error.message.includes('fetch')) {
+                errorMessage += 'Please check your internet connection and try again.';
+            } else {
+                errorMessage += 'Please try again or contact support if the problem persists.';
+            }
+            
+            showErrorState(errorMessage);
+        }
     }
-
-    // Show different states
+    
+    // State management functions
     function showLoadingState() {
-        uploadSection.style.display = 'none';
-        loadingSection.style.display = 'block';
-        resultsSection.style.display = 'none';
-        errorSection.style.display = 'none';
+        document.getElementById('modalUploadSection').style.display = 'none';
+        document.getElementById('modalLoadingSection').style.display = 'block';
+        document.getElementById('modalResultsSection').style.display = 'none';
+        document.getElementById('modalErrorSection').style.display = 'none';
         
-        defaultFooter.style.display = 'none';
-        resultsFooter.style.display = 'none';
-        errorFooter.style.display = 'none';
+        // Update footer
+        document.getElementById('defaultFooter').style.display = 'none';
+        document.getElementById('resultsFooter').style.display = 'none';
+        document.getElementById('errorFooter').style.display = 'none';
     }
-
+    
     function showResultsState(data) {
-        uploadSection.style.display = 'none';
-        loadingSection.style.display = 'none';
-        resultsSection.style.display = 'block';
-        errorSection.style.display = 'none';
+        document.getElementById('modalUploadSection').style.display = 'none';
+        document.getElementById('modalLoadingSection').style.display = 'none';
+        document.getElementById('modalResultsSection').style.display = 'block';
+        document.getElementById('modalErrorSection').style.display = 'none';
         
-        defaultFooter.style.display = 'none';
-        resultsFooter.style.display = 'block';
-        errorFooter.style.display = 'none';
+        // Update footer
+        document.getElementById('defaultFooter').style.display = 'none';
+        document.getElementById('resultsFooter').style.display = 'block';
+        document.getElementById('errorFooter').style.display = 'none';
         
-        // Populate preview fields
-        populatePreviewFields(data);
+        // Populate the table preview
+        populateTablePreview(data);
     }
-
-    function showErrorState(errorMessage) {
-        uploadSection.style.display = 'none';
-        loadingSection.style.display = 'none';
-        resultsSection.style.display = 'none';
-        errorSection.style.display = 'block';
+    
+    function showErrorState(message) {
+        document.getElementById('modalUploadSection').style.display = 'none';
+        document.getElementById('modalLoadingSection').style.display = 'none';
+        document.getElementById('modalResultsSection').style.display = 'none';
+        document.getElementById('modalErrorSection').style.display = 'block';
         
-        defaultFooter.style.display = 'none';
-        resultsFooter.style.display = 'none';
-        errorFooter.style.display = 'block';
+        // Update footer
+        document.getElementById('defaultFooter').style.display = 'none';
+        document.getElementById('resultsFooter').style.display = 'none';
+        document.getElementById('errorFooter').style.display = 'block';
         
-        document.getElementById('errorMessage').textContent = errorMessage;
+        // Set error message
+        document.getElementById('errorMessage').textContent = message;
     }
-
-    function showDefaultState() {
-        uploadSection.style.display = 'block';
-        loadingSection.style.display = 'none';
-        resultsSection.style.display = 'none';
-        errorSection.style.display = 'none';
+    
+    function showUploadState() {
+        document.getElementById('modalUploadSection').style.display = 'block';
+        document.getElementById('modalLoadingSection').style.display = 'none';
+        document.getElementById('modalResultsSection').style.display = 'none';
+        document.getElementById('modalErrorSection').style.display = 'none';
         
-        defaultFooter.style.display = 'block';
-        resultsFooter.style.display = 'none';
-        errorFooter.style.display = 'none';
+        // Update footer
+        document.getElementById('defaultFooter').style.display = 'block';
+        document.getElementById('resultsFooter').style.display = 'none';
+        document.getElementById('errorFooter').style.display = 'none';
     }
-
-    // Populate preview fields with extracted data
-    function populatePreviewFields(data) {
-        console.log('Populating preview fields with:', data);
-
-        // Basic hotel information
+    
+    // Populate table preview with extracted data
+    function populateTablePreview(data) {
+        console.log('📋 Populating table preview with data:', data);
+        
+        // Hotel basic information
         document.getElementById('previewHotelName').value = data.hotel_name || '';
-        document.getElementById('previewConfirmation').value = data.confirmation_number || '';
+        document.getElementById('previewConfirmation').value = data.confirmation_number || data.booking_reference || '';
+        document.getElementById('previewLocation').value = data.location || '';
         document.getElementById('previewCheckin').value = data.checkin_date || '';
         document.getElementById('previewCheckout').value = data.checkout_date || '';
         document.getElementById('previewCost').value = data.total_cost || '';
-
-        // Room configuration - try to extract from data
-        let singleRooms = 0, doubleRooms = 0, tripleRooms = 0, otherRooms = 0;
+        document.getElementById('previewGuestName').value = data.lead_passenger || data.guest_name || '';
+        document.getElementById('previewBoardBasis').value = data.board_basis || data.meal_plan || 'Room Only';
         
-        if (data.rooms && Array.isArray(data.rooms)) {
+        // Room configuration - extract from rooms array or use defaults
+        let singleRooms = 0, doubleRooms = 0, tripleRooms = 0, otherRooms = 0;
+        let totalAdults = 2, totalChildren = 0;
+        
+        if (data.rooms && Array.isArray(data.rooms) && data.rooms.length > 0) {
             data.rooms.forEach(room => {
-                const category = (room.category || '').toLowerCase();
-                if (category.includes('single')) singleRooms++;
-                else if (category.includes('double') || category.includes('twin')) doubleRooms++;
-                else if (category.includes('triple')) tripleRooms++;
-                else otherRooms++;
+                const roomType = (room.room_type || '').toLowerCase();
+                if (roomType.includes('single')) singleRooms++;
+                else if (roomType.includes('double') || roomType.includes('twin')) doubleRooms++;
+                else if (roomType.includes('triple')) tripleRooms++;
+                else if (room.room_type) otherRooms++;
+                
+                totalAdults += parseInt(room.adults || 2);
+                totalChildren += parseInt(room.children || 0);
             });
         } else {
-            // Default to 1 room if no specific room data
+            // Default to 1 double room if no room data
             doubleRooms = 1;
         }
-
+        
         document.getElementById('previewSingleRooms').value = singleRooms;
         document.getElementById('previewDoubleRooms').value = doubleRooms;
         document.getElementById('previewTripleRooms').value = tripleRooms;
         document.getElementById('previewOtherRooms').value = otherRooms;
-
-        // Board basis
-        const boardBasis = data.meal_plan || data.board_basis || 'Room Only';
-        document.getElementById('previewBoardBasis').value = boardBasis;
-
-        // Show additional extracted info if available
-        const additionalInfo = document.getElementById('additionalExtractedInfo');
-        const rawDataDiv = document.getElementById('rawExtractedData');
+        document.getElementById('previewAdults').value = totalAdults;
+        document.getElementById('previewChildren').value = totalChildren;
         
-        if (data.raw_text || Object.keys(data).length > 6) {
-            additionalInfo.style.display = 'block';
-            rawDataDiv.innerHTML = `
-                <strong>All Extracted Data:</strong><br>
-                ${JSON.stringify(data, null, 2).replace(/\n/g, '<br>').replace(/ /g, '&nbsp;')}
-            `;
-        }
+        // Show raw data in accordion
+        document.getElementById('rawExtractedData').textContent = JSON.stringify(data, null, 2);
+        
+        console.log('✅ Table preview populated successfully');
     }
-
-    // Apply preview data to main form
-    window.applyPreviewDataToForm = function() {
-        const previewData = {
+    
+    // Toggle edit mode for table fields
+    window.toggleEditMode = function() {
+        isEditMode = !isEditMode;
+        const inputs = document.querySelectorAll('#hotelInfoTable input, #roomConfigTable input, #previewBoardBasis');
+        const button = event.target;
+        
+        inputs.forEach(input => {
+            if (isEditMode) {
+                input.removeAttribute('readonly');
+                input.classList.remove('border-0', 'bg-light');
+                input.classList.add('border', 'bg-white');
+            } else {
+                input.setAttribute('readonly', 'readonly');
+                input.classList.add('border-0', 'bg-light');
+                input.classList.remove('border', 'bg-white');
+            }
+        });
+        
+        if (isEditMode) {
+            button.innerHTML = '<i class="fas fa-save me-2"></i>Save Changes';
+            button.classList.remove('btn-outline-primary');
+            button.classList.add('btn-primary');
+        } else {
+            button.innerHTML = '<i class="fas fa-edit me-2"></i>Edit Extracted Data';
+            button.classList.add('btn-outline-primary');
+            button.classList.remove('btn-primary');
+        }
+    };
+    
+    // Apply data to main form
+    window.applyDataToForm = function() {
+        console.log('📝 Applying data to main form...');
+        
+        const extractedPreviewData = {
             hotel_name: document.getElementById('previewHotelName').value,
-            confirmation_number: document.getElementById('previewConfirmation').value,
-            checkin_date: document.getElementById('previewCheckin').value,
-            checkout_date: document.getElementById('previewCheckout').value,
-            total_cost: document.getElementById('previewCost').value,
+            confirmation_reference: document.getElementById('previewConfirmation').value,
+            from_date: document.getElementById('previewCheckin').value,
+            to_date: document.getElementById('previewCheckout').value,
+            cost: document.getElementById('previewCost').value,
+            meal_plan: document.getElementById('previewBoardBasis').value,
             single_rooms: parseInt(document.getElementById('previewSingleRooms').value) || 0,
             double_rooms: parseInt(document.getElementById('previewDoubleRooms').value) || 0,
             triple_rooms: parseInt(document.getElementById('previewTripleRooms').value) || 0,
             other_rooms: parseInt(document.getElementById('previewOtherRooms').value) || 0,
-            board_basis: document.getElementById('previewBoardBasis').value
+            adults: parseInt(document.getElementById('previewAdults').value) || 2,
+            children: parseInt(document.getElementById('previewChildren').value) || 0
         };
-
-        // Fill main form fields
-        fillMainFormFields(previewData);
         
-        // Generate room table based on room counts
-        updateRoomCounts(previewData);
+        // Fill main form fields
+        fillMainFormFields(extractedPreviewData);
+        
+        // Update room configuration
+        updateRoomConfiguration(extractedPreviewData);
         
         // Close modal
-        const modalInstance = bootstrap.Modal.getInstance(modal);
-        if (modalInstance) {
-            modalInstance.hide();
+        const modal = bootstrap.Modal.getInstance(document.getElementById('hotelScannerModal'));
+        if (modal) {
+            modal.hide();
         }
-
+        
         // Show success message
-        showSuccessMessage('Hotel data applied successfully from AI scan!');
+        showSuccessMessage('✅ Hotel data applied successfully from AI scan!');
+        console.log('✅ Data successfully applied to main form');
     };
-
+    
     // Fill main form fields
     function fillMainFormFields(data) {
-        // Hotel basic information
-        const hotelNameInput = document.querySelector('input[name="hotel_name"]');
-        if (hotelNameInput) hotelNameInput.value = data.hotel_name;
-
-        const confirmationInput = document.querySelector('input[name="confirmation_reference"]');
-        if (confirmationInput) confirmationInput.value = data.confirmation_number;
-
-        const checkinInput = document.querySelector('input[name="from_date"]');
-        if (checkinInput) checkinInput.value = data.checkin_date;
-
-        const checkoutInput = document.querySelector('input[name="to_date"]');
-        if (checkoutInput) checkoutInput.value = data.checkout_date;
-
-        const costInput = document.querySelector('input[name="cost"]');
-        if (costInput && data.total_cost) {
-            const numericCost = data.total_cost.toString().replace(/[^\d.]/g, '');
-            if (numericCost) costInput.value = numericCost;
-        }
-
-        // Board basis
+        const fieldMappings = {
+            'hotel_name': data.hotel_name,
+            'confirmation_reference': data.confirmation_reference,
+            'from_date': data.from_date,
+            'to_date': data.to_date,
+            'cost': data.cost
+        };
+        
+        Object.keys(fieldMappings).forEach(fieldName => {
+            const input = document.querySelector(`input[name="${fieldName}"]`);
+            if (input && fieldMappings[fieldName]) {
+                input.value = fieldMappings[fieldName];
+            }
+        });
+        
+        // Handle meal plan select
         const mealPlanSelect = document.querySelector('select[name="meal_plan"]');
-        if (mealPlanSelect) mealPlanSelect.value = data.board_basis;
+        if (mealPlanSelect && data.meal_plan) {
+            mealPlanSelect.value = data.meal_plan;
+        }
     }
-
-    // Update room configuration counts
-    function updateRoomCounts(data) {
-        const singleRoomsInput = document.getElementById('singleRooms');
-        const doubleRoomsInput = document.getElementById('doubleRooms');
-        const tripleRoomsInput = document.getElementById('tripleRooms');
-        const otherRoomsInput = document.getElementById('otherRooms');
-
-        if (singleRoomsInput) singleRoomsInput.value = data.single_rooms;
-        if (doubleRoomsInput) doubleRoomsInput.value = data.double_rooms;
-        if (tripleRoomsInput) tripleRoomsInput.value = data.triple_rooms;
-        if (otherRoomsInput) otherRoomsInput.value = data.other_rooms;
-
-        // Trigger room table generation if the function exists
+    
+    // Update room configuration
+    function updateRoomConfiguration(data) {
+        const roomInputs = {
+            'singleRooms': data.single_rooms,
+            'doubleRooms': data.double_rooms,
+            'tripleRooms': data.triple_rooms,
+            'otherRooms': data.other_rooms
+        };
+        
+        Object.keys(roomInputs).forEach(inputId => {
+            const input = document.getElementById(inputId);
+            if (input) {
+                input.value = roomInputs[inputId];
+            }
+        });
+        
+        // Trigger room table generation if function exists
         if (typeof generateRoomTable === 'function') {
             generateRoomTable();
-        } else {
-            console.log('generateRoomTable function not found - room table will not be auto-generated');
         }
     }
-
-    // Reset modal for new scan
+    
+    // Reset modal to initial state
     window.resetModalScanner = function() {
+        console.log('🔄 Resetting modal scanner...');
         extractedData = {};
-        document.getElementById('modalHotelUploadForm').reset();
-        showDefaultState();
+        isEditMode = false;
+        
+        // Reset form
+        const form = document.getElementById('modalHotelUploadForm');
+        if (form) {
+            form.reset();
+        }
+        
+        // Show upload state
+        showUploadState();
     };
-
+    
+    function resetModalToInitialState() {
+        resetModalScanner();
+    }
+    
     // Show success message
     function showSuccessMessage(message) {
-        // Create temporary success alert
         const successAlert = document.createElement('div');
         successAlert.className = 'alert alert-success alert-dismissible fade show position-fixed';
-        successAlert.style.cssText = 'top: 20px; right: 20px; z-index: 9999; min-width: 300px;';
+        successAlert.style.cssText = 'top: 20px; right: 20px; z-index: 9999; min-width: 350px;';
         successAlert.innerHTML = `
             <i class="fas fa-check-circle me-2"></i>${message}
             <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
@@ -364,15 +378,9 @@ document.addEventListener('DOMContentLoaded', function() {
             }
         }, 5000);
     }
-
-        // Reset when modal is closed
-        if (modal) {
-            modal.addEventListener('hidden.bs.modal', function() {
-                resetModalScanner();
-            });
-        }
-    }
     
-    // Start the initialization
-    initializeModal();
+    // Start initialization
+    initializeHotelScannerModal();
+    
+    console.log('🎯 Hotel Scanner Modal v2.0 fully loaded!');
 });
