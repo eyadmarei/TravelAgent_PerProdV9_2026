@@ -11,16 +11,43 @@ document.addEventListener('DOMContentLoaded', function() {
     // Initialize modal after DOM is ready
     function initializeHotelScannerModal() {
         const modal = document.getElementById('hotelScannerModal');
-        const uploadForm = document.getElementById('modalHotelUploadForm');
+        
+        // Use querySelector as fallback for form
+        let uploadForm = document.getElementById('modalHotelUploadForm');
+        if (!uploadForm) {
+            uploadForm = document.querySelector('#hotelScannerModal form');
+        }
+        if (!uploadForm) {
+            uploadForm = document.querySelector('form#modalHotelUploadForm');
+        }
         
         console.log('🔍 Checking modal elements:', {
             modal: !!modal,
-            uploadForm: !!uploadForm
+            uploadForm: !!uploadForm,
+            modalContent: modal ? modal.innerHTML.substring(0, 100) + '...' : 'none'
         });
         
-        if (!modal || !uploadForm) {
-            console.warn('⚠️ Modal elements not found, retrying in 1 second...');
+        if (!modal) {
+            console.warn('⚠️ Modal not found, retrying in 1 second...');
             setTimeout(initializeHotelScannerModal, 1000);
+            return;
+        }
+        
+        if (!uploadForm) {
+            console.warn('⚠️ Upload form not found, checking modal structure...');
+            console.log('Modal exists but form not found. Will set up event delegation...');
+            
+            // Set up event delegation on modal for form submission
+            modal.addEventListener('submit', function(event) {
+                if (event.target && event.target.id === 'modalHotelUploadForm') {
+                    handleFileUpload(event);
+                }
+            });
+            
+            // Set up modal reset on close
+            modal.addEventListener('hidden.bs.modal', resetModalToInitialState);
+            
+            console.log('🎉 Hotel Scanner Modal initialized with event delegation!');
             return;
         }
         
