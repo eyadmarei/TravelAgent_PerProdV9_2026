@@ -343,26 +343,8 @@ document.addEventListener('DOMContentLoaded', function() {
             mealPlanSelect.value = data.meal_plan;
         }
         
-        // **FIX FOR "SELECT ITEM FROM LIST" ERROR**
-        // Auto-select "Direct" supplier to prevent validation error
-        const supplierSelect = document.querySelector('select[name="supplier"]');
-        if (supplierSelect) {
-            // Try to find "Direct" option first, fallback to "General Supplier"
-            const directOption = Array.from(supplierSelect.options).find(option => 
-                option.textContent.toLowerCase().includes('direct') || 
-                option.value === 'Direct' ||
-                option.textContent === 'General Supplier'
-            );
-            
-            if (directOption) {
-                supplierSelect.value = directOption.value;
-                console.log('✅ Auto-selected supplier:', directOption.textContent);
-            } else if (supplierSelect.options.length > 1) {
-                // Select the first non-empty option as fallback
-                supplierSelect.selectedIndex = 1;
-                console.log('✅ Auto-selected first available supplier');
-            }
-        }
+        // Don't force supplier selection - let user choose
+        console.log('ℹ️ Supplier selection left for user to choose manually');
     }
     
     // Update room configuration

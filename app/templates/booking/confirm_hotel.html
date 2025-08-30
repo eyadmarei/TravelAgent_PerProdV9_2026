@@ -271,9 +271,25 @@
 {% endblock %}
 
 {% block service_script %}
+<!-- Hotel Autocomplete Data -->
+<script src="{{ url_for('static', filename='js/hotel_autocomplete_data.js') }}"></script>
+<!-- Hotel Autocomplete JavaScript -->
+<script src="{{ url_for('static', filename='js/hotel_autocomplete.js') }}"></script>
+<!-- Hotel Scanner Modal -->
+<script src="{{ url_for('static', filename='js/hotel_scanner_modal.js') }}"></script>
+
 <script>
 document.addEventListener('DOMContentLoaded', function() {
     console.log('Hotel confirmation page loaded - external scanner script will handle AI functionality');
+    
+    // Initialize hotel autocomplete for hotel name field
+    const hotelNameInput = document.getElementById('hotel_name');
+    if (hotelNameInput && typeof setupHotelAutocomplete === 'function') {
+        setupHotelAutocomplete(hotelNameInput);
+        console.log('✅ Hotel autocomplete initialized');
+    } else {
+        console.warn('⚠️ Hotel autocomplete setup function not found or hotel name input missing');
+    }
     
     // Room management functions only - AI scan handled by external script
     window.openManualSetupModal = function() {
