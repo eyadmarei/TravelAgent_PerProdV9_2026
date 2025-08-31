@@ -1,59 +1,54 @@
 // Hotel Scanner Modal JavaScript - Rebuilt for Table Preview
 console.log('🏨 Hotel Scanner Modal v2.0 - Loading...');
 
-document.addEventListener('DOMContentLoaded', function() {
-    console.log('🏨 Hotel Scanner Modal - DOM loaded, initializing...');
+// Global variables
+let extractedData = {};
+let isEditMode = false;
+
+// Initialize when DOM is loaded or immediately if already loaded
+function initializeHotelScanner() {
+    console.log('🏨 Initializing Hotel Scanner...');
     
-    // Global variables
-    let extractedData = {};
-    let isEditMode = false;
-    
-    // Initialize modal after DOM is ready
-    function initializeHotelScannerModal() {
-        const modal = document.getElementById('hotelScannerModal');
-        
-        console.log('🔍 Checking modal elements:', {
-            modal: !!modal,
-            modalExists: modal !== null
-        });
-        
-        if (!modal) {
-            console.warn('⚠️ Modal not found, retrying in 1 second...');
-            setTimeout(initializeHotelScannerModal, 1000);
-            return;
+    // Set up global event delegation on document for the modal
+    document.addEventListener('click', function(event) {
+        // Handle AI Scan button clicks
+        if (event.target && (
+            event.target.textContent.includes('AI Scan') || 
+            event.target.closest('button[data-bs-target="#hotelScannerModal"]')
+        )) {
+            console.log('🎯 AI Scan button clicked');
+            return; // Let Bootstrap handle the modal opening
         }
         
-        // Always use event delegation to handle form submission
-        // This ensures it works regardless of when the form loads
-        modal.addEventListener('submit', function(event) {
-            console.log('📤 Form submit event captured:', event.target.id);
-            if (event.target && event.target.id === 'modalHotelUploadForm') {
-                handleFileUpload(event);
-            }
-        });
-        
-        // Also listen for clicks on the submit button as a backup
-        modal.addEventListener('click', function(event) {
-            if (event.target && event.target.type === 'submit' && 
-                event.target.closest('#modalHotelUploadForm')) {
-                console.log('📤 Submit button clicked, triggering form submission');
-                const form = event.target.closest('form');
-                if (form) {
-                    event.preventDefault();
-                    handleFileUpload(event);
-                }
-            }
-        });
-        
-        // Set up modal reset on close
-        modal.addEventListener('hidden.bs.modal', resetModalToInitialState);
-        
-        console.log('🎉 Hotel Scanner Modal initialized with robust event delegation!');
-    }
+        // Handle form submission within the modal
+        if (event.target && event.target.type === 'submit' && 
+            event.target.closest('#hotelScannerModal')) {
+            console.log('📤 Hotel scanner submit button clicked');
+            event.preventDefault();
+            handleFileUpload(event);
+        }
+    });
     
-    // Handle file upload and analysis
-    async function handleFileUpload(event) {
-        event.preventDefault();
+    // Handle form submissions
+    document.addEventListener('submit', function(event) {
+        if (event.target && event.target.id === 'modalHotelUploadForm') {
+            console.log('📤 Hotel scanner form submitted');
+            handleFileUpload(event);
+        }
+    });
+    
+    console.log('✅ Hotel Scanner event delegation set up');
+}
+
+// Initialize immediately
+if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', initializeHotelScanner);
+} else {
+    initializeHotelScanner();
+}
+// Handle file upload and analysis
+async function handleFileUpload(event) {
+    event.preventDefault();
         console.log('📤 File upload initiated...', event.target);
         
         // Try multiple ways to find the file input
@@ -407,8 +402,4 @@ document.addEventListener('DOMContentLoaded', function() {
         }, 5000);
     }
     
-    // Start initialization
-    initializeHotelScannerModal();
-    
-    console.log('🎯 Hotel Scanner Modal v2.0 fully loaded!');
-});
+console.log('🎯 Hotel Scanner Modal v2.0 fully loaded!');
