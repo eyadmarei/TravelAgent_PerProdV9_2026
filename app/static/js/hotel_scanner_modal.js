@@ -12,19 +12,9 @@ document.addEventListener('DOMContentLoaded', function() {
     function initializeHotelScannerModal() {
         const modal = document.getElementById('hotelScannerModal');
         
-        // Use querySelector as fallback for form
-        let uploadForm = document.getElementById('modalHotelUploadForm');
-        if (!uploadForm) {
-            uploadForm = document.querySelector('#hotelScannerModal form');
-        }
-        if (!uploadForm) {
-            uploadForm = document.querySelector('form#modalHotelUploadForm');
-        }
-        
         console.log('🔍 Checking modal elements:', {
             modal: !!modal,
-            uploadForm: !!uploadForm,
-            modalContent: modal ? modal.innerHTML.substring(0, 100) + '...' : 'none'
+            modalExists: modal !== null
         });
         
         if (!modal) {
@@ -33,41 +23,49 @@ document.addEventListener('DOMContentLoaded', function() {
             return;
         }
         
-        if (!uploadForm) {
-            console.warn('⚠️ Upload form not found, checking modal structure...');
-            console.log('Modal exists but form not found. Will set up event delegation...');
-            
-            // Set up event delegation on modal for form submission
-            modal.addEventListener('submit', function(event) {
-                if (event.target && event.target.id === 'modalHotelUploadForm') {
+        // Always use event delegation to handle form submission
+        // This ensures it works regardless of when the form loads
+        modal.addEventListener('submit', function(event) {
+            console.log('📤 Form submit event captured:', event.target.id);
+            if (event.target && event.target.id === 'modalHotelUploadForm') {
+                handleFileUpload(event);
+            }
+        });
+        
+        // Also listen for clicks on the submit button as a backup
+        modal.addEventListener('click', function(event) {
+            if (event.target && event.target.type === 'submit' && 
+                event.target.closest('#modalHotelUploadForm')) {
+                console.log('📤 Submit button clicked, triggering form submission');
+                const form = event.target.closest('form');
+                if (form) {
+                    event.preventDefault();
                     handleFileUpload(event);
                 }
-            });
-            
-            // Set up modal reset on close
-            modal.addEventListener('hidden.bs.modal', resetModalToInitialState);
-            
-            console.log('🎉 Hotel Scanner Modal initialized with event delegation!');
-            return;
-        }
-        
-        console.log('✅ Modal elements found, setting up event listeners...');
-        
-        // Set up form submission
-        uploadForm.addEventListener('submit', handleFileUpload);
+            }
+        });
         
         // Set up modal reset on close
         modal.addEventListener('hidden.bs.modal', resetModalToInitialState);
         
-        console.log('🎉 Hotel Scanner Modal fully initialized!');
+        console.log('🎉 Hotel Scanner Modal initialized with robust event delegation!');
     }
     
     // Handle file upload and analysis
     async function handleFileUpload(event) {
         event.preventDefault();
-        console.log('📤 File upload initiated...');
+        console.log('📤 File upload initiated...', event.target);
         
-        const fileInput = document.getElementById('modalHotelImage');
+        // Try multiple ways to find the file input
+        let fileInput = document.getElementById('modalHotelImage');
+        if (!fileInput) {
+            fileInput = document.querySelector('#hotelScannerModal input[type="file"]');
+        }
+        if (!fileInput) {
+            fileInput = event.target.querySelector('input[type="file"]');
+        }
+        
+        console.log('🔍 File input found:', !!fileInput);
         
         // Validate file selection
         if (!fileInput || !fileInput.files || fileInput.files.length === 0) {
