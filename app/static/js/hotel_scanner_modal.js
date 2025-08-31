@@ -342,6 +342,9 @@ async function handleFileUpload(event) {
     
     // Update room configuration
     function updateRoomConfiguration(data) {
+        console.log('🛏️ Updating room configuration with data:', data);
+        
+        // Set room quantity inputs
         const roomInputs = {
             'singleRooms': data.single_rooms,
             'doubleRooms': data.double_rooms,
@@ -353,13 +356,96 @@ async function handleFileUpload(event) {
             const input = document.getElementById(inputId);
             if (input) {
                 input.value = roomInputs[inputId];
+                console.log(`Set ${inputId} to ${roomInputs[inputId]}`);
             }
         });
         
-        // Trigger room table generation if function exists
-        if (typeof generateRoomTable === 'function') {
-            generateRoomTable();
+        // Generate room table using the extracted room data
+        if (extractedData && extractedData.rooms && Array.isArray(extractedData.rooms)) {
+            generateRoomTableFromExtractedData(extractedData.rooms);
+        } else {
+            // Fallback: generate basic room table based on quantities
+            if (typeof generateRoomTable === 'function') {
+                console.log('📋 Generating basic room table');
+                generateRoomTable();
+            }
         }
+    }
+    
+    // Generate room table with actual extracted room data
+    function generateRoomTableFromExtractedData(rooms) {
+        console.log('📋 Generating room table from extracted room data:', rooms);
+        
+        const tbody = document.querySelector('#roomTableBody');
+        if (!tbody) {
+            console.warn('Room table body not found');
+            return;
+        }
+        
+        // Clear existing rows
+        tbody.innerHTML = '';
+        
+        rooms.forEach((room, index) => {
+            const roomRow = createDetailedRoomRow(index, room);
+            tbody.appendChild(roomRow);
+        });
+        
+        console.log(`✅ Generated ${rooms.length} detailed room rows`);
+    }
+    
+    // Create detailed room row with extracted data
+    function createDetailedRoomRow(index, roomData) {
+        const row = document.createElement('tr');
+        
+        // Map room type from extracted data
+        const roomType = mapRoomType(roomData.room_type);
+        const boardBasis = roomData.board_basis || 'Room Only';
+        const adults = roomData.adults || 2;
+        const children = roomData.children || 0;
+        const checkin = roomData.checkin_date || document.getElementById('previewCheckin')?.value || '';
+        const checkout = roomData.checkout_date || document.getElementById('previewCheckout')?.value || '';
+        
+        row.innerHTML = `
+            <td class="text-center fw-bold">${index + 1}</td>
+            <td>
+                <select name="rooms[${index}][category]" class="form-select form-select-sm">
+                    <option value="Single" ${roomType === 'Single' ? 'selected' : ''}>Single Room</option>
+                    <option value="Double" ${roomType === 'Double' ? 'selected' : ''}>Double Room</option>
+                    <option value="Twin" ${roomType === 'Twin' ? 'selected' : ''}>Twin Room</option>
+                    <option value="Triple" ${roomType === 'Triple' ? 'selected' : ''}>Triple Room</option>
+                    <option value="Other" ${roomType === 'Other' ? 'selected' : ''}>Other</option>
+                </select>
+            </td>
+            <td><span class="badge bg-info">${boardBasis}</span></td>
+            <td class="text-center">${adults}</td>
+            <td class="text-center">${children}</td>
+            <td>${checkin}</td>
+            <td>${checkout}</td>
+            <td>
+                <div class="btn-group" role="group">
+                    <button type="button" class="btn btn-sm btn-outline-primary" onclick="editRoom(${index})">
+                        <i class="fas fa-edit"></i>
+                    </button>
+                    <button type="button" class="btn btn-sm btn-outline-danger" onclick="deleteRoom(${index})">
+                        <i class="fas fa-trash"></i>
+                    </button>
+                </div>
+            </td>
+        `;
+        
+        return row;
+    }
+    
+    // Map extracted room type to standard room types
+    function mapRoomType(extractedType) {
+        if (!extractedType) return 'Double';
+        
+        const type = extractedType.toLowerCase();
+        if (type.includes('single')) return 'Single';
+        if (type.includes('double')) return 'Double';
+        if (type.includes('twin')) return 'Twin';
+        if (type.includes('triple')) return 'Triple';
+        return 'Other';
     }
     
     // Reset modal to initial state
