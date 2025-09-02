@@ -405,33 +405,51 @@ async function handleFileUpload(event) {
         const checkin = roomData.checkin_date || document.getElementById('previewCheckin')?.value || '';
         const checkout = roomData.checkout_date || document.getElementById('previewCheckout')?.value || '';
         
+        const leadPassenger = roomData.lead_passenger || '';
+        
         row.innerHTML = `
-            <td class="text-center fw-bold">${index + 1}</td>
             <td>
-                <select name="rooms[${index}][category]" class="form-select form-select-sm">
-                    <option value="Single" ${roomType === 'Single' ? 'selected' : ''}>Single Room</option>
-                    <option value="Double" ${roomType === 'Double' ? 'selected' : ''}>Double Room</option>
-                    <option value="Twin" ${roomType === 'Twin' ? 'selected' : ''}>Twin Room</option>
-                    <option value="Triple" ${roomType === 'Triple' ? 'selected' : ''}>Triple Room</option>
-                    <option value="Other" ${roomType === 'Other' ? 'selected' : ''}>Other</option>
-                </select>
+                <div class="d-flex align-items-center">
+                    <i class="fas fa-bed text-primary me-2"></i>
+                    <span class="fw-bold">${index + 1}</span>
+                </div>
             </td>
-            <td><span class="badge bg-info">${boardBasis}</span></td>
+            <td class="room-summary">
+                <strong>${leadPassenger || 'Guest Name'}</strong> | 
+                ${document.getElementById('previewHotelName')?.value || 'Hotel Name'} | 
+                ${roomType} Room | 
+                ${boardBasis} | 
+                ${checkin} to ${checkout}
+            </td>
+            <td><span class="badge bg-primary">${roomType}</span></td>
             <td class="text-center">${adults}</td>
             <td class="text-center">${children}</td>
             <td>${checkin}</td>
             <td>${checkout}</td>
             <td>
-                <div class="btn-group" role="group">
-                    <button type="button" class="btn btn-sm btn-outline-primary" onclick="editRoom(${index})">
-                        <i class="fas fa-edit"></i>
-                    </button>
-                    <button type="button" class="btn btn-sm btn-outline-danger" onclick="deleteRoom(${index})">
-                        <i class="fas fa-trash"></i>
-                    </button>
-                </div>
+                <button type="button" class="btn btn-sm btn-outline-primary" 
+                        onclick="editRoom(${index})" title="Edit Room">
+                    <i class="fas fa-edit"></i>
+                </button>
             </td>
         `;
+        
+        // Add hidden inputs for form submission
+        const hiddenInputs = `
+            <input type="hidden" name="rooms[${index}][category]" value="${roomType}">
+            <input type="hidden" name="rooms[${index}][lead_guest]" value="${leadPassenger}">
+            <input type="hidden" name="rooms[${index}][adults]" value="${adults}">
+            <input type="hidden" name="rooms[${index}][children]" value="${children}">
+            <input type="hidden" name="rooms[${index}][infants]" value="0">
+            <input type="hidden" name="rooms[${index}][extra_beds]" value="0">
+            <input type="hidden" name="rooms[${index}][hotel_option]" value="${roomType} Room">
+            <input type="hidden" name="rooms[${index}][board_basis]" value="${boardBasis}">
+            <input type="hidden" name="rooms[${index}][dietary]" value="">
+            <input type="hidden" name="rooms[${index}][checkin]" value="${checkin}">
+            <input type="hidden" name="rooms[${index}][checkout]" value="${checkout}">
+        `;
+        
+        row.innerHTML += hiddenInputs;
         
         return row;
     }
