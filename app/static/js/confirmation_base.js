@@ -63,6 +63,13 @@ document.addEventListener('DOMContentLoaded', function() {
             const currentRequiredFields = this.querySelectorAll('[required]');
             let isValid = true;
             
+            // Skip validation for save_request action
+            const submitter = e.submitter;
+            if (submitter && submitter.value === 'save_request') {
+                console.log('Skipping validation for save_request action');
+                return true; // Allow submission
+            }
+            
             currentRequiredFields.forEach(field => {
                 if (!field.value.trim()) {
                     isValid = false;
@@ -74,8 +81,13 @@ document.addEventListener('DOMContentLoaded', function() {
             
             if (!isValid) {
                 e.preventDefault();
+                console.log('Form validation failed - preventing submission');
                 alert('Please fill in all required fields.');
+                return false;
             }
+            
+            console.log('Form validation passed - allowing submission');
+            return true;
         });
     }
 });
