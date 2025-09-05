@@ -70,23 +70,39 @@ document.addEventListener('DOMContentLoaded', function() {
                 return true; // Allow submission
             }
             
+            console.log('🔍 Validating form submission...');
+            console.log('Required fields found:', currentRequiredFields.length);
+            console.log('Submitter:', submitter);
+            
+            // Check each required field
             currentRequiredFields.forEach(field => {
-                if (!field.value.trim()) {
+                const fieldValue = field.value ? field.value.trim() : '';
+                console.log(`Field ${field.name || field.id}: "${fieldValue}" (required: ${field.required})`);
+                
+                if (!fieldValue) {
                     isValid = false;
                     field.classList.add('is-invalid');
+                    console.log(`❌ Field ${field.name || field.id} is empty`);
                 } else {
                     field.classList.remove('is-invalid');
+                    console.log(`✅ Field ${field.name || field.id} is valid`);
                 }
             });
             
             if (!isValid) {
                 e.preventDefault();
-                console.log('Form validation failed - preventing submission');
-                alert('Please fill in all required fields.');
+                console.log('❌ Form validation failed - preventing submission');
+                
+                // Show specific error message about what's missing
+                const emptyFields = Array.from(currentRequiredFields)
+                    .filter(field => !field.value || !field.value.trim())
+                    .map(field => field.name || field.id || 'Unknown field');
+                
+                alert(`Please fill in the following required fields:\n• ${emptyFields.join('\n• ')}`);
                 return false;
             }
             
-            console.log('Form validation passed - allowing submission');
+            console.log('✅ Form validation passed - allowing submission');
             return true;
         });
     }
