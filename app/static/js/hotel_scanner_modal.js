@@ -1,9 +1,13 @@
 // Hotel Scanner Modal JavaScript - Rebuilt for Table Preview
 console.log('🏨 Hotel Scanner Modal v2.0 - Loading...');
 
-// Global variables
-let extractedData = {};
-let isEditMode = false;
+// Global variables (check if already defined)
+if (typeof extractedData === 'undefined') {
+    var extractedData = {};
+}
+if (typeof isEditMode === 'undefined') {
+    var isEditMode = false;
+}
 
 // Initialize when DOM is loaded or immediately if already loaded
 function initializeHotelScanner() {

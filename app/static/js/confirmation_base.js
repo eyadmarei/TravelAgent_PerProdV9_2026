@@ -1,73 +1,93 @@
-// Direct form submission - guaranteed to work
-document.addEventListener('DOMContentLoaded', function() {
-    console.log('🔥 DIRECT FORM HANDLER LOADED');
+// BULLETPROOF confirmation handler - no conflicts
+(function() {
+    'use strict';
     
-    // Get the confirm button and force it to work
-    const confirmBtn = document.querySelector('button[name="action"][value="confirm"]');
-    const saveBtn = document.querySelector('button[name="action"][value="save_request"]');
-    const form = document.querySelector('form');
+    console.log('🔥 BULLETPROOF CONFIRMATION LOADED');
     
-    if (confirmBtn && form) {
-        console.log('✅ Found confirm button and form');
-        
-        // Remove any existing event listeners and add our own
-        const newConfirmBtn = confirmBtn.cloneNode(true);
-        confirmBtn.parentNode.replaceChild(newConfirmBtn, confirmBtn);
-        
-        newConfirmBtn.addEventListener('click', function(e) {
-            e.preventDefault();
-            e.stopPropagation();
+    function setupConfirmHandler() {
+        try {
+            const form = document.querySelector('form[method="POST"]');
+            const confirmBtn = document.querySelector('button[name="action"][value="confirm"]');
+            const saveBtn = document.querySelector('button[name="action"][value="save_request"]');
             
-            console.log('🚀 CONFIRM BUTTON CLICKED - FORCING SUBMISSION');
-            
-            // Set the action value
-            let actionInput = form.querySelector('input[name="action"]');
-            if (!actionInput) {
-                actionInput = document.createElement('input');
-                actionInput.type = 'hidden';
-                actionInput.name = 'action';
-                form.appendChild(actionInput);
+            if (!form) {
+                console.warn('❌ No form found');
+                return;
             }
-            actionInput.value = 'confirm';
             
-            // Force form submission
-            console.log('📤 SUBMITTING FORM NOW...');
-            form.submit();
-        });
+            console.log('✅ Form found:', form.action);
+            
+            // Handle confirm button
+            if (confirmBtn) {
+                confirmBtn.onclick = function(e) {
+                    e.preventDefault();
+                    e.stopImmediatePropagation();
+                    
+                    console.log('🚀 CONFIRM CLICKED - DIRECT SUBMIT');
+                    
+                    // Add hidden action input
+                    let actionInput = form.querySelector('input[name="action"]');
+                    if (!actionInput) {
+                        actionInput = document.createElement('input');
+                        actionInput.type = 'hidden';
+                        actionInput.name = 'action';
+                        form.appendChild(actionInput);
+                    }
+                    actionInput.value = 'confirm';
+                    
+                    // Submit form directly
+                    form.submit();
+                    return false;
+                };
+                console.log('✅ Confirm handler attached');
+            }
+            
+            // Handle save button
+            if (saveBtn) {
+                saveBtn.onclick = function(e) {
+                    e.preventDefault();
+                    e.stopImmediatePropagation();
+                    
+                    console.log('💾 SAVE CLICKED - DIRECT SUBMIT');
+                    
+                    let actionInput = form.querySelector('input[name="action"]');
+                    if (!actionInput) {
+                        actionInput = document.createElement('input');
+                        actionInput.type = 'hidden';
+                        actionInput.name = 'action';
+                        form.appendChild(actionInput);
+                    }
+                    actionInput.value = 'save_request';
+                    
+                    form.submit();
+                    return false;
+                };
+                console.log('✅ Save handler attached');
+            }
+            
+        } catch (err) {
+            console.error('Error setting up handlers:', err);
+        }
     }
     
-    if (saveBtn && form) {
-        const newSaveBtn = saveBtn.cloneNode(true);
-        saveBtn.parentNode.replaceChild(newSaveBtn, saveBtn);
-        
-        newSaveBtn.addEventListener('click', function(e) {
-            e.preventDefault();
-            e.stopPropagation();
-            
-            console.log('💾 SAVE BUTTON CLICKED - FORCING SUBMISSION');
-            
-            let actionInput = form.querySelector('input[name="action"]');
-            if (!actionInput) {
-                actionInput = document.createElement('input');
-                actionInput.type = 'hidden';
-                actionInput.name = 'action';
-                form.appendChild(actionInput);
-            }
-            actionInput.value = 'save_request';
-            
-            console.log('📤 SAVING FORM NOW...');
-            form.submit();
-        });
+    // Try multiple ways to initialize
+    if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', setupConfirmHandler);
+    } else {
+        setupConfirmHandler();
     }
     
-    console.log('✅ DIRECT HANDLERS ATTACHED');
-});
+    // Also try after a short delay to ensure all elements are loaded
+    setTimeout(setupConfirmHandler, 500);
+    
+    console.log('✅ BULLETPROOF HANDLERS READY');
+})();
 
-// Emergency backup function
-function forceConfirm() {
-    const form = document.querySelector('form');
+// Global emergency function
+window.forceConfirm = function() {
+    console.log('🆘 EMERGENCY CONFIRM');
+    const form = document.querySelector('form[method="POST"]');
     if (form) {
-        // Add action input
         let actionInput = form.querySelector('input[name="action"]');
         if (!actionInput) {
             actionInput = document.createElement('input');
@@ -78,8 +98,8 @@ function forceConfirm() {
         } else {
             actionInput.value = 'confirm';
         }
-        
-        console.log('🔥 EMERGENCY FORCE CONFIRM');
         form.submit();
+    } else {
+        alert('No form found!');
     }
-}
+};
