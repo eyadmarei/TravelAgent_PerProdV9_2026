@@ -25,18 +25,15 @@
                     
                     console.log('🚀 CONFIRM CLICKED - DIRECT SUBMIT');
                     
-                    // FORCE action to confirm - remove any existing action inputs first
-                    const existingActions = form.querySelectorAll('input[name="action"]');
-                    existingActions.forEach(input => input.remove());
-                    
-                    // Create fresh action input
-                    const actionInput = document.createElement('input');
-                    actionInput.type = 'hidden';
-                    actionInput.name = 'action';
+                    // Add hidden action input
+                    let actionInput = form.querySelector('input[name="action"]');
+                    if (!actionInput) {
+                        actionInput = document.createElement('input');
+                        actionInput.type = 'hidden';
+                        actionInput.name = 'action';
+                        form.appendChild(actionInput);
+                    }
                     actionInput.value = 'confirm';
-                    form.appendChild(actionInput);
-                    
-                    console.log('✅ FORCED action to confirm:', actionInput.value);
                     
                     // Submit form directly
                     form.submit();
@@ -53,18 +50,14 @@
                     
                     console.log('💾 SAVE CLICKED - DIRECT SUBMIT');
                     
-                    // FORCE action to save_request - remove any existing action inputs first
-                    const existingActions = form.querySelectorAll('input[name="action"]');
-                    existingActions.forEach(input => input.remove());
-                    
-                    // Create fresh action input
-                    const actionInput = document.createElement('input');
-                    actionInput.type = 'hidden';
-                    actionInput.name = 'action';
+                    let actionInput = form.querySelector('input[name="action"]');
+                    if (!actionInput) {
+                        actionInput = document.createElement('input');
+                        actionInput.type = 'hidden';
+                        actionInput.name = 'action';
+                        form.appendChild(actionInput);
+                    }
                     actionInput.value = 'save_request';
-                    form.appendChild(actionInput);
-                    
-                    console.log('✅ FORCED action to save_request:', actionInput.value);
                     
                     form.submit();
                     return false;
