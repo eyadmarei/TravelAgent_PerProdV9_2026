@@ -287,6 +287,7 @@ document.addEventListener('DOMContentLoaded', function() {
     // Simple room generation without external dependencies
     const generateBtn = document.getElementById('generateRoomsBtn');
     if (generateBtn) {
+        console.log('✅ Found Generate Rooms button, setting up listener');
         generateBtn.addEventListener('click', function() {
             console.log('Generate rooms clicked');
             
@@ -400,6 +401,10 @@ document.addEventListener('DOMContentLoaded', function() {
                 console.log(`✅ Generated ${total} rooms`);
             }
         });
+    }
+    
+    } else {
+        console.error('❌ Generate Rooms button not found!');
     }
     
     // Initialize hotel autocomplete for hotel name field

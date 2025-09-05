@@ -1425,16 +1425,36 @@ def confirm_service(item_id):
             import sys
             print("Processing HOTEL confirmation form submission", file=sys.stderr)
             
-            # Process new room array structure
+            # Process room array structure - handle both naming conventions
             rooms_data = []
             room_index = 0
-            while f'rooms[{room_index}][room_type]' in request.form:
+            
+            # Check for AI scan format (category, lead_guest) or manual format (room_type, lead_passenger)
+            while (f'rooms[{room_index}][room_type]' in request.form or 
+                   f'rooms[{room_index}][category]' in request.form):
+                
+                # Handle both field naming conventions
+                room_type = (request.form.get(f'rooms[{room_index}][room_type]', '') or 
+                           request.form.get(f'rooms[{room_index}][category]', ''))
+                
+                lead_passenger = (request.form.get(f'rooms[{room_index}][lead_passenger]', '') or 
+                                request.form.get(f'rooms[{room_index}][lead_guest]', ''))
+                
+                board_basis = request.form.get(f'rooms[{room_index}][board_basis]', 'Room Only')
+                
                 room_data = {
-                    'room_type': request.form.get(f'rooms[{room_index}][room_type]', ''),
-                    'board_basis': request.form.get(f'rooms[{room_index}][board_basis]', 'Room Only'),
+                    'room_type': room_type,
+                    'board_basis': board_basis,
                     'adults': int(request.form.get(f'rooms[{room_index}][adults]', '2')),
                     'children': int(request.form.get(f'rooms[{room_index}][children]', '0')),
-                    'lead_passenger': request.form.get(f'rooms[{room_index}][lead_passenger]', '')
+                    'lead_passenger': lead_passenger,
+                    # Add additional AI scan fields if present
+                    'infants': int(request.form.get(f'rooms[{room_index}][infants]', '0')),
+                    'extra_beds': int(request.form.get(f'rooms[{room_index}][extra_beds]', '0')),
+                    'hotel_option': request.form.get(f'rooms[{room_index}][hotel_option]', ''),
+                    'dietary': request.form.get(f'rooms[{room_index}][dietary]', ''),
+                    'checkin': request.form.get(f'rooms[{room_index}][checkin]', ''),
+                    'checkout': request.form.get(f'rooms[{room_index}][checkout]', '')
                 }
                 rooms_data.append(room_data)
                 room_index += 1
