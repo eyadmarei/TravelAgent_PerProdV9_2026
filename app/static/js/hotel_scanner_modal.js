@@ -670,5 +670,113 @@ async function handleFileUpload(event) {
         showSuccessMessage(`✅ Successfully created ${totalRooms} room configuration!`);
         console.log(`✅ Manual room configuration complete: ${totalRooms} rooms created`);
     };
+    
+    // Edit room functionality
+    window.editRoom = function(roomIndex) {
+        console.log(`✏️ Editing room ${roomIndex}...`);
+        
+        // Find the room row to get current values
+        const roomRow = document.querySelector(`#roomTableBody tr:nth-child(${roomIndex + 1})`);
+        if (!roomRow) {
+            console.error('Room row not found for editing');
+            return;
+        }
+        
+        // Get current values from hidden inputs or visible content
+        const currentCategory = roomRow.querySelector('input[name*="[category]"]')?.value || 'Double';
+        const currentLeadGuest = roomRow.querySelector('input[name*="[lead_guest]"]')?.value || '';
+        const currentAdults = roomRow.querySelector('input[name*="[adults]"]')?.value || '2';
+        const currentChildren = roomRow.querySelector('input[name*="[children]"]')?.value || '0';
+        const currentCheckin = roomRow.querySelector('input[name*="[checkin]"]')?.value || '';
+        const currentCheckout = roomRow.querySelector('input[name*="[checkout]"]')?.value || '';
+        
+        // Populate edit modal
+        document.getElementById('editRoomIndex').value = roomIndex;
+        document.getElementById('editCategory').value = currentCategory;
+        document.getElementById('editLeadGuest').value = currentLeadGuest;
+        document.getElementById('editAdults').value = currentAdults;
+        document.getElementById('editChildren').value = currentChildren;
+        document.getElementById('editCheckin').value = currentCheckin;
+        document.getElementById('editCheckout').value = currentCheckout;
+        
+        // Show edit modal
+        const editModal = new bootstrap.Modal(document.getElementById('roomEditModal'));
+        editModal.show();
+        
+        console.log(`✅ Edit modal opened for room ${roomIndex}`);
+    };
+    
+    // Save room edits
+    window.saveRoomEdits = function() {
+        console.log('💾 Saving room edits...');
+        
+        const roomIndex = parseInt(document.getElementById('editRoomIndex').value);
+        const category = document.getElementById('editCategory').value;
+        const leadGuest = document.getElementById('editLeadGuest').value;
+        const adults = parseInt(document.getElementById('editAdults').value) || 2;
+        const children = parseInt(document.getElementById('editChildren').value) || 0;
+        const checkin = document.getElementById('editCheckin').value;
+        const checkout = document.getElementById('editCheckout').value;
+        
+        console.log(`Updating room ${roomIndex}:`, {category, leadGuest, adults, children, checkin, checkout});
+        
+        // Find and update the room row
+        const roomRow = document.querySelector(`#roomTableBody tr:nth-child(${roomIndex + 1})`);
+        if (!roomRow) {
+            console.error('Room row not found for updating');
+            return;
+        }
+        
+        // Update visible content
+        const roomSummary = roomRow.querySelector('.room-summary');
+        const hotelName = document.querySelector('input[name="hotel_name"]')?.value || 'Hotel Name';
+        roomSummary.innerHTML = `
+            <strong>${leadGuest || 'Guest Name'}</strong> | 
+            ${hotelName} | 
+            ${category} Room | 
+            Room Only | 
+            ${checkin} to ${checkout}
+        `;
+        
+        // Update badge
+        const typeBadge = roomRow.querySelector('.badge');
+        typeBadge.textContent = category;
+        
+        // Update guest counts
+        const adultsCell = roomRow.children[3];
+        const childrenCell = roomRow.children[4];
+        const checkinCell = roomRow.children[5];  
+        const checkoutCell = roomRow.children[6];
+        
+        adultsCell.textContent = adults;
+        childrenCell.textContent = children;
+        checkinCell.textContent = checkin;
+        checkoutCell.textContent = checkout;
+        
+        // Update hidden inputs
+        const categoryInput = roomRow.querySelector('input[name*="[category]"]');
+        const leadGuestInput = roomRow.querySelector('input[name*="[lead_guest]"]');
+        const adultsInput = roomRow.querySelector('input[name*="[adults]"]');
+        const childrenInput = roomRow.querySelector('input[name*="[children]"]');
+        const checkinInput = roomRow.querySelector('input[name*="[checkin]"]');
+        const checkoutInput = roomRow.querySelector('input[name*="[checkout]"]');
+        
+        if (categoryInput) categoryInput.value = category;
+        if (leadGuestInput) leadGuestInput.value = leadGuest;
+        if (adultsInput) adultsInput.value = adults;
+        if (childrenInput) childrenInput.value = children;
+        if (checkinInput) checkinInput.value = checkin;
+        if (checkoutInput) checkoutInput.value = checkout;
+        
+        // Close modal
+        const editModal = bootstrap.Modal.getInstance(document.getElementById('roomEditModal'));
+        if (editModal) {
+            editModal.hide();
+        }
+        
+        // Show success message
+        showSuccessMessage(`✅ Room ${roomIndex + 1} updated successfully!`);
+        console.log(`✅ Room ${roomIndex} updated successfully`);
+    };
 
 console.log('🎯 Hotel Scanner Modal v2.0 fully loaded!');
