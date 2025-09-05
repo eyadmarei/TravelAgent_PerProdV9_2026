@@ -1,81 +1,85 @@
-// WORKING confirmation form handler - no interference with form submission
+// Direct form submission - guaranteed to work
 document.addEventListener('DOMContentLoaded', function() {
-    console.log('✅ Confirmation base script loaded - SIMPLIFIED VERSION');
+    console.log('🔥 DIRECT FORM HANDLER LOADED');
     
-    // Find the form and log its presence
-    const confirmationForm = document.querySelector('form');
-    if (confirmationForm) {
-        console.log('✅ Form found:', confirmationForm.action);
+    // Get the confirm button and force it to work
+    const confirmBtn = document.querySelector('button[name="action"][value="confirm"]');
+    const saveBtn = document.querySelector('button[name="action"][value="save_request"]');
+    const form = document.querySelector('form');
+    
+    if (confirmBtn && form) {
+        console.log('✅ Found confirm button and form');
         
-        // Check CSRF token presence
-        const csrfToken = document.querySelector('input[name="csrf_token"]');
-        if (csrfToken) {
-            console.log('✅ CSRF token found and ready');
-        } else {
-            console.error('❌ CSRF token missing - this will cause form submission to fail');
-        }
+        // Remove any existing event listeners and add our own
+        const newConfirmBtn = confirmBtn.cloneNode(true);
+        confirmBtn.parentNode.replaceChild(newConfirmBtn, confirmBtn);
         
-        // Minimal form submission handler - just log, don't interfere
-        confirmationForm.addEventListener('submit', function(e) {
-            console.log('🚀 Form submission started');
-            const submitter = e.submitter;
-            if (submitter) {
-                console.log('Button clicked:', submitter.value, submitter.textContent.trim());
-            }
+        newConfirmBtn.addEventListener('click', function(e) {
+            e.preventDefault();
+            e.stopPropagation();
             
-            // Let the form submit naturally - no validation interference
-            console.log('✅ Allowing natural form submission');
-            return true;
+            console.log('🚀 CONFIRM BUTTON CLICKED - FORCING SUBMISSION');
+            
+            // Set the action value
+            let actionInput = form.querySelector('input[name="action"]');
+            if (!actionInput) {
+                actionInput = document.createElement('input');
+                actionInput.type = 'hidden';
+                actionInput.name = 'action';
+                form.appendChild(actionInput);
+            }
+            actionInput.value = 'confirm';
+            
+            // Force form submission
+            console.log('📤 SUBMITTING FORM NOW...');
+            form.submit();
         });
-    } else {
-        console.error('❌ No form found on page');
     }
     
-    // Handle different button actions for logging only
-    const buttons = document.querySelectorAll('button[type="submit"]');
-    buttons.forEach((btn, index) => {
-        btn.addEventListener('click', function() {
-            console.log(`Button ${index + 1} clicked:`, this.value || 'no-value', this.textContent.trim());
+    if (saveBtn && form) {
+        const newSaveBtn = saveBtn.cloneNode(true);
+        saveBtn.parentNode.replaceChild(newSaveBtn, saveBtn);
+        
+        newSaveBtn.addEventListener('click', function(e) {
+            e.preventDefault();
+            e.stopPropagation();
+            
+            console.log('💾 SAVE BUTTON CLICKED - FORCING SUBMISSION');
+            
+            let actionInput = form.querySelector('input[name="action"]');
+            if (!actionInput) {
+                actionInput = document.createElement('input');
+                actionInput.type = 'hidden';
+                actionInput.name = 'action';
+                form.appendChild(actionInput);
+            }
+            actionInput.value = 'save_request';
+            
+            console.log('📤 SAVING FORM NOW...');
+            form.submit();
         });
-    });
+    }
     
-    console.log('✅ Confirmation handler initialized - form will submit naturally');
+    console.log('✅ DIRECT HANDLERS ATTACHED');
 });
 
-// Simplified confirm service function for direct calls
-function confirmService() {
-    console.log('⚡ Direct confirmService() called');
+// Emergency backup function
+function forceConfirm() {
     const form = document.querySelector('form');
     if (form) {
-        console.log('📝 Submitting form directly...');
+        // Add action input
+        let actionInput = form.querySelector('input[name="action"]');
+        if (!actionInput) {
+            actionInput = document.createElement('input');
+            actionInput.type = 'hidden';
+            actionInput.name = 'action';
+            actionInput.value = 'confirm';
+            form.appendChild(actionInput);
+        } else {
+            actionInput.value = 'confirm';
+        }
+        
+        console.log('🔥 EMERGENCY FORCE CONFIRM');
         form.submit();
-    } else {
-        console.error('❌ No form found for direct submission');
-    }
-}
-
-// Auto-submit functionality for testing
-function autoSubmitForm() {
-    console.log('🤖 Auto-submitting form for testing...');
-    const form = document.querySelector('form');
-    const confirmBtn = document.querySelector('button[value="confirm"]');
-    
-    if (form && confirmBtn) {
-        // Fill required fields if empty (for testing)
-        const hotelName = document.querySelector('input[name="hotel_name"]');
-        const supplier = document.querySelector('select[name="supplier"]');
-        
-        if (hotelName && !hotelName.value) {
-            hotelName.value = 'Test Hotel';
-            console.log('✅ Auto-filled hotel name');
-        }
-        
-        if (supplier && !supplier.value) {
-            supplier.value = supplier.options[1]?.value || 'Direct';
-            console.log('✅ Auto-selected supplier');
-        }
-        
-        // Submit with confirm action
-        confirmBtn.click();
     }
 }
