@@ -18,11 +18,13 @@ document.addEventListener('DOMContentLoaded', function() {
             console.log('Save Request button clicked - disabling HTML validation');
             // Remove required attributes to bypass HTML validation
             const form = this.closest('form');
-            const requiredFields = form.querySelectorAll('[required]');
-            requiredFields.forEach(field => {
-                field.removeAttribute('required');
-                field.classList.remove('is-invalid');
-            });
+            if (form) {
+                const requiredFields = form.querySelectorAll('[required]');
+                requiredFields.forEach(field => {
+                    field.removeAttribute('required');
+                    field.classList.remove('is-invalid');
+                });
+            }
         });
     }
     
@@ -33,11 +35,13 @@ document.addEventListener('DOMContentLoaded', function() {
             console.log('Confirm button clicked - enabling HTML validation');
             // Restore required attributes for full validation, except cost_amount which is optional for packages
             const form = this.closest('form');
-            originalRequiredFields.forEach((isRequired, field) => {
-                if (isRequired && field.name !== 'cost_amount') {
-                    field.setAttribute('required', 'required');
-                }
-            });
+            if (form && originalRequiredFields) {
+                originalRequiredFields.forEach((isRequired, field) => {
+                    if (isRequired && field.name !== 'cost_amount') {
+                        field.setAttribute('required', 'required');
+                    }
+                });
+            }
         });
     });
     
@@ -48,11 +52,13 @@ document.addEventListener('DOMContentLoaded', function() {
             console.log('Next button clicked - enabling HTML validation');
             // Restore required attributes for full validation, except cost_amount which is optional for packages
             const form = this.closest('form');
-            originalRequiredFields.forEach((isRequired, field) => {
-                if (isRequired && field.name !== 'cost_amount') {
-                    field.setAttribute('required', 'required');
-                }
-            });
+            if (form && originalRequiredFields) {
+                originalRequiredFields.forEach((isRequired, field) => {
+                    if (isRequired && field.name !== 'cost_amount') {
+                        field.setAttribute('required', 'required');
+                    }
+                });
+            }
         });
     }
     
