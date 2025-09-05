@@ -411,86 +411,9 @@ document.addEventListener('DOMContentLoaded', function() {
         console.warn('⚠️ Hotel autocomplete setup function not found or hotel name input missing');
     }
     
-    // Room management functions only - AI scan handled by external script
-    window.openManualSetupModal = function() {
-        const attemptOpen = () => {
-            try {
-                const modalElement = document.getElementById('roomConfigModal');
-                if (!modalElement) {
-                    console.error('Room configuration modal not found');
-                    alert('Configuration window not found. Please refresh the page.');
-                    return false;
-                }
-                
-                if (typeof bootstrap === 'undefined') {
-                    console.error('Bootstrap not loaded');
-                    alert('System not ready. Please refresh the page.');
-                    return false;
-                }
-                
-                const modal = new bootstrap.Modal(modalElement);
-                modal.show();
-                console.log('Manual setup modal opened successfully');
-                return true;
-            } catch (error) {
-                console.error('Error opening manual setup modal:', error);
-                return false;
-            }
-        };
-        
-        if (!attemptOpen()) {
-            setTimeout(() => {
-                if (!attemptOpen()) {
-                    alert('Error opening configuration window. Please refresh the page and try again.');
-                }
-            }, 500);
-        }
-    };
+    // Room management - Setup button uses Bootstrap modal directly
 
-    window.generateRoomsFromModal = function() {
-        console.log('Generate rooms from modal called');
-        const singleRooms = document.getElementById('modalSingleRooms')?.value || 0;
-        const doubleRooms = document.getElementById('modalDoubleRooms')?.value || 0;
-        const tripleRooms = document.getElementById('modalTripleRooms')?.value || 0;
-        const otherRooms = document.getElementById('modalOtherRooms')?.value || 0;
-        
-        console.log('Room counts:', {singleRooms, doubleRooms, tripleRooms, otherRooms});
-        
-        // Create room data array
-        const roomData = [];
-        
-        // Add rooms based on counts
-        for (let i = 0; i < singleRooms; i++) {
-            roomData.push({
-                category: 'Single',
-                lead_guest: '',
-                adults: 1,
-                children: 0,
-                infants: 0,
-                extra_beds: 0,
-                hotel_option: '',
-                board_basis: 'Room Only',
-                dietary: '',
-                checkin: '',
-                checkout: ''
-            });
-        }
-        
-        for (let i = 0; i < doubleRooms; i++) {
-            roomData.push({
-                category: 'Double',
-                lead_guest: '',
-                adults: 2,
-                children: 0,
-                infants: 0,
-                extra_beds: 0,
-                hotel_option: '',
-                board_basis: 'Room Only',
-                dietary: '',
-                checkin: '',
-                checkout: ''
-            });
-        }
+    // Room generation is now handled by the event listener above
         
         for (let i = 0; i < tripleRooms; i++) {
             roomData.push({
