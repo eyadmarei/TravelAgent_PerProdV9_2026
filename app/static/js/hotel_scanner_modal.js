@@ -579,4 +579,96 @@ async function handleFileUpload(event) {
         }, 5000);
     }
     
+    // Manual room configuration from modal
+    window.generateRoomsFromModal = function() {
+        console.log('🛠️ Generating rooms from manual configuration modal...');
+        
+        const singleRooms = parseInt(document.getElementById('modalSingleRooms').value) || 0;
+        const doubleRooms = parseInt(document.getElementById('modalDoubleRooms').value) || 0;
+        const tripleRooms = parseInt(document.getElementById('modalTripleRooms').value) || 0;
+        const otherRooms = parseInt(document.getElementById('modalOtherRooms').value) || 0;
+        
+        const totalRooms = singleRooms + doubleRooms + tripleRooms + otherRooms;
+        
+        if (totalRooms === 0) {
+            alert('Please specify at least one room.');
+            return;
+        }
+        
+        console.log(`Creating ${totalRooms} rooms: S=${singleRooms}, D=${doubleRooms}, T=${tripleRooms}, O=${otherRooms}`);
+        
+        // Generate manual room data
+        const manualRooms = [];
+        let roomIndex = 0;
+        
+        // Get dates from main form
+        const checkinDate = document.querySelector('input[name="from_date"]')?.value || '';
+        const checkoutDate = document.querySelector('input[name="to_date"]')?.value || '';
+        
+        // Generate single rooms
+        for (let i = 0; i < singleRooms; i++) {
+            manualRooms.push({
+                room_type: 'Single Room',
+                board_basis: 'Room Only',
+                adults: 1,
+                children: 0,
+                lead_passenger: '',
+                checkin_date: checkinDate,
+                checkout_date: checkoutDate
+            });
+        }
+        
+        // Generate double rooms  
+        for (let i = 0; i < doubleRooms; i++) {
+            manualRooms.push({
+                room_type: 'Double Room',
+                board_basis: 'Room Only',
+                adults: 2,
+                children: 0,
+                lead_passenger: '',
+                checkin_date: checkinDate,
+                checkout_date: checkoutDate
+            });
+        }
+        
+        // Generate triple rooms
+        for (let i = 0; i < tripleRooms; i++) {
+            manualRooms.push({
+                room_type: 'Triple Room',
+                board_basis: 'Room Only',
+                adults: 3,
+                children: 0,
+                lead_passenger: '',
+                checkin_date: checkinDate,
+                checkout_date: checkoutDate
+            });
+        }
+        
+        // Generate other rooms
+        for (let i = 0; i < otherRooms; i++) {
+            manualRooms.push({
+                room_type: 'Other Room',
+                board_basis: 'Room Only',
+                adults: 2,
+                children: 0,
+                lead_passenger: '',
+                checkin_date: checkinDate,
+                checkout_date: checkoutDate
+            });
+        }
+        
+        // Generate the room table
+        generateRoomTableFromExtractedData(manualRooms);
+        
+        // Close the modal
+        const modal = bootstrap.Modal.getInstance(document.getElementById('roomConfigModal'));
+        if (modal) {
+            modal.hide();
+        }
+        
+        // Show success message
+        showSuccessMessage(`✅ Successfully created ${totalRooms} room configuration!`);
+        console.log(`✅ Manual room configuration complete: ${totalRooms} rooms created`);
+    };
+
 console.log('🎯 Hotel Scanner Modal v2.0 fully loaded!');
