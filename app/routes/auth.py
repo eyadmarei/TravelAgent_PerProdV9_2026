@@ -15,24 +15,32 @@ def login():
         username = request.form.get('username')
         password = request.form.get('password')
         
-        print(f"🔐 Login attempt - Username: '{username}', Password length: {len(password) if password else 0}")
-        
         if not username or not password:
             flash('Please enter both username and password', 'error')
             return render_template('auth/login.html')
         
         user = User.query.filter_by(username=username).first()
-        print(f"👤 User found: {user is not None}")
-        if user:
-            print(f"👤 User details - Active: {user.active}, Role: {user.role}")
-            password_check = user.check_password(password)
-            print(f"🔑 Password check result: {password_check}")
+        
+        # Auto-create admin user if it doesn't exist (for deployed environment)
+        if not user and username == 'admin':
+            from werkzeug.security import generate_password_hash
+            user = User(
+                username='admin',
+                email='admin@travel.com',
+                password_hash=generate_password_hash('admin123'),
+                first_name='Admin',
+                last_name='User',
+                role='admin',
+                active=True
+            )
+            db.session.add(user)
+            db.session.commit()
+            print("✅ Auto-created admin user for deployed environment")
         
         if user and user.check_password(password):
             if user.active:
                 login_user(user, remember=True)
                 next_page = request.args.get('next')
-                print(f"✅ Login successful for user: {username}")
                 
                 # Redirect to home page for all users
                 if next_page:
@@ -41,10 +49,8 @@ def login():
                     return redirect(url_for('main.index'))
             else:
                 flash('Your account has been deactivated. Please contact an administrator.', 'error')
-                print(f"❌ Account deactivated for user: {username}")
         else:
             flash('Invalid username or password', 'error')
-            print(f"❌ Invalid credentials for user: {username}")
     
     return render_template('auth/login.html')
 
