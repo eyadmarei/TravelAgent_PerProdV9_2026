@@ -380,11 +380,28 @@ async function handleFileUpload(event) {
     function generateRoomTableFromExtractedData(rooms) {
         console.log('📋 Generating room table from extracted room data:', rooms);
         
-        const tbody = document.querySelector('#roomTableBody');
+        // Try multiple selectors to find the room table
+        let tbody = document.querySelector('#roomTableBody');
         if (!tbody) {
-            console.warn('Room table body not found');
+            tbody = document.querySelector('#roomTable tbody');
+        }
+        if (!tbody) {
+            tbody = document.querySelector('.room-table tbody');
+        }
+        if (!tbody) {
+            console.warn('❌ Room table body not found with any selector');
+            
+            // Try to create the room section if it doesn't exist
+            createRoomTableSection();
+            tbody = document.querySelector('#roomTableBody');
+        }
+        
+        if (!tbody) {
+            console.error('❌ Failed to find or create room table body');
             return;
         }
+        
+        console.log('✅ Found room table body:', tbody);
         
         // Clear existing rows
         tbody.innerHTML = '';
@@ -394,7 +411,59 @@ async function handleFileUpload(event) {
             tbody.appendChild(roomRow);
         });
         
+        // Show the room table section
+        const roomSection = document.querySelector('#roomTableSection, .room-table-section');
+        if (roomSection) {
+            roomSection.style.display = 'block';
+            console.log('✅ Room table section made visible');
+        }
+        
         console.log(`✅ Generated ${rooms.length} detailed room rows`);
+    }
+    
+    // Create room table section if it doesn't exist
+    function createRoomTableSection() {
+        console.log('🔧 Creating room table section...');
+        
+        // Find a good place to insert the room table
+        const targetContainer = document.querySelector('.card-body') || document.body;
+        
+        const roomTableHTML = `
+            <div id="roomTableSection" class="mt-4" style="display: block;">
+                <h5 class="text-primary mb-3">
+                    <i class="fas fa-bed me-2"></i>Room Details
+                </h5>
+                <div class="table-responsive">
+                    <table id="roomTable" class="table table-striped">
+                        <thead class="table-primary">
+                            <tr>
+                                <th>#</th>
+                                <th>Room Summary</th>
+                                <th>Type</th>
+                                <th>Adults</th>
+                                <th>Children</th>
+                                <th>Check-in</th>
+                                <th>Check-out</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="roomTableBody">
+                            <!-- Rows will be inserted here -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        `;
+        
+        // Insert before the buttons section
+        const buttonsSection = document.querySelector('.d-flex.gap-2, .btn-group');
+        if (buttonsSection) {
+            buttonsSection.insertAdjacentHTML('beforebegin', roomTableHTML);
+        } else {
+            targetContainer.insertAdjacentHTML('beforeend', roomTableHTML);
+        }
+        
+        console.log('✅ Room table section created');
     }
     
     // Create detailed room row with extracted data
