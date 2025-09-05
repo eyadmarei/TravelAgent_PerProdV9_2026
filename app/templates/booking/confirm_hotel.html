@@ -8,7 +8,7 @@
 {% block header_buttons %}
 <!-- Room Configuration Control Buttons -->
 <div class="d-flex gap-2">
-    <button type="button" class="btn btn-outline-light btn-sm" onclick="openManualSetupModal()">
+    <button type="button" class="btn btn-outline-light btn-sm" data-bs-toggle="modal" data-bs-target="#roomConfigModal">
         <i class="fas fa-cog me-1"></i>Setup
     </button>
     <button type="button" class="btn btn-outline-light btn-sm" data-bs-toggle="modal" data-bs-target="#hotelScannerModal">
@@ -180,7 +180,7 @@
             </div>
             <div class="modal-footer">
                 <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
-                <button type="button" class="btn btn-primary" onclick="generateRoomsFromModal()">
+                <button type="button" class="btn btn-primary" id="generateRoomsBtn">
                     <i class="fas fa-check me-2"></i>Generate Rooms
                 </button>
             </div>
@@ -282,7 +282,125 @@
 
 <script>
 document.addEventListener('DOMContentLoaded', function() {
-    console.log('Hotel confirmation page loaded - external scanner script will handle AI functionality');
+    console.log('Hotel confirmation page loaded - setting up room generation');
+    
+    // Simple room generation without external dependencies
+    const generateBtn = document.getElementById('generateRoomsBtn');
+    if (generateBtn) {
+        generateBtn.addEventListener('click', function() {
+            console.log('Generate rooms clicked');
+            
+            const single = parseInt(document.getElementById('modalSingleRooms')?.value) || 0;
+            const double = parseInt(document.getElementById('modalDoubleRooms')?.value) || 0;
+            const triple = parseInt(document.getElementById('modalTripleRooms')?.value) || 0;
+            const other = parseInt(document.getElementById('modalOtherRooms')?.value) || 0;
+            
+            const total = single + double + triple + other;
+            
+            if (total === 0) {
+                alert('Please specify at least one room.');
+                return;
+            }
+            
+            // Find room table body
+            let tbody = document.querySelector('#roomTableBody');
+            if (!tbody) {
+                // Create table if not exists
+                const container = document.querySelector('.card-body');
+                if (container) {
+                    container.insertAdjacentHTML('beforeend', `
+                        <div class="mt-4">
+                            <h5 class="text-primary mb-3"><i class="fas fa-bed me-2"></i>Room Details</h5>
+                            <div class="table-responsive">
+                                <table class="table table-striped">
+                                    <thead class="table-primary">
+                                        <tr><th>#</th><th>Room Type</th><th>Adults</th><th>Children</th></tr>
+                                    </thead>
+                                    <tbody id="roomTableBody"></tbody>
+                                </table>
+                            </div>
+                        </div>
+                    `);
+                    tbody = document.querySelector('#roomTableBody');
+                }
+            }
+            
+            if (tbody) {
+                tbody.innerHTML = '';
+                let index = 0;
+                
+                // Add rooms
+                for (let i = 0; i < single; i++) {
+                    tbody.insertAdjacentHTML('beforeend', `
+                        <tr>
+                            <td>${index + 1}</td>
+                            <td>Single Room</td>
+                            <td>1</td>
+                            <td>0</td>
+                            <input type="hidden" name="rooms[${index}][room_type]" value="Single Room">
+                            <input type="hidden" name="rooms[${index}][adults]" value="1">
+                            <input type="hidden" name="rooms[${index}][children]" value="0">
+                        </tr>
+                    `);
+                    index++;
+                }
+                
+                for (let i = 0; i < double; i++) {
+                    tbody.insertAdjacentHTML('beforeend', `
+                        <tr>
+                            <td>${index + 1}</td>
+                            <td>Double Room</td>
+                            <td>2</td>
+                            <td>0</td>
+                            <input type="hidden" name="rooms[${index}][room_type]" value="Double Room">
+                            <input type="hidden" name="rooms[${index}][adults]" value="2">
+                            <input type="hidden" name="rooms[${index}][children]" value="0">
+                        </tr>
+                    `);
+                    index++;
+                }
+                
+                for (let i = 0; i < triple; i++) {
+                    tbody.insertAdjacentHTML('beforeend', `
+                        <tr>
+                            <td>${index + 1}</td>
+                            <td>Triple Room</td>
+                            <td>3</td>
+                            <td>0</td>
+                            <input type="hidden" name="rooms[${index}][room_type]" value="Triple Room">
+                            <input type="hidden" name="rooms[${index}][adults]" value="3">
+                            <input type="hidden" name="rooms[${index}][children]" value="0">
+                        </tr>
+                    `);
+                    index++;
+                }
+                
+                for (let i = 0; i < other; i++) {
+                    tbody.insertAdjacentHTML('beforeend', `
+                        <tr>
+                            <td>${index + 1}</td>
+                            <td>Other Room</td>
+                            <td>2</td>
+                            <td>0</td>
+                            <input type="hidden" name="rooms[${index}][room_type]" value="Other Room">
+                            <input type="hidden" name="rooms[${index}][adults]" value="2">
+                            <input type="hidden" name="rooms[${index}][children]" value="0">
+                        </tr>
+                    `);
+                    index++;
+                }
+                
+                // Close modal
+                const modal = bootstrap.Modal.getInstance(document.getElementById('roomConfigModal'));
+                if (modal) {
+                    modal.hide();
+                }
+                
+                alert(`✅ Created ${total} rooms successfully!`);
+                console.log(`✅ Generated ${total} rooms`);
+            }
+        });
+    }
     
     // Initialize hotel autocomplete for hotel name field
     const hotelNameInput = document.getElementById('hotel_name');
