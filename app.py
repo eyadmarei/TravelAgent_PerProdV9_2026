@@ -1,8 +1,7 @@
 import os
 import logging
 
-# Force SQLite by overriding DATABASE_URL before any Flask imports
-os.environ['DATABASE_URL'] = 'sqlite:///travel_booking.db'
+# Use PostgreSQL from environment (Replit's persistent database)
 
 from flask import Flask
 from flask_sqlalchemy import SQLAlchemy
@@ -26,8 +25,8 @@ def create_app():
     app = Flask(__name__)
     app.secret_key = os.environ.get("SESSION_SECRET", "dev-secret-key")
 
-    # Configure the database - Use SQLite
-    app.config["SQLALCHEMY_DATABASE_URI"] = os.environ.get("DATABASE_URL", "sqlite:///travel_booking.db")
+    # Configure the database - Use PostgreSQL
+    app.config["SQLALCHEMY_DATABASE_URI"] = os.environ.get("DATABASE_URL")
     app.config["SQLALCHEMY_ENGINE_OPTIONS"] = {
         "pool_recycle": 300,
         "pool_pre_ping": True,
@@ -42,11 +41,16 @@ def create_app():
         # Import models to ensure tables are created
         try:
             import models  # noqa: F401
-            # Create all tables
-            db.create_all()
-            app.logger.info("Database tables created successfully")
+            # Only create tables if they don't exist (for initial setup)
+            from sqlalchemy import inspect
+            inspector = inspect(db.engine)
+            if not inspector.get_table_names():
+                db.create_all()
+                app.logger.info("Database tables created successfully (initial setup)")
+            else:
+                app.logger.info("Database tables already exist, skipping creation")
         except Exception as e:
-            app.logger.error(f"Database table creation error: {e}")
+            app.logger.error(f"Database connection error: {e}")
             # Continue without database for demo purposes
 
         # Register blueprints
