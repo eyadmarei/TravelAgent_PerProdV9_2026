@@ -147,20 +147,27 @@ function saveRoomEdit() {
     // Update visible table cells
     const cells = row.querySelectorAll('td');
     
-    // Update room summary (index 1)
+    // Update room summary (index 1) - this is the preview column
     if (cells[1]) {
         const hotelName = document.getElementById('hotel_name')?.value || 'Hotel Name';
         const roomType = hotelOption || category || 'Room Type';
         const checkInOut = `${checkin || 'Check-in'} to ${checkout || 'Check-out'}`;
         
+        // Clean up board basis for display (remove HTML entities)
+        const displayBoardBasis = boardBasis.replace(/&amp;/g, '&') || 'Room Only';
+        
         cells[1].innerHTML = `
             <strong>${leadGuest || 'Guest Name'}</strong> | 
             ${hotelName} | 
             ${roomType} | 
-            ${boardBasis} | 
+            ${displayBoardBasis} | 
             ${checkInOut}
         `;
         cells[1].className = 'room-summary';
+        
+        console.log('Updated room summary preview with:', {
+            leadGuest, hotelName, roomType, displayBoardBasis, checkInOut
+        });
     }
     
     // Update category badge (index 2)
