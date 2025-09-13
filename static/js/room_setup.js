@@ -22,10 +22,34 @@ function editRoom(roomIndex) {
     const infants = row.querySelector(`input[name="rooms[${roomIndex}][infants]"]`)?.value || '0';
     const extraBeds = row.querySelector(`input[name="rooms[${roomIndex}][extra_beds]"]`)?.value || '0';
     const hotelOption = row.querySelector(`input[name="rooms[${roomIndex}][hotel_option]"]`)?.value || '';
-    const boardBasis = row.querySelector(`input[name="rooms[${roomIndex}][board_basis]"]`)?.value || 'Room Only';
+    const boardBasisRaw = row.querySelector(`input[name="rooms[${roomIndex}][board_basis]"]`)?.value || 'Room Only';
     const dietary = row.querySelector(`input[name="rooms[${roomIndex}][dietary]"]`)?.value || '';
     const checkin = row.querySelector(`input[name="rooms[${roomIndex}][checkin]"]`)?.value || '';
     const checkout = row.querySelector(`input[name="rooms[${roomIndex}][checkout]"]`)?.value || '';
+    
+    // Clean up board basis value (remove HTML entities and normalize)
+    let boardBasis = boardBasisRaw.replace(/&amp;/g, '&').trim();
+    
+    // Debug logging
+    console.log('Raw board basis from hidden input:', boardBasisRaw);
+    console.log('Cleaned board basis:', boardBasis);
+    
+    // Map common board basis variations to exact modal option values
+    const boardBasisMapping = {
+        'Room Only': 'Room Only',
+        'Bed & Breakfast': 'Bed & Breakfast',
+        'Bed &amp; Breakfast': 'Bed & Breakfast',
+        'BB': 'Bed & Breakfast',
+        'Half Board': 'Half Board',
+        'HB': 'Half Board',
+        'Full Board': 'Full Board',
+        'FB': 'Full Board',
+        'All Inclusive': 'All Inclusive',
+        'AI': 'All Inclusive'
+    };
+    
+    // Use mapping to get the correct value, or default to the original value
+    boardBasis = boardBasisMapping[boardBasis] || boardBasis;
     
     // Populate the modal fields
     document.getElementById('editCategory').value = category;
@@ -44,10 +68,24 @@ function editRoom(roomIndex) {
     const modal = new bootstrap.Modal(document.getElementById('roomEditModal'));
     modal.show();
     
+    // Debug: Check what hidden inputs actually exist for this room
+    console.log('All hidden inputs for room', roomIndex, ':');
+    const allInputs = row.querySelectorAll('input[type="hidden"]');
+    allInputs.forEach(input => {
+        console.log(`  ${input.name}: "${input.value}"`);
+    });
+    
     console.log('Room edit modal opened with data:', {
         roomIndex, category, leadGuest, adults, children, infants, 
-        extraBeds, hotelOption, boardBasis, dietary, checkin, checkout
+        extraBeds, hotelOption, boardBasisRaw, boardBasis, dietary, checkin, checkout
     });
+    
+    // Verify the board basis field gets set correctly
+    setTimeout(() => {
+        const boardBasisSelect = document.getElementById('editBoardBasis');
+        console.log('Board basis select value after setting:', boardBasisSelect.value);
+        console.log('Available board basis options:', Array.from(boardBasisSelect.options).map(opt => opt.value));
+    }, 100);
 }
 
 // Function to save room edits - updates the table and hidden inputs
