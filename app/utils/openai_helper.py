@@ -657,6 +657,22 @@ def analyze_hotel_image(image_data):
         - Special requests or dietary requirements
         - Contact information
         
+        SPECIAL INSTRUCTIONS FOR BOARD BASIS (MEAL PLAN):
+        - Look carefully throughout the ENTIRE document for meal/breakfast information
+        - Check room details, inclusions, contract comments, and essential information sections
+        - Common phrases to identify board basis (return EXACT canonical values):
+          * "No Breakfast", "Room Only", "RO", "Accommodation Only" = "Room Only"
+          * "With Breakfast", "BB", "B&B", "B&Bf", "Bed & Breakfast", "Breakfast Included", "Continental Breakfast", "CP" = "Bed & Breakfast"
+          * "Half Board", "HB", "HB+", "MAP", "Dinner & Breakfast", "Half Pension" = "Half Board"
+          * "Full Board", "FB", "FB+", "AP", "All Meals", "Full Pension" = "Full Board"
+          * "All Inclusive", "AI", "AI+", "All Inc", "Soft AI", "Ultra All Inclusive", "UAI" = "All Inclusive"
+        - Look for POSITIVE indicators of meals: "breakfast included", "meals included", "with breakfast"
+        - Look for NEGATIVE indicators: "no breakfast", "breakfast not included", "room only", "accommodation only"
+        - If you see contradictory information (e.g., "No Breakfast" in room details but "breakfast inclusive" in contract):
+          * Prioritize the contract/inclusion sections over room type descriptions
+          * Look for phrases like "Included in price:", "Not included in the price:"
+        - When information is unclear or contradictory, return "Room Only" only if explicitly stated; otherwise return "" (empty string) to indicate uncertainty
+        
         OUTPUT FORMAT - JSON ONLY:
         {
             "hotel_name": "Hotel Name",
