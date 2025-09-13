@@ -203,6 +203,9 @@ function saveRoomEdit() {
     
     console.log('Room edit saved successfully for index:', roomIndex);
     
+    // Update the room configuration preview if it exists (in hotel scanner modal)
+    updateRoomConfigurationPreview();
+    
     // Show success message
     showSuccessMessage('✅ Room details updated successfully!');
 }
@@ -242,6 +245,84 @@ function showSuccessMessage(message) {
             }, 150);
         }
     }, 3000);
+}
+
+// Function to update the room configuration preview in the hotel scanner modal
+function updateRoomConfigurationPreview() {
+    console.log('Updating room configuration preview...');
+    
+    // Check if preview elements exist (they're in the hotel scanner modal)
+    const previewAdults = document.getElementById('previewAdults');
+    const previewChildren = document.getElementById('previewChildren');
+    const previewSingleRooms = document.getElementById('previewSingleRooms');
+    const previewDoubleRooms = document.getElementById('previewDoubleRooms');
+    const previewTripleRooms = document.getElementById('previewTripleRooms');
+    const previewOtherRooms = document.getElementById('previewOtherRooms');
+    
+    // Only proceed if preview elements exist
+    if (!previewAdults || !previewChildren) {
+        console.log('Preview elements not found - modal may not be loaded yet');
+        return;
+    }
+    
+    // Count rooms by category and calculate totals
+    let roomCounts = {
+        single: 0,
+        double: 0,
+        triple: 0,
+        other: 0
+    };
+    
+    let totalAdults = 0;
+    let totalChildren = 0;
+    
+    // Get all room rows from the table
+    const roomRows = document.querySelectorAll('#roomTableBody tr[data-room-index]');
+    
+    roomRows.forEach(row => {
+        const roomIndex = row.getAttribute('data-room-index');
+        
+        // Get room category
+        const categoryInput = row.querySelector(`input[name="rooms[${roomIndex}][category]"]`);
+        const category = categoryInput?.value?.toLowerCase() || 'other';
+        
+        // Get adults and children
+        const adultsInput = row.querySelector(`input[name="rooms[${roomIndex}][adults]"]`);
+        const childrenInput = row.querySelector(`input[name="rooms[${roomIndex}][children]"]`);
+        
+        const adults = parseInt(adultsInput?.value) || 0;
+        const children = parseInt(childrenInput?.value) || 0;
+        
+        // Count room by category
+        if (category.includes('single')) {
+            roomCounts.single++;
+        } else if (category.includes('double')) {
+            roomCounts.double++;
+        } else if (category.includes('triple')) {
+            roomCounts.triple++;
+        } else {
+            roomCounts.other++;
+        }
+        
+        // Add to totals
+        totalAdults += adults;
+        totalChildren += children;
+    });
+    
+    // Update preview fields
+    if (previewSingleRooms) previewSingleRooms.value = roomCounts.single;
+    if (previewDoubleRooms) previewDoubleRooms.value = roomCounts.double;
+    if (previewTripleRooms) previewTripleRooms.value = roomCounts.triple;
+    if (previewOtherRooms) previewOtherRooms.value = roomCounts.other;
+    
+    previewAdults.value = totalAdults;
+    previewChildren.value = totalChildren;
+    
+    console.log('Room configuration preview updated:', {
+        roomCounts,
+        totalAdults,
+        totalChildren
+    });
 }
 
 // Function to clear the room table
