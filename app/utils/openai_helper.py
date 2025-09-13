@@ -81,26 +81,61 @@ def convert_pdf_to_image(pdf_data):
         pdf_data: Raw PDF file data (bytes)
         
     Returns:
-        Base64 encoded image data of the first page
+        Base64 encoded image data of all pages combined or first page if combination fails
     """
     try:
-        # Convert PDF to images (only first page)
-        images = convert_from_bytes(pdf_data, first_page=1, last_page=1, dpi=200)
+        # Convert PDF to images (all pages, max 5 for performance)
+        images = convert_from_bytes(pdf_data, dpi=200)
         
         if not images:
             logger.error("No pages found in PDF")
             return None
+        
+        # Limit to first 5 pages to avoid performance issues
+        images = images[:5]
+        logger.info(f"Processing {len(images)} pages from PDF")
+        
+        if len(images) == 1:
+            # Single page - process as before
+            img_buffer = io.BytesIO()
+            images[0].save(img_buffer, format='PNG')
+            img_data = base64.b64encode(img_buffer.getvalue()).decode('utf-8')
+        else:
+            # Multiple pages - combine vertically
+            total_width = max(img.width for img in images)
+            total_height = sum(img.height for img in images) + (len(images) - 1) * 20  # 20px spacing
             
-        # Convert PIL Image to base64
-        img_buffer = io.BytesIO()
-        images[0].save(img_buffer, format='PNG')
-        img_data = base64.b64encode(img_buffer.getvalue()).decode('utf-8')
+            # Create combined image
+            combined_img = Image.new('RGB', (total_width, total_height), 'white')
+            
+            y_offset = 0
+            for img in images:
+                # Center the image if it's narrower than total width
+                x_offset = (total_width - img.width) // 2
+                combined_img.paste(img, (x_offset, y_offset))
+                y_offset += img.height + 20  # Add spacing
+            
+            # Convert combined image to base64
+            img_buffer = io.BytesIO()
+            combined_img.save(img_buffer, format='PNG')
+            img_data = base64.b64encode(img_buffer.getvalue()).decode('utf-8')
         
         logger.info(f"Successfully converted PDF to image, size: {len(img_data)}")
         return img_data
         
     except Exception as e:
         logger.error(f"Error converting PDF to image: {str(e)}")
+        # Fallback to first page only if multi-page processing fails
+        try:
+            images = convert_from_bytes(pdf_data, first_page=1, last_page=1, dpi=200)
+            if images:
+                img_buffer = io.BytesIO()
+                images[0].save(img_buffer, format='PNG')
+                img_data = base64.b64encode(img_buffer.getvalue()).decode('utf-8')
+                logger.info("Fallback: Using first page only")
+                return img_data
+        except Exception as fallback_e:
+            logger.error(f"Fallback also failed: {str(fallback_e)}")
         return None
 
 def analyze_flight_ticket(image_data):
@@ -657,21 +692,42 @@ def analyze_hotel_image(image_data):
         - Special requests or dietary requirements
         - Contact information
         
-        SPECIAL INSTRUCTIONS FOR BOARD BASIS (MEAL PLAN):
-        - Look carefully throughout the ENTIRE document for meal/breakfast information
-        - Check room details, inclusions, contract comments, and essential information sections
-        - Common phrases to identify board basis (return EXACT canonical values):
-          * "No Breakfast", "Room Only", "RO", "Accommodation Only" = "Room Only"
-          * "With Breakfast", "BB", "B&B", "B&Bf", "Bed & Breakfast", "Breakfast Included", "Continental Breakfast", "CP" = "Bed & Breakfast"
-          * "Half Board", "HB", "HB+", "MAP", "Dinner & Breakfast", "Half Pension" = "Half Board"
-          * "Full Board", "FB", "FB+", "AP", "All Meals", "Full Pension" = "Full Board"
-          * "All Inclusive", "AI", "AI+", "All Inc", "Soft AI", "Ultra All Inclusive", "UAI" = "All Inclusive"
-        - Look for POSITIVE indicators of meals: "breakfast included", "meals included", "with breakfast"
-        - Look for NEGATIVE indicators: "no breakfast", "breakfast not included", "room only", "accommodation only"
-        - If you see contradictory information (e.g., "No Breakfast" in room details but "breakfast inclusive" in contract):
-          * Prioritize the contract/inclusion sections over room type descriptions
-          * Look for phrases like "Included in price:", "Not included in the price:"
-        - When information is unclear or contradictory, return "Room Only" only if explicitly stated; otherwise return "" (empty string) to indicate uncertainty
+        SPECIAL INSTRUCTIONS FOR BOARD BASIS (MEAL PLAN) - READ CAREFULLY:
+        
+        PRIORITY ORDER (check these sections in this exact order):
+        1. ESSENTIAL INFORMATION section - HIGHEST PRIORITY
+        2. CONTRACT COMMENT/INCLUSIONS section - HIGH PRIORITY  
+        3. "Included in price:" or "Not included in the price:" sections - HIGH PRIORITY
+        4. Room details/room type descriptions - LOWEST PRIORITY (often incorrect)
+        
+        STRONG SIGNALS FOR BREAKFAST INCLUDED (booking-specific):
+        - "Included in price: breakfast" or "Included in price: Breakfast" = BREAKFAST INCLUDED
+        - "Board basis: BB" or "Board basis: Bed & Breakfast" = BREAKFAST INCLUDED  
+        - "Rate includes breakfast" = BREAKFAST INCLUDED
+        - "breakfast included" (in rate/inclusions section) = BREAKFAST INCLUDED
+        - "with breakfast" (in rate/room description) = BREAKFAST INCLUDED
+        
+        WEAK SIGNALS (may be generic disclaimers - use with caution):
+        - "if the rate is inclusive of breakfast" = May indicate breakfast inclusion, but verify with other strong signals
+        - "rate is inclusive of breakfast" = May indicate breakfast inclusion, but verify with other strong signals
+        
+        IGNORE these generic policy statements:
+        - "breakfast will only be provided for maximum number of 2 guests"
+        - "additional guests will have to pay for breakfast" 
+        - "breakfast charge directly to hotel"
+        
+        BOARD BASIS MAPPING (return EXACT canonical values):
+        * "No Breakfast", "Room Only", "RO", "Accommodation Only" = "Room Only"
+        * "With Breakfast", "BB", "B&B", "B&Bf", "Bed & Breakfast", "Breakfast Included", "Continental Breakfast", "CP" = "Bed & Breakfast"
+        * "Half Board", "HB", "HB+", "MAP", "Dinner & Breakfast", "Half Pension" = "Half Board"
+        * "Full Board", "FB", "FB+", "AP", "All Meals", "Full Pension" = "Full Board"
+        * "All Inclusive", "AI", "AI+", "All Inc", "Soft AI", "Ultra All Inclusive", "UAI" = "All Inclusive"
+        
+        CRITICAL RULE:
+        If ESSENTIAL INFORMATION or CONTRACT sections mention breakfast being provided/inclusive/included, 
+        IGNORE any "No Breakfast" in room details - the contract overrides room descriptions.
+        
+        Default to "Room Only" ONLY if contract/essential sections explicitly state no breakfast.
         
         OUTPUT FORMAT - JSON ONLY:
         {
