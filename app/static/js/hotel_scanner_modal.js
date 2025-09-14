@@ -425,6 +425,11 @@ async function handleFileUpload(event) {
         }
         
         console.log(`✅ Generated ${rooms.length} detailed room rows`);
+        
+        // Update the Room Configuration Preview to stay consistent
+        if (typeof updateRoomConfigurationPreview === 'function') {
+            setTimeout(updateRoomConfigurationPreview, 100); // Small delay to ensure DOM is updated
+        }
     }
     
     // Create room table section if it doesn't exist
@@ -789,6 +794,76 @@ async function handleFileUpload(event) {
         showSuccessMessage(`✅ Room ${roomIndex + 1} updated successfully!`);
         console.log(`✅ Room ${roomIndex} updated successfully`);
     };
+    
+    // Update Room Configuration Preview to show detailed room information
+    function updateRoomConfigurationPreview() {
+        console.log('📋 Updating Room Configuration Preview...');
+        
+        const previewContainer = document.getElementById('roomPreviewContainer');
+        if (!previewContainer) return;
+        
+        // Get current room data from main table
+        const mainRoomTable = document.getElementById('roomTableBody');
+        if (!mainRoomTable || mainRoomTable.children.length === 0) {
+            previewContainer.innerHTML = `
+                <div class="text-center text-muted py-3">
+                    <i class="fas fa-bed fa-2x mb-2"></i>
+                    <p class="mb-0">No rooms configured yet</p>
+                </div>
+            `;
+            return;
+        }
+        
+        // Build preview table with same format as main table
+        let previewHTML = `
+            <div class="table-responsive">
+                <table class="table table-sm table-striped">
+                    <thead class="table-success">
+                        <tr>
+                            <th>#</th>
+                            <th>Room Summary</th>
+                            <th>Board Basis</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+        `;
+        
+        // Extract room data from main table
+        Array.from(mainRoomTable.children).forEach((row, index) => {
+            const roomSummary = row.querySelector('.room-summary')?.textContent || 'Room details';
+            const boardBasisInput = row.querySelector('input[name*="[board_basis]"]');
+            const boardBasis = boardBasisInput?.value || 'Room Only';
+            
+            previewHTML += `
+                <tr>
+                    <td>
+                        <div class="d-flex align-items-center">
+                            <i class="fas fa-bed text-success me-2"></i>
+                            <span class="fw-bold">${index + 1}</span>
+                        </div>
+                    </td>
+                    <td class="room-summary" style="font-size: 0.9em;">${roomSummary}</td>
+                    <td>
+                        <span class="badge bg-success text-white" style="font-size: 0.8em;">
+                            <strong>${boardBasis}</strong>
+                        </span>
+                    </td>
+                </tr>
+            `;
+        });
+        
+        previewHTML += `
+                    </tbody>
+                </table>
+            </div>
+        `;
+        
+        previewContainer.innerHTML = previewHTML;
+        console.log('✅ Room Configuration Preview updated with detailed room data');
+    }
+    
+    // Make function available globally
+    window.updateRoomConfigurationPreview = updateRoomConfigurationPreview;
     
     // Add compatibility function for the save button in the modal
     window.saveRoomEdit = function() {
