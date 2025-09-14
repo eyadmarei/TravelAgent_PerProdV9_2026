@@ -1983,24 +1983,30 @@ def confirm_service(item_id):
             room_data = room_rows
         
         # Fix old room data that might be missing new fields
-        if room_data:
+        # Only process if room_data is a list of room objects (not old format with room counts)
+        if room_data and isinstance(room_data, list) and room_data:
             for room in room_data:
-                if 'lead_guest' not in room:
-                    room['lead_guest'] = room.get('lead_passenger', '')
-                if 'adults' not in room:
-                    room['adults'] = 2
-                if 'children' not in room:
-                    room['children'] = 0
-                if 'infants' not in room:
-                    room['infants'] = 0
-                if 'extra_beds' not in room:
-                    room['extra_beds'] = 0
-                # Map lead_passenger to lead_guest for consistency
-                if 'lead_passenger' in room and not room.get('lead_guest'):
-                    room['lead_guest'] = room['lead_passenger']
-                # Map room_type to category for consistency
-                if 'room_type' in room and not room.get('category'):
-                    room['category'] = room['room_type']
+                # Ensure room is a dictionary (room object), not a string
+                if isinstance(room, dict):
+                    if 'lead_guest' not in room:
+                        room['lead_guest'] = room.get('lead_passenger', '')
+                    if 'adults' not in room:
+                        room['adults'] = 2
+                    if 'children' not in room:
+                        room['children'] = 0
+                    if 'infants' not in room:
+                        room['infants'] = 0
+                    if 'extra_beds' not in room:
+                        room['extra_beds'] = 0
+                    # Map lead_passenger to lead_guest for consistency
+                    if 'lead_passenger' in room and not room.get('lead_guest'):
+                        room['lead_guest'] = room['lead_passenger']
+                    # Map room_type to category for consistency
+                    if 'room_type' in room and not room.get('category'):
+                        room['category'] = room['room_type']
+        elif room_data and isinstance(room_data, dict) and any(k in room_data for k in ['single', 'double', 'triple']):
+            # This is old format room data (room counts), set room_data to None so template handles it properly
+            room_data = None
     
     return render_template(template, 
                           service_item=service_item, 
