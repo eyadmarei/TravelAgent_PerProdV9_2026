@@ -21,6 +21,9 @@
 {% endblock %}
 
 {% block form_content %}
+<!-- Hidden field to pass complete room data to JavaScript -->
+<input type="hidden" name="confirmation_data" value="{{ confirmation_data|tojson|e }}">
+
 <div class="row g-4">
     <!-- Hotel Information -->
     <div class="col-md-6">
