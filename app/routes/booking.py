@@ -1968,17 +1968,25 @@ def confirm_service(item_id):
         # Generic confirmation form
         template = 'booking/confirm_generic.html'
     
-    # Get room data from session if available (for hotel service)
+    # Get room data from session if available, or from confirmation data (for hotel service)
     room_rows = None
+    room_data = None
     if service_item.service_type == 'HOTEL':
         room_rows = session.get(f'room_rows_{item_id}', None)
         print(f"Retrieved room rows from session: {room_rows}", file=sys.stderr)
         
+        # If no session data, try to get room data from confirmation_data
+        if not room_rows and confirmation_data and 'rooms' in confirmation_data:
+            room_data = confirmation_data['rooms']
+            print(f"Retrieved room data from confirmation_data: {room_data}", file=sys.stderr)
+        elif room_rows:
+            room_data = room_rows
+        
         # Fix old room data that might be missing new fields
-        if room_rows:
-            for room in room_rows:
+        if room_data:
+            for room in room_data:
                 if 'lead_guest' not in room:
-                    room['lead_guest'] = ''
+                    room['lead_guest'] = room.get('lead_passenger', '')
                 if 'adults' not in room:
                     room['adults'] = 2
                 if 'children' not in room:
@@ -1987,6 +1995,12 @@ def confirm_service(item_id):
                     room['infants'] = 0
                 if 'extra_beds' not in room:
                     room['extra_beds'] = 0
+                # Map lead_passenger to lead_guest for consistency
+                if 'lead_passenger' in room and not room.get('lead_guest'):
+                    room['lead_guest'] = room['lead_passenger']
+                # Map room_type to category for consistency
+                if 'room_type' in room and not room.get('category'):
+                    room['category'] = room['room_type']
     
     return render_template(template, 
                           service_item=service_item, 
@@ -1994,7 +2008,8 @@ def confirm_service(item_id):
                           confirmation_doc=confirmation_doc,
                           suppliers=service_type_suppliers,
                           all_suppliers=all_suppliers,
-                          room_rows=room_rows)
+                          room_rows=room_rows,
+                          room_data=room_data)
 
 @booking_bp.route('/<int:booking_id>/generate_invoice', methods=['GET', 'POST'])
 def generate_invoice(booking_id):
