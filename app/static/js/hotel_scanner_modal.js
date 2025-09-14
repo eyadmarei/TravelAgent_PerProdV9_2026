@@ -221,7 +221,7 @@ async function handleFileUpload(event) {
         
         // Room configuration - extract from rooms array or use defaults
         let singleRooms = 0, doubleRooms = 0, tripleRooms = 0, otherRooms = 0;
-        let totalAdults = 2, totalChildren = 0;
+        let totalAdults = 0, totalChildren = 0;
         
         if (data.rooms && Array.isArray(data.rooms) && data.rooms.length > 0) {
             data.rooms.forEach(room => {
@@ -237,6 +237,7 @@ async function handleFileUpload(event) {
         } else {
             // Default to 1 double room if no room data
             doubleRooms = 1;
+            totalAdults = 2; // Default assumption for a double room
         }
         
         document.getElementById('previewSingleRooms').value = singleRooms;
@@ -772,6 +773,11 @@ async function handleFileUpload(event) {
         const editModal = bootstrap.Modal.getInstance(document.getElementById('roomEditModal'));
         if (editModal) {
             editModal.hide();
+        }
+        
+        // Update the room configuration preview to keep it consistent
+        if (typeof updateRoomConfigurationPreview === 'function') {
+            updateRoomConfigurationPreview();
         }
         
         // Show success message
