@@ -778,5 +778,11 @@ async function handleFileUpload(event) {
         showSuccessMessage(`✅ Room ${roomIndex + 1} updated successfully!`);
         console.log(`✅ Room ${roomIndex} updated successfully`);
     };
+    
+    // Add compatibility function for the save button in the modal
+    window.saveRoomEdit = function() {
+        // Call the existing saveRoomEdits function
+        saveRoomEdits();
+    };
 
 console.log('🎯 Hotel Scanner Modal v2.0 fully loaded!');
