@@ -80,14 +80,13 @@
         <table class="table table-striped table-hover align-middle">
             <thead class="table-primary">
                 <tr>
-                    <th scope="col" width="5%">#</th>
-                    <th scope="col" width="55%">Room Summary</th>
-                    <th scope="col" width="10%">Category</th>
-                    <th scope="col" width="8%">Adults</th>
-                    <th scope="col" width="8%">Children</th>
-                    <th scope="col" width="7%">Check-in</th>
-                    <th scope="col" width="7%">Check-out</th>
-                    <th scope="col" width="10%">Actions</th>
+                    <th scope="col" width="4%">#</th>
+                    <th scope="col" width="65%">Room Summary</th>
+                    <th scope="col" width="8%">Category</th>
+                    <th scope="col" width="6%">Adults</th>
+                    <th scope="col" width="6%">Children</th>
+                    <th scope="col" width="5%">Check-in</th>
+                    <th scope="col" width="6%">Actions</th>
                 </tr>
             </thead>
             <tbody id="roomTableBody">
@@ -100,18 +99,21 @@
                                 <span class="fw-bold">{{ loop.index }}</span>
                             </div>
                         </td>
-                        <td class="room-summary">
-                            <strong>{{ room.lead_guest or 'Guest Name' }}</strong> | 
-                            {{ confirmation_data.hotel_name or 'Hotel Name' }} | 
-                            {{ room.hotel_option or room.category or 'Room Type' }} | 
-                            {{ room.board_basis or 'Room Only' }} | 
-                            {{ room.checkin or confirmation_data.from_date or 'Check-in' }} to {{ room.checkout or confirmation_data.to_date or 'Check-out' }}
+                        <td class="room-summary" style="line-height: 1.4; word-wrap: break-word;">
+                            <div><strong>{{ room.lead_guest or room.lead_passenger or 'Guest Name' }}</strong></div>
+                            <div class="text-muted small">
+                                {{ confirmation_data.hotel_name or 'Hotel Name' }} | 
+                                {{ room.hotel_option or room.category or room.room_type or 'Room Type' }} | 
+                                <strong>{{ room.board_basis or 'Room Only' }}</strong>
+                            </div>
+                            <div class="text-muted small">
+                                {{ room.checkin or confirmation_data.from_date or 'Check-in' }} to {{ room.checkout or confirmation_data.to_date or 'Check-out' }}
+                            </div>
                         </td>
-                        <td><span class="badge bg-primary">{{ room.category or 'Standard' }}</span></td>
+                        <td><span class="badge bg-primary">{{ room.category or room.room_type or 'Other' }}</span></td>
                         <td>{{ room.adults or 1 }}</td>
                         <td>{{ room.children or 0 }}</td>
                         <td>{{ room.checkin or confirmation_data.from_date or '-' }}</td>
-                        <td>{{ room.checkout or confirmation_data.to_date or '-' }}</td>
                         <td>
                             <button type="button" class="btn btn-sm btn-outline-primary" 
                                     onclick="editRoom({{ loop.index0 }})" title="Edit Room">
@@ -135,7 +137,7 @@
                     {% endfor %}
                 {% else %}
                     <tr>
-                        <td colspan="8" class="text-center py-4 text-muted">
+                        <td colspan="7" class="text-center py-4 text-muted">
                             <i class="fas fa-bed fa-2x mb-2 d-block"></i>
                             <p class="mb-0">No rooms configured yet</p>
                             <small>Use the Setup button above to add rooms manually or AI Scan to extract from a hotel voucher</small>
