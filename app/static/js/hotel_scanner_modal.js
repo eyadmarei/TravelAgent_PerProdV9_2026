@@ -304,8 +304,8 @@ async function handleFileUpload(event) {
         // Fill main form fields
         fillMainFormFields(extractedPreviewData);
         
-        // Update room configuration
-        updateRoomConfiguration(extractedPreviewData);
+        // Update room configuration - pass the detailed room data
+        updateRoomConfiguration(extractedPreviewData, extractedData);
         
         // Close modal
         const modal = bootstrap.Modal.getInstance(document.getElementById('hotelScannerModal'));
@@ -346,8 +346,9 @@ async function handleFileUpload(event) {
     }
     
     // Update room configuration
-    function updateRoomConfiguration(data) {
+    function updateRoomConfiguration(data, detailedData) {
         console.log('🛏️ Updating room configuration with data:', data);
+        console.log('🛏️ Detailed room data:', detailedData);
         
         // Set room quantity inputs
         const roomInputs = {
@@ -365,8 +366,12 @@ async function handleFileUpload(event) {
             }
         });
         
-        // Generate room table using the extracted room data
-        if (extractedData && extractedData.rooms && Array.isArray(extractedData.rooms)) {
+        // Generate room table using the detailed room data if available
+        if (detailedData && detailedData.rooms && Array.isArray(detailedData.rooms)) {
+            console.log('📋 Using detailed room data from parameter');
+            generateRoomTableFromExtractedData(detailedData.rooms);
+        } else if (extractedData && extractedData.rooms && Array.isArray(extractedData.rooms)) {
+            console.log('📋 Using global extracted room data');
             generateRoomTableFromExtractedData(extractedData.rooms);
         } else {
             // Fallback: generate basic room table based on quantities
