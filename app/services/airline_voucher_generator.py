@@ -711,11 +711,9 @@ class AirlineVoucherGenerator:
                     try:
                         import json
                         parsed_data = json.loads(document.notes)
-
                         
                         # Handle multi-segment flights
                         if 'segments' in parsed_data and parsed_data['segments']:
-
                             for i, segment in enumerate(parsed_data['segments']):
                                 if segment.get('airline') and segment.get('flight_number'):
                                     # Copy segment data and add document-level PNR/ticket info if missing
@@ -726,6 +724,13 @@ class AirlineVoucherGenerator:
                                         segment_with_pnr['ticket_number'] = parsed_data['ticket_number']
                                     if not segment_with_pnr.get('travel_class') and parsed_data.get('travel_class'):
                                         segment_with_pnr['travel_class'] = parsed_data['travel_class']
+                                    
+                                    # Add safe fallbacks for missing data
+                                    segment_with_pnr.setdefault('departure_airport', '')
+                                    segment_with_pnr.setdefault('arrival_airport', '')
+                                    segment_with_pnr.setdefault('flight_date', '')
+                                    segment_with_pnr.setdefault('departure_time', '')
+                                    segment_with_pnr.setdefault('arrival_time', '')
                                     
                                     flight_data['segments'].append(segment_with_pnr)
 
@@ -746,6 +751,9 @@ class AirlineVoucherGenerator:
                                     'pnr': parsed_data.get('pnr', ''),
                                     'ticket_number': parsed_data.get('ticket_number', ''),
                                     'travel_class': parsed_data.get('travel_class', ''),
+                                    'passenger_names': parsed_data.get('passenger_names', []),
+                                    'ticket_numbers': parsed_data.get('ticket_numbers', []),
+                                    'passenger_types': parsed_data.get('passenger_types', [])
                                 }
                                 flight_data['segments'].append(single_segment)
 
@@ -800,7 +808,8 @@ class AirlineVoucherGenerator:
                             flight_data['seat_assignment'] = parsed_data.get('seat_assignment', '')
                         
                     except (json.JSONDecodeError, TypeError) as e:
-
+                        logging.warning(f"Failed to parse JSON from document {document.id}: {e}")
+                        # If not JSON, treat as plain text - continue with defaults
                         pass
         
         # Remove duplicate passenger names
@@ -827,7 +836,7 @@ class AirlineVoucherGenerator:
                     print(f"DEBUG: Flight {segment.get('airline', '')} {segment.get('flight_number', '')} parsed date: {parsed_date}")
                     return parsed_date
                 except Exception as e:
-                    print(f"DEBUG: Flight {segment.get('airline', '')} {segment.get('flight_number', '')} date parsing failed: {e}, using datetime.min")
+                    logging.warning(f"Flight {segment.get('airline', '')} {segment.get('flight_number', '')} date parsing failed: {e}, using datetime.min")
                     return datetime.min  # If parsing fails, put at beginning
             
             print(f"DEBUG: Before sorting - flight segments order:")
@@ -898,7 +907,8 @@ class AirlineVoucherGenerator:
                             try:
                                 from_date = datetime.strptime(parsed_data['from_date'], '%Y-%m-%d')
                                 hotel_data['checkin_date'] = from_date.strftime("%d-%b-%Y")
-                            except:
+                            except Exception as e:
+                                logging.warning(f"Failed to parse from_date '{parsed_data['from_date']}': {e}")
                                 hotel_data['checkin_date'] = parsed_data['from_date']
                         
                         if 'to_date' in parsed_data and parsed_data['to_date']:
@@ -908,9 +918,14 @@ class AirlineVoucherGenerator:
                                 
                                 # Calculate real nights from confirmation dates
                                 if 'from_date' in parsed_data:
-                                    from_date = datetime.strptime(parsed_data['from_date'], '%Y-%m-%d')
-                                    hotel_data['nights'] = (to_date - from_date).days
-                            except:
+                                    try:
+                                        from_date = datetime.strptime(parsed_data['from_date'], '%Y-%m-%d')
+                                        hotel_data['nights'] = (to_date - from_date).days
+                                    except Exception as inner_e:
+                                        logging.warning(f"Failed to parse from_date for nights calculation: {inner_e}")
+                                        hotel_data['nights'] = 1  # Safe fallback
+                            except Exception as e:
+                                logging.warning(f"Failed to parse to_date '{parsed_data['to_date']}': {e}")
                                 hotel_data['checkout_date'] = parsed_data['to_date']
                         
                         # Extract room information 
@@ -996,8 +1011,8 @@ class AirlineVoucherGenerator:
                         print(f"DEBUG: Final room_counts: {hotel_data.get('room_counts', 'NOT SET')}")
                                     
                     except (json.JSONDecodeError, TypeError) as e:
-                        print(f"DEBUG: Failed to parse JSON from notes: {e}")
-                        # If not JSON, treat as plain text
+                        logging.warning(f"Failed to parse JSON from hotel document {document.id}: {e}")
+                        # If not JSON, treat as plain text - continue with defaults
                         pass
 
             
@@ -1024,7 +1039,7 @@ class AirlineVoucherGenerator:
                 print(f"DEBUG: Hotel '{hotel.get('name', 'Unknown')}' parsed date: {parsed_date}")
                 return parsed_date
             except Exception as e:
-                print(f"DEBUG: Hotel '{hotel.get('name', 'Unknown')}' date parsing failed: {e}, using datetime.min")
+                logging.warning(f"Hotel '{hotel.get('name', 'Unknown')}' date parsing failed: {e}, using datetime.min")
                 return datetime.min  # If parsing fails, put at beginning
         
         print(f"DEBUG: Before sorting - hotels order:")
