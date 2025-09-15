@@ -125,18 +125,20 @@
                             </button>
                         </td>
                         
-                        <!-- Hidden inputs for room data -->
-                        <input type="hidden" name="rooms[{{ loop.index0 }}][category]" value="{{ room.category or room.room_type or 'Other' }}">
-                        <input type="hidden" name="rooms[{{ loop.index0 }}][lead_guest]" value="{{ room.lead_guest or room.lead_passenger or '' }}">
-                        <input type="hidden" name="rooms[{{ loop.index0 }}][adults]" value="{{ room.adults or 2 }}">
-                        <input type="hidden" name="rooms[{{ loop.index0 }}][children]" value="{{ room.children or 0 }}">
-                        <input type="hidden" name="rooms[{{ loop.index0 }}][infants]" value="{{ room.infants or 0 }}">
-                        <input type="hidden" name="rooms[{{ loop.index0 }}][extra_beds]" value="{{ room.extra_beds or 0 }}">
-                        <input type="hidden" name="rooms[{{ loop.index0 }}][hotel_option]" value="{{ room.hotel_option or room.category or room.room_type or 'Other Room' }}">
-                        <input type="hidden" name="rooms[{{ loop.index0 }}][board_basis]" value="{{ room.board_basis or 'Room Only' }}">
-                        <input type="hidden" name="rooms[{{ loop.index0 }}][dietary]" value="{{ room.dietary or '' }}">
-                        <input type="hidden" name="rooms[{{ loop.index0 }}][checkin]" value="{{ room.checkin or confirmation_data.from_date or '' }}">
-                        <input type="hidden" name="rooms[{{ loop.index0 }}][checkout]" value="{{ room.checkout or confirmation_data.to_date or '' }}">
+                        <!-- Hidden inputs for room data - properly wrapped in TD -->
+                        <td class="d-none">
+                            <input type="hidden" name="rooms[{{ loop.index0 }}][category]" value="{{ room.category or room.room_type or 'Other' }}">
+                            <input type="hidden" name="rooms[{{ loop.index0 }}][lead_guest]" value="{{ room.lead_guest or room.lead_passenger or '' }}">
+                            <input type="hidden" name="rooms[{{ loop.index0 }}][adults]" value="{{ room.adults or 2 }}">
+                            <input type="hidden" name="rooms[{{ loop.index0 }}][children]" value="{{ room.children or 0 }}">
+                            <input type="hidden" name="rooms[{{ loop.index0 }}][infants]" value="{{ room.infants or 0 }}">
+                            <input type="hidden" name="rooms[{{ loop.index0 }}][extra_beds]" value="{{ room.extra_beds or 0 }}">
+                            <input type="hidden" name="rooms[{{ loop.index0 }}][hotel_option]" value="{{ room.hotel_option or room.category or room.room_type or 'Other Room' }}">
+                            <input type="hidden" name="rooms[{{ loop.index0 }}][board_basis]" value="{{ room.board_basis or 'Room Only' }}">
+                            <input type="hidden" name="rooms[{{ loop.index0 }}][dietary]" value="{{ room.dietary or '' }}">
+                            <input type="hidden" name="rooms[{{ loop.index0 }}][checkin]" value="{{ room.checkin or confirmation_data.from_date or '' }}">
+                            <input type="hidden" name="rooms[{{ loop.index0 }}][checkout]" value="{{ room.checkout or confirmation_data.to_date or '' }}">
+                        </td>
                     </tr>
                     {% endfor %}
                 {% else %}
@@ -287,7 +289,7 @@
 <!-- Room Setup Functions -->
 <script src="{{ url_for('static', filename='js/room_setup.js') }}"></script>
 <!-- Hotel Scanner Modal -->
-<script src="{{ url_for('static', filename='js/hotel_scanner_modal.js') }}"></script>
+<script src="{{ url_for('static', filename='js/hotel_scanner_modal.js') }}?v=20250915v2"></script>
 
 <script>
 document.addEventListener('DOMContentLoaded', function() {

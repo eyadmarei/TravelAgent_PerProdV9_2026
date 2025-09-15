@@ -254,6 +254,9 @@ async function handleFileUpload(event) {
         
         console.log('✅ Table preview populated successfully');
         
+        // Make all preview fields editable by default
+        enablePreviewFieldsEditMode();
+        
         // Force update the Room Configuration Preview with the new data
         console.log('🔄 Updating Room Configuration Preview after AI scan...');
         setTimeout(() => {
@@ -264,33 +267,29 @@ async function handleFileUpload(event) {
         }, 500);
     }
     
-    // Toggle edit mode for table fields
-    window.toggleEditMode = function() {
-        isEditMode = !isEditMode;
+    // Enable edit mode by default for all preview fields
+    function enablePreviewFieldsEditMode() {
         const inputs = document.querySelectorAll('#hotelInfoTable input, #roomConfigTable input, #previewBoardBasis');
-        const button = event.target;
         
         inputs.forEach(input => {
-            if (isEditMode) {
-                input.removeAttribute('readonly');
-                input.classList.remove('border-0', 'bg-light');
-                input.classList.add('border', 'bg-white');
-            } else {
-                input.setAttribute('readonly', 'readonly');
-                input.classList.add('border-0', 'bg-light');
-                input.classList.remove('border', 'bg-white');
-            }
+            input.removeAttribute('readonly');
+            input.removeAttribute('disabled');
+            input.disabled = false;
+            input.classList.remove('border-0', 'bg-light');
+            input.classList.add('border', 'bg-white');
         });
         
-        if (isEditMode) {
-            button.innerHTML = '<i class="fas fa-save me-2"></i>Save Changes';
-            button.classList.remove('btn-outline-primary');
-            button.classList.add('btn-primary');
-        } else {
-            button.innerHTML = '<i class="fas fa-edit me-2"></i>Edit Extracted Data';
-            button.classList.add('btn-outline-primary');
-            button.classList.remove('btn-primary');
-        }
+        console.log('✅ All preview fields are now editable by default');
+    }
+    
+    // Legacy function - now just ensures fields are editable
+    window.toggleEditMode = function() {
+        enablePreviewFieldsEditMode();
+        const button = event.target;
+        button.innerHTML = '<i class="fas fa-check me-2"></i>Fields are Editable';
+        button.classList.remove('btn-outline-primary');
+        button.classList.add('btn-success');
+        button.disabled = true;
     };
     
     // Apply data to main form
