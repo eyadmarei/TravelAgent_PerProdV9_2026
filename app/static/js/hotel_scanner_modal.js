@@ -217,7 +217,9 @@ async function handleFileUpload(event) {
         document.getElementById('previewCheckout').value = data.checkout_date || '';
         document.getElementById('previewCost').value = data.total_cost || '';
         document.getElementById('previewGuestName').value = data.lead_passenger || data.guest_name || '';
-        document.getElementById('previewBoardBasis').value = data.board_basis || data.meal_plan || 'Room Only';
+        // Decode HTML entities in board basis before setting value  
+        const boardBasisRaw = data.board_basis || data.meal_plan || 'Room Only';
+        document.getElementById('previewBoardBasis').value = decodeHtmlEntities(boardBasisRaw);
         
         // Room configuration - extract from rooms array or use defaults
         let singleRooms = 0, doubleRooms = 0, tripleRooms = 0, otherRooms = 0;
@@ -492,7 +494,8 @@ async function handleFileUpload(event) {
         
         // Map room type from extracted data
         const roomType = mapRoomType(roomData.room_type);
-        const boardBasis = roomData.board_basis || 'Room Only';
+        // Decode HTML entities in board_basis (e.g., "Bed &amp; Breakfast" → "Bed & Breakfast")
+        const boardBasis = decodeHtmlEntities(roomData.board_basis || 'Room Only');
         const adults = roomData.adults || 2;
         const children = roomData.children || 0;
         const checkin = roomData.checkin_date || document.getElementById('previewCheckin')?.value || '';
@@ -819,7 +822,9 @@ async function handleFileUpload(event) {
             // Try to extract data from the scanner modal
             const hotelName = document.getElementById('previewHotelName')?.value || '';
             const guestName = document.getElementById('previewGuestName')?.value || '';
-            const boardBasis = document.getElementById('previewBoardBasis')?.value || 'Room Only';
+            const boardBasisRaw = document.getElementById('previewBoardBasis')?.value || 'Room Only';
+            // Decode HTML entities in board basis
+            const boardBasis = decodeHtmlEntities(boardBasisRaw);
             
             if (hotelName || guestName) {
                 scannerRoomData.push({
@@ -829,7 +834,7 @@ async function handleFileUpload(event) {
                     adults: '2',
                     children: '1'
                 });
-                console.log('📊 Found scanner data:', scannerRoomData);
+                console.log('📊 Found scanner data (decoded):', scannerRoomData);
             }
         }
         
@@ -985,5 +990,16 @@ async function handleFileUpload(event) {
         // Call the existing saveRoomEdits function
         saveRoomEdits();
     };
+
+    // Helper function to decode HTML entities
+    function decodeHtmlEntities(text) {
+        if (!text) return text;
+        const textarea = document.createElement('textarea');
+        textarea.innerHTML = text;
+        return textarea.value;
+    }
+    
+    // Make helper function available globally
+    window.decodeHtmlEntities = decodeHtmlEntities;
 
 console.log('🎯 Hotel Scanner Modal v2.0 fully loaded!');
