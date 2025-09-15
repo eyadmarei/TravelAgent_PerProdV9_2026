@@ -673,6 +673,26 @@
                                                     </a>
                                                 </li>
                                                 
+                                                <!-- Voucher options for confirmed hotel services -->
+                                                {% if item.service_type == 'HOTEL' and item.status == 'CONFIRMED' %}
+                                                <li><hr class="dropdown-divider"></li>
+                                                <li>
+                                                    <a href="#" class="dropdown-item" onclick="openVoucherPreview({{ item.id }})">
+                                                        <i class="fas fa-eye me-2"></i>Preview Voucher
+                                                    </a>
+                                                </li>
+                                                <li>
+                                                    <a href="#" class="dropdown-item" data-bs-toggle="modal" data-bs-target="#roomSelectionModal{{ item.id }}">
+                                                        <i class="fas fa-bed me-2"></i>Issue Room Vouchers
+                                                    </a>
+                                                </li>
+                                                <li>
+                                                    <a href="#" class="dropdown-item" data-bs-toggle="modal" data-bs-target="#editVoucherModal{{ item.id }}">
+                                                        <i class="fas fa-edit me-2"></i>Edit & Issue Voucher
+                                                    </a>
+                                                </li>
+                                                {% endif %}
+                                                
                                                 <!-- Delete option: Only for items that are NOT confirmed AND NOT invoiced -->
                                                 {% if item.status != 'CONFIRMED' and not item.is_invoiced %}
                                                 <li>
@@ -1504,11 +1524,366 @@
     </div>
 </div>
 {% endif %}
+<!-- Room Selection and Voucher Modals -->
+{% if booking %}
+{% for item in booking.service_items %}
+{% if item.service_type == 'HOTEL' and item.status == 'CONFIRMED' %}
+
+<!-- Room Selection Modal -->
+<div class="modal fade" id="roomSelectionModal{{ item.id }}" tabindex="-1">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <div class="modal-header" style="background-color: #FFBF00; color: black;">
+                <h5 class="modal-title">
+                    <i class="fas fa-bed me-2"></i>Select Rooms for Voucher - {{ item.description }}
+                </h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <div class="row mb-3">
+                    <div class="col-12">
+                        <div class="alert alert-info">
+                            <i class="fas fa-info-circle me-2"></i>
+                            Select which rooms you want to include in the voucher generation. Each selected room will create a separate voucher.
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="mb-3">
+                    <div class="form-check">
+                        <input class="form-check-input" type="checkbox" id="selectAllRooms{{ item.id }}" 
+                               onchange="toggleAllRooms({{ item.id }}, this.checked)">
+                        <label class="form-check-label fw-bold" for="selectAllRooms{{ item.id }}">
+                            Select All Rooms
+                        </label>
+                    </div>
+                </div>
+                
+                <div id="roomList{{ item.id }}" class="border rounded p-3">
+                    <div class="text-center text-muted" id="loadingRooms{{ item.id }}">
+                        <i class="fas fa-spinner fa-spin me-2"></i>Loading room information...
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                <button type="button" class="btn" style="background-color: #FFBF00; color: black;" 
+                        onclick="generateSelectedRoomVouchers({{ item.id }})">
+                    <i class="fas fa-print me-2"></i>Generate Vouchers
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Edit Voucher Modal -->
+<div class="modal fade" id="editVoucherModal{{ item.id }}" tabindex="-1">
+    <div class="modal-dialog modal-xl">
+        <div class="modal-content">
+            <div class="modal-header" style="background-color: #FFBF00; color: black;">
+                <h5 class="modal-title">
+                    <i class="fas fa-edit me-2"></i>Edit Voucher - {{ item.description }}
+                </h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <form id="editVoucherForm{{ item.id }}">
+                    <div class="row">
+                        <div class="col-md-6">
+                            <h6 class="text-primary mb-3">Hotel Information</h6>
+                            <div class="mb-3">
+                                <label class="form-label">Hotel Name</label>
+                                <input type="text" class="form-control" name="hotel_name" 
+                                       value="{{ item.description.split(' - ')[0] if ' - ' in item.description else item.description }}">
+                            </div>
+                            <div class="row">
+                                <div class="col-md-6">
+                                    <label class="form-label">Check-in Date</label>
+                                    <input type="date" class="form-control" name="checkin_date" 
+                                           value="{{ item.start_date.strftime('%Y-%m-%d') }}">
+                                </div>
+                                <div class="col-md-6">
+                                    <label class="form-label">Check-out Date</label>
+                                    <input type="date" class="form-control" name="checkout_date" 
+                                           value="{{ item.end_date.strftime('%Y-%m-%d') }}">
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="col-md-6">
+                            <h6 class="text-primary mb-3">Voucher Details</h6>
+                            <div class="mb-3">
+                                <label class="form-label">Confirmation Reference</label>
+                                <input type="text" class="form-control" name="confirmation_ref" 
+                                       placeholder="Enter confirmation reference">
+                            </div>
+                            <div class="mb-3">
+                                <label class="form-label">Special Instructions</label>
+                                <textarea class="form-control" name="special_instructions" rows="3" 
+                                          placeholder="Enter any special instructions for the hotel"></textarea>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <hr>
+                    
+                    <div class="row">
+                        <div class="col-12">
+                            <h6 class="text-primary mb-3">Preview</h6>
+                            <div class="border rounded p-3 bg-light" style="min-height: 200px;">
+                                <div id="voucherPreview{{ item.id }}" class="text-center text-muted">
+                                    <i class="fas fa-eye me-2"></i>Click "Update Preview" to see voucher content
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-outline-secondary" onclick="updateVoucherPreview({{ item.id }})">
+                    <i class="fas fa-refresh me-2"></i>Update Preview
+                </button>
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                <button type="button" class="btn" style="background-color: #FFBF00; color: black;" 
+                        onclick="saveAndGenerateVoucher({{ item.id }})">
+                    <i class="fas fa-save me-2"></i>Save & Generate
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+{% endif %}
+{% endfor %}
+{% endif %}
+
 {% endblock %}
 
 {% block scripts %}
 <script src="{{ url_for('static', filename='js/payment.js') }}"></script>
 <script>
+// Voucher Functionality
+function openVoucherPreview(serviceItemId) {
+    // Open voucher preview in new window
+    const url = `/booking/service/${serviceItemId}/voucher/preview`;
+    window.open(url, '_blank', 'width=900,height=700,scrollbars=yes');
+}
+
+function toggleAllRooms(serviceItemId, checked) {
+    const roomCheckboxes = document.querySelectorAll(`#roomList${serviceItemId} .room-checkbox`);
+    roomCheckboxes.forEach(checkbox => {
+        checkbox.checked = checked;
+    });
+}
+
+async function loadRoomData(serviceItemId) {
+    try {
+        const response = await fetch(`/api/service/${serviceItemId}/rooms`);
+        const data = await response.json();
+        
+        const roomList = document.getElementById(`roomList${serviceItemId}`);
+        const loadingDiv = document.getElementById(`loadingRooms${serviceItemId}`);
+        
+        if (data.success && data.rooms && data.rooms.length > 0) {
+            loadingDiv.style.display = 'none';
+            
+            let roomsHtml = '';
+            data.rooms.forEach((room, index) => {
+                roomsHtml += `
+                    <div class="form-check border rounded p-3 mb-2 bg-light">
+                        <input class="form-check-input room-checkbox" type="checkbox" 
+                               id="room${serviceItemId}_${index}" value="${index}">
+                        <label class="form-check-label w-100" for="room${serviceItemId}_${index}">
+                            <div class="d-flex justify-content-between">
+                                <div>
+                                    <strong>Room ${index + 1}</strong> - ${room.category || room.room_type || 'Standard Room'}
+                                    <br>
+                                    <small class="text-muted">
+                                        ${room.lead_guest || room.lead_passenger || 'Guest'} | 
+                                        ${room.adults || 2} Adults, ${room.children || 0} Children
+                                        <br>
+                                        ${room.board_basis || 'Room Only'} | 
+                                        ${room.checkin || ''} to ${room.checkout || ''}
+                                    </small>
+                                </div>
+                                <div class="text-end">
+                                    <span class="badge bg-primary">${room.hotel_option || room.category || 'Standard'}</span>
+                                </div>
+                            </div>
+                        </label>
+                    </div>
+                `;
+            });
+            roomList.innerHTML = roomsHtml;
+        } else {
+            loadingDiv.innerHTML = `
+                <div class="text-center text-muted">
+                    <i class="fas fa-exclamation-circle me-2"></i>
+                    No room data found. You can still generate a general voucher for this hotel service.
+                    <div class="mt-2">
+                        <button type="button" class="btn btn-outline-primary btn-sm" 
+                                onclick="generateGeneralVoucher(${serviceItemId})">
+                            <i class="fas fa-file-contract me-1"></i>Generate General Voucher
+                        </button>
+                    </div>
+                </div>
+            `;
+        }
+    } catch (error) {
+        console.error('Error loading room data:', error);
+        const loadingDiv = document.getElementById(`loadingRooms${serviceItemId}`);
+        loadingDiv.innerHTML = `
+            <div class="text-center text-danger">
+                <i class="fas fa-exclamation-triangle me-2"></i>
+                Error loading room data. Please try again.
+            </div>
+        `;
+    }
+}
+
+async function generateSelectedRoomVouchers(serviceItemId) {
+    const selectedRooms = [];
+    const checkboxes = document.querySelectorAll(`#roomList${serviceItemId} .room-checkbox:checked`);
+    
+    if (checkboxes.length === 0) {
+        alert('Please select at least one room to generate vouchers.');
+        return;
+    }
+    
+    checkboxes.forEach(checkbox => {
+        selectedRooms.push(parseInt(checkbox.value));
+    });
+    
+    try {
+        const response = await fetch(`/api/service/${serviceItemId}/voucher/rooms`, {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+                'X-CSRFToken': document.querySelector('[name=csrf_token]').value
+            },
+            body: JSON.stringify({
+                room_indices: selectedRooms
+            })
+        });
+        
+        const data = await response.json();
+        
+        if (data.success) {
+            // Close modal
+            const modal = bootstrap.Modal.getInstance(document.getElementById(`roomSelectionModal${serviceItemId}`));
+            modal.hide();
+            
+            // Open voucher in new window
+            window.open(data.voucher_url, '_blank');
+            
+            alert(`✅ Generated ${selectedRooms.length} room voucher(s) successfully!`);
+        } else {
+            alert(`❌ Error generating vouchers: ${data.error}`);
+        }
+    } catch (error) {
+        console.error('Error generating vouchers:', error);
+        alert('❌ Error generating vouchers. Please try again.');
+    }
+}
+
+async function generateGeneralVoucher(serviceItemId) {
+    try {
+        const response = await fetch(`/api/service/${serviceItemId}/voucher/general`, {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+                'X-CSRFToken': document.querySelector('[name=csrf_token]').value
+            }
+        });
+        
+        const data = await response.json();
+        
+        if (data.success) {
+            window.open(data.voucher_url, '_blank');
+            alert('✅ General voucher generated successfully!');
+        } else {
+            alert(`❌ Error generating voucher: ${data.error}`);
+        }
+    } catch (error) {
+        console.error('Error generating voucher:', error);
+        alert('❌ Error generating voucher. Please try again.');
+    }
+}
+
+async function updateVoucherPreview(serviceItemId) {
+    const form = document.getElementById(`editVoucherForm${serviceItemId}`);
+    const formData = new FormData(form);
+    const previewDiv = document.getElementById(`voucherPreview${serviceItemId}`);
+    
+    previewDiv.innerHTML = '<div class="text-center"><i class="fas fa-spinner fa-spin me-2"></i>Updating preview...</div>';
+    
+    try {
+        const response = await fetch(`/api/service/${serviceItemId}/voucher/preview`, {
+            method: 'POST',
+            headers: {
+                'X-CSRFToken': document.querySelector('[name=csrf_token]').value
+            },
+            body: formData
+        });
+        
+        const data = await response.json();
+        
+        if (data.success) {
+            previewDiv.innerHTML = data.preview_html;
+        } else {
+            previewDiv.innerHTML = `<div class="text-danger">Error: ${data.error}</div>`;
+        }
+    } catch (error) {
+        console.error('Error updating preview:', error);
+        previewDiv.innerHTML = '<div class="text-danger">Error updating preview. Please try again.</div>';
+    }
+}
+
+async function saveAndGenerateVoucher(serviceItemId) {
+    const form = document.getElementById(`editVoucherForm${serviceItemId}`);
+    const formData = new FormData(form);
+    
+    try {
+        const response = await fetch(`/api/service/${serviceItemId}/voucher/generate`, {
+            method: 'POST',
+            headers: {
+                'X-CSRFToken': document.querySelector('[name=csrf_token]').value
+            },
+            body: formData
+        });
+        
+        const data = await response.json();
+        
+        if (data.success) {
+            // Close modal
+            const modal = bootstrap.Modal.getInstance(document.getElementById(`editVoucherModal${serviceItemId}`));
+            modal.hide();
+            
+            // Open voucher
+            window.open(data.voucher_url, '_blank');
+            
+            alert('✅ Voucher saved and generated successfully!');
+        } else {
+            alert(`❌ Error: ${data.error}`);
+        }
+    } catch (error) {
+        console.error('Error saving voucher:', error);
+        alert('❌ Error saving voucher. Please try again.');
+    }
+}
+
+// Initialize room data loading when modals are shown
+document.addEventListener('DOMContentLoaded', function() {
+    // Add event listeners for room selection modals
+    const roomModals = document.querySelectorAll('[id^="roomSelectionModal"]');
+    roomModals.forEach(modal => {
+        modal.addEventListener('shown.bs.modal', function() {
+            const serviceItemId = this.id.replace('roomSelectionModal', '');
+            loadRoomData(serviceItemId);
+        });
+    });
+});
+
 // Generate Voucher Function
 async function generateVoucher(bookingId) {
     try {

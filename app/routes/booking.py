@@ -1006,6 +1006,9 @@ def confirm_service(item_id):
             
             print(f"Room generation requested: S={single_rooms}, D={double_rooms}, T={triple_rooms}, O={other_rooms}", file=sys.stderr)
             
+            # Check if we have AI-extracted room data in session first
+            ai_room_data = session.get(f'ai_room_data_{item_id}')
+            
             # If all room counts are 0 but we have AI data, try to infer room count
             total_rooms = single_rooms + double_rooms + triple_rooms + other_rooms
             if total_rooms == 0 and ai_room_data and 'rooms' in ai_room_data:
@@ -1015,9 +1018,6 @@ def confirm_service(item_id):
             
             # Get meal plan from form (may be set by AI scanning)
             meal_plan = request.form.get('meal_plan', 'Room Only')
-            
-            # Check if we have AI-extracted room data in session
-            ai_room_data = session.get(f'ai_room_data_{item_id}')
             
             # PRESERVE FORM DATA: When generating rooms, preserve the hotel form data that was submitted
             # This prevents loss of hotel_name, address, etc. when the page reloads after room generation
@@ -1373,9 +1373,10 @@ def confirm_service(item_id):
                     global_passenger_types.extend(['Adult'] * (len(global_passenger_names) - len(global_passenger_types)))
                 
                 for segment in segments:
-                    segment['passenger_names'] = global_passenger_names
-                    segment['passenger_types'] = global_passenger_types
-                    segment['ticket_numbers'] = global_ticket_numbers
+                    if isinstance(segment, dict):
+                        segment['passenger_names'] = global_passenger_names
+                        segment['passenger_types'] = global_passenger_types
+                        segment['ticket_numbers'] = global_ticket_numbers
                 
                 flight_details['passenger_names'] = global_passenger_names
                 flight_details['passenger_types'] = global_passenger_types
@@ -1393,7 +1394,8 @@ def confirm_service(item_id):
                     
                     # Ensure passenger types array matches passenger names length
                     if len(seg_types) < len(seg_passengers):
-                        seg_types.extend(['Adult'] * (len(seg_passengers) - len(seg_types)))
+                        additional_types = ['Adult'] * (len(seg_passengers) - len(seg_types))
+                        seg_types.extend(additional_types)
                         segment['passenger_types'] = seg_types
                     
                     for i, passenger in enumerate(seg_passengers):
