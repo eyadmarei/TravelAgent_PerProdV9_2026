@@ -251,6 +251,15 @@ async function handleFileUpload(event) {
         document.getElementById('rawExtractedData').textContent = JSON.stringify(data, null, 2);
         
         console.log('✅ Table preview populated successfully');
+        
+        // Force update the Room Configuration Preview with the new data
+        console.log('🔄 Updating Room Configuration Preview after AI scan...');
+        setTimeout(() => {
+            if (typeof updateRoomConfigurationPreview === 'function') {
+                updateRoomConfigurationPreview();
+                console.log('✅ Room Configuration Preview updated after AI scan');
+            }
+        }, 500);
     }
     
     // Toggle edit mode for table fields
@@ -802,9 +811,40 @@ async function handleFileUpload(event) {
         const previewContainer = document.getElementById('roomPreviewContainer');
         if (!previewContainer) return;
         
+        // First check if we have data in the Hotel Scanner Modal (from AI scan)
+        const hotelInfoTable = document.getElementById('hotelInfoTable');
+        const scannerRoomData = [];
+        
+        if (hotelInfoTable) {
+            // Try to extract data from the scanner modal
+            const hotelName = document.getElementById('previewHotelName')?.value || '';
+            const guestName = document.getElementById('previewGuestName')?.value || '';
+            const boardBasis = document.getElementById('previewBoardBasis')?.value || 'Room Only';
+            
+            if (hotelName || guestName) {
+                scannerRoomData.push({
+                    hotel_name: hotelName,
+                    guest_name: guestName,
+                    board_basis: boardBasis,
+                    adults: '2',
+                    children: '1'
+                });
+                console.log('📊 Found scanner data:', scannerRoomData);
+            }
+        }
+        
         // Get current room data from main table
         const mainRoomTable = document.getElementById('roomTableBody');
-        if (!mainRoomTable || mainRoomTable.children.length === 0) {
+        const hasMainTableData = mainRoomTable && mainRoomTable.children.length > 0;
+        
+        // Use scanner data if available, otherwise use main table
+        if (scannerRoomData.length > 0) {
+            console.log('🔍 Using AI scanned data for preview');
+            displayPreviewFromScannerData(previewContainer, scannerRoomData);
+            return;
+        }
+        
+        if (!hasMainTableData) {
             previewContainer.innerHTML = `
                 <div class="text-center text-muted py-3">
                     <i class="fas fa-bed fa-2x mb-2"></i>
@@ -882,6 +922,59 @@ async function handleFileUpload(event) {
         
         previewContainer.innerHTML = previewHTML;
         console.log('✅ Room Configuration Preview updated with detailed room data');
+    }
+    
+    // Display preview from scanner data
+    function displayPreviewFromScannerData(previewContainer, scannerData) {
+        let previewHTML = `
+            <div class="table-responsive">
+                <table class="table table-sm table-striped">
+                    <thead class="table-success">
+                        <tr>
+                            <th>#</th>
+                            <th>Room Summary</th>
+                            <th>Board Basis</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+        `;
+        
+        scannerData.forEach((room, index) => {
+            previewHTML += `
+                <tr>
+                    <td>
+                        <div class="d-flex align-items-center">
+                            <i class="fas fa-bed text-success me-2"></i>
+                            <span class="fw-bold">${index + 1}</span>
+                        </div>
+                    </td>
+                    <td class="room-summary" style="font-size: 0.9em; line-height: 1.4; min-height: 60px; padding: 8px; vertical-align: top;">
+                        <div class="mb-1"><strong>${room.guest_name || 'Guest Name'}</strong></div>
+                        <div class="text-muted small mb-1">${room.hotel_name || 'Hotel Name'} | ${room.adults || '2'} Adults, ${room.children || '0'} Children</div>
+                        <div class="mb-1">
+                            <span class="badge bg-success text-white" style="font-size: 0.75em;">
+                                <strong>${room.board_basis || 'Room Only'}</strong>
+                            </span>
+                        </div>
+                        <div class="text-muted small">AI Scanned Data</div>
+                    </td>
+                    <td>
+                        <span class="badge bg-success text-white" style="font-size: 0.8em;">
+                            <strong>${room.board_basis || 'Room Only'}</strong>
+                        </span>
+                    </td>
+                </tr>
+            `;
+        });
+        
+        previewHTML += `
+                    </tbody>
+                </table>
+            </div>
+        `;
+        
+        previewContainer.innerHTML = previewHTML;
+        console.log('✅ Room Configuration Preview updated with AI scanner data');
     }
     
     // Make function available globally
