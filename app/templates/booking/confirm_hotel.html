@@ -693,15 +693,23 @@ document.addEventListener('DOMContentLoaded', function() {
             if (input) input.value = value;
         }
         
-        // Update table display
+        // Update table display with proper styling to match template
         const summaryCell = roomRow.querySelector('.room-summary');
         const hotelName = document.querySelector('input[name="hotel_name"]')?.value || 'Hotel Name';
         summaryCell.innerHTML = `
-            <strong>${editedData.lead_guest}</strong> | 
-            ${hotelName} | 
-            ${editedData.hotel_option || 'Room Type'} | 
-            ${editedData.board_basis} | 
-            ${editedData.checkin} to ${editedData.checkout}
+            <div class="mb-2"><strong style="font-size: 1.05em;">${editedData.lead_guest}</strong></div>
+            <div class="text-muted small mb-2" style="line-height: 1.5;">
+                <strong>${hotelName}</strong><br>
+                <span class="text-info">${editedData.hotel_option || 'Room Type'}</span>
+            </div>
+            <div class="mb-2">
+                <span class="badge bg-success text-white" style="font-size: 0.85em; padding: 4px 8px;">
+                    <strong>${editedData.board_basis}</strong>
+                </span>
+            </div>
+            <div class="text-muted small" style="line-height: 1.4;">
+                <i class="fas fa-calendar me-1"></i>${editedData.checkin} to ${editedData.checkout}
+            </div>
         `;
         
         // Update other table cells
@@ -709,7 +717,8 @@ document.addEventListener('DOMContentLoaded', function() {
         roomRow.querySelector('td:nth-child(4)').textContent = editedData.adults;
         roomRow.querySelector('td:nth-child(5)').textContent = editedData.children;
         roomRow.querySelector('td:nth-child(6)').textContent = editedData.checkin;
-        roomRow.querySelector('td:nth-child(7)').textContent = editedData.checkout;
+        
+        console.log('✅ Room summary and all cells updated with new data:', editedData);
         
         // Close modal
         try {
