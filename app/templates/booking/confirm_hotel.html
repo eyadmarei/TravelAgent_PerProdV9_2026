@@ -767,8 +767,8 @@ document.addEventListener('DOMContentLoaded', function() {
         alert('Room updated successfully!');
     };
 
-    // Add new room function
-    window.addNewRoom = function() {
+    // Add new room function - ensure it's globally available
+    function addNewRoom() {
         const tbody = document.querySelector('#roomTableBody');
         if (!tbody) return;
         
@@ -845,10 +845,11 @@ document.addEventListener('DOMContentLoaded', function() {
         tbody.appendChild(newRow);
         console.log(`✅ Added new room ${newIndex + 1}`);
         alert('New room added! Click Edit to customize it.');
-    };
+    }
+    window.addNewRoom = addNewRoom;
 
-    // Delete room function
-    window.deleteRoom = function(roomIndex) {
+    // Delete room function - ensure it's globally available  
+    function deleteRoom(roomIndex) {
         if (!confirm(`Are you sure you want to delete Room ${parseInt(roomIndex) + 1}?`)) {
             return;
         }
@@ -866,7 +867,8 @@ document.addEventListener('DOMContentLoaded', function() {
         } else {
             console.error(`❌ Room row not found for index: ${roomIndex}`);
         }
-    };
+    }
+    window.deleteRoom = deleteRoom;
 
     // Reindex rooms after deletion
     function reindexRooms() {
@@ -918,7 +920,7 @@ document.addEventListener('DOMContentLoaded', function() {
         }
         
         console.log(`✅ Reindexing complete`);
-    };
+    }
 
     window.clearRoomTable = function() {
         if (confirm('Are you sure you want to clear all room data?')) {
@@ -944,6 +946,9 @@ document.addEventListener('DOMContentLoaded', function() {
             });
         }
     };
+    
+    // Make sure functions are available globally
+    console.log('✅ All room management functions loaded');
 });
 </script>
 {% endblock %}
