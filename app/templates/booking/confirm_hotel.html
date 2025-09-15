@@ -667,10 +667,19 @@ document.addEventListener('DOMContentLoaded', function() {
     };
     
     window.saveRoomEdit = function() {
-        const roomIndex = document.getElementById('editRoomIndex').value;
-        const roomRow = document.querySelector(`tr[data-room-index="${roomIndex}"]`);
+        console.log('🔄 saveRoomEdit() called - starting save process...');
         
-        if (!roomRow) return;
+        const roomIndex = document.getElementById('editRoomIndex').value;
+        console.log('📍 Room index:', roomIndex);
+        
+        const roomRow = document.querySelector(`tr[data-room-index="${roomIndex}"]`);
+        console.log('📍 Found room row:', !!roomRow);
+        
+        if (!roomRow) {
+            console.error('❌ Room row not found for index:', roomIndex);
+            alert('Error: Could not find room to edit. Please refresh the page.');
+            return;
+        }
         
         // Get edited values
         const editedData = {
@@ -687,10 +696,17 @@ document.addEventListener('DOMContentLoaded', function() {
             checkout: document.getElementById('editCheckout').value
         };
         
+        console.log('📝 Collected edited data:', editedData);
+        
         // Update hidden form inputs
         for (const [field, value] of Object.entries(editedData)) {
             const input = document.querySelector(`input[name="rooms[${roomIndex}][${field}]"]`);
-            if (input) input.value = value;
+            if (input) {
+                console.log(`✅ Updated hidden input ${field}: ${input.value} → ${value}`);
+                input.value = value;
+            } else {
+                console.warn(`❌ Hidden input not found: rooms[${roomIndex}][${field}]`);
+            }
         }
         
         // Update table display with proper styling to match template
@@ -725,13 +741,19 @@ document.addEventListener('DOMContentLoaded', function() {
             const modalElement = document.getElementById('roomEditModal');
             if (modalElement && typeof bootstrap !== 'undefined') {
                 const modal = bootstrap.Modal.getInstance(modalElement);
-                if (modal) modal.hide();
+                if (modal) {
+                    modal.hide();
+                    console.log('✅ Edit modal closed successfully');
+                } else {
+                    console.warn('❌ Modal instance not found');
+                }
             }
         } catch (error) {
-            console.error('Error closing edit modal:', error);
+            console.error('❌ Error closing edit modal:', error);
         }
         
-        console.log(`Updated Room ${parseInt(roomIndex) + 1} with new data`);
+        console.log(`✅ Successfully updated Room ${parseInt(roomIndex) + 1} with all new data!`);
+        alert('Room updated successfully!');
     };
 
     window.clearRoomTable = function() {
