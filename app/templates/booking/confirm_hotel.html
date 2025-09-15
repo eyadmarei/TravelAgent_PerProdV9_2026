@@ -80,13 +80,13 @@
         <table class="table table-striped table-hover align-middle">
             <thead class="table-primary">
                 <tr>
-                    <th scope="col" width="4%">#</th>
-                    <th scope="col" width="65%">Room Summary</th>
-                    <th scope="col" width="8%">Category</th>
-                    <th scope="col" width="6%">Adults</th>
-                    <th scope="col" width="6%">Children</th>
-                    <th scope="col" width="5%">Check-in</th>
-                    <th scope="col" width="6%">Actions</th>
+                    <th scope="col" width="3%">#</th>
+                    <th scope="col" width="75%">Room Summary</th>
+                    <th scope="col" width="6%">Category</th>
+                    <th scope="col" width="4%">Adults</th>
+                    <th scope="col" width="4%">Children</th>
+                    <th scope="col" width="4%">Check-in</th>
+                    <th scope="col" width="4%">Actions</th>
                 </tr>
             </thead>
             <tbody id="roomTableBody">
@@ -119,10 +119,16 @@
                         <td>{{ room.children or 0 }}</td>
                         <td>{{ room.checkin or confirmation_data.from_date or '-' }}</td>
                         <td>
-                            <button type="button" class="btn btn-sm btn-outline-primary" 
-                                    onclick="editRoom({{ loop.index0 }})" title="Edit Room">
-                                <i class="fas fa-edit"></i>
-                            </button>
+                            <div class="btn-group" role="group">
+                                <button type="button" class="btn btn-sm btn-outline-primary" 
+                                        onclick="editRoom({{ loop.index0 }})" title="Edit Room">
+                                    <i class="fas fa-edit"></i>
+                                </button>
+                                <button type="button" class="btn btn-sm btn-outline-danger" 
+                                        onclick="deleteRoom({{ loop.index0 }})" title="Delete Room">
+                                    <i class="fas fa-trash"></i>
+                                </button>
+                            </div>
                         </td>
                         
                         <!-- Hidden inputs for room data - properly wrapped in TD -->
@@ -147,6 +153,11 @@
                             <i class="fas fa-bed fa-2x mb-2 d-block"></i>
                             <p class="mb-0">No rooms configured yet</p>
                             <small>Use the Setup button above to add rooms manually or AI Scan to extract from a hotel voucher</small>
+                            <div class="mt-3">
+                                <button type="button" class="btn btn-success btn-sm" onclick="addNewRoom()">
+                                    <i class="fas fa-plus me-1"></i>Add Room
+                                </button>
+                            </div>
                         </td>
                     </tr>
                 {% endif %}
@@ -754,6 +765,159 @@ document.addEventListener('DOMContentLoaded', function() {
         
         console.log(`✅ Successfully updated Room ${parseInt(roomIndex) + 1} with all new data!`);
         alert('Room updated successfully!');
+    };
+
+    // Add new room function
+    window.addNewRoom = function() {
+        const tbody = document.querySelector('#roomTableBody');
+        if (!tbody) return;
+        
+        const currentRooms = tbody.querySelectorAll('tr[data-room-index]').length;
+        const newIndex = currentRooms;
+        
+        console.log(`➕ Adding new room with index: ${newIndex}`);
+        
+        // Create new room row
+        const newRow = document.createElement('tr');
+        newRow.setAttribute('data-room-index', newIndex);
+        
+        const hotelName = document.querySelector('input[name="hotel_name"]')?.value || 'Hotel Name';
+        const defaultCheckin = document.querySelector('input[name="from_date"]')?.value || '';
+        const defaultCheckout = document.querySelector('input[name="to_date"]')?.value || '';
+        
+        newRow.innerHTML = `
+            <td>
+                <div class="d-flex align-items-center">
+                    <i class="fas fa-bed text-primary me-2"></i>
+                    <span class="fw-bold">${newIndex + 1}</span>
+                </div>
+            </td>
+            <td class="room-summary" style="line-height: 1.6; word-wrap: break-word; min-height: 100px; max-height: none; height: auto; padding: 15px 10px; vertical-align: top; white-space: normal; overflow: visible;">
+                <div class="mb-2"><strong style="font-size: 1.05em;">Guest ${newIndex + 1}</strong></div>
+                <div class="text-muted small mb-2" style="line-height: 1.5;">
+                    <strong>${hotelName}</strong><br>
+                    <span class="text-info">Standard Room</span>
+                </div>
+                <div class="mb-2">
+                    <span class="badge bg-success text-white" style="font-size: 0.85em; padding: 4px 8px;">
+                        <strong>Room Only</strong>
+                    </span>
+                </div>
+                <div class="text-muted small" style="line-height: 1.4;">
+                    <i class="fas fa-calendar me-1"></i>${defaultCheckin} to ${defaultCheckout}
+                </div>
+            </td>
+            <td><span class="badge bg-primary">Double</span></td>
+            <td>2</td>
+            <td>0</td>
+            <td>${defaultCheckin}</td>
+            <td>
+                <div class="btn-group" role="group">
+                    <button type="button" class="btn btn-sm btn-outline-primary" 
+                            onclick="editRoom(${newIndex})" title="Edit Room">
+                        <i class="fas fa-edit"></i>
+                    </button>
+                    <button type="button" class="btn btn-sm btn-outline-danger" 
+                            onclick="deleteRoom(${newIndex})" title="Delete Room">
+                        <i class="fas fa-trash"></i>
+                    </button>
+                </div>
+            </td>
+            <td class="d-none">
+                <input type="hidden" name="rooms[${newIndex}][category]" value="Double">
+                <input type="hidden" name="rooms[${newIndex}][lead_guest]" value="Guest ${newIndex + 1}">
+                <input type="hidden" name="rooms[${newIndex}][adults]" value="2">
+                <input type="hidden" name="rooms[${newIndex}][children]" value="0">
+                <input type="hidden" name="rooms[${newIndex}][infants]" value="0">
+                <input type="hidden" name="rooms[${newIndex}][extra_beds]" value="0">
+                <input type="hidden" name="rooms[${newIndex}][hotel_option]" value="Standard Room">
+                <input type="hidden" name="rooms[${newIndex}][board_basis]" value="Room Only">
+                <input type="hidden" name="rooms[${newIndex}][dietary]" value="">
+                <input type="hidden" name="rooms[${newIndex}][checkin]" value="${defaultCheckin}">
+                <input type="hidden" name="rooms[${newIndex}][checkout]" value="${defaultCheckout}">
+            </td>
+        `;
+        
+        // Remove "no rooms" message if present
+        const noRoomsRow = tbody.querySelector('tr:not([data-room-index])');
+        if (noRoomsRow) noRoomsRow.remove();
+        
+        tbody.appendChild(newRow);
+        console.log(`✅ Added new room ${newIndex + 1}`);
+        alert('New room added! Click Edit to customize it.');
+    };
+
+    // Delete room function
+    window.deleteRoom = function(roomIndex) {
+        if (!confirm(`Are you sure you want to delete Room ${parseInt(roomIndex) + 1}?`)) {
+            return;
+        }
+        
+        console.log(`🗑️ Deleting room with index: ${roomIndex}`);
+        
+        const roomRow = document.querySelector(`tr[data-room-index="${roomIndex}"]`);
+        if (roomRow) {
+            roomRow.remove();
+            console.log(`✅ Deleted Room ${parseInt(roomIndex) + 1}`);
+            
+            // Reindex remaining rooms
+            reindexRooms();
+            alert('Room deleted successfully!');
+        } else {
+            console.error(`❌ Room row not found for index: ${roomIndex}`);
+        }
+    };
+
+    // Reindex rooms after deletion
+    function reindexRooms() {
+        const tbody = document.querySelector('#roomTableBody');
+        if (!tbody) return;
+        
+        const rows = tbody.querySelectorAll('tr[data-room-index]');
+        console.log(`🔄 Reindexing ${rows.length} rooms...`);
+        
+        rows.forEach((row, newIndex) => {
+            row.setAttribute('data-room-index', newIndex);
+            
+            // Update room number display
+            const numberSpan = row.querySelector('td:first-child .fw-bold');
+            if (numberSpan) numberSpan.textContent = newIndex + 1;
+            
+            // Update all hidden input names
+            const hiddenInputs = row.querySelectorAll('input[type="hidden"]');
+            hiddenInputs.forEach(input => {
+                const name = input.name;
+                if (name && name.includes('rooms[')) {
+                    input.name = name.replace(/rooms\[\d+\]/, `rooms[${newIndex}]`);
+                }
+            });
+            
+            // Update button onclick handlers
+            const editBtn = row.querySelector('.btn-outline-primary');
+            const deleteBtn = row.querySelector('.btn-outline-danger');
+            if (editBtn) editBtn.setAttribute('onclick', `editRoom(${newIndex})`);
+            if (deleteBtn) deleteBtn.setAttribute('onclick', `deleteRoom(${newIndex})`);
+        });
+        
+        // If no rooms left, show the "no rooms" message
+        if (rows.length === 0) {
+            tbody.innerHTML = `
+                <tr>
+                    <td colspan="7" class="text-center py-4 text-muted">
+                        <i class="fas fa-bed fa-2x mb-2 d-block"></i>
+                        <p class="mb-0">No rooms configured yet</p>
+                        <small>Use the Setup button above to add rooms manually or AI Scan to extract from a hotel voucher</small>
+                        <div class="mt-3">
+                            <button type="button" class="btn btn-success btn-sm" onclick="addNewRoom()">
+                                <i class="fas fa-plus me-1"></i>Add Room
+                            </button>
+                        </div>
+                    </td>
+                </tr>
+            `;
+        }
+        
+        console.log(`✅ Reindexing complete`);
     };
 
     window.clearRoomTable = function() {
