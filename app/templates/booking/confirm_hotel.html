@@ -99,12 +99,16 @@
                                 <span class="fw-bold">{{ loop.index }}</span>
                             </div>
                         </td>
-                        <td class="room-summary" style="line-height: 1.4; word-wrap: break-word;">
-                            <div><strong>{{ room.lead_guest or room.lead_passenger or 'Guest Name' }}</strong></div>
-                            <div class="text-muted small">
+                        <td class="room-summary" style="line-height: 1.6; word-wrap: break-word; min-height: 80px; padding: 12px 8px; vertical-align: top;">
+                            <div class="mb-1"><strong>{{ room.lead_guest or room.lead_passenger or 'Guest Name' }}</strong></div>
+                            <div class="text-muted small mb-1" style="line-height: 1.4;">
                                 {{ confirmation_data.hotel_name or 'Hotel Name' }} | 
-                                {{ room.hotel_option or room.category or room.room_type or 'Room Type' }} | 
-                                <strong>{{ room.board_basis or 'Room Only' }}</strong>
+                                {{ room.hotel_option or room.category or room.room_type or 'Room Type' }}
+                            </div>
+                            <div class="mb-1">
+                                <span class="badge bg-success text-white">
+                                    <strong>{{ room.board_basis or 'Room Only' }}</strong>
+                                </span>
                             </div>
                             <div class="text-muted small">
                                 {{ room.checkin or confirmation_data.from_date or 'Check-in' }} to {{ room.checkout or confirmation_data.to_date or 'Check-out' }}
@@ -122,13 +126,13 @@
                         </td>
                         
                         <!-- Hidden inputs for room data -->
-                        <input type="hidden" name="rooms[{{ loop.index0 }}][category]" value="{{ room.category or 'Standard' }}">
-                        <input type="hidden" name="rooms[{{ loop.index0 }}][lead_guest]" value="{{ room.lead_guest or '' }}">
-                        <input type="hidden" name="rooms[{{ loop.index0 }}][adults]" value="{{ room.adults or 1 }}">
+                        <input type="hidden" name="rooms[{{ loop.index0 }}][category]" value="{{ room.category or room.room_type or 'Other' }}">
+                        <input type="hidden" name="rooms[{{ loop.index0 }}][lead_guest]" value="{{ room.lead_guest or room.lead_passenger or '' }}">
+                        <input type="hidden" name="rooms[{{ loop.index0 }}][adults]" value="{{ room.adults or 2 }}">
                         <input type="hidden" name="rooms[{{ loop.index0 }}][children]" value="{{ room.children or 0 }}">
                         <input type="hidden" name="rooms[{{ loop.index0 }}][infants]" value="{{ room.infants or 0 }}">
                         <input type="hidden" name="rooms[{{ loop.index0 }}][extra_beds]" value="{{ room.extra_beds or 0 }}">
-                        <input type="hidden" name="rooms[{{ loop.index0 }}][hotel_option]" value="{{ room.hotel_option or '' }}">
+                        <input type="hidden" name="rooms[{{ loop.index0 }}][hotel_option]" value="{{ room.hotel_option or room.category or room.room_type or 'Other Room' }}">
                         <input type="hidden" name="rooms[{{ loop.index0 }}][board_basis]" value="{{ room.board_basis or 'Room Only' }}">
                         <input type="hidden" name="rooms[{{ loop.index0 }}][dietary]" value="{{ room.dietary or '' }}">
                         <input type="hidden" name="rooms[{{ loop.index0 }}][checkin]" value="{{ room.checkin or confirmation_data.from_date or '' }}">
@@ -590,9 +594,9 @@ document.addEventListener('DOMContentLoaded', function() {
         
         // Get current room data from hidden inputs
         const currentData = {
-            category: document.querySelector(`input[name="rooms[${roomIndex}][category]"]`)?.value || 'Standard',
+            category: document.querySelector(`input[name="rooms[${roomIndex}][category]"]`)?.value || 'Other',
             lead_guest: document.querySelector(`input[name="rooms[${roomIndex}][lead_guest]"]`)?.value || '',
-            adults: document.querySelector(`input[name="rooms[${roomIndex}][adults]"]`)?.value || '1',
+            adults: document.querySelector(`input[name="rooms[${roomIndex}][adults]"]`)?.value || '2',
             children: document.querySelector(`input[name="rooms[${roomIndex}][children]"]`)?.value || '0',
             infants: document.querySelector(`input[name="rooms[${roomIndex}][infants]"]`)?.value || '0',
             extra_beds: document.querySelector(`input[name="rooms[${roomIndex}][extra_beds]"]`)?.value || '0',
@@ -602,6 +606,8 @@ document.addEventListener('DOMContentLoaded', function() {
             checkin: document.querySelector(`input[name="rooms[${roomIndex}][checkin]"]`)?.value || '',
             checkout: document.querySelector(`input[name="rooms[${roomIndex}][checkout]"]`)?.value || ''
         };
+        
+        console.log('📝 Loading edit modal with data:', currentData);
         
         // Populate edit modal with current data
         document.getElementById('editRoomIndex').value = roomIndex;
@@ -616,6 +622,13 @@ document.addEventListener('DOMContentLoaded', function() {
         document.getElementById('editDietary').value = currentData.dietary;
         document.getElementById('editCheckin').value = currentData.checkin;
         document.getElementById('editCheckout').value = currentData.checkout;
+        
+        console.log('✅ Edit modal fields populated:', {
+            category: document.getElementById('editCategory').value,
+            lead_guest: document.getElementById('editLeadGuest').value,
+            board_basis: document.getElementById('editBoardBasis').value,
+            hotel_option: document.getElementById('editHotelOption').value
+        });
         
         // Show modal
         try {

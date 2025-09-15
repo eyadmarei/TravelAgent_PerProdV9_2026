@@ -830,9 +830,22 @@ async function handleFileUpload(event) {
         
         // Extract room data from main table
         Array.from(mainRoomTable.children).forEach((row, index) => {
-            const roomSummary = row.querySelector('.room-summary')?.textContent || 'Room details';
+            // Get detailed room data from hidden inputs
+            const leadGuestInput = row.querySelector('input[name*="[lead_guest]"]');
+            const hotelOptionInput = row.querySelector('input[name*="[hotel_option]"]');
             const boardBasisInput = row.querySelector('input[name*="[board_basis]"]');
+            const adultsInput = row.querySelector('input[name*="[adults]"]');
+            const childrenInput = row.querySelector('input[name*="[children]"]');
+            const checkinInput = row.querySelector('input[name*="[checkin]"]');
+            const checkoutInput = row.querySelector('input[name*="[checkout]"]');
+            
+            const leadGuest = leadGuestInput?.value || 'Guest Name';
+            const hotelOption = hotelOptionInput?.value || 'Room Type';
             const boardBasis = boardBasisInput?.value || 'Room Only';
+            const adults = adultsInput?.value || '1';
+            const children = childrenInput?.value || '0';
+            const checkin = checkinInput?.value || '';
+            const checkout = checkoutInput?.value || '';
             
             previewHTML += `
                 <tr>
@@ -842,7 +855,16 @@ async function handleFileUpload(event) {
                             <span class="fw-bold">${index + 1}</span>
                         </div>
                     </td>
-                    <td class="room-summary" style="font-size: 0.9em;">${roomSummary}</td>
+                    <td class="room-summary" style="font-size: 0.9em; line-height: 1.4; min-height: 60px; padding: 8px; vertical-align: top;">
+                        <div class="mb-1"><strong>${leadGuest}</strong></div>
+                        <div class="text-muted small mb-1">${hotelOption} | ${adults} Adults, ${children} Children</div>
+                        <div class="mb-1">
+                            <span class="badge bg-success text-white" style="font-size: 0.75em;">
+                                <strong>${boardBasis}</strong>
+                            </span>
+                        </div>
+                        <div class="text-muted small">${checkin} to ${checkout}</div>
+                    </td>
                     <td>
                         <span class="badge bg-success text-white" style="font-size: 0.8em;">
                             <strong>${boardBasis}</strong>
