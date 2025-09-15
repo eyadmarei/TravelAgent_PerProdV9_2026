@@ -530,7 +530,8 @@ async function handleFileUpload(event) {
             </td>
         `;
         
-        // Add hidden inputs for form submission
+        // Add hidden inputs for form submission - use actual room data
+        console.log(`🔧 Creating hidden inputs for room ${index} with board_basis: "${boardBasis}"`);
         const hiddenInputs = `
             <input type="hidden" name="rooms[${index}][category]" value="${roomType}">
             <input type="hidden" name="rooms[${index}][lead_guest]" value="${leadPassenger}">
@@ -538,9 +539,9 @@ async function handleFileUpload(event) {
             <input type="hidden" name="rooms[${index}][children]" value="${children}">
             <input type="hidden" name="rooms[${index}][infants]" value="0">
             <input type="hidden" name="rooms[${index}][extra_beds]" value="0">
-            <input type="hidden" name="rooms[${index}][hotel_option]" value="${roomType} Room">
+            <input type="hidden" name="rooms[${index}][hotel_option]" value="${roomData.room_type || roomType + ' Room'}">
             <input type="hidden" name="rooms[${index}][board_basis]" value="${boardBasis}">
-            <input type="hidden" name="rooms[${index}][dietary]" value="">
+            <input type="hidden" name="rooms[${index}][dietary]" value="${roomData.dietary_requirements || ''}">
             <input type="hidden" name="rooms[${index}][checkin]" value="${checkin}">
             <input type="hidden" name="rooms[${index}][checkout]" value="${checkout}">
         `;

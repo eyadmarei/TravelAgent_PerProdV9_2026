@@ -99,19 +99,19 @@
                                 <span class="fw-bold">{{ loop.index }}</span>
                             </div>
                         </td>
-                        <td class="room-summary" style="line-height: 1.6; word-wrap: break-word; min-height: 80px; padding: 12px 8px; vertical-align: top;">
-                            <div class="mb-1"><strong>{{ room.lead_guest or room.lead_passenger or 'Guest Name' }}</strong></div>
-                            <div class="text-muted small mb-1" style="line-height: 1.4;">
-                                {{ confirmation_data.hotel_name or 'Hotel Name' }} | 
-                                {{ room.hotel_option or room.category or room.room_type or 'Room Type' }}
+                        <td class="room-summary" style="line-height: 1.6; word-wrap: break-word; min-height: 100px; max-height: none; height: auto; padding: 15px 10px; vertical-align: top; white-space: normal; overflow: visible;">
+                            <div class="mb-2"><strong style="font-size: 1.05em;">{{ room.lead_guest or room.lead_passenger or 'Guest Name' }}</strong></div>
+                            <div class="text-muted small mb-2" style="line-height: 1.5;">
+                                <strong>{{ confirmation_data.hotel_name or 'Hotel Name' }}</strong><br>
+                                <span class="text-info">{{ room.hotel_option or room.category or room.room_type or 'Room Type' }}</span>
                             </div>
-                            <div class="mb-1">
-                                <span class="badge bg-success text-white">
+                            <div class="mb-2">
+                                <span class="badge bg-success text-white" style="font-size: 0.85em; padding: 4px 8px;">
                                     <strong>{{ room.board_basis or 'Room Only' }}</strong>
                                 </span>
                             </div>
-                            <div class="text-muted small">
-                                {{ room.checkin or confirmation_data.from_date or 'Check-in' }} to {{ room.checkout or confirmation_data.to_date or 'Check-out' }}
+                            <div class="text-muted small" style="line-height: 1.4;">
+                                <i class="fas fa-calendar me-1"></i>{{ room.checkin or confirmation_data.from_date or 'Check-in' }} to {{ room.checkout or confirmation_data.to_date or 'Check-out' }}
                             </div>
                         </td>
                         <td><span class="badge bg-primary">{{ room.category or room.room_type or 'Other' }}</span></td>
