@@ -586,11 +586,22 @@ document.addEventListener('DOMContentLoaded', function() {
     };
     };
 
+    // Helper function to decode HTML entities
+    function decodeHtmlEntities(text) {
+        if (!text) return text;
+        const textarea = document.createElement('textarea');
+        textarea.innerHTML = text;
+        return textarea.value;
+    }
+
     window.editRoom = function(roomIndex) {
-        console.log('Edit room called for index:', roomIndex);
+        console.log('✏️ Editing room', roomIndex);
         
         const roomRow = document.querySelector(`tr[data-room-index="${roomIndex}"]`);
-        if (!roomRow) return;
+        if (!roomRow) {
+            console.error('❌ Room row not found for index:', roomIndex);
+            return;
+        }
         
         // Get current room data from hidden inputs
         const currentData = {
@@ -609,6 +620,10 @@ document.addEventListener('DOMContentLoaded', function() {
         
         console.log('📝 Loading edit modal with data:', currentData);
         
+        // Decode HTML entities in board_basis before setting to modal
+        const decodedBoardBasis = currentData.board_basis ? decodeHtmlEntities(currentData.board_basis) : 'Room Only';
+        console.log(`🔧 Board basis: original="${currentData.board_basis}" decoded="${decodedBoardBasis}"`);
+        
         // Populate edit modal with current data
         document.getElementById('editRoomIndex').value = roomIndex;
         document.getElementById('editCategory').value = currentData.category;
@@ -618,7 +633,7 @@ document.addEventListener('DOMContentLoaded', function() {
         document.getElementById('editInfants').value = currentData.infants;
         document.getElementById('editExtraBeds').value = currentData.extra_beds;
         document.getElementById('editHotelOption').value = currentData.hotel_option;
-        document.getElementById('editBoardBasis').value = currentData.board_basis;
+        document.getElementById('editBoardBasis').value = decodedBoardBasis;
         document.getElementById('editDietary').value = currentData.dietary;
         document.getElementById('editCheckin').value = currentData.checkin;
         document.getElementById('editCheckout').value = currentData.checkout;
@@ -627,7 +642,8 @@ document.addEventListener('DOMContentLoaded', function() {
             category: document.getElementById('editCategory').value,
             lead_guest: document.getElementById('editLeadGuest').value,
             board_basis: document.getElementById('editBoardBasis').value,
-            hotel_option: document.getElementById('editHotelOption').value
+            hotel_option: document.getElementById('editHotelOption').value,
+            original_board_basis: currentData.board_basis
         });
         
         // Show modal
