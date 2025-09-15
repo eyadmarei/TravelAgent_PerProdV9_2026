@@ -440,8 +440,6 @@ document.addEventListener('DOMContentLoaded', function() {
                 console.log(`✅ Generated ${total} rooms`);
             }
         });
-    }
-    
     } else {
         console.error('❌ Generate Rooms button not found!');
     }
@@ -454,106 +452,343 @@ document.addEventListener('DOMContentLoaded', function() {
     } else {
         console.warn('⚠️ Hotel autocomplete setup function not found or hotel name input missing');
     }
+});
+
+// Room Management Functions
+window.addNewRoom = function() {
+    console.log('➕ Adding new room...');
     
-    // Room management - Setup button uses Bootstrap modal directly
-
-    // Room generation is now handled by the event listener above
-        
-        for (let i = 0; i < tripleRooms; i++) {
-            roomData.push({
-                category: 'Triple',
-                lead_guest: '',
-                adults: 3,
-                children: 0,
-                infants: 0,
-                extra_beds: 0,
-                hotel_option: '',
-                board_basis: 'Room Only',
-                dietary: '',
-                checkin: '',
-                checkout: ''
-            });
-        }
-        
-        for (let i = 0; i < otherRooms; i++) {
-            roomData.push({
-                category: 'Other',
-                lead_guest: '',
-                adults: 1,
-                children: 0,
-                infants: 0,
-                extra_beds: 0,
-                hotel_option: '',
-                board_basis: 'Room Only',
-                dietary: '',
-                checkin: '',
-                checkout: ''
-            });
-        }
-        
-        // Generate room table directly without server call
-        try {
-            console.log('Generating room table with data:', roomData);
-            generateRoomTableFromData(roomData);
-            console.log('✅ Room table generated successfully');
-            showSuccessMessage('✅ Rooms configured successfully!');
-        } catch (error) {
-            console.error('❌ Error generating room table:', error);
-            alert('Error generating room table. Please try again.');
-        }
-        
-        // Close modal
-        const modal = bootstrap.Modal.getInstance(document.getElementById('roomConfigModal'));
-        if (modal) modal.hide();
+    const tbody = document.querySelector('#roomTableBody');
+    if (!tbody) {
+        console.error('Room table body not found');
+        return;
+    }
+    
+    // Get current room count
+    const currentRows = tbody.querySelectorAll('tr[data-room-index]');
+    const roomIndex = currentRows.length;
+    
+    // Create new room with defaults
+    const newRoom = {
+        category: 'Double',
+        lead_guest: `Guest ${roomIndex + 1}`,
+        adults: 2,
+        children: 0,
+        infants: 0,
+        extra_beds: 0,
+        hotel_option: 'Standard Room',
+        board_basis: 'Room Only',
+        dietary: '',
+        checkin: document.getElementById('from_date')?.value || '',
+        checkout: document.getElementById('to_date')?.value || ''
     };
+    
+    // Remove "no rooms" placeholder if it exists
+    const noRoomsRow = tbody.querySelector('tr td[colspan="7"]');
+    if (noRoomsRow) {
+        noRoomsRow.parentElement.remove();
+    }
+    
+    // Create and add new room row
+    const newRow = createRoomRow(roomIndex, newRoom);
+    tbody.appendChild(newRow);
+    
+    console.log(`✅ Added new room ${roomIndex + 1}`);
+};
 
-    // Generate room table from data array
-    function generateRoomTableFromData(roomData) {
-        const tbody = document.querySelector('#roomTableBody');
-        if (!tbody) {
-            console.error('Room table body not found');
-            return;
-        }
+window.editRoom = function(index) {
+    console.log(`✏️ Editing room ${index}...`);
+    
+    // Get room data from hidden inputs
+    const roomData = getRoomData(index);
+    if (!roomData) {
+        console.error(`Room data not found for index ${index}`);
+        return;
+    }
+    
+    // Populate edit modal with room data
+    document.getElementById('editRoomIndex').value = index;
+    document.getElementById('editCategory').value = roomData.category || 'Double';
+    document.getElementById('editLeadGuest').value = roomData.lead_guest || '';
+    document.getElementById('editAdults').value = roomData.adults || '2';
+    document.getElementById('editChildren').value = roomData.children || '0';
+    document.getElementById('editInfants').value = roomData.infants || '0';
+    document.getElementById('editExtraBeds').value = roomData.extra_beds || '0';
+    document.getElementById('editHotelOption').value = roomData.hotel_option || '';
+    document.getElementById('editBoardBasis').value = roomData.board_basis || 'Room Only';
+    document.getElementById('editDietary').value = roomData.dietary || '';
+    document.getElementById('editCheckin').value = roomData.checkin || '';
+    document.getElementById('editCheckout').value = roomData.checkout || '';
+    
+    // Show the modal
+    const modal = new bootstrap.Modal(document.getElementById('roomEditModal'));
+    modal.show();
+    
+    console.log(`✅ Edit modal opened for room ${index + 1}`);
+};
+
+window.saveRoomEdit = function() {
+    console.log('💾 Saving room edit...');
+    
+    const index = document.getElementById('editRoomIndex').value;
+    if (index === '') {
+        console.error('No room index specified');
+        return;
+    }
+    
+    // Get updated data from modal
+    const updatedRoom = {
+        category: document.getElementById('editCategory').value,
+        lead_guest: document.getElementById('editLeadGuest').value,
+        adults: document.getElementById('editAdults').value,
+        children: document.getElementById('editChildren').value,
+        infants: document.getElementById('editInfants').value,
+        extra_beds: document.getElementById('editExtraBeds').value,
+        hotel_option: document.getElementById('editHotelOption').value,
+        board_basis: document.getElementById('editBoardBasis').value,
+        dietary: document.getElementById('editDietary').value,
+        checkin: document.getElementById('editCheckin').value,
+        checkout: document.getElementById('editCheckout').value
+    };
+    
+    // Update the room row
+    updateRoomRow(index, updatedRoom);
+    
+    // Close modal
+    const modal = bootstrap.Modal.getInstance(document.getElementById('roomEditModal'));
+    if (modal) {
+        modal.hide();
+    }
+    
+    console.log(`✅ Room ${parseInt(index) + 1} updated successfully`);
+};
+
+window.deleteRoom = function(index) {
+    console.log(`🗑️ Deleting room ${index}...`);
+    
+    if (!confirm(`Are you sure you want to delete room ${parseInt(index) + 1}?`)) {
+        return;
+    }
+    
+    const tbody = document.querySelector('#roomTableBody');
+    if (!tbody) {
+        console.error('Room table body not found');
+        return;
+    }
+    
+    const roomRow = tbody.querySelector(`tr[data-room-index="${index}"]`);
+    if (roomRow) {
+        roomRow.remove();
         
-        // Clear existing rows
-        tbody.innerHTML = '';
+        // Reindex remaining rooms
+        reindexRooms();
         
-        if (roomData.length === 0) {
-            // Show empty state
-            const emptyRow = document.createElement('tr');
-            emptyRow.innerHTML = `
-                <td colspan="8" class="text-center py-4 text-muted">
+        console.log(`✅ Room ${parseInt(index) + 1} deleted and rooms reindexed`);
+    } else {
+        console.error(`Room row with index ${index} not found`);
+    }
+};
+
+window.clearRoomTable = function() {
+    console.log('🧹 Clearing room table...');
+    
+    if (!confirm('Are you sure you want to clear all rooms?')) {
+        return;
+    }
+    
+    const tbody = document.querySelector('#roomTableBody');
+    if (tbody) {
+        tbody.innerHTML = `
+            <tr>
+                <td colspan="7" class="text-center py-4 text-muted">
                     <i class="fas fa-bed fa-2x mb-2 d-block"></i>
                     <p class="mb-0">No rooms configured yet</p>
                     <small>Use the Setup button above to add rooms manually or AI Scan to extract from a hotel voucher</small>
-                </td>
-            `;
-            tbody.appendChild(emptyRow);
-            return;
-        }
-        
-        roomData.forEach((room, index) => {
-            const row = document.createElement('tr');
-            row.setAttribute('data-room-index', index);
-            
-            const hotelName = document.getElementById('hotel_name')?.value || 'Hotel Name';
-            const fromDate = document.getElementById('from_date')?.value || 'Check-in';
-            const toDate = document.getElementById('to_date')?.value || 'Check-out';
-            
-            row.innerHTML = `
-                <td>
-                    <div class="d-flex align-items-center">
-                        <i class="fas fa-bed text-primary me-2"></i>
-                        <span class="fw-bold">${index + 1}</span>
+                    <div class="mt-3">
+                        <button type="button" class="btn btn-success btn-sm" onclick="addNewRoom()">
+                            <i class="fas fa-plus me-1"></i>Add Room
+                        </button>
                     </div>
                 </td>
-                <td class="room-summary">
-                    <strong>${room.lead_guest || 'Guest Name'}</strong> | 
-                    ${hotelName} | 
-                    ${room.category} Room | 
-                    ${room.board_basis} | 
-                    ${room.checkin || fromDate} to ${room.checkout || toDate}
-                </td>
+            </tr>
+        `;
+        console.log('✅ Room table cleared');
+    }
+};
+
+// Helper Functions
+function getRoomData(index) {
+    const row = document.querySelector(`tr[data-room-index="${index}"]`);
+    if (!row) return null;
+    
+    const hiddenInputs = row.querySelectorAll('input[type="hidden"]');
+    const roomData = {};
+    
+    hiddenInputs.forEach(input => {
+        const name = input.name;
+        if (name && name.includes(`rooms[${index}]`)) {
+            const field = name.match(/\[([^\]]+)\]$/)?.[1];
+            if (field) {
+                roomData[field] = input.value;
+            }
+        }
+    });
+    
+    return roomData;
+}
+
+function createRoomRow(index, roomData) {
+    const row = document.createElement('tr');
+    row.setAttribute('data-room-index', index);
+    
+    const hotelName = document.getElementById('hotel_name')?.value || 'Hotel Name';
+    const fromDate = document.getElementById('from_date')?.value || 'Check-in';
+    const toDate = document.getElementById('to_date')?.value || 'Check-out';
+    
+    row.innerHTML = `
+        <td>
+            <div class="d-flex align-items-center">
+                <i class="fas fa-bed text-primary me-2"></i>
+                <span class="fw-bold">${index + 1}</span>
+            </div>
+        </td>
+        <td class="room-summary" style="line-height: 1.6; word-wrap: break-word; min-height: 100px; max-height: none; height: auto; padding: 15px 10px; vertical-align: top; white-space: normal; overflow: visible;">
+            <div class="mb-2"><strong style="font-size: 1.05em;">${roomData.lead_guest || 'Guest Name'}</strong></div>
+            <div class="text-muted small mb-2" style="line-height: 1.5;">
+                <strong>${hotelName}</strong><br>
+                <span class="text-info">${roomData.hotel_option || 'Room Type'}</span>
+            </div>
+            <div class="mb-2">
+                <span class="badge bg-success text-white" style="font-size: 0.85em; padding: 4px 8px;">
+                    <strong>${roomData.board_basis || 'Room Only'}</strong>
+                </span>
+            </div>
+            <div class="text-muted small" style="line-height: 1.4;">
+                <i class="fas fa-calendar me-1"></i>${roomData.checkin || fromDate} to ${roomData.checkout || toDate}
+            </div>
+        </td>
+        <td><span class="badge bg-primary">${roomData.category || 'Other'}</span></td>
+        <td>${roomData.adults || 1}</td>
+        <td>${roomData.children || 0}</td>
+        <td>${roomData.checkin || fromDate || '-'}</td>
+        <td>
+            <div class="btn-group" role="group">
+                <button type="button" class="btn btn-sm btn-outline-primary" 
+                        onclick="editRoom(${index})" title="Edit Room">
+                    <i class="fas fa-edit"></i>
+                </button>
+                <button type="button" class="btn btn-sm btn-outline-danger" 
+                        onclick="deleteRoom(${index})" title="Delete Room">
+                    <i class="fas fa-trash"></i>
+                </button>
+                <button type="button" class="btn btn-sm btn-outline-info" 
+                        onclick="printVoucherForRoom(${index})" title="Print Voucher">
+                    <i class="fas fa-print"></i>
+                </button>
+            </div>
+        </td>
+        
+        <!-- Hidden inputs for room data -->
+        <td class="d-none">
+            <input type="hidden" name="rooms[${index}][category]" value="${roomData.category || 'Other'}">
+            <input type="hidden" name="rooms[${index}][lead_guest]" value="${roomData.lead_guest || ''}">
+            <input type="hidden" name="rooms[${index}][adults]" value="${roomData.adults || 2}">
+            <input type="hidden" name="rooms[${index}][children]" value="${roomData.children || 0}">
+            <input type="hidden" name="rooms[${index}][infants]" value="${roomData.infants || 0}">
+            <input type="hidden" name="rooms[${index}][extra_beds]" value="${roomData.extra_beds || 0}">
+            <input type="hidden" name="rooms[${index}][hotel_option]" value="${roomData.hotel_option || 'Standard Room'}">
+            <input type="hidden" name="rooms[${index}][board_basis]" value="${roomData.board_basis || 'Room Only'}">
+            <input type="hidden" name="rooms[${index}][dietary]" value="${roomData.dietary || ''}">
+            <input type="hidden" name="rooms[${index}][checkin]" value="${roomData.checkin || ''}">
+            <input type="hidden" name="rooms[${index}][checkout]" value="${roomData.checkout || ''}">
+        </td>
+    `;
+    
+    return row;
+}
+
+function updateRoomRow(index, roomData) {
+    const row = document.querySelector(`tr[data-room-index="${index}"]`);
+    if (!row) {
+        console.error(`Room row ${index} not found`);
+        return;
+    }
+    
+    // Update visible content
+    const hotelName = document.getElementById('hotel_name')?.value || 'Hotel Name';
+    const fromDate = document.getElementById('from_date')?.value || 'Check-in';
+    const toDate = document.getElementById('to_date')?.value || 'Check-out';
+    
+    // Update room summary
+    const summaryCell = row.querySelector('.room-summary');
+    if (summaryCell) {
+        summaryCell.innerHTML = `
+            <div class="mb-2"><strong style="font-size: 1.05em;">${roomData.lead_guest || 'Guest Name'}</strong></div>
+            <div class="text-muted small mb-2" style="line-height: 1.5;">
+                <strong>${hotelName}</strong><br>
+                <span class="text-info">${roomData.hotel_option || 'Room Type'}</span>
+            </div>
+            <div class="mb-2">
+                <span class="badge bg-success text-white" style="font-size: 0.85em; padding: 4px 8px;">
+                    <strong>${roomData.board_basis || 'Room Only'}</strong>
+                </span>
+            </div>
+            <div class="text-muted small" style="line-height: 1.4;">
+                <i class="fas fa-calendar me-1"></i>${roomData.checkin || fromDate} to ${roomData.checkout || toDate}
+            </div>
+        `;
+    }
+    
+    // Update other visible cells
+    const cells = row.querySelectorAll('td');
+    if (cells.length >= 6) {
+        cells[2].innerHTML = `<span class="badge bg-primary">${roomData.category || 'Other'}</span>`;
+        cells[3].textContent = roomData.adults || 1;
+        cells[4].textContent = roomData.children || 0;
+        cells[5].textContent = roomData.checkin || fromDate || '-';
+    }
+    
+    // Update hidden inputs
+    const hiddenInputs = row.querySelectorAll('input[type="hidden"]');
+    hiddenInputs.forEach(input => {
+        const field = input.name.match(/\[([^\]]+)\]$/)?.[1];
+        if (field && roomData.hasOwnProperty(field)) {
+            input.value = roomData[field] || '';
+        }
+    });
+}
+
+// Utility function to show success message
+function showSuccessMessage(message) {
+    // Create or update success alert
+    let alertDiv = document.querySelector('.alert-success.room-success');
+    if (!alertDiv) {
+        alertDiv = document.createElement('div');
+        alertDiv.className = 'alert alert-success room-success alert-dismissible fade show';
+        alertDiv.innerHTML = `
+            ${message}
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        `;
+        
+        // Insert at top of form
+        const form = document.querySelector('form');
+        if (form) {
+            form.insertBefore(alertDiv, form.firstChild);
+        }
+    } else {
+        alertDiv.innerHTML = `
+            ${message}
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        `;
+    }
+    
+    // Auto-hide after 3 seconds
+    setTimeout(() => {
+        if (alertDiv) {
+            alertDiv.remove();
+        }
+    }, 3000);
+}
                 <td><span class="badge bg-primary">${room.category}</span></td>
                 <td class="text-center">${room.adults}</td>
                 <td class="text-center">${room.children}</td>
