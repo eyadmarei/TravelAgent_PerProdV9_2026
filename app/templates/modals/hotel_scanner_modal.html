@@ -119,22 +119,34 @@
                                     <h6 class="mb-0"><i class="fas fa-bed me-2"></i>🛏️ Room Configuration Preview</h6>
                                 </div>
                                 <div class="card-body">
-                                    <div id="roomPreviewContainer">
-                                        <div class="text-center text-muted py-3">
-                                            <i class="fas fa-bed fa-2x mb-2"></i>
-                                            <p class="mb-0">Room details will appear here after scanning</p>
-                                        </div>
-                                    </div>
-                                    
-                                    <!-- Hidden inputs for backward compatibility -->
-                                    <div style="display: none;">
-                                        <input type="number" id="previewSingleRooms" value="0">
-                                        <input type="number" id="previewDoubleRooms" value="0">
-                                        <input type="number" id="previewTripleRooms" value="0">
-                                        <input type="number" id="previewOtherRooms" value="0">
-                                        <input type="number" id="previewAdults" value="0">
-                                        <input type="number" id="previewChildren" value="0">
-                                    </div>
+                                    <table class="table table-borderless table-sm" id="roomConfigTable">
+                                        <tbody>
+                                            <tr>
+                                                <td class="fw-bold text-success" width="40%">Single Rooms:</td>
+                                                <td><input type="number" id="previewSingleRooms" class="form-control form-control-sm border bg-white" min="0" value="0"></td>
+                                            </tr>
+                                            <tr>
+                                                <td class="fw-bold text-success">Double Rooms:</td>
+                                                <td><input type="number" id="previewDoubleRooms" class="form-control form-control-sm border bg-white" min="0" value="0"></td>
+                                            </tr>
+                                            <tr>
+                                                <td class="fw-bold text-success">Triple Rooms:</td>
+                                                <td><input type="number" id="previewTripleRooms" class="form-control form-control-sm border bg-white" min="0" value="0"></td>
+                                            </tr>
+                                            <tr>
+                                                <td class="fw-bold text-success">Other Rooms:</td>
+                                                <td><input type="number" id="previewOtherRooms" class="form-control form-control-sm border bg-white" min="0" value="0"></td>
+                                            </tr>
+                                            <tr>
+                                                <td class="fw-bold text-success">Total Adults:</td>
+                                                <td><input type="number" id="previewAdults" class="form-control form-control-sm border bg-white" min="1" value="2"></td>
+                                            </tr>
+                                            <tr>
+                                                <td class="fw-bold text-success">Total Children:</td>
+                                                <td><input type="number" id="previewChildren" class="form-control form-control-sm border bg-white" min="0" value="0"></td>
+                                            </tr>
+                                        </tbody>
+                                    </table>
                                 </div>
                             </div>
                         </div>
