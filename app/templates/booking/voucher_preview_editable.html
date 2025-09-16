@@ -41,8 +41,8 @@
       position: fixed;
       top: 20px;
       right: 20px;
-      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-      color: white;
+      background: linear-gradient(135deg, #f39c12, #f1c40f);
+      color: black;
       border: none;
       padding: 12px 18px;
       border-radius: 24px;
@@ -67,17 +67,17 @@
 
     .actions { display:flex; flex-wrap:wrap; gap:10px; margin-top: 8px; }
     .btn {
-      background: linear-gradient(135deg,#667eea 0%,#764ba2 100%);
-      color:#fff; padding:12px 18px; border:none; border-radius:24px; cursor:pointer; font-weight:700;
-      transition: transform .2s ease;
+      background: linear-gradient(135deg, #f39c12, #f1c40f);
+      color: black; padding:12px 18px; border:none; border-radius:24px; cursor:pointer; font-weight:700;
+      transition: transform .2s ease; text-decoration: none; display: inline-block;
     }
-    .btn:hover { transform: translateY(-2px); }
+    .btn:hover { transform: translateY(-2px); color: black; text-decoration: none; }
     .btn:disabled {
       opacity: 0.6;
       cursor: not-allowed;
       transform: none;
     }
-    .btn-green { background: linear-gradient(135deg,#4CAF50 0%,#45a049 100%); }
+    .btn-green { background: linear-gradient(135deg, #f39c12, #f1c40f); color: black; }
     .btn-orange { background: linear-gradient(135deg,#FF9800 0%,#F57C00 100%); }
     .btn-pink { background: linear-gradient(135deg,#f093fb 0%,#f5576c 100%); }
     .btn-back { background: linear-gradient(135deg,#6c757d 0%,#495057 100%); }
@@ -977,12 +977,12 @@ ${voucherContent}
         // Show
         panel.classList.remove('hidden');
         toggleBtn.innerHTML = '🔼 Collapse Editor';
-        toggleBtn.style.background = 'linear-gradient(135deg, #f39c12 0%, #e67e22 100%)';
+        toggleBtn.style.background = 'linear-gradient(135deg, #f39c12, #f1c40f)';
       } else {
         // Hide
         panel.classList.add('hidden');
         toggleBtn.innerHTML = '📝 Edit Voucher';
-        toggleBtn.style.background = 'linear-gradient(135deg, #667eea 0%, #764ba2 100%)';
+        toggleBtn.style.background = 'linear-gradient(135deg, #f39c12, #f1c40f)';
       }
     }
 
