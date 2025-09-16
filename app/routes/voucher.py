@@ -18,12 +18,25 @@ voucher_bp = Blueprint('voucher', __name__)
 def voucher_preview(booking_id):
     """Show voucher preview page"""
     booking = Booking.query.get_or_404(booking_id)
+    
+    # Authorization check: user must own the booking or have booking permissions
+    if not (booking.user_id == current_user.id or current_user.has_permission('bookings')):
+        flash('Access denied. You are not authorized to view this voucher.', 'error')
+        return redirect(url_for('main.dashboard'))
+    
     return render_template('booking/voucher_preview_new.html', booking=booking)
 
 @voucher_bp.route('/booking/<int:booking_id>/voucher', methods=['POST', 'GET'])
 @login_required
 def generate_voucher(booking_id):
     """Generate voucher - HTML for GET, PDF for POST"""
+    booking = Booking.query.get_or_404(booking_id)
+    
+    # Authorization check: user must own the booking or have booking permissions
+    if not (booking.user_id == current_user.id or current_user.has_permission('bookings')):
+        flash('Access denied. You are not authorized to generate this voucher.', 'error')
+        return redirect(url_for('main.dashboard'))
+    
     return _generate_voucher_internal(booking_id)
 
 def _generate_voucher_internal(booking_id):
@@ -74,6 +87,13 @@ def api_generate_voucher(booking_id):
         # Get the booking
         booking = Booking.query.get_or_404(booking_id)
         
+        # Authorization check: user must own the booking or have booking permissions
+        if not (booking.user_id == current_user.id or current_user.has_permission('bookings')):
+            return jsonify({
+                'success': False,
+                'error': 'Access denied. You are not authorized to generate this voucher.'
+            }), 403
+        
         # Generate the voucher PDF using airline generator
         generator = AirlineVoucherGenerator(booking)
         voucher_buffer = generator.generate_pdf()
@@ -98,6 +118,12 @@ def service_voucher_preview(service_item_id):
     """Show voucher preview page for a specific service item"""
     service_item = ServiceItem.query.get_or_404(service_item_id)
     booking = service_item.booking
+    
+    # Authorization check: user must own the booking or have booking permissions
+    if not (booking.user_id == current_user.id or current_user.has_permission('bookings')):
+        flash('Access denied. You are not authorized to view this voucher.', 'error')
+        return redirect(url_for('main.dashboard'))
+    
     return render_template('booking/voucher_preview_new.html', booking=booking, service_item=service_item)
 
 @voucher_bp.route('/api/service/<int:service_item_id>/rooms', methods=['GET'])
@@ -106,6 +132,14 @@ def get_service_rooms(service_item_id):
     """Get room data for a specific service item"""
     try:
         service_item = ServiceItem.query.get_or_404(service_item_id)
+        booking = service_item.booking
+        
+        # Authorization check: user must own the booking or have booking permissions
+        if not (booking.user_id == current_user.id or current_user.has_permission('bookings')):
+            return jsonify({
+                'success': False,
+                'error': 'Access denied. You are not authorized to access this service.'
+            }), 403
         
         # Find confirmation document with room data
         confirmation_doc = None
@@ -144,6 +178,13 @@ def generate_room_vouchers(service_item_id):
     try:
         service_item = ServiceItem.query.get_or_404(service_item_id)
         booking = service_item.booking
+        
+        # Authorization check: user must own the booking or have booking permissions
+        if not (booking.user_id == current_user.id or current_user.has_permission('bookings')):
+            return jsonify({
+                'success': False,
+                'error': 'Access denied. You are not authorized to generate vouchers for this service.'
+            }), 403
         
         data = request.get_json()
         room_indices = data.get('room_indices', [])
@@ -193,6 +234,13 @@ def generate_general_service_voucher(service_item_id):
         service_item = ServiceItem.query.get_or_404(service_item_id)
         booking = service_item.booking
         
+        # Authorization check: user must own the booking or have booking permissions
+        if not (booking.user_id == current_user.id or current_user.has_permission('bookings')):
+            return jsonify({
+                'success': False,
+                'error': 'Access denied. You are not authorized to generate vouchers for this service.'
+            }), 403
+        
         # Generate voucher for the service item
         generator = AirlineVoucherGenerator(booking, service_item=service_item)
         
@@ -215,6 +263,13 @@ def update_voucher_preview(service_item_id):
     try:
         service_item = ServiceItem.query.get_or_404(service_item_id)
         booking = service_item.booking
+        
+        # Authorization check: user must own the booking or have booking permissions
+        if not (booking.user_id == current_user.id or current_user.has_permission('bookings')):
+            return jsonify({
+                'success': False,
+                'error': 'Access denied. You are not authorized to update voucher preview for this service.'
+            }), 403
         
         # Get custom data from form
         custom_data = {
@@ -247,6 +302,13 @@ def save_and_generate_voucher(service_item_id):
     try:
         service_item = ServiceItem.query.get_or_404(service_item_id)
         booking = service_item.booking
+        
+        # Authorization check: user must own the booking or have booking permissions
+        if not (booking.user_id == current_user.id or current_user.has_permission('bookings')):
+            return jsonify({
+                'success': False,
+                'error': 'Access denied. You are not authorized to generate vouchers for this service.'
+            }), 403
         
         # Get custom data from form
         custom_data = {
