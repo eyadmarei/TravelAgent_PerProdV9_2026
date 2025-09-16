@@ -109,11 +109,12 @@ function createRoomTableSection() {
 // Create a room row
 function createRoomRow(index, type, adults, children) {
     const row = document.createElement('tr');
+    row.setAttribute('data-room-index', index);
     const hotelName = document.querySelector('input[name="hotel_name"]')?.value || 'Hotel';
     
     row.innerHTML = `
         <td><span class="fw-bold">${index + 1}</span></td>
-        <td>
+        <td class="room-summary">
             <strong>Guest ${index + 1}</strong> | ${hotelName} | ${type} Room | Room Only
         </td>
         <td><span class="badge bg-primary">${type}</span></td>
@@ -123,11 +124,16 @@ function createRoomRow(index, type, adults, children) {
             <button type="button" class="btn btn-sm btn-outline-primary" onclick="editRoom(${index})">
                 <i class="fas fa-edit"></i>
             </button>
+            <button type="button" class="btn btn-sm btn-outline-danger" onclick="deleteRoom(${index})">
+                <i class="fas fa-trash"></i>
+            </button>
         </td>
     `;
     
-    // Add hidden form inputs
+    // Fix hidden input placement - add to summary TD instead of row
+    const summaryTd = row.querySelector('.room-summary');
     const hiddenInputs = document.createElement('div');
+    hiddenInputs.style.display = 'none';
     hiddenInputs.innerHTML = `
         <input type="hidden" name="rooms[${index}][category]" value="${type}">
         <input type="hidden" name="rooms[${index}][lead_guest]" value="Guest ${index + 1}">
@@ -136,7 +142,7 @@ function createRoomRow(index, type, adults, children) {
         <input type="hidden" name="rooms[${index}][room_type]" value="${type} Room">
         <input type="hidden" name="rooms[${index}][board_basis]" value="Room Only">
     `;
-    row.appendChild(hiddenInputs);
+    summaryTd.appendChild(hiddenInputs);
     
     return row;
 }
@@ -150,9 +156,57 @@ window.clearRoomTable = function() {
     }
 };
 
+// Add new room function - the missing piece!
+window.addNewRoom = function() {
+    console.log('➕ Adding new room...');
+    
+    let tbody = document.querySelector('#roomTableBody');
+    if (!tbody) {
+        createRoomTableSection();
+        tbody = document.querySelector('#roomTableBody');
+    }
+    
+    if (!tbody) {
+        console.error('❌ Cannot create room table');
+        alert('Error: Room table not found. Please refresh the page.');
+        return;
+    }
+    
+    // Get current room count
+    const currentRows = tbody.querySelectorAll('tr[data-room-index]');
+    const roomIndex = currentRows.length;
+    
+    console.log(`Adding room with index: ${roomIndex}`);
+    
+    // Remove "no rooms" placeholder if it exists
+    const noRoomsRow = tbody.querySelector('tr td[colspan]');
+    if (noRoomsRow) {
+        noRoomsRow.parentElement.remove();
+    }
+    
+    // Create and add new room row
+    const newRoom = createRoomRow(roomIndex, 'Double', 2, 0);
+    tbody.appendChild(newRoom);
+    
+    console.log(`✅ Added new room ${roomIndex + 1}`);
+    alert(`Room ${roomIndex + 1} added successfully!`);
+};
+
 // Edit room function
 window.editRoom = function(index) {
     alert(`Edit functionality for room ${index + 1} - feature coming soon!`);
+};
+
+// Delete room function  
+window.deleteRoom = function(index) {
+    if (confirm(`Are you sure you want to delete Room ${index + 1}?`)) {
+        const roomRow = document.querySelector(`tr[data-room-index="${index}"]`);
+        if (roomRow) {
+            roomRow.remove();
+            console.log(`🗑️ Deleted room ${index + 1}`);
+            alert(`Room ${index + 1} deleted successfully!`);
+        }
+    }
 };
 
 console.log('✅ Room setup functions ready');
