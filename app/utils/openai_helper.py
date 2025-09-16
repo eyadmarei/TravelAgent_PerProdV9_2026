@@ -9,12 +9,22 @@ from pdf2image import convert_from_bytes
 from PIL import Image
 import io
 
-# the newest OpenAI model is "gpt-4o" which was released May 13, 2024.
-MODEL_NAME = "gpt-4o"
+# AI Model Configuration  
+# Support both OpenAI and DeepSeek for document analysis
+# If DeepSeek API key is available, use DeepSeek; otherwise use OpenAI
+USE_DEEPSEEK = bool(os.environ.get("DEEPSEEK_API_KEY"))
 
-# Create a more robust HTTP client with better SSL handling
+if USE_DEEPSEEK:
+    MODEL_NAME = "deepseek-chat"
+    BASE_URL = "https://api.deepseek.com"
+else:
+    # the newest OpenAI model is "gpt-4o" which was released May 13, 2024.
+    MODEL_NAME = "gpt-4o"
+    BASE_URL = "https://api.openai.com/v1"
+
+# Create a more robust AI client with better SSL handling
 def create_robust_openai_client():
-    """Create OpenAI client with robust connection handling"""
+    """Create AI client (OpenAI or DeepSeek) with robust connection handling"""
     try:
         # Create SSL context with more permissive settings
         ssl_context = ssl.create_default_context()
@@ -30,24 +40,53 @@ def create_robust_openai_client():
             max_redirects=3
         )
         
-        return OpenAI(
-            api_key=os.environ.get("OPENAI_API_KEY"),
-            http_client=http_client,
-            max_retries=3,
-            timeout=45.0
-        )
+        if USE_DEEPSEEK:
+            return OpenAI(
+                api_key=os.environ.get("DEEPSEEK_API_KEY"),
+                base_url=BASE_URL,
+                http_client=http_client,
+                max_retries=3,
+                timeout=45.0
+            )
+        else:
+            return OpenAI(
+                api_key=os.environ.get("OPENAI_API_KEY"),
+                base_url=BASE_URL,
+                http_client=http_client,
+                max_retries=3,
+                timeout=45.0
+            )
     except Exception as e:
-        logger.error(f"Failed to create robust OpenAI client: {e}")
+        logger.error(f"Failed to create robust AI client: {e}")
         # Fallback to default client
-        return OpenAI(
-            api_key=os.environ.get("OPENAI_API_KEY"),
-            timeout=30.0,
-            max_retries=2
-        )
+        if USE_DEEPSEEK:
+            return OpenAI(
+                api_key=os.environ.get("DEEPSEEK_API_KEY"),
+                base_url=BASE_URL,
+                timeout=30.0,
+                max_retries=2
+            )
+        else:
+            return OpenAI(
+                api_key=os.environ.get("OPENAI_API_KEY"),
+                base_url=BASE_URL,
+                timeout=30.0,
+                max_retries=2
+            )
 
 # Initialize logging
 logging.basicConfig(level=logging.INFO)
 logger = logging.getLogger(__name__)
+
+# Log which AI service is being used
+if USE_DEEPSEEK:
+    logger.info("✨ Using DeepSeek API for document analysis")
+    logger.info(f"🤖 Model: {MODEL_NAME}")
+    logger.info(f"🔗 Base URL: {BASE_URL}")
+else:
+    logger.info("🤖 Using OpenAI API for document analysis")
+    logger.info(f"📋 Model: {MODEL_NAME}")
+    logger.info(f"🔗 Base URL: {BASE_URL}")
 
 def get_empty_result_template(error_message=None):
     """Helper function to return a standardized empty result template"""
