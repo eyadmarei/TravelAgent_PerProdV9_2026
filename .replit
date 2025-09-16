@@ -55,6 +55,10 @@ localPort = 35867
 externalPort = 6800
 
 [[ports]]
+localPort = 35955
+externalPort = 8008
+
+[[ports]]
 localPort = 39159
 externalPort = 4200
 
@@ -81,10 +85,6 @@ externalPort = 3001
 [[ports]]
 localPort = 43963
 externalPort = 6000
-
-[[ports]]
-localPort = 44293
-externalPort = 8008
 
 [[ports]]
 localPort = 44381
