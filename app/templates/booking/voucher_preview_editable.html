@@ -308,9 +308,7 @@
       <!-- Actions -->
       <div class="actions">
         <button class="btn" onclick="updatePreview()">🔄 Update Preview</button>
-        <button class="btn-pink" id="browserPdfBtn" onclick="printToPDF()">📄 Save as PDF (Browser)</button>
-        <button class="btn-green" id="html2pdfBtn" onclick="generatePDF()">💾 Save as PDF (html2pdf)</button>
-        <button class="btn-orange" onclick="directPrint()">🖨️ Quick Print</button>
+        <button class="btn" onclick="directPrint()">🖨️ Print Voucher</button>
         <button class="btn-green" onclick="saveVoucherChanges()">💾 Save Changes</button>
         <a href="{{ url_for('booking.details', booking_id=booking.id) }}" class="btn btn-back">🔙 Back to Booking</a>
       </div>
