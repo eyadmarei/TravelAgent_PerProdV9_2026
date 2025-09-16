@@ -428,7 +428,41 @@
 
     // Update Preview
     window.updatePreview = function(){
-      showStatus('Preview updated! Changes will be applied when you generate the PDF.');
+      // Update basic details
+      const voucherId = byId('voucherId')?.value || '{{ booking.reference_number }}';
+      const voucherDate = byId('voucherDate')?.value || '{{ booking.created_at.strftime("%Y-%m-%d") }}';
+      const pnr = byId('pnr')?.value || '';
+      const phone = byId('phone')?.value || '';
+      const email = byId('email')?.value || '';
+      const passengerName = byId('passengerName')?.value || '';
+      const ticketNumber = byId('ticketNumber')?.value || '';
+      
+      // Update display elements if they exist
+      const displayVoucherId = document.getElementById('displayVoucherId');
+      if (displayVoucherId) displayVoucherId.textContent = voucherId;
+      
+      const displayDate = document.getElementById('displayDate');
+      if (displayDate && voucherDate) {
+        const date = new Date(voucherDate);
+        displayDate.textContent = date.toLocaleDateString('en-GB');
+      }
+      
+      const displayPnr = document.getElementById('displayPnr');
+      if (displayPnr) displayPnr.textContent = pnr;
+      
+      const displayPhone = document.getElementById('displayPhone');
+      if (displayPhone) displayPhone.textContent = phone;
+      
+      const displayEmail = document.getElementById('displayEmail');
+      if (displayEmail) displayEmail.textContent = email;
+      
+      const displayPassengerName = document.getElementById('displayPassengerName');
+      if (displayPassengerName) displayPassengerName.textContent = passengerName;
+      
+      const displayTicketNumber = document.getElementById('displayTicketNumber');
+      if (displayTicketNumber) displayTicketNumber.textContent = ticketNumber;
+      
+      showStatus('✅ Preview updated! Changes will appear in the PDF when generated.');
     }
     
     // Save Voucher Changes
@@ -479,6 +513,20 @@
     // Auto-bind inputs for real-time updates
     window.addEventListener('DOMContentLoaded', () => {
       console.log('✅ Voucher editor loaded successfully - all functions ready!');
+      
+      // Auto-update preview when user types in input fields
+      const inputIds = ['voucherId', 'voucherDate', 'pnr', 'phone', 'email', 'passengerName', 'ticketNumber', 'hotelName', 'roomType', 'checkinDate', 'checkoutDate'];
+      
+      inputIds.forEach(id => {
+        const element = document.getElementById(id);
+        if (element) {
+          element.addEventListener('input', updatePreview);
+          element.addEventListener('change', updatePreview);
+        }
+      });
+      
+      // Run initial update
+      updatePreview();
     });
 
     /* ===== PDF/Print Actions ===== */
