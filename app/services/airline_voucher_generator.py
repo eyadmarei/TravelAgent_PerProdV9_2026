@@ -38,6 +38,132 @@ class AirlineVoucherGenerator:
         
         return hotels_data
     
+    def extract_voucher_data(self):
+        """Extract structured voucher data for editable preview"""
+        try:
+            # Use specific service item if provided, otherwise use all service items
+            if self.service_item:
+                service_items = [self.service_item]
+            else:
+                service_items = list(self.booking.service_items)
+            
+            # Extract flight data
+            flights = []
+            for service_item in service_items:
+                if service_item.service_type == 'FLIGHT':
+                    flight_info = self._extract_single_flight_data(service_item)
+                    if flight_info:
+                        flights.append(flight_info)
+            
+            # Extract hotel data  
+            hotels = []
+            for service_item in service_items:
+                if service_item.service_type == 'HOTEL':
+                    hotel_info = self._extract_single_hotel_data(service_item)
+                    if hotel_info:
+                        hotels.append(hotel_info)
+            
+            return {
+                'flights': flights,
+                'hotels': hotels,
+                'customer': self.booking.customer if hasattr(self.booking, 'customer') else None
+            }
+        except Exception as e:
+            logging.error(f"Error extracting voucher data: {e}")
+            return {'flights': [], 'hotels': [], 'customer': None}
+    
+    def _extract_single_flight_data(self, service_item):
+        """Extract flight data from a single service item"""
+        try:
+            flight_data = {
+                'flight_number': '',
+                'route': f"{service_item.origin} - {service_item.destination}" if service_item.origin and service_item.destination else '',
+                'pnr': '',
+                'eticket': '',
+                'departure': service_item.start_date.strftime('%Y-%m-%d') if service_item.start_date else '',
+                'arrival': service_item.end_date.strftime('%Y-%m-%d') if service_item.end_date else '',
+                'class': 'Economy',
+                'aircraft': '',
+                'baggage': '20KG',
+                'passengers': []
+            }
+            
+            # Try to extract data from documents
+            for doc in service_item.documents:
+                if doc.document_type == 'TICKET' and doc.notes:
+                    try:
+                        ticket_data = json.loads(doc.notes)
+                        flight_data.update({
+                            'flight_number': ticket_data.get('flight_number', ''),
+                            'pnr': ticket_data.get('pnr', ''),
+                            'eticket': ticket_data.get('eticket_number', ''),
+                            'class': ticket_data.get('class', 'Economy'),
+                            'aircraft': ticket_data.get('aircraft_type', ''),
+                            'passengers': ticket_data.get('passengers', [])
+                        })
+                    except (json.JSONDecodeError, KeyError):
+                        pass
+            
+            return flight_data
+        except Exception as e:
+            logging.error(f"Error extracting flight data: {e}")
+            return None
+    
+    def _extract_single_hotel_data(self, service_item):
+        """Extract hotel data from a single service item"""
+        try:
+            hotel_data = {
+                'name': service_item.description or '',
+                'confirmation_reference': '',
+                'address': '',
+                'phone': '',
+                'checkin_date': service_item.start_date.strftime('%Y-%m-%d') if service_item.start_date else '',
+                'checkout_date': service_item.end_date.strftime('%Y-%m-%d') if service_item.end_date else '',
+                'nights': '',
+                'room_type': 'Double',
+                'meal_plan': 'Room Only',
+                'total_room_count': 1,
+                'lead_passengers': [],
+                'description': ''
+            }
+            
+            # Calculate nights
+            if service_item.start_date and service_item.end_date:
+                nights = (service_item.end_date - service_item.start_date).days
+                hotel_data['nights'] = str(nights)
+            
+            # Try to extract data from documents
+            for doc in service_item.documents:
+                if doc.document_type == 'CONFIRMATION' and doc.notes:
+                    try:
+                        confirmation_data = json.loads(doc.notes)
+                        hotel_data.update({
+                            'name': confirmation_data.get('hotel_name', service_item.description),
+                            'confirmation_reference': confirmation_data.get('confirmation_reference', ''),
+                            'room_type': confirmation_data.get('room_type', 'Double'),
+                            'meal_plan': confirmation_data.get('meal_plan', 'Room Only')
+                        })
+                        
+                        # Extract room information
+                        rooms = confirmation_data.get('rooms', [])
+                        if rooms and isinstance(rooms, list):
+                            hotel_data['total_room_count'] = len(rooms)
+                            hotel_data['lead_passengers'] = [room.get('lead_passenger', '') for room in rooms if room.get('lead_passenger')]
+                        
+                    except (json.JSONDecodeError, KeyError):
+                        pass
+            
+            # Try to get hotel address from CSV data
+            hotel_name_lower = hotel_data['name'].lower().strip()
+            if hotel_name_lower in self.hotels_data:
+                hotel_data['address'] = self.hotels_data[hotel_name_lower]['address']
+                hotel_data['phone'] = self.hotels_data[hotel_name_lower]['phone']
+            
+            return hotel_data
+        except Exception as e:
+            logging.error(f"Error extracting hotel data: {e}")
+            return None
+    
     def _get_logo_path(self):
         """Get the correct logo path for PDF generation"""
         logo_path = os.path.abspath('static/arab_travel_logo.png')

@@ -16,7 +16,7 @@ voucher_bp = Blueprint('voucher', __name__)
 @voucher_bp.route('/booking/<int:booking_id>/voucher/preview')
 @login_required
 def voucher_preview(booking_id):
-    """Show voucher preview page"""
+    """Show voucher preview page with detailed extracted data"""
     booking = Booking.query.get_or_404(booking_id)
     
     # Authorization check: user must own the booking or have booking permissions
@@ -24,7 +24,30 @@ def voucher_preview(booking_id):
         flash('Access denied. You are not authorized to view this voucher.', 'error')
         return redirect(url_for('main.dashboard'))
     
-    return render_template('booking/voucher_preview_new.html', booking=booking)
+    # Extract detailed voucher data using the voucher generator
+    generator = AirlineVoucherGenerator(booking)
+    service_items = list(booking.service_items)
+    
+    # Extract detailed data for each service type
+    extracted_data = {
+        'flights': [],
+        'hotels': [],
+        'customer': generator._prepare_passenger_data(booking.customer if hasattr(booking, 'customer') else None)
+    }
+    
+    for item in service_items:
+        if item.service_type == 'FLIGHT':
+            flight_data = generator._extract_flight_data([item])
+            if flight_data:
+                extracted_data['flights'].extend(flight_data)
+        elif item.service_type == 'HOTEL':
+            hotel_data = generator._extract_hotel_data([item])
+            if hotel_data:
+                extracted_data['hotels'].extend(hotel_data)
+    
+    return render_template('booking/voucher_preview_editable.html', 
+                         booking=booking, 
+                         extracted_data=extracted_data)
 
 @voucher_bp.route('/booking/<int:booking_id>/voucher', methods=['POST', 'GET'])
 @login_required
@@ -42,12 +65,15 @@ def generate_voucher(booking_id):
 def _generate_voucher_internal(booking_id):
     """Generate voucher - HTML for GET, PDF for POST"""
     try:
-        from flask import Response
+        from flask import Response, session
         # Get the booking
         booking = Booking.query.get_or_404(booking_id)
         
-        # Generate the voucher using airline generator
-        generator = AirlineVoucherGenerator(booking)
+        # Check if there are saved voucher updates in session
+        voucher_updates = session.get(f'voucher_updates_{booking_id}')
+        
+        # Generate the voucher using airline generator with custom data
+        generator = AirlineVoucherGenerator(booking, custom_data=voucher_updates)
         
         if request.method == 'POST':
             # Generate PDF for download
@@ -110,6 +136,126 @@ def api_generate_voucher(booking_id):
             'error': str(e)
         }), 500
 
+
+@voucher_bp.route('/api/booking/<int:booking_id>/voucher/update', methods=['POST'])
+@login_required  
+def update_voucher_data(booking_id):
+    """Update voucher data with user edits"""
+    try:
+        booking = Booking.query.get_or_404(booking_id)
+        
+        # Authorization check: user must own the booking or have booking permissions
+        if not (booking.user_id == current_user.id or current_user.has_permission('bookings')):
+            return jsonify({
+                'success': False,
+                'error': 'Access denied. You are not authorized to update this voucher.'
+            }), 403
+        
+        # Store the updated voucher data in session for the PDF generation
+        voucher_updates = {}
+        
+        # Extract customer data
+        if request.form.get('customer_name'):
+            voucher_updates['customer'] = {
+                'name': request.form.get('customer_name', ''),
+                'email': request.form.get('customer_email', ''),
+                'phone': request.form.get('customer_phone', ''),
+                'address': request.form.get('customer_address', '')
+            }
+        
+        # Extract flight data
+        flights = []
+        i = 0
+        while request.form.get(f'flights[{i}][flight_number]') is not None:
+            flight = {
+                'flight_number': request.form.get(f'flights[{i}][flight_number]', ''),
+                'route': request.form.get(f'flights[{i}][route]', ''),
+                'pnr': request.form.get(f'flights[{i}][pnr]', ''),
+                'eticket': request.form.get(f'flights[{i}][eticket]', ''),
+                'departure': request.form.get(f'flights[{i}][departure]', ''),
+                'arrival': request.form.get(f'flights[{i}][arrival]', ''),
+                'class': request.form.get(f'flights[{i}][class]', ''),
+                'aircraft': request.form.get(f'flights[{i}][aircraft]', ''),
+                'baggage': request.form.get(f'flights[{i}][baggage]', ''),
+                'passengers': request.form.get(f'flights[{i}][passengers]', '').split('\n') if request.form.get(f'flights[{i}][passengers]') else []
+            }
+            flights.append(flight)
+            i += 1
+        
+        if flights:
+            voucher_updates['flights'] = flights
+        
+        # Extract hotel data  
+        hotels = []
+        i = 0
+        while request.form.get(f'hotels[{i}][name]') is not None:
+            hotel = {
+                'name': request.form.get(f'hotels[{i}][name]', ''),
+                'confirmation_reference': request.form.get(f'hotels[{i}][confirmation_reference]', ''),
+                'address': request.form.get(f'hotels[{i}][address]', ''),
+                'phone': request.form.get(f'hotels[{i}][phone]', ''),
+                'checkin_date': request.form.get(f'hotels[{i}][checkin_date]', ''),
+                'checkout_date': request.form.get(f'hotels[{i}][checkout_date]', ''),
+                'nights': request.form.get(f'hotels[{i}][nights]', ''),
+                'room_type': request.form.get(f'hotels[{i}][room_type]', ''),
+                'meal_plan': request.form.get(f'hotels[{i}][meal_plan]', ''),
+                'total_room_count': request.form.get(f'hotels[{i}][total_room_count]', ''),
+                'lead_passengers': request.form.get(f'hotels[{i}][lead_passengers]', '').split('\n') if request.form.get(f'hotels[{i}][lead_passengers]') else [],
+                'description': request.form.get(f'hotels[{i}][description]', '')
+            }
+            hotels.append(hotel)
+            i += 1
+        
+        if hotels:
+            voucher_updates['hotels'] = hotels
+        
+        # Store special instructions
+        if request.form.get('special_instructions'):
+            voucher_updates['special_instructions'] = request.form.get('special_instructions', '')
+        
+        # Store the updated data in session for the voucher generator to use
+        from flask import session
+        session[f'voucher_updates_{booking_id}'] = voucher_updates
+        
+        return jsonify({
+            'success': True,
+            'message': 'Voucher data updated successfully'
+        })
+        
+    except Exception as e:
+        import logging
+        logging.error(f"Error updating voucher data: {e}")
+        return jsonify({
+            'success': False,
+            'error': str(e)
+        }), 500
+
+@voucher_bp.route('/booking/<int:booking_id>/voucher/preview')
+@login_required
+def booking_voucher_preview(booking_id):
+    """Show editable voucher preview page for a booking"""
+    try:
+        booking = Booking.query.get_or_404(booking_id)
+        
+        # Authorization check: user must own the booking or have booking permissions
+        if not (booking.user_id == current_user.id or current_user.has_permission('bookings')):
+            flash('Access denied. You are not authorized to view this voucher.', 'error')
+            return redirect(url_for('main.dashboard'))
+        
+        # Extract voucher data using AirlineVoucherGenerator
+        generator = AirlineVoucherGenerator(booking)
+        extracted_data = generator.extract_voucher_data()
+        
+        return render_template('booking/voucher_preview_editable.html', 
+                             booking=booking, 
+                             extracted_data=extracted_data)
+        
+    except Exception as e:
+        import logging
+        logging.error(f"Error loading voucher preview: {e}")
+        flash('Error loading voucher preview', 'error')
+        return redirect(url_for('booking.booking_details', booking_id=booking_id))
+
 # New service-level voucher endpoints
 
 @voucher_bp.route('/booking/service/<int:service_item_id>/voucher/preview')
@@ -170,6 +316,7 @@ def get_service_rooms(service_item_id):
             'success': False,
             'error': str(e)
         }), 500
+
 
 @voucher_bp.route('/api/service/<int:service_item_id>/voucher/rooms', methods=['POST'])
 @login_required

@@ -1,0 +1,382 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="row mb-4">
+    <div class="col-md-9">
+        <h2 class="fw-bold">
+            <i class="fas fa-edit me-2"></i>Editable Voucher Preview #{{ booking.reference_number }}
+        </h2>
+        <p class="text-muted">
+            Review and edit voucher details before printing - Booking #{{ booking.reference_number }}
+        </p>
+    </div>
+    <div class="col-md-3 text-end">
+        <div class="btn-group">
+            <button type="button" class="btn btn-success" onclick="saveVoucherChanges()">
+                <i class="fas fa-save me-2"></i>Save Changes
+            </button>
+            <button type="button" class="btn btn-primary" onclick="printFinalVoucher()">
+                <i class="fas fa-print me-2"></i>Print Final Voucher
+            </button>
+        </div>
+    </div>
+</div>
+
+<div id="alerts-container"></div>
+
+<form id="voucherEditForm">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    
+    <!-- Customer Information Section -->
+    <div class="card mb-4">
+        <div class="card-header bg-primary text-white">
+            <h5 class="mb-0"><i class="fas fa-user me-2"></i>Customer Information</h5>
+        </div>
+        <div class="card-body">
+            <div class="row">
+                <div class="col-md-6 mb-3">
+                    <label for="customer_name" class="form-label">Customer Name</label>
+                    <input type="text" id="customer_name" name="customer_name" class="form-control" 
+                           value="{% if booking.customer %}{{ booking.customer.name }}{% else %}{{ booking.requester.username }}{% endif %}">
+                </div>
+                <div class="col-md-6 mb-3">
+                    <label for="customer_email" class="form-label">Email</label>
+                    <input type="email" id="customer_email" name="customer_email" class="form-control" 
+                           value="{% if booking.customer %}{{ booking.customer.email }}{% else %}{{ booking.requester.email }}{% endif %}">
+                </div>
+                <div class="col-md-6 mb-3">
+                    <label for="customer_phone" class="form-label">Phone</label>
+                    <input type="text" id="customer_phone" name="customer_phone" class="form-control" 
+                           value="{% if booking.customer and booking.customer.phone %}{{ booking.customer.phone }}{% endif %}">
+                </div>
+                <div class="col-md-6 mb-3">
+                    <label for="customer_address" class="form-label">Address</label>
+                    <textarea id="customer_address" name="customer_address" class="form-control" rows="2">{% if booking.customer and booking.customer.address %}{{ booking.customer.get_full_address() }}{% endif %}</textarea>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Flight Details Section -->
+    {% if extracted_data.flights %}
+    <div class="card mb-4">
+        <div class="card-header bg-info text-white">
+            <h5 class="mb-0"><i class="fas fa-plane me-2"></i>Flight Information</h5>
+        </div>
+        <div class="card-body">
+            {% for flight in extracted_data.flights %}
+            <div class="flight-section mb-4 p-3 border rounded">
+                <h6 class="text-primary mb-3">Flight {{ loop.index }}</h6>
+                <div class="row">
+                    <div class="col-md-4 mb-3">
+                        <label class="form-label">Flight Number</label>
+                        <input type="text" name="flights[{{ loop.index0 }}][flight_number]" class="form-control" 
+                               value="{{ flight.flight_number or '' }}">
+                    </div>
+                    <div class="col-md-4 mb-3">
+                        <label class="form-label">Route</label>
+                        <input type="text" name="flights[{{ loop.index0 }}][route]" class="form-control" 
+                               value="{{ flight.route or '' }}">
+                    </div>
+                    <div class="col-md-4 mb-3">
+                        <label class="form-label">PNR Number</label>
+                        <input type="text" name="flights[{{ loop.index0 }}][pnr]" class="form-control" 
+                               value="{{ flight.pnr or '' }}">
+                    </div>
+                    <div class="col-md-4 mb-3">
+                        <label class="form-label">E-Ticket Number</label>
+                        <input type="text" name="flights[{{ loop.index0 }}][eticket]" class="form-control" 
+                               value="{{ flight.eticket or '' }}">
+                    </div>
+                    <div class="col-md-4 mb-3">
+                        <label class="form-label">Departure Date & Time</label>
+                        <input type="text" name="flights[{{ loop.index0 }}][departure]" class="form-control" 
+                               value="{{ flight.departure or '' }}">
+                    </div>
+                    <div class="col-md-4 mb-3">
+                        <label class="form-label">Arrival Date & Time</label>
+                        <input type="text" name="flights[{{ loop.index0 }}][arrival]" class="form-control" 
+                               value="{{ flight.arrival or '' }}">
+                    </div>
+                    <div class="col-md-4 mb-3">
+                        <label class="form-label">Class</label>
+                        <select name="flights[{{ loop.index0 }}][class]" class="form-select">
+                            <option value="Economy" {% if flight.class == 'Economy' %}selected{% endif %}>Economy</option>
+                            <option value="Premium Economy" {% if flight.class == 'Premium Economy' %}selected{% endif %}>Premium Economy</option>
+                            <option value="Business" {% if flight.class == 'Business' %}selected{% endif %}>Business</option>
+                            <option value="First" {% if flight.class == 'First' %}selected{% endif %}>First</option>
+                        </select>
+                    </div>
+                    <div class="col-md-4 mb-3">
+                        <label class="form-label">Aircraft Type</label>
+                        <input type="text" name="flights[{{ loop.index0 }}][aircraft]" class="form-control" 
+                               value="{{ flight.aircraft or '' }}">
+                    </div>
+                    <div class="col-md-4 mb-3">
+                        <label class="form-label">Baggage Allowance</label>
+                        <input type="text" name="flights[{{ loop.index0 }}][baggage]" class="form-control" 
+                               value="{{ flight.baggage or '' }}">
+                    </div>
+                    <div class="col-md-12 mb-3">
+                        <label class="form-label">Passenger Names</label>
+                        <textarea name="flights[{{ loop.index0 }}][passengers]" class="form-control" rows="2" 
+                                  placeholder="Enter passenger names, one per line">{{ flight.passengers|join('\n') if flight.passengers else '' }}</textarea>
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+    {% endif %}
+
+    <!-- Hotel Details Section -->
+    {% if extracted_data.hotels %}
+    <div class="card mb-4">
+        <div class="card-header bg-warning text-dark">
+            <h5 class="mb-0"><i class="fas fa-hotel me-2"></i>Hotel Information</h5>
+        </div>
+        <div class="card-body">
+            {% for hotel in extracted_data.hotels %}
+            <div class="hotel-section mb-4 p-3 border rounded">
+                <h6 class="text-warning mb-3">Hotel {{ loop.index }}</h6>
+                <div class="row">
+                    <div class="col-md-6 mb-3">
+                        <label class="form-label">Hotel Name</label>
+                        <input type="text" name="hotels[{{ loop.index0 }}][name]" class="form-control" 
+                               value="{{ hotel.name or '' }}">
+                    </div>
+                    <div class="col-md-6 mb-3">
+                        <label class="form-label">Confirmation Number</label>
+                        <input type="text" name="hotels[{{ loop.index0 }}][confirmation_reference]" class="form-control" 
+                               value="{{ hotel.confirmation_reference or '' }}">
+                    </div>
+                    <div class="col-md-12 mb-3">
+                        <label class="form-label">Address</label>
+                        <textarea name="hotels[{{ loop.index0 }}][address]" class="form-control" rows="2">{{ hotel.address or '' }}</textarea>
+                    </div>
+                    <div class="col-md-4 mb-3">
+                        <label class="form-label">Phone</label>
+                        <input type="text" name="hotels[{{ loop.index0 }}][phone]" class="form-control" 
+                               value="{{ hotel.phone or '' }}">
+                    </div>
+                    <div class="col-md-4 mb-3">
+                        <label class="form-label">Check-in Date</label>
+                        <input type="date" name="hotels[{{ loop.index0 }}][checkin_date]" class="form-control" 
+                               value="{{ hotel.checkin_date or '' }}">
+                    </div>
+                    <div class="col-md-4 mb-3">
+                        <label class="form-label">Check-out Date</label>
+                        <input type="date" name="hotels[{{ loop.index0 }}][checkout_date]" class="form-control" 
+                               value="{{ hotel.checkout_date or '' }}">
+                    </div>
+                    <div class="col-md-4 mb-3">
+                        <label class="form-label">Number of Nights</label>
+                        <input type="number" name="hotels[{{ loop.index0 }}][nights]" class="form-control" 
+                               value="{{ hotel.nights or '' }}">
+                    </div>
+                    <div class="col-md-4 mb-3">
+                        <label class="form-label">Room Type</label>
+                        <select name="hotels[{{ loop.index0 }}][room_type]" class="form-select">
+                            <option value="Single" {% if hotel.room_type == 'Single' %}selected{% endif %}>Single</option>
+                            <option value="Double" {% if hotel.room_type == 'Double' %}selected{% endif %}>Double</option>
+                            <option value="Twin" {% if hotel.room_type == 'Twin' %}selected{% endif %}>Twin</option>
+                            <option value="Triple" {% if hotel.room_type == 'Triple' %}selected{% endif %}>Triple</option>
+                            <option value="Suite" {% if hotel.room_type == 'Suite' %}selected{% endif %}>Suite</option>
+                            <option value="Deluxe" {% if hotel.room_type == 'Deluxe' %}selected{% endif %}>Deluxe</option>
+                        </select>
+                    </div>
+                    <div class="col-md-4 mb-3">
+                        <label class="form-label">Meal Plan</label>
+                        <select name="hotels[{{ loop.index0 }}][meal_plan]" class="form-select">
+                            <option value="Room Only" {% if hotel.meal_plan == 'Room Only' %}selected{% endif %}>Room Only</option>
+                            <option value="Bed & Breakfast" {% if hotel.meal_plan == 'Bed & Breakfast' %}selected{% endif %}>Bed & Breakfast</option>
+                            <option value="Half Board" {% if hotel.meal_plan == 'Half Board' %}selected{% endif %}>Half Board</option>
+                            <option value="Full Board" {% if hotel.meal_plan == 'Full Board' %}selected{% endif %}>Full Board</option>
+                            <option value="All Inclusive" {% if hotel.meal_plan == 'All Inclusive' %}selected{% endif %}>All Inclusive</option>
+                        </select>
+                    </div>
+                    {% if hotel.room_counts %}
+                    <div class="col-md-6 mb-3">
+                        <label class="form-label">Total Rooms</label>
+                        <input type="number" name="hotels[{{ loop.index0 }}][total_room_count]" class="form-control" 
+                               value="{{ hotel.total_room_count or '' }}">
+                    </div>
+                    {% endif %}
+                    <div class="col-md-12 mb-3">
+                        <label class="form-label">Lead Passengers</label>
+                        <textarea name="hotels[{{ loop.index0 }}][lead_passengers]" class="form-control" rows="2" 
+                                  placeholder="Enter lead passenger names, one per line">{{ hotel.lead_passengers|join('\n') if hotel.lead_passengers else '' }}</textarea>
+                    </div>
+                    <div class="col-md-12 mb-3">
+                        <label class="form-label">Special Instructions</label>
+                        <textarea name="hotels[{{ loop.index0 }}][description]" class="form-control" rows="2">{{ hotel.description or '' }}</textarea>
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+    {% endif %}
+
+    <!-- Additional Notes Section -->
+    <div class="card mb-4">
+        <div class="card-header bg-secondary text-white">
+            <h5 class="mb-0"><i class="fas fa-sticky-note me-2"></i>Additional Notes</h5>
+        </div>
+        <div class="card-body">
+            <div class="mb-3">
+                <label for="special_instructions" class="form-label">Special Instructions</label>
+                <textarea id="special_instructions" name="special_instructions" class="form-control" rows="4" 
+                          placeholder="Any special instructions or notes for this voucher..."></textarea>
+            </div>
+        </div>
+    </div>
+
+    <!-- Action Buttons -->
+    <div class="row mb-4">
+        <div class="col-md-12 text-center">
+            <button type="button" class="btn btn-success btn-lg me-3" onclick="saveVoucherChanges()">
+                <i class="fas fa-save me-2"></i>Save All Changes
+            </button>
+            <button type="button" class="btn btn-primary btn-lg" onclick="printFinalVoucher()">
+                <i class="fas fa-print me-2"></i>Print Final Voucher
+            </button>
+            <a href="{{ url_for('booking.booking_details', booking_id=booking.id) }}" class="btn btn-outline-secondary btn-lg ms-3">
+                <i class="fas fa-arrow-left me-2"></i>Back to Booking
+            </a>
+        </div>
+    </div>
+</form>
+
+{% endblock %}
+
+{% block scripts %}
+<script>
+function showAlert(message, type = 'success') {
+    const alertHtml = `
+        <div class="alert alert-${type} alert-dismissible fade show" role="alert">
+            ${message}
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+    `;
+    document.getElementById('alerts-container').innerHTML = alertHtml;
+    
+    // Auto-dismiss after 5 seconds
+    setTimeout(() => {
+        const alert = document.querySelector('.alert');
+        if (alert) {
+            const bsAlert = new bootstrap.Alert(alert);
+            bsAlert.close();
+        }
+    }, 5000);
+}
+
+function saveVoucherChanges() {
+    console.log('💾 Saving voucher changes...');
+    
+    const formData = new FormData(document.getElementById('voucherEditForm'));
+    
+    // Show loading state
+    const saveBtn = document.querySelector('button[onclick="saveVoucherChanges()"]');
+    const originalText = saveBtn.innerHTML;
+    saveBtn.innerHTML = '<i class="fas fa-spinner fa-spin me-2"></i>Saving...';
+    saveBtn.disabled = true;
+    
+    fetch(`/api/booking/{{ booking.id }}/voucher/update`, {
+        method: 'POST',
+        body: formData,
+        headers: {
+            'X-CSRFToken': document.querySelector('input[name="csrf_token"]').value
+        }
+    })
+    .then(response => response.json())
+    .then(data => {
+        if (data.success) {
+            showAlert('✅ Voucher changes saved successfully!', 'success');
+        } else {
+            showAlert(`❌ Error saving changes: ${data.error}`, 'danger');
+        }
+    })
+    .catch(error => {
+        console.error('Error saving voucher changes:', error);
+        showAlert('❌ Error saving changes. Please try again.', 'danger');
+    })
+    .finally(() => {
+        // Restore button state
+        saveBtn.innerHTML = originalText;
+        saveBtn.disabled = false;
+    });
+}
+
+function printFinalVoucher() {
+    console.log('🖨️ Printing final voucher...');
+    
+    // First save any changes
+    const formData = new FormData(document.getElementById('voucherEditForm'));
+    
+    // Show loading state
+    const printBtn = document.querySelector('button[onclick="printFinalVoucher()"]');
+    const originalText = printBtn.innerHTML;
+    printBtn.innerHTML = '<i class="fas fa-spinner fa-spin me-2"></i>Preparing...';
+    printBtn.disabled = true;
+    
+    // Save changes first, then print
+    fetch(`/api/booking/{{ booking.id }}/voucher/update`, {
+        method: 'POST',
+        body: formData,
+        headers: {
+            'X-CSRFToken': document.querySelector('input[name="csrf_token"]').value
+        }
+    })
+    .then(response => response.json())
+    .then(data => {
+        if (data.success) {
+            // Now generate the final voucher PDF
+            return fetch(`/booking/{{ booking.id }}/voucher`, {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/x-www-form-urlencoded',
+                },
+                body: 'csrf_token=' + encodeURIComponent(document.querySelector('input[name="csrf_token"]').value)
+            });
+        } else {
+            throw new Error(data.error || 'Failed to save changes');
+        }
+    })
+    .then(response => {
+        if (response.ok) {
+            return response.blob();
+        } else {
+            throw new Error('Failed to generate voucher PDF');
+        }
+    })
+    .then(blob => {
+        // Download the PDF
+        const url = window.URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `Voucher_{{ booking.reference_number }}.pdf`;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        window.URL.revokeObjectURL(url);
+        
+        showAlert('✅ Voucher generated and downloaded successfully!', 'success');
+    })
+    .catch(error => {
+        console.error('Error printing voucher:', error);
+        showAlert(`❌ Error generating voucher: ${error.message}`, 'danger');
+    })
+    .finally(() => {
+        // Restore button state
+        printBtn.innerHTML = originalText;
+        printBtn.disabled = false;
+    });
+}
+
+// Initialize form
+document.addEventListener('DOMContentLoaded', function() {
+    console.log('📝 Editable voucher preview loaded');
+});
+</script>
+{% endblock %}
