@@ -88,6 +88,86 @@ else:
     logger.info(f"📋 Model: {MODEL_NAME}")
     logger.info(f"🔗 Base URL: {BASE_URL}")
 
+def format_image_content(image_data, text_prompt):
+    """
+    Format image content for the appropriate AI service
+    DeepSeek and OpenAI use different formats for vision requests
+    """
+    # Determine image format
+    if image_data.startswith("/9j/"):
+        image_format = "jpeg"
+    elif image_data.startswith("iVBOR"):
+        image_format = "png"
+    else:
+        image_format = "jpeg"  # fallback
+    
+    if USE_DEEPSEEK:
+        # DeepSeek format: combine text and image in a single message
+        return f"{text_prompt}\n\n[IMAGE: data:image/{image_format};base64,{image_data}]"
+    else:
+        # OpenAI format: structured content with image_url
+        data_uri = f"data:image/{image_format};base64,{image_data}"
+        return [
+            {"type": "text", "text": text_prompt},
+            {"type": "image_url", "image_url": {"url": data_uri}}
+        ]
+
+def create_vision_client():
+    """
+    Create a client specifically for vision tasks
+    For vision, always use OpenAI since DeepSeek doesn't support image analysis
+    """
+    try:
+        # Create SSL context with more permissive settings
+        ssl_context = ssl.create_default_context()
+        ssl_context.check_hostname = True
+        ssl_context.verify_mode = ssl.CERT_REQUIRED
+        
+        # Create httpx client with robust settings
+        http_client = httpx.Client(
+            timeout=httpx.Timeout(60.0, connect=10.0),
+            limits=httpx.Limits(max_connections=5, max_keepalive_connections=2),
+            verify=ssl_context,
+            follow_redirects=True,
+            max_redirects=3
+        )
+        
+        return OpenAI(
+            api_key=os.environ.get("OPENAI_API_KEY"),
+            base_url="https://api.openai.com/v1",
+            http_client=http_client,
+            max_retries=3,
+            timeout=45.0
+        )
+    except Exception as e:
+        logger.error(f"Failed to create vision client: {e}")
+        return OpenAI(
+            api_key=os.environ.get("OPENAI_API_KEY"),
+            base_url="https://api.openai.com/v1",
+            timeout=30.0,
+            max_retries=2
+        )
+
+def create_vision_message(role, text_prompt, image_data=None):
+    """
+    Create a properly formatted message for vision API calls
+    Vision always uses OpenAI format since DeepSeek doesn't support images
+    """
+    if image_data:
+        # Always use OpenAI format for vision
+        image_format = "jpeg" if image_data.startswith("/9j/") else "png"
+        data_uri = f"data:image/{image_format};base64,{image_data}"
+        return {
+            "role": role, 
+            "content": [
+                {"type": "text", "text": text_prompt},
+                {"type": "image_url", "image_url": {"url": data_uri}}
+            ]
+        }
+    else:
+        # Text-only message
+        return {"role": role, "content": text_prompt}
+
 def get_empty_result_template(error_message=None):
     """Helper function to return a standardized empty result template"""
     result = {
@@ -351,17 +431,14 @@ def analyze_flight_ticket(image_data):
         elif image_data.startswith("iVBOR"):
             image_format = "png"
 
-        data_uri = f"data:image/{image_format};base64,{image_data}"
+        messages = [
+            {"role": "system", "content": system_prompt},
+            create_vision_message("user", "Please analyze this flight ticket and extract all available information.", image_data)
+        ]
 
         response = client.chat.completions.create(
             model=MODEL_NAME,
-            messages=[
-                {"role": "system", "content": system_prompt},
-                {"role": "user", "content": [
-                    {"type": "text", "text": "Please analyze this flight ticket and extract all available information."},
-                    {"type": "image_url", "image_url": {"url": data_uri}}
-                ]}
-            ],
+            messages=messages,
             response_format={"type": "json_object"},
             max_tokens=3000,
             timeout=45
@@ -548,16 +625,13 @@ def extract_ticket_numbers_only(image_data):
         elif image_data.startswith("iVBOR"):
             image_format = "png"
 
-        data_uri = f"data:image/{image_format};base64,{image_data}"
+        messages = [
+            create_vision_message("user", "Find ALL ticket numbers in this document. Extract the COMPLETE ticket number including any prefix digits. For example: if you see 'TICKET: QR/ETKT 176 2391548297', extract '1762391548297' (all 13 digits). Look for patterns like: [3 digits] [space] [10 digits]. Return JSON: {\"exact_text_found\": \"exact line you see\", \"ticket_numbers\": [\"complete numbers with all digits\"]}", image_data)
+        ]
 
         response = client.chat.completions.create(
             model=MODEL_NAME,
-            messages=[
-                {"role": "user", "content": [
-                    {"type": "text", "text": "Find ALL ticket numbers in this document. Extract the COMPLETE ticket number including any prefix digits. For example: if you see 'TICKET: QR/ETKT 176 2391548297', extract '1762391548297' (all 13 digits). Look for patterns like: [3 digits] [space] [10 digits]. Return JSON: {\"exact_text_found\": \"exact line you see\", \"ticket_numbers\": [\"complete numbers with all digits\"]}"},
-                    {"type": "image_url", "image_url": {"url": data_uri}}
-                ]}
-            ],
+            messages=messages,
             response_format={"type": "json_object"},
             max_tokens=800,
             timeout=30
@@ -634,16 +708,13 @@ def extract_ticket_numbers_plain_text(image_data):
     try:
         # Determine format
         image_format = "jpeg" if image_data.startswith("/9j/") else "png"
-        data_uri = f"data:image/{image_format};base64,{image_data}"
+        messages = [
+            create_vision_message("user", "Find the complete ticket number in this document. Look for patterns like 'TICKET: QR/ETKT 176 2391548297' and extract ALL digits including the 3-digit prefix. For example: if you see '176 2391548297', reply with '1762391548297'. Reply with the complete 13-digit number, nothing else.", image_data)
+        ]
 
         response = client.chat.completions.create(
             model=MODEL_NAME,
-            messages=[
-                {"role": "user", "content": [
-                    {"type": "text", "text": "Find the complete ticket number in this document. Look for patterns like 'TICKET: QR/ETKT 176 2391548297' and extract ALL digits including the 3-digit prefix. For example: if you see '176 2391548297', reply with '1762391548297'. Reply with the complete 13-digit number, nothing else."},
-                    {"type": "image_url", "image_url": {"url": data_uri}}
-                ]}
-            ],
+            messages=messages,
             max_tokens=100,
             timeout=30
         )
@@ -809,17 +880,14 @@ def analyze_hotel_image(image_data):
         elif image_data.startswith("iVBOR"):
             image_format = "png"
 
-        data_uri = f"data:image/{image_format};base64,{image_data}"
+        messages = [
+            {"role": "system", "content": system_prompt},
+            create_vision_message("user", "Please analyze this hotel booking document and extract all available information.", image_data)
+        ]
 
         response = client.chat.completions.create(
             model=MODEL_NAME,
-            messages=[
-                {"role": "system", "content": system_prompt},
-                {"role": "user", "content": [
-                    {"type": "text", "text": "Please analyze this hotel booking document and extract all available information."},
-                    {"type": "image_url", "image_url": {"url": data_uri}}
-                ]}
-            ],
+            messages=messages,
             response_format={"type": "json_object"},
             max_tokens=2000,
             timeout=45
