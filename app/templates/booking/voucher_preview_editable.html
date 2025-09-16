@@ -169,9 +169,14 @@
 </head>
 <body>
   <div id="status" class="status"></div>
+  
+  <!-- Debug: Force visibility -->
+  <div style="position: fixed; top: 70px; right: 20px; background: red; color: white; padding: 10px; z-index: 10000;">
+    PAGE LOADED - Arab Travel Voucher v2.0
+  </div>
 
-  <!-- Toggle Edit Button -->
-  <button class="toggle-edit-btn" onclick="toggleEditPanel()">📝 Edit Voucher</button>
+  <!-- Toggle Edit Button - Force Cache Refresh -->
+  <button class="toggle-edit-btn" onclick="toggleEditPanel()" style="position: fixed; top: 20px; right: 20px; z-index: 9999; background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white; border: none; padding: 12px 18px; border-radius: 24px; cursor: pointer; font-weight: 700;">📝 Edit Voucher</button>
 
   <div class="container">
     <!-- ===== Editor ===== -->
