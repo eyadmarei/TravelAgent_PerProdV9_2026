@@ -562,50 +562,7 @@ document.addEventListener('DOMContentLoaded', function() {
     }
 });
 
-// Room Management Functions - Defined globally BEFORE DOMContentLoaded
-function addNewRoom() {
-    console.log('➕ Adding new room...');
-    
-    const tbody = document.querySelector('#roomTableBody');
-    if (!tbody) {
-        console.error('Room table body not found');
-        return;
-    }
-    
-    // Get current room count
-    const currentRows = tbody.querySelectorAll('tr[data-room-index]');
-    const roomIndex = currentRows.length;
-    
-    // Create new room with defaults
-    const newRoom = {
-        category: 'Double',
-        lead_guest: `Guest ${roomIndex + 1}`,
-        adults: 2,
-        children: 0,
-        infants: 0,
-        extra_beds: 0,
-        hotel_option: 'Standard Room',
-        board_basis: 'Room Only',
-        dietary: '',
-        checkin: document.getElementById('from_date')?.value || '',
-        checkout: document.getElementById('to_date')?.value || ''
-    };
-    
-    // Remove "no rooms" placeholder if it exists
-    const noRoomsRow = tbody.querySelector('tr td[colspan="7"]');
-    if (noRoomsRow) {
-        noRoomsRow.parentElement.remove();
-    }
-    
-    // Create and add new room row
-    const newRow = createRoomRow(roomIndex, newRoom);
-    tbody.appendChild(newRow);
-    
-    console.log(`✅ Added new room ${roomIndex + 1}`);
-}
-
-// Make sure it's also available on window object
-window.addNewRoom = addNewRoom;
+// DUPLICATE FUNCTION REMOVED TO PREVENT CONFLICTS
 
 window.editRoom = function(index) {
     console.log(`✏️ Editing room ${index}...`);
