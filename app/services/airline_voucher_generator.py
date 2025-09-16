@@ -41,24 +41,17 @@ class AirlineVoucherGenerator:
     def extract_voucher_data(self):
         """Extract structured voucher data for editable preview - reuses existing working logic"""
         try:
-            logging.info(f"EXTRACT DEBUG: Starting voucher data extraction for booking {self.booking.id}")
             
             # Use the existing working flight and hotel extraction methods
             service_items = list(self.booking.service_items)
-            logging.info(f"EXTRACT DEBUG: Found {len(service_items)} service items")
             
             # Extract flights using existing working method
             flight_data = self._extract_flight_data(service_items)
             flights = []
             
-            logging.info(f"EXTRACT DEBUG: Raw flight data type: {type(flight_data)}")
-            logging.info(f"EXTRACT DEBUG: Raw flight data: {str(flight_data)[:500]}...")
-            
-            
             if flight_data and hasattr(flight_data, 'get'):
                 # flight_data is a dict with segments
                 segments = flight_data.get('segments', [])
-                logging.info(f"EXTRACT DEBUG: Found {len(segments)} flight segments")
                 
                 for i, segment in enumerate(segments):
                     flight_dict = {
@@ -74,19 +67,15 @@ class AirlineVoucherGenerator:
                         'passengers': segment.get('passenger_names', flight_data.get('passenger_names', []))
                     }
                     flights.append(flight_dict)
-                    logging.info(f"EXTRACT DEBUG: Flight {i+1} extracted: {flight_dict}")
             
             # Extract hotels using existing working method  
             hotel_data = self._extract_hotel_data(service_items)
             hotels = []
             
-            logging.info(f"EXTRACT DEBUG: Raw hotel data type: {type(hotel_data)}")
-            logging.info(f"EXTRACT DEBUG: Raw hotel data: {hotel_data}")
             
             if hotel_data and isinstance(hotel_data, dict):
                 # Handle the actual hotel data structure: {'multiple_hotels': [...]}
                 hotel_list = hotel_data.get('multiple_hotels', [])
-                logging.info(f"EXTRACT DEBUG: Found {len(hotel_list)} hotels in multiple_hotels")
                 
                 for i, hotel in enumerate(hotel_list):
                     if isinstance(hotel, dict):
@@ -104,7 +93,6 @@ class AirlineVoucherGenerator:
                             'lead_passengers': hotel.get('lead_passengers', [])
                         }
                         hotels.append(hotel_dict)
-                        logging.info(f"EXTRACT DEBUG: Hotel {i+1} extracted: {hotel_dict}")
             
             result = {
                 'flights': flights,
