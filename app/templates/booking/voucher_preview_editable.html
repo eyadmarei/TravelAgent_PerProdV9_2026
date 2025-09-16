@@ -241,7 +241,7 @@
             <button type="button" class="btn btn-primary btn-lg" onclick="printFinalVoucher()">
                 <i class="fas fa-print me-2"></i>Print Final Voucher
             </button>
-            <a href="{{ url_for('booking.booking_details', booking_id=booking.id) }}" class="btn btn-outline-secondary btn-lg ms-3">
+            <a href="{{ url_for('booking.details', booking_id=booking.id) }}" class="btn btn-outline-secondary btn-lg ms-3">
                 <i class="fas fa-arrow-left me-2"></i>Back to Booking
             </a>
         </div>
