@@ -228,49 +228,33 @@ class AirlineVoucherGenerator:
             voucher_updates = session[session_key]
             logging.info(f"EDIT APPLY: Found session edits for booking {self.booking.id}: {voucher_updates}")
             
-            # Apply customer edits
-            if 'customer_name' in voucher_updates:
-                passenger_data['name'] = voucher_updates['customer_name']
-            if 'customer_email' in voucher_updates:
-                passenger_data['email'] = voucher_updates['customer_email']
-            if 'customer_phone' in voucher_updates:
-                passenger_data['phone'] = voucher_updates['customer_phone']
+            # Apply customer edits from nested structure
+            if 'customer' in voucher_updates:
+                customer_edits = voucher_updates['customer']
+                if 'name' in customer_edits:
+                    passenger_data['name'] = customer_edits['name']
+                if 'email' in customer_edits:
+                    passenger_data['email'] = customer_edits['email']
+                if 'phone' in customer_edits:
+                    passenger_data['phone'] = customer_edits['phone']
             
-            # Apply flight edits
-            for i, flight_edit_key in enumerate([k for k in voucher_updates.keys() if k.startswith('flights[')]):
-                if flight_data and i < len(flight_data):
-                    if 'flight_number' in flight_edit_key:
-                        flight_data[i]['flight_number'] = voucher_updates[flight_edit_key]
-                    elif 'pnr' in flight_edit_key:
-                        flight_data[i]['pnr'] = voucher_updates[flight_edit_key]
-                    elif 'route' in flight_edit_key:
-                        flight_data[i]['route'] = voucher_updates[flight_edit_key]
-                    elif 'departure' in flight_edit_key:
-                        flight_data[i]['departure_date'] = voucher_updates[flight_edit_key]
-                    elif 'class' in flight_edit_key:
-                        flight_data[i]['class'] = voucher_updates[flight_edit_key]
-                    elif 'passengers' in flight_edit_key:
-                        flight_data[i]['passengers'] = voucher_updates[flight_edit_key].split('\n') if voucher_updates[flight_edit_key] else []
+            # Apply flight edits from nested structure
+            if 'flights' in voucher_updates and flight_data:
+                for i, flight_edit in enumerate(voucher_updates['flights']):
+                    if i < len(flight_data):
+                        # Apply each flight field from the edits
+                        for field, value in flight_edit.items():
+                            if field in flight_data[i]:
+                                flight_data[i][field] = value
             
-            # Apply hotel edits  
-            for i, hotel_edit_key in enumerate([k for k in voucher_updates.keys() if k.startswith('hotels[')]):
-                if hotel_data and i < len(hotel_data):
-                    if 'name' in hotel_edit_key:
-                        hotel_data[i]['name'] = voucher_updates[hotel_edit_key]
-                    elif 'confirmation_reference' in hotel_edit_key:
-                        hotel_data[i]['confirmation_reference'] = voucher_updates[hotel_edit_key] 
-                    elif 'checkin_date' in hotel_edit_key:
-                        hotel_data[i]['checkin_date'] = voucher_updates[hotel_edit_key]
-                    elif 'checkout_date' in hotel_edit_key:
-                        hotel_data[i]['checkout_date'] = voucher_updates[hotel_edit_key]
-                    elif 'nights' in hotel_edit_key:
-                        hotel_data[i]['nights'] = voucher_updates[hotel_edit_key]
-                    elif 'room_type' in hotel_edit_key:
-                        hotel_data[i]['room_type'] = voucher_updates[hotel_edit_key]
-                    elif 'meal_plan' in hotel_edit_key:
-                        hotel_data[i]['meal_plan'] = voucher_updates[hotel_edit_key]
-                    elif 'lead_passengers' in hotel_edit_key:
-                        hotel_data[i]['lead_passengers'] = voucher_updates[hotel_edit_key].split('\n') if voucher_updates[hotel_edit_key] else []
+            # Apply hotel edits from nested structure
+            if 'hotels' in voucher_updates and hotel_data:
+                for i, hotel_edit in enumerate(voucher_updates['hotels']):
+                    if i < len(hotel_data):
+                        # Apply each hotel field from the edits
+                        for field, value in hotel_edit.items():
+                            if field in hotel_data[i]:
+                                hotel_data[i][field] = value
         else:
             logging.info(f"EDIT APPLY: No session edits found for booking {self.booking.id}")
         
