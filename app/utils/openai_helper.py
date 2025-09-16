@@ -1047,10 +1047,10 @@ def analyze_hotel_image_claude(image_data):
         content = ""
         if message.content and len(message.content) > 0:
             for block in message.content:
-                if hasattr(block, 'text'):
+                if hasattr(block, 'type') and block.type == 'text':
                     content += block.text
-                elif hasattr(block, 'type') and block.type == 'text' and hasattr(block, 'text'):
-                    content += block.text
+                elif isinstance(block, dict) and 'text' in block:
+                    content += block['text']
         
         logger.info(f"Claude hotel analysis response: {content}")
 
@@ -1184,10 +1184,10 @@ def analyze_flight_ticket_claude(image_data):
         content = ""
         if message.content and len(message.content) > 0:
             for block in message.content:
-                if hasattr(block, 'text'):
+                if hasattr(block, 'type') and block.type == 'text':
                     content += block.text
-                elif hasattr(block, 'type') and block.type == 'text' and hasattr(block, 'text'):
-                    content += block.text
+                elif isinstance(block, dict) and 'text' in block:
+                    content += block['text']
         
         logger.info(f"Claude raw response: {content}")
 
