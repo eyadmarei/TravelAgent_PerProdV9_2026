@@ -216,10 +216,22 @@ class AirlineVoucherGenerator:
         
         customer = self.booking.customer if hasattr(self.booking, 'customer') else None
         
-        # Extract actual booking data
-        flight_data = self._extract_flight_data(service_items)
-        hotel_data = self._extract_hotel_data(service_items)
-        passenger_data = self._prepare_passenger_data(customer)
+        # Use normalized data that matches the preview
+        voucher_data = self.extract_voucher_data()
+        flights = voucher_data.get('flights', [])
+        hotels = voucher_data.get('hotels', [])
+        
+        # Prepare customer info (dict) and passenger list (list)
+        customer = voucher_data.get('customer')
+        if customer:
+            customer_info = {
+                'name': f"{customer.first_name} {customer.last_name}" if hasattr(customer, 'first_name') else getattr(customer, 'name', ''),
+                'email': getattr(customer, 'email', ''),
+                'phone': getattr(customer, 'phone', ''),
+                'address': getattr(customer, 'address', '')
+            }
+        else:
+            customer_info = {'name': '', 'email': '', 'phone': '', 'address': ''}
         
         # **APPLY SESSION-STORED EDITS** - This fixes the "edits not taking effect" issue
         from flask import session
@@ -228,35 +240,45 @@ class AirlineVoucherGenerator:
             voucher_updates = session[session_key]
             logging.info(f"EDIT APPLY: Found session edits for booking {self.booking.id}: {voucher_updates}")
             
-            # Apply customer edits from nested structure
+            # Apply customer edits
             if 'customer' in voucher_updates:
                 customer_edits = voucher_updates['customer']
-                if 'name' in customer_edits:
-                    passenger_data['name'] = customer_edits['name']
-                if 'email' in customer_edits:
-                    passenger_data['email'] = customer_edits['email']
-                if 'phone' in customer_edits:
-                    passenger_data['phone'] = customer_edits['phone']
+                customer_info.update(customer_edits)
             
-            # Apply flight edits from nested structure
-            if 'flights' in voucher_updates and flight_data:
+            # Apply flight edits
+            if 'flights' in voucher_updates:
                 for i, flight_edit in enumerate(voucher_updates['flights']):
-                    if i < len(flight_data):
-                        # Apply each flight field from the edits
-                        for field, value in flight_edit.items():
-                            if field in flight_data[i]:
-                                flight_data[i][field] = value
+                    if i < len(flights):
+                        flights[i].update(flight_edit)
             
-            # Apply hotel edits from nested structure
-            if 'hotels' in voucher_updates and hotel_data:
+            # Apply hotel edits
+            if 'hotels' in voucher_updates:
                 for i, hotel_edit in enumerate(voucher_updates['hotels']):
-                    if i < len(hotel_data):
-                        # Apply each hotel field from the edits
-                        for field, value in hotel_edit.items():
-                            if field in hotel_data[i]:
-                                hotel_data[i][field] = value
+                    if i < len(hotels):
+                        hotels[i].update(hotel_edit)
         else:
             logging.info(f"EDIT APPLY: No session edits found for booking {self.booking.id}")
+        
+        # Build passengers list from flights AFTER applying edits so edits show up in PDF
+        passengers_list = []
+        added_passengers = set()
+        for flight in flights:
+            passengers = flight.get('passengers', [])
+            for passenger in passengers:
+                if isinstance(passenger, str):
+                    passenger_name = passenger.strip()
+                elif isinstance(passenger, dict):
+                    passenger_name = passenger.get('name', '').strip()
+                else:
+                    continue
+                    
+                if passenger_name and passenger_name not in added_passengers:
+                    passengers_list.append({
+                        'name': passenger_name,
+                        'type': 'Adult',
+                        'ticket_number': flight.get('eticket', '')
+                    })
+                    added_passengers.add(passenger_name)
         
         logo_url = self._get_logo_path()
         
@@ -582,9 +604,9 @@ class AirlineVoucherGenerator:
                 </thead>
                 <tbody>"""
         
-        # Add passenger rows using real data from confirmations
-        if passenger_data:
-            for i, passenger in enumerate(passenger_data):
+        # Add passenger rows using passengers list
+        if passengers_list:
+            for i, passenger in enumerate(passengers_list):
                 html_content += f"""
                     <tr>
                         <td>{passenger['name']}</td>
@@ -604,47 +626,97 @@ class AirlineVoucherGenerator:
             </table>
         </div>"""
         
-        # Flights Section (if flight data exists)
-        if flight_data:
-            html_content += f"""
+        # Flights Section (if flights exist)
+        if flights:
+            html_content += """
         <div class="section">
             <div class="section-title">Flights</div>"""
             
-            # Handle multi-segment flight data with the new format
-            if 'segments' in flight_data and flight_data['segments']:
-                # Process each flight segment in the reference format
-                for i, segment in enumerate(flight_data['segments']):
-                    trip_number = i + 1
-                    # Extract and ensure we have valid airport data
-                    departure_airport = str(segment.get('departure_airport', '')).strip()
-                    arrival_airport = str(segment.get('arrival_airport', '')).strip()
-                    pnr = str(segment.get('pnr', '')).strip()
-                    airline = str(segment.get('airline', '')).strip()
-                    flight_number = str(segment.get('flight_number', '')).strip()
-                    flight_date = str(segment.get('flight_date', '')).strip()
-                    departure_time = str(segment.get('departure_time', '')).strip()
-                    arrival_time = str(segment.get('arrival_time', '')).strip()
-                    
-                    # Get airport codes for display - extract 3-letter codes properly
-                    dep_code = ''
-                    arr_code = ''
-                    
-                    # For departure airport
-                    if 'Queen Alia' in departure_airport or 'Amman' in departure_airport:
-                        dep_code = 'AMM'
-                    elif 'Abu Dhabi' in departure_airport or 'Dhabi' in departure_airport:
-                        dep_code = 'AUH'
-                    elif 'Doha' in departure_airport or 'Hamad' in departure_airport:
-                        dep_code = 'DOH'
-                    elif 'Dubai' in departure_airport:
-                        dep_code = 'DXB'
-                    elif 'Cairo' in departure_airport:
-                        dep_code = 'CAI'
-                    elif 'Istanbul' in departure_airport:
-                        dep_code = 'IST'
-                    elif 'London' in departure_airport:
-                        dep_code = 'LHR'
-                    elif 'Antalya' in departure_airport:
+            # Process each flight from the normalized data
+            for i, flight in enumerate(flights):
+                trip_number = i + 1
+                # Extract flight data from normalized structure
+                flight_number = str(flight.get('flight_number', '')).strip()
+                pnr = str(flight.get('pnr', '')).strip()
+                departure = str(flight.get('departure', '')).strip()
+                arrival = str(flight.get('arrival', '')).strip()
+                aircraft = str(flight.get('aircraft', '')).strip()
+                travel_class = str(flight.get('class', 'Economy')).strip()
+                passengers = flight.get('passengers', [])
+                eticket = str(flight.get('eticket', '')).strip()
+                
+                html_content += f"""
+            <div class="flight-segment">
+                <h4>Flight {trip_number}: {flight_number}</h4>
+                <div class="flight-details">
+                    <div><strong>PNR:</strong> {pnr}</div>
+                    <div><strong>Departure:</strong> {departure}</div>
+                    <div><strong>Arrival:</strong> {arrival}</div>
+                    <div><strong>Class:</strong> {travel_class}</div>
+                    <div><strong>Aircraft:</strong> {aircraft}</div>
+                    <div><strong>E-Ticket:</strong> {eticket}</div>
+                    <div><strong>Passengers:</strong> {', '.join(passengers) if passengers else 'N/A'}</div>
+                </div>
+            </div>"""
+            
+            html_content += """
+        </div>"""
+        
+        # Hotels Section (if hotels exist)
+        if hotels:
+            html_content += """
+        <div class="section">
+            <div class="section-title">Hotels</div>"""
+            
+            for i, hotel in enumerate(hotels):
+                hotel_number = i + 1
+                name = str(hotel.get('name', '')).strip()
+                confirmation_ref = str(hotel.get('confirmation_reference', '')).strip()
+                address = str(hotel.get('address', '')).strip()
+                phone = str(hotel.get('phone', '')).strip()
+                checkin_date = str(hotel.get('checkin_date', '')).strip()
+                checkout_date = str(hotel.get('checkout_date', '')).strip()
+                nights = str(hotel.get('nights', '')).strip()
+                room_type = str(hotel.get('room_type', '')).strip()
+                meal_plan = str(hotel.get('meal_plan', '')).strip()
+                total_rooms = str(hotel.get('total_room_count', '')).strip()
+                lead_passengers = hotel.get('lead_passengers', [])
+                
+                html_content += f"""
+            <div class="hotel-segment">
+                <h4>Hotel {hotel_number}: {name}</h4>
+                <div class="hotel-details">
+                    <div><strong>Address:</strong> {address}</div>
+                    <div><strong>Phone:</strong> {phone}</div>
+                    <div><strong>Confirmation:</strong> {confirmation_ref}</div>
+                    <div><strong>Check-in:</strong> {checkin_date}</div>
+                    <div><strong>Check-out:</strong> {checkout_date}</div>
+                    <div><strong>Nights:</strong> {nights}</div>
+                    <div><strong>Room Type:</strong> {room_type}</div>
+                    <div><strong>Meal Plan:</strong> {meal_plan}</div>
+                    <div><strong>Rooms:</strong> {total_rooms}</div>
+                    <div><strong>Guests:</strong> {', '.join(lead_passengers) if lead_passengers else 'N/A'}</div>
+                </div>
+            </div>"""
+            
+            html_content += """
+        </div>"""
+        
+        # Footer
+        html_content += f"""
+        <div class="section">
+            <div class="section-title">Important Information</div>
+            <p>Please ensure all travel documents are valid for the duration of your trip.</p>
+            <p>This voucher serves as confirmation of your booking with Arab Travel Group.</p>
+            <p>For assistance, contact us at sales@arabtravel.ps | +97022956640</p>
+        </div>
+    </div>
+</body>
+</html>"""
+        
+        return html_content
+    
+    def _generate_pdf_reportlab(self):
                         dep_code = 'AYT'
                     elif 'Trabzon' in departure_airport:
                         dep_code = 'TZX'
