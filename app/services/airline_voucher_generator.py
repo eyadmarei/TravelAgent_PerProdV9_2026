@@ -926,7 +926,6 @@ class AirlineVoucherGenerator:
             for document in flight_item.documents:
                 if document.document_type == 'CONFIRMATION' and document.notes:
                     try:
-                        import json
                         parsed_data = json.loads(document.notes)
                         
                         # Handle multi-segment flights
