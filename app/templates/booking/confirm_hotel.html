@@ -454,8 +454,8 @@ document.addEventListener('DOMContentLoaded', function() {
     }
 });
 
-// Room Management Functions
-window.addNewRoom = function() {
+// Room Management Functions - Defined globally BEFORE DOMContentLoaded
+function addNewRoom() {
     console.log('➕ Adding new room...');
     
     const tbody = document.querySelector('#roomTableBody');
@@ -494,7 +494,10 @@ window.addNewRoom = function() {
     tbody.appendChild(newRow);
     
     console.log(`✅ Added new room ${roomIndex + 1}`);
-};
+}
+
+// Make sure it's also available on window object
+window.addNewRoom = addNewRoom;
 
 window.editRoom = function(index) {
     console.log(`✏️ Editing room ${index}...`);
