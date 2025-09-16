@@ -12,6 +12,34 @@
                     Upload a flight ticket or e-ticket to automatically extract flight details and ticket numbers.
                 </div>
 
+                <!-- AI Model Selector -->
+                <div class="mb-4">
+                    <label class="form-label fw-bold">Choose AI Model:</label>
+                    <div class="btn-group w-100" role="group" aria-label="AI Model Selection">
+                        <input type="radio" class="btn-check" name="aiModel" id="openaiModel" value="openai" checked>
+                        <label class="btn btn-outline-primary d-flex align-items-center justify-content-center py-3" for="openaiModel">
+                            <div class="text-center">
+                                <i class="fas fa-robot fa-2x mb-2"></i>
+                                <div class="fw-bold">OpenAI</div>
+                                <small class="text-muted">GPT-4o Vision</small>
+                            </div>
+                        </label>
+
+                        <input type="radio" class="btn-check" name="aiModel" id="deepseekModel" value="deepseek">
+                        <label class="btn btn-outline-success d-flex align-items-center justify-content-center py-3" for="deepseekModel">
+                            <div class="text-center">
+                                <i class="fas fa-brain fa-2x mb-2"></i>
+                                <div class="fw-bold">DeepSeek</div>
+                                <small class="text-muted">Vision Model</small>
+                            </div>
+                        </label>
+                    </div>
+                    <div class="form-text">
+                        <i class="fas fa-lightbulb me-1"></i>
+                        <span id="modelDescription">OpenAI GPT-4o provides excellent document analysis and is highly accurate for ticket scanning.</span>
+                    </div>
+                </div>
+
                 <div id="modalUploadSection">
                     <form id="modalTicketUploadForm" class="mb-4">
                         <div class="mb-3">
@@ -126,6 +154,31 @@ document.addEventListener('DOMContentLoaded', function() {
     console.log('✅ All modal elements found');
     let extractedFlightData = {};
 
+    // AI Model Selection Handling
+    const modelRadios = document.querySelectorAll('input[name="aiModel"]');
+    const modelDescription = document.getElementById('modelDescription');
+    
+    // Model descriptions
+    const modelDescriptions = {
+        openai: "OpenAI GPT-4o provides excellent document analysis and is highly accurate for ticket scanning.",
+        deepseek: "DeepSeek offers fast and cost-effective AI analysis with good accuracy for document processing."
+    };
+    
+    // Handle model selection changes
+    modelRadios.forEach(radio => {
+        radio.addEventListener('change', function() {
+            const selectedModel = this.value;
+            modelDescription.textContent = modelDescriptions[selectedModel];
+            console.log('🤖 AI Model selected:', selectedModel);
+        });
+    });
+    
+    // Function to get selected AI model
+    function getSelectedAIModel() {
+        const selectedRadio = document.querySelector('input[name="aiModel"]:checked');
+        return selectedRadio ? selectedRadio.value : 'openai';
+    }
+
     // Handle form submission
     uploadForm.addEventListener('submit', async function(e) {
         e.preventDefault();
@@ -150,6 +203,11 @@ document.addEventListener('DOMContentLoaded', function() {
             // Create form data
             const formData = new FormData();
             formData.append('file', file);
+            
+            // Get selected AI model
+            const selectedModel = getSelectedAIModel();
+            formData.append('ai_model', selectedModel);
+            console.log('🤖 Using AI model:', selectedModel);
 
             // Get CSRF token
             const csrfToken = document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') || 

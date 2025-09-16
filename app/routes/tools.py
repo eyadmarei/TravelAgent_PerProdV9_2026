@@ -19,7 +19,14 @@ def ticket_scanner():
 def analyze_ticket():
     """API endpoint for analyzing ticket images with AI"""
     try:
-        if not os.environ.get("OPENAI_API_KEY"):
+        # Get selected AI model from request
+        selected_model = request.form.get('ai_model', 'openai').lower()
+        current_app.logger.info(f"Selected AI model: {selected_model}")
+        
+        # Check API keys based on selected model
+        if selected_model == 'deepseek' and not os.environ.get("DEEPSEEK_API_KEY"):
+            return jsonify({'error': 'DeepSeek API key is not configured. Please contact the administrator.'}), 500
+        elif selected_model == 'openai' and not os.environ.get("OPENAI_API_KEY"):
             return jsonify({'error': 'OpenAI API key is not configured. Please contact the administrator.'}), 500
 
         # Check for CSRF token in form data
