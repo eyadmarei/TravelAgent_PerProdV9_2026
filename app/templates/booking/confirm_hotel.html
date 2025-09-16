@@ -320,92 +320,37 @@
 <script src="{{ url_for('static', filename='js/hotel_scanner_modal.js') }}?v=20250915v2"></script>
 
 <script>
-// CRITICAL: Define addNewRoom IMMEDIATELY as global function
+// SIMPLE WORKING addNewRoom function
 function addNewRoom() {
-    console.log('➕ Adding new room (GLOBAL)...');
+    alert('Add Room button clicked! Function is working.');
+    console.log('Add Room clicked!');
     
     const tbody = document.querySelector('#roomTableBody');
     if (!tbody) {
-        console.error('Room table body not found');
-        alert('Error: Room table not found. Please refresh the page.');
+        alert('Room table not found');
         return;
     }
     
-    // Get current room count
-    const currentRows = tbody.querySelectorAll('tr[data-room-index]');
-    const roomIndex = currentRows.length;
+    const roomCount = tbody.querySelectorAll('tr').length;
+    alert(`Current rooms: ${roomCount}. Adding new room...`);
     
-    console.log(`Adding room with index: ${roomIndex}`);
-    
-    // Remove "no rooms" placeholder if it exists
-    const noRoomsRow = tbody.querySelector('tr td[colspan="7"]');
-    if (noRoomsRow) {
-        noRoomsRow.parentElement.remove();
-    }
-    
-    // Create new room row with simple HTML
+    // Simple test: just add a basic row
     const newRow = document.createElement('tr');
-    newRow.setAttribute('data-room-index', roomIndex);
-    
-    const hotelName = document.querySelector('input[name="hotel_name"]')?.value || 'Hotel Name';
-    const defaultCheckin = document.querySelector('input[name="from_date"]')?.value || '';
-    const defaultCheckout = document.querySelector('input[name="to_date"]')?.value || '';
-    
     newRow.innerHTML = `
-        <td>
-            <div class="d-flex align-items-center">
-                <i class="fas fa-bed text-primary me-2"></i>
-                <span class="fw-bold">${roomIndex + 1}</span>
-            </div>
-        </td>
-        <td class="room-summary" style="line-height: 1.6; word-wrap: break-word; min-height: 100px;">
-            <div class="mb-2"><strong style="font-size: 1.05em;">Guest ${roomIndex + 1}</strong></div>
-            <div class="text-muted small mb-2" style="line-height: 1.5;">
-                <strong>${hotelName}</strong><br>
-                <span class="text-info">Standard Room</span>
-            </div>
-            <div class="mb-2">
-                <span class="badge bg-success text-white" style="font-size: 0.85em; padding: 4px 8px;">
-                    <strong>Room Only</strong>
-                </span>
-            </div>
-            <div class="text-muted small" style="line-height: 1.4;">
-                <i class="fas fa-calendar me-1"></i>${defaultCheckin} to ${defaultCheckout}
-            </div>
-        </td>
-        <td><span class="badge bg-primary">Double</span></td>
+        <td>Room ${roomCount + 1}</td>
+        <td>Test Room</td>
+        <td>Double</td>
         <td>2</td>
         <td>0</td>
-        <td>${defaultCheckin}</td>
-        <td>
-            <div class="btn-group" role="group">
-                <button type="button" class="btn btn-sm btn-outline-primary" onclick="editRoom(${roomIndex})" title="Edit Room">
-                    <i class="fas fa-edit"></i>
-                </button>
-                <button type="button" class="btn btn-sm btn-outline-danger" onclick="deleteRoom(${roomIndex})" title="Delete Room">
-                    <i class="fas fa-trash"></i>
-                </button>
-            </div>
-            <input type="hidden" name="rooms[${roomIndex}][category]" value="Double">
-            <input type="hidden" name="rooms[${roomIndex}][lead_guest]" value="Guest ${roomIndex + 1}">
-            <input type="hidden" name="rooms[${roomIndex}][adults]" value="2">
-            <input type="hidden" name="rooms[${roomIndex}][children]" value="0">
-            <input type="hidden" name="rooms[${roomIndex}][infants]" value="0">
-            <input type="hidden" name="rooms[${roomIndex}][extra_beds]" value="0">
-            <input type="hidden" name="rooms[${roomIndex}][hotel_option]" value="Standard Room">
-            <input type="hidden" name="rooms[${roomIndex}][board_basis]" value="Room Only">
-            <input type="hidden" name="rooms[${roomIndex}][dietary]" value="">
-            <input type="hidden" name="rooms[${roomIndex}][checkin]" value="${defaultCheckin}">
-            <input type="hidden" name="rooms[${roomIndex}][checkout]" value="${defaultCheckout}">
-        </td>
+        <td>Today</td>
+        <td>Actions</td>
     `;
     
     tbody.appendChild(newRow);
-    console.log(`✅ Added new room ${roomIndex + 1}`);
-    alert(`Room ${roomIndex + 1} added successfully!`);
+    alert('New room added successfully!');
 }
 
-// Make it globally available immediately
+// Make it global
 window.addNewRoom = addNewRoom;
 
 // Also define editRoom and deleteRoom functions globally
