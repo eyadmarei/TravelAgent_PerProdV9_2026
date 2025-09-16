@@ -62,28 +62,39 @@ def _generate_voucher_internal(booking_id):
     """Generate voucher - HTML for GET, PDF for POST"""
     try:
         from flask import Response, session
+        import logging
+        import tempfile
+        import weasyprint
+        
         # Get the booking
         booking = Booking.query.get_or_404(booking_id)
         
-        # Check if there are saved voucher updates in session
-        voucher_updates = session.get(f'voucher_updates_{booking_id}')
+        # Extract voucher data using the working extract_voucher_data method
+        generator = AirlineVoucherGenerator(booking)
+        extracted_data = generator.extract_voucher_data()
         
-        # Generate the voucher using airline generator with custom data
-        generator = AirlineVoucherGenerator(booking, custom_data=voucher_updates)
+        # Import company configuration
+        from app.config import CompanyConfig
         
         if request.method == 'POST':
-            # Generate PDF for download
-            import logging
+            # Generate PDF using the new template
             logging.info(f"Generating PDF for booking {booking.reference_number}")
-            pdf_buffer = generator.generate_pdf()
+            
+            # Render HTML using the new modern template
+            html_content = render_template('booking/voucher_pdf.html', 
+                                         booking=booking, 
+                                         extracted_data=extracted_data,
+                                         company_config=CompanyConfig.get_all_config())
+            
+            # Convert HTML to PDF using WeasyPrint
+            pdf_bytes = weasyprint.HTML(string=html_content).write_pdf()
             
             # Log PDF generation success
-            pdf_size = len(pdf_buffer.getvalue())
-            logging.info(f"PDF generated successfully, size: {pdf_size} bytes")
+            logging.info(f"PDF generated successfully, size: {len(pdf_bytes)} bytes")
             
             # Return PDF as download
             return Response(
-                pdf_buffer.getvalue(),
+                pdf_bytes,
                 mimetype='application/pdf',
                 headers={
                     'Content-Disposition': f'attachment; filename=Voucher_{booking.reference_number}.pdf',
