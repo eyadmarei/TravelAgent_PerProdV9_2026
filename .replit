@@ -71,6 +71,10 @@ localPort = 39305
 externalPort = 3003
 
 [[ports]]
+localPort = 39789
+externalPort = 8099
+
+[[ports]]
 localPort = 39873
 externalPort = 3002
 
@@ -95,8 +99,8 @@ localPort = 44381
 externalPort = 5173
 
 [[ports]]
-localPort = 45357
+localPort = 46703
 externalPort = 8081
 
 [agent]
-integrations = ["python_openai:1.0.0"]
+integrations = ["python_openai:1.0.0", "python_anthropic:1.0.0"]

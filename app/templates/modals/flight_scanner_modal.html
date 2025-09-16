@@ -25,12 +25,12 @@
                             </div>
                         </label>
 
-                        <input type="radio" class="btn-check" name="aiModel" id="deepseekModel" value="deepseek">
-                        <label class="btn btn-outline-success d-flex align-items-center justify-content-center py-3" for="deepseekModel">
+                        <input type="radio" class="btn-check" name="aiModel" id="claudeModel" value="claude">
+                        <label class="btn btn-outline-success d-flex align-items-center justify-content-center py-3" for="claudeModel">
                             <div class="text-center">
-                                <i class="fas fa-brain fa-2x mb-2"></i>
-                                <div class="fw-bold">DeepSeek</div>
-                                <small class="text-muted">Vision Model</small>
+                                <i class="fas fa-eye fa-2x mb-2"></i>
+                                <div class="fw-bold">Claude</div>
+                                <small class="text-muted">3.5 Sonnet Vision</small>
                             </div>
                         </label>
                     </div>
@@ -161,7 +161,7 @@ document.addEventListener('DOMContentLoaded', function() {
     // Model descriptions
     const modelDescriptions = {
         openai: "OpenAI GPT-4o provides excellent document analysis and is highly accurate for ticket scanning.",
-        deepseek: "DeepSeek offers fast and cost-effective AI analysis with good accuracy for document processing."
+        claude: "Claude 3.5 Sonnet offers superior OCR accuracy and excellent document understanding capabilities."
     };
     
     // Handle model selection changes
@@ -198,16 +198,17 @@ document.addEventListener('DOMContentLoaded', function() {
         errorSection.style.display = 'none';
 
         try {
-            console.log('📤 Submitting file to OpenAI analysis:', file.name);
+            const selectedModel = getSelectedAIModel();
+            console.log(`📤 Submitting file to ${selectedModel.toUpperCase()} analysis:`, file.name);
             
             // Create form data
             const formData = new FormData();
             formData.append('file', file);
             
             // Get selected AI model
-            const selectedModel = getSelectedAIModel();
-            formData.append('ai_model', selectedModel);
-            console.log('🤖 Using AI model:', selectedModel);
+            const aiModel = getSelectedAIModel();
+            formData.append('ai_model', aiModel);
+            console.log('🤖 Using AI model:', aiModel);
 
             // Get CSRF token
             const csrfToken = document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') || 

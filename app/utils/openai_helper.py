@@ -8,23 +8,21 @@ from openai import OpenAI
 from pdf2image import convert_from_bytes
 from PIL import Image
 import io
+import anthropic
+from anthropic import Anthropic
 
 # AI Model Configuration  
-# Support both OpenAI and DeepSeek for document analysis
-# If DeepSeek API key is available, use DeepSeek; otherwise use OpenAI
-USE_DEEPSEEK = bool(os.environ.get("DEEPSEEK_API_KEY"))
+# OpenAI configuration for document analysis
+MODEL_NAME = "gpt-4o"
+BASE_URL = "https://api.openai.com/v1"
 
-if USE_DEEPSEEK:
-    MODEL_NAME = "deepseek-chat"
-    BASE_URL = "https://api.deepseek.com"
-else:
-    # the newest OpenAI model is "gpt-4o" which was released May 13, 2024.
-    MODEL_NAME = "gpt-4o"
-    BASE_URL = "https://api.openai.com/v1"
+# Claude configuration for document analysis
+# The newest Anthropic model is "claude-sonnet-4-20250514", not "claude-3-7-sonnet-20250219", "claude-3-5-sonnet-20241022" nor "claude-3-sonnet-20240229".
+CLAUDE_MODEL = "claude-sonnet-4-20250514"
 
 # Create a more robust AI client with better SSL handling
 def create_robust_openai_client():
-    """Create AI client (OpenAI or DeepSeek) with robust connection handling"""
+    """Create OpenAI client with robust connection handling"""
     try:
         # Create SSL context with more permissive settings
         ssl_context = ssl.create_default_context()
@@ -40,58 +38,48 @@ def create_robust_openai_client():
             max_redirects=3
         )
         
-        if USE_DEEPSEEK:
-            return OpenAI(
-                api_key=os.environ.get("DEEPSEEK_API_KEY"),
-                base_url=BASE_URL,
-                http_client=http_client,
-                max_retries=3,
-                timeout=45.0
-            )
-        else:
-            return OpenAI(
-                api_key=os.environ.get("OPENAI_API_KEY"),
-                base_url=BASE_URL,
-                http_client=http_client,
-                max_retries=3,
-                timeout=45.0
-            )
+        return OpenAI(
+            api_key=os.environ.get("OPENAI_API_KEY"),
+            base_url=BASE_URL,
+            http_client=http_client,
+            max_retries=3,
+            timeout=45.0
+        )
     except Exception as e:
         logger.error(f"Failed to create robust AI client: {e}")
         # Fallback to default client
-        if USE_DEEPSEEK:
-            return OpenAI(
-                api_key=os.environ.get("DEEPSEEK_API_KEY"),
-                base_url=BASE_URL,
-                timeout=30.0,
-                max_retries=2
-            )
-        else:
-            return OpenAI(
-                api_key=os.environ.get("OPENAI_API_KEY"),
-                base_url=BASE_URL,
-                timeout=30.0,
-                max_retries=2
-            )
+        return OpenAI(
+            api_key=os.environ.get("OPENAI_API_KEY"),
+            base_url=BASE_URL,
+            timeout=30.0,
+            max_retries=2
+        )
+
+def create_claude_client():
+    """Create Claude (Anthropic) client for image analysis"""
+    try:
+        api_key = os.environ.get("ANTHROPIC_API_KEY")
+        if not api_key:
+            logger.error("ANTHROPIC_API_KEY not found in environment")
+            return None
+            
+        return Anthropic(api_key=api_key)
+    except Exception as e:
+        logger.error(f"Failed to create Claude client: {e}")
+        return None
 
 # Initialize logging
 logging.basicConfig(level=logging.INFO)
 logger = logging.getLogger(__name__)
 
-# Log which AI service is being used
-if USE_DEEPSEEK:
-    logger.info("✨ Using DeepSeek API for document analysis")
-    logger.info(f"🤖 Model: {MODEL_NAME}")
-    logger.info(f"🔗 Base URL: {BASE_URL}")
-else:
-    logger.info("🤖 Using OpenAI API for document analysis")
-    logger.info(f"📋 Model: {MODEL_NAME}")
-    logger.info(f"🔗 Base URL: {BASE_URL}")
+# Log AI service being used
+logger.info("🤖 Using OpenAI API for document analysis")
+logger.info(f"📋 Model: {MODEL_NAME}")
+logger.info(f"🔗 Base URL: {BASE_URL}")
 
 def format_image_content(image_data, text_prompt):
     """
-    Format image content for the appropriate AI service
-    DeepSeek and OpenAI use different formats for vision requests
+    Format image content for OpenAI vision API
     """
     # Determine image format
     if image_data.startswith("/9j/"):
@@ -101,21 +89,17 @@ def format_image_content(image_data, text_prompt):
     else:
         image_format = "jpeg"  # fallback
     
-    if USE_DEEPSEEK:
-        # DeepSeek format: combine text and image in a single message
-        return f"{text_prompt}\n\n[IMAGE: data:image/{image_format};base64,{image_data}]"
-    else:
-        # OpenAI format: structured content with image_url
-        data_uri = f"data:image/{image_format};base64,{image_data}"
-        return [
-            {"type": "text", "text": text_prompt},
-            {"type": "image_url", "image_url": {"url": data_uri}}
-        ]
+    # OpenAI format: structured content with image_url
+    data_uri = f"data:image/{image_format};base64,{image_data}"
+    return [
+        {"type": "text", "text": text_prompt},
+        {"type": "image_url", "image_url": {"url": data_uri}}
+    ]
 
 def create_vision_client():
     """
     Create a client specifically for vision tasks
-    For vision, always use OpenAI since DeepSeek doesn't support image analysis
+    Uses OpenAI for image analysis
     """
     try:
         # Create SSL context with more permissive settings
@@ -263,10 +247,20 @@ def analyze_flight_ticket(image_data, model='openai'):
 
     Args:
         image_data: Base64 encoded image data
-        model: AI model to use ('openai' or 'deepseek')
+        model: AI model to use ('openai' or 'claude')
 
     Returns:
         Dictionary containing extracted flight information
+    """
+    if model == 'claude':
+        return analyze_flight_ticket_claude(image_data)
+    else:
+        # Default to OpenAI
+        return analyze_flight_ticket_openai(image_data)
+
+def analyze_flight_ticket_openai(image_data):
+    """
+    Analyze a flight ticket image using OpenAI's vision capabilities.
     """
     api_key = os.environ.get("OPENAI_API_KEY")
     if not api_key:
@@ -763,7 +757,7 @@ def analyze_hotel_document(file_data, filename, model='openai'):
     Args:
         file_data: Raw file data (bytes)
         filename: Original filename to determine file type
-        model: AI model to use ('openai' or 'deepseek')
+        model: AI model to use ('openai' or 'claude')
         
     Returns:
         Dictionary containing extracted hotel information
@@ -780,8 +774,8 @@ def analyze_hotel_document(file_data, filename, model='openai'):
             logger.info(f"Processing hotel image file: {filename}")
             image_data = base64.b64encode(file_data).decode('utf-8')
 
-        # For vision analysis, always use OpenAI (DeepSeek doesn't support vision)
-        return analyze_hotel_image(image_data, 'openai')
+        # Use selected model for vision analysis
+        return analyze_hotel_image(image_data, model)
         
     except Exception as e:
         logger.error(f"Error analyzing hotel document: {str(e)}")
@@ -789,7 +783,17 @@ def analyze_hotel_document(file_data, filename, model='openai'):
 
 def analyze_hotel_image(image_data, model='openai'):
     """
-    Analyze a hotel document image using vision API (always uses OpenAI for vision)
+    Analyze a hotel document image using selected vision API
+    """
+    if model == 'claude':
+        return analyze_hotel_image_claude(image_data)
+    else:
+        # Default to OpenAI
+        return analyze_hotel_image_openai(image_data)
+
+def analyze_hotel_image_openai(image_data):
+    """
+    Analyze a hotel document image using OpenAI Vision API
     """
     api_key = os.environ.get("OPENAI_API_KEY")
     if not api_key:
@@ -956,6 +960,260 @@ def analyze_hotel_image(image_data, model='openai'):
         logger.error(f"Error in OpenAI hotel analysis: {str(e)}")
         return {"error": f"Error analyzing hotel document: {str(e)}"}
 
+def analyze_hotel_image_claude(image_data):
+    """
+    Analyze a hotel document image using Claude's vision capabilities.
+    """
+    import os
+    try:
+        import anthropic
+    except ImportError:
+        logger.error("Anthropic package not installed")
+        return {"error": "Claude integration not available"}
+    
+    api_key = os.environ.get("ANTHROPIC_API_KEY")
+    if not api_key:
+        return {"error": "Claude API key not configured"}
+
+    try:
+        client = anthropic.Anthropic(api_key=api_key)
+
+        system_prompt = """
+        You are an expert at extracting hotel booking information from documents.
+        Analyze this hotel booking confirmation, voucher, or reservation document and extract all available information.
+        
+        Look for:
+        - Hotel name and location
+        - Check-in and check-out dates (format as YYYY-MM-DD)
+        - Room details (type, number of rooms, guests per room)
+        - Board basis (Room Only, Bed & Breakfast, Half Board, Full Board, All Inclusive)
+        - Confirmation/booking reference number
+        - Total cost and currency
+        - Guest names and room assignments
+
+        Return your response as a JSON object with this structure:
+        {
+            "hotel_name": "Hotel Name",
+            "location": "City, Country",
+            "checkin_date": "2024-12-15",
+            "checkout_date": "2024-12-18",
+            "confirmation_number": "ABC123",
+            "booking_reference": "REF456",
+            "total_cost": "500",
+            "currency": "USD",
+            "rooms": [
+                {
+                    "room_type": "Standard Double",
+                    "board_basis": "Bed & Breakfast",
+                    "adults": 2,
+                    "children": 0,
+                    "lead_passenger": "Guest Name"
+                }
+            ]
+        }
+        """
+
+        # Determine image format
+        image_format = "image/jpeg"
+        if image_data.startswith("iVBOR"):
+            image_format = "image/png"
+
+        # Create message with image
+        message = client.messages.create(
+            model=CLAUDE_MODEL,
+            max_tokens=1500,
+            messages=[
+                {
+                    "role": "user",
+                    "content": [
+                        {
+                            "type": "image",
+                            "source": {
+                                "type": "base64",
+                                "media_type": image_format,
+                                "data": image_data
+                            }
+                        },
+                        {
+                            "type": "text",
+                            "text": system_prompt
+                        }
+                    ]
+                }
+            ]
+        )
+
+        # Parse response - Claude content handling
+        content = ""
+        if message.content and len(message.content) > 0:
+            for block in message.content:
+                if hasattr(block, 'text'):
+                    content += block.text
+                elif hasattr(block, 'content'):
+                    content += block.content
+        
+        logger.info(f"Claude hotel analysis response: {content}")
+
+        # Try to parse JSON response
+        import json
+        try:
+            # Clean the response and extract JSON
+            if "```json" in content:
+                content = content.split("```json")[1].split("```")[0]
+            elif "```" in content:
+                content = content.split("```")[1]
+            
+            content = content.strip()
+            result = json.loads(content)
+            
+            logger.info("Successfully parsed Claude hotel response")
+            return result
+            
+        except json.JSONDecodeError as je:
+            logger.error(f"Failed to parse Claude hotel JSON response: {str(je)}")
+            return {"error": f"Error parsing Claude hotel response: {str(je)}"}
+
+    except Exception as e:
+        logger.error(f"Error in Claude hotel analysis: {str(e)}")
+        return {"error": f"Error analyzing hotel document with Claude: {str(e)}"}
+
+def analyze_flight_ticket_claude(image_data):
+    """
+    Analyze a flight ticket image using Claude's vision capabilities.
+    
+    Args:
+        image_data: Base64 encoded image data
+        
+    Returns:
+        Dictionary containing extracted flight information
+    """
+    import os
+    try:
+        # Import anthropic here to avoid issues if not installed
+        import anthropic
+    except ImportError:
+        logger.error("Anthropic package not installed")
+        return get_empty_result_template("Claude integration not available")
+    
+    api_key = os.environ.get("ANTHROPIC_API_KEY")
+    if not api_key:
+        logger.error("Claude API key not found in environment variables")
+        return get_empty_result_template("Claude API key not configured")
+
+    try:
+        # The newest Anthropic model is "claude-sonnet-4-20250514", not "claude-3-7-sonnet-20250219", "claude-3-5-sonnet-20241022" nor "claude-3-sonnet-20240229". 
+        # If the user doesn't specify a model, always prefer using "claude-sonnet-4-20250514" as it is the latest model.
+        client = anthropic.Anthropic(api_key=api_key)
+
+        # Create the vision prompt for Claude
+        system_prompt = """
+        You are an expert airline ticket analyzer specializing in complex multi-leg and connecting flight itineraries. 
+        Examine this airline ticket/e-ticket carefully and extract ALL flight information.
+
+        CRITICAL: Look for ALL flight segments including:
+        - Outbound flights (departure city to destination)
+        - Return flights (destination back to origin)  
+        - Connecting flights (intermediate stops)
+        - Multi-city segments (different destinations)
+
+        For EACH flight segment found, extract:
+        1. Flight number (e.g., 'QR 402', 'EK 903')
+        2. Airline name (Qatar Airways, Emirates, etc.)
+        3. Departure airport with city name and code (e.g., 'Amman Queen Alia (AMM)')
+        4. Arrival airport with city name and code (e.g., 'Doha Hamad (DOH)')
+        5. Flight date (YYYY-MM-DD format preferred)
+        6. Departure time (HH:MM in 24-hour format)
+        7. Arrival time (HH:MM in 24-hour format)
+        8. Passenger names and ticket numbers
+
+        Return your response as a JSON object with this structure:
+        {
+            "segments": [
+                {
+                    "flight_number": "QR 402",
+                    "airline": "Qatar Airways",
+                    "departure_airport": "Amman Queen Alia",
+                    "departure_code": "AMM",
+                    "arrival_airport": "Doha Hamad",
+                    "arrival_code": "DOH",
+                    "flight_date": "2024-12-15",
+                    "departure_time": "14:30",
+                    "arrival_time": "16:45",
+                    "passenger_names": ["PASSENGER NAME"],
+                    "ticket_numbers": ["1234567890123"],
+                    "pnr": "ABC123"
+                }
+            ],
+            "booking_reference": "ABC123",
+            "travel_class": "Economy"
+        }
+        """
+
+        # Determine image format
+        image_format = "image/jpeg"
+        if image_data.startswith("iVBOR"):
+            image_format = "image/png"
+
+        # Create message with image
+        message = client.messages.create(
+            model=CLAUDE_MODEL,  # Use the latest model from blueprint
+            max_tokens=2000,
+            messages=[
+                {
+                    "role": "user",
+                    "content": [
+                        {
+                            "type": "image",
+                            "source": {
+                                "type": "base64",
+                                "media_type": image_format,
+                                "data": image_data
+                            }
+                        },
+                        {
+                            "type": "text",
+                            "text": system_prompt
+                        }
+                    ]
+                }
+            ]
+        )
+
+        # Parse response - Claude content handling
+        content = ""
+        if message.content and len(message.content) > 0:
+            for block in message.content:
+                if hasattr(block, 'text'):
+                    content += block.text
+                elif hasattr(block, 'content'):
+                    content += block.content
+        
+        logger.info(f"Claude raw response: {content}")
+
+        # Try to parse JSON response
+        import json
+        try:
+            # Clean the response and extract JSON
+            if "```json" in content:
+                content = content.split("```json")[1].split("```")[0]
+            elif "```" in content:
+                content = content.split("```")[1]
+            
+            content = content.strip()
+            result = json.loads(content)
+            
+            logger.info("Successfully parsed Claude response")
+            return result
+            
+        except json.JSONDecodeError as je:
+            logger.error(f"Failed to parse Claude JSON response: {str(je)}")
+            logger.error(f"Raw content: {content}")
+            return get_empty_result_template(f"Error parsing Claude response: {str(je)}")
+
+    except Exception as e:
+        logger.error(f"Error in Claude analysis: {str(e)}")
+        return get_empty_result_template(f"Error analyzing ticket with Claude: {str(e)}")
+
 def analyze_document(file_data, filename, model='openai'):
     """
     Analyze a document (PDF or image) for travel information.
@@ -964,7 +1222,7 @@ def analyze_document(file_data, filename, model='openai'):
     Args:
         file_data: Raw file data (bytes)
         filename: Original filename to determine file type
-        model: AI model to use ('openai' or 'deepseek')
+        model: AI model to use ('openai' or 'claude')
         
     Returns:
         Dictionary containing extracted travel information

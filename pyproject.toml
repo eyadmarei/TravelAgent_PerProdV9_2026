@@ -29,4 +29,5 @@ dependencies = [
     "reportlab>=4.4.1",
     "weasyprint>=65.1",
     "beautifulsoup4>=4.13.5",
+    "anthropic>=0.67.0",
 ]

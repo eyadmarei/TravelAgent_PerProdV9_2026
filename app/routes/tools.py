@@ -24,8 +24,8 @@ def analyze_ticket():
         current_app.logger.info(f"Selected AI model: {selected_model}")
         
         # Check API keys based on selected model
-        if selected_model == 'deepseek' and not os.environ.get("DEEPSEEK_API_KEY"):
-            return jsonify({'error': 'DeepSeek API key is not configured. Please contact the administrator.'}), 500
+        if selected_model == 'claude' and not os.environ.get("ANTHROPIC_API_KEY"):
+            return jsonify({'error': 'Claude API key is not configured. Please contact the administrator.'}), 500
         elif selected_model == 'openai' and not os.environ.get("OPENAI_API_KEY"):
             return jsonify({'error': 'OpenAI API key is not configured. Please contact the administrator.'}), 500
 
@@ -83,8 +83,8 @@ def analyze_ticket():
 
         if 'error' in analysis_results and analysis_results['error']:
             error_msg = analysis_results['error']
-            current_app.logger.error(f"[{timestamp}] OpenAI analysis error: {error_msg}")
-            return jsonify({'error': f"OpenAI analysis error: {error_msg}"}), 500
+            current_app.logger.error(f"[{timestamp}] {selected_model.upper()} analysis error: {error_msg}")
+            return jsonify({'error': f"{selected_model.upper()} analysis error: {error_msg}"}), 500
 
         # Handle both old format and new multi-segment format
         segments = analysis_results.get('segments', [])
