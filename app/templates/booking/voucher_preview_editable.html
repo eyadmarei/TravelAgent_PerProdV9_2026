@@ -16,13 +16,16 @@
     h1, h2 { color: #2c5aa0; margin-bottom: 16px; }
 
     .container {
-      max-width: 1000px; margin: 0 auto;
+      max-width: 1200px; margin: 0 auto;
+      display: grid; grid-template-columns: 1fr 1fr; gap: 30px;
     }
 
-    .voucher-container {
+    .editor-panel, .preview-panel {
       background:#fff; border-radius:10px; box-shadow:0 4px 15px rgba(0,0,0,.1);
-      padding: 30px;
     }
+    .editor-panel { padding: 24px; height: fit-content; }
+
+    .preview-panel { overflow: hidden; }
 
     .form-group { margin-bottom: 22px; }
     .form-row { display:grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-bottom: 14px; }
@@ -131,7 +134,7 @@
     }
 
     @media (max-width: 768px) {
-      .voucher-container { padding: 15px; }
+      .container { grid-template-columns:1fr; }
       .voucher { width: 100%; min-height: auto; }
     }
   </style>
@@ -140,107 +143,138 @@
   <div id="status" class="status"></div>
 
   <div class="container">
-    <div class="voucher-container">
-      <!-- Collapsible Editor Section -->
-      <div style="margin-bottom: 30px; padding: 20px; background: #f8f9fa; border-radius: 8px; border-left: 4px solid #2c5aa0;">
-        <div style="display: flex; justify-content: space-between; align-items: center; cursor: pointer;" onclick="toggleEditor()">
-          <h3 style="margin: 0; color: #2c5aa0;">✏️ Edit Voucher Information</h3>
-          <span id="editorToggle" style="font-size: 18px;">▼</span>
+    <!-- ===== Editor ===== -->
+    <div class="editor-panel">
+      <h1>✈️ Travel Voucher Designer</h1>
+      <p style="color:#666; margin-bottom:20px;">Editing voucher for booking: <strong>{{ booking.reference_number }}</strong></p>
+
+      <!-- Basic Information -->
+      <div class="form-group">
+        <h2>Basic Information</h2>
+        <div class="form-row">
+          <div>
+            <label>Voucher ID</label>
+            <input id="voucherId" type="text" value="{{ booking.reference_number }}"/>
+          </div>
+          <div>
+            <label>Date</label>
+            <input id="voucherDate" type="date" value="{{ booking.created_at.strftime('%Y-%m-%d') }}"/>
+          </div>
         </div>
-        
-        <div id="editorPanel" style="margin-top: 15px;">
-          <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 20px;">
-            <!-- Basic Information -->
-            <div>
-              <h4 style="color: #2c5aa0; border-bottom: 1px solid #ddd; padding-bottom: 5px;">Basic Information</h4>
-              <div style="margin-bottom: 10px;">
-                <label>Voucher ID:</label>
-                <input id="voucherId" type="text" value="{{ booking.reference_number }}" style="width: 100%; padding: 5px; margin-top: 2px;"/>
-              </div>
-              <div style="margin-bottom: 10px;">
-                <label>Date:</label>
-                <input id="voucherDate" type="date" value="{{ booking.created_at.strftime('%Y-%m-%d') }}" style="width: 100%; padding: 5px; margin-top: 2px;"/>
-              </div>
-              <div style="margin-bottom: 10px;">
-                <label>PNR:</label>
-                <input id="pnr" type="text" value="{% if extracted_data.flights and extracted_data.flights[0].pnr %}{{ extracted_data.flights[0].pnr }}{% endif %}" style="width: 100%; padding: 5px; margin-top: 2px;"/>
-              </div>
-              <div style="margin-bottom: 10px;">
-                <label>Phone:</label>
-                <input id="phone" type="tel" value="{% if booking.customer and booking.customer.phone %}{{ booking.customer.phone }}{% endif %}" style="width: 100%; padding: 5px; margin-top: 2px;"/>
-              </div>
-              <div style="margin-bottom: 10px;">
-                <label>Email:</label>
-                <input id="email" type="email" value="{% if booking.customer %}{{ booking.customer.email }}{% else %}{{ booking.requester.email }}{% endif %}" style="width: 100%; padding: 5px; margin-top: 2px;"/>
-              </div>
-            </div>
-
-            <!-- Flight Information -->
-            <div>
-              <h4 style="color: #2c5aa0; border-bottom: 1px solid #ddd; padding-bottom: 5px;">Flight Information</h4>
-              {% set flight = extracted_data.flights[0] if extracted_data.flights else {} %}
-              <div style="margin-bottom: 10px;">
-                <label>Passenger Name:</label>
-                <input id="passengerName" type="text" value="{% if extracted_data.flights and extracted_data.flights[0].passengers %}{{ extracted_data.flights[0].passengers[0] }}{% else %}{% if booking.customer %}{{ booking.customer.name }}{% else %}{{ booking.requester.username }}{% endif %}{% endif %}" style="width: 100%; padding: 5px; margin-top: 2px;"/>
-              </div>
-              <div style="margin-bottom: 10px;">
-                <label>Ticket Number:</label>
-                <input id="ticketNumber" type="text" value="{% if extracted_data.flights and extracted_data.flights[0].eticket %}{{ extracted_data.flights[0].eticket }}{% endif %}" style="width: 100%; padding: 5px; margin-top: 2px;"/>
-              </div>
-              <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 10px;">
-                <div>
-                  <label>From:</label>
-                  <input id="fromCode" type="text" value="{% if flight.route %}{{ flight.route.split(' - ')[0][:3] }}{% endif %}" maxlength="3" style="width: 100%; padding: 5px; margin-top: 2px;"/>
-                </div>
-                <div>
-                  <label>To:</label>
-                  <input id="toCode" type="text" value="{% if flight.route and ' - ' in flight.route %}{{ flight.route.split(' - ')[1][:3] }}{% endif %}" maxlength="3" style="width: 100%; padding: 5px; margin-top: 2px;"/>
-                </div>
-              </div>
-              <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px;">
-                <div>
-                  <label>Departure Time:</label>
-                  <input id="depTime" type="time" value="{% if flight.departure and ':' in flight.departure %}{{ flight.departure.split(' ')[-1] }}{% endif %}" style="width: 100%; padding: 5px; margin-top: 2px;"/>
-                </div>
-                <div>
-                  <label>Arrival Time:</label>
-                  <input id="arrTime" type="time" value="{% if flight.arrival and ':' in flight.arrival %}{{ flight.arrival.split(' ')[-1] }}{% endif %}" style="width: 100%; padding: 5px; margin-top: 2px;"/>
-                </div>
-              </div>
-            </div>
+        <div class="form-row">
+          <div>
+            <label>PNR</label>
+            <input id="pnr" type="text" value="{% if extracted_data.flights and extracted_data.flights[0].pnr %}{{ extracted_data.flights[0].pnr }}{% endif %}"/>
           </div>
-
-          <!-- Hotel Information -->
-          <div style="margin-top: 20px;">
-            <h4 style="color: #2c5aa0; border-bottom: 1px solid #ddd; padding-bottom: 5px;">Hotel Information</h4>
-            {% set hotel = extracted_data.hotels[0] if extracted_data.hotels else {} %}
-            <div style="display: grid; grid-template-columns: 1fr 1fr 1fr 1fr; gap: 15px;">
-              <div>
-                <label>Hotel Name:</label>
-                <input id="hotelName" type="text" value="{{ hotel.name or '' }}" style="width: 100%; padding: 5px; margin-top: 2px;"/>
-              </div>
-              <div>
-                <label>Room Type:</label>
-                <input id="roomType" type="text" value="{{ hotel.room_type or 'Standard Room' }}" style="width: 100%; padding: 5px; margin-top: 2px;"/>
-              </div>
-              <div>
-                <label>Check-in:</label>
-                <input id="checkinDate" type="date" value="{{ hotel.checkin_date or '' }}" style="width: 100%; padding: 5px; margin-top: 2px;"/>
-              </div>
-              <div>
-                <label>Check-out:</label>
-                <input id="checkoutDate" type="date" value="{{ hotel.checkout_date or '' }}" style="width: 100%; padding: 5px; margin-top: 2px;"/>
-              </div>
-            </div>
+          <div>
+            <label>Phone</label>
+            <input id="phone" type="tel" value="{% if booking.customer and booking.customer.phone %}{{ booking.customer.phone }}{% endif %}"/>
           </div>
+        </div>
+        <div>
+          <label>Email</label>
+          <input id="email" type="email" value="{% if booking.customer %}{{ booking.customer.email }}{% else %}{{ booking.requester.email }}{% endif %}"/>
+        </div>
+      </div>
 
-          <!-- Action Buttons -->
-          <div style="margin-top: 20px; text-align: center;">
-            <button onclick="updatePreview()" class="btn btn-green" style="margin: 0 5px;">🔄 Update Preview</button>
-            <button onclick="saveVoucherChanges()" class="btn btn-orange" style="margin: 0 5px;">💾 Save Changes</button>
+      <!-- Passenger Information -->
+      <div class="form-group">
+        <h2>Passenger Information</h2>
+        <div class="form-row">
+          <div>
+            <label>Full Name</label>
+            <input id="passengerName" type="text" value="{% if extracted_data.flights and extracted_data.flights[0].passengers %}{{ extracted_data.flights[0].passengers[0] }}{% else %}{% if booking.customer %}{{ booking.customer.name }}{% else %}{{ booking.requester.username }}{% endif %}{% endif %}"/>
+          </div>
+          <div>
+            <label>Ticket Number</label>
+            <input id="ticketNumber" type="text" value="{% if extracted_data.flights and extracted_data.flights[0].eticket %}{{ extracted_data.flights[0].eticket }}{% endif %}"/>
           </div>
         </div>
       </div>
+
+      <!-- Flight Information -->
+      <div class="form-group">
+        <h2>Flight Information</h2>
+        {% set flight = extracted_data.flights[0] if extracted_data.flights else {} %}
+        <div class="form-row">
+          <div>
+            <label>From (Code)</label>
+            <input id="fromCode" type="text" value="{% if flight.route %}{{ flight.route.split(' - ')[0][:3] }}{% endif %}" maxlength="3"/>
+          </div>
+          <div>
+            <label>To (Code)</label>
+            <input id="toCode" type="text" value="{% if flight.route and ' - ' in flight.route %}{{ flight.route.split(' - ')[1][:3] }}{% endif %}" maxlength="3"/>
+          </div>
+        </div>
+        <div class="form-row">
+          <div>
+            <label>Departure Time</label>
+            <input id="depTime" type="time" value="{% if flight.departure and ':' in flight.departure %}{{ flight.departure.split(' ')[-1] }}{% endif %}"/>
+          </div>
+          <div>
+            <label>Arrival Time</label>
+            <input id="arrTime" type="time" value="{% if flight.arrival and ':' in flight.arrival %}{{ flight.arrival.split(' ')[-1] }}{% endif %}"/>
+          </div>
+        </div>
+        <div class="form-row">
+          <div>
+            <label>Flight Date</label>
+            <input id="flightDate" type="date" value="{% if flight.departure %}{{ flight.departure.split(' ')[0] }}{% endif %}"/>
+          </div>
+          <div>
+            <label>Flight Number</label>
+            <input id="flightNumber" type="text" value="{{ flight.flight_number or '' }}"/>
+          </div>
+        </div>
+        <div>
+          <label>Airline</label>
+          <input id="airline" type="text" value="{% if flight.flight_number %}{{ flight.flight_number.split(' ')[0] }} Airways{% endif %}"/>
+        </div>
+      </div>
+
+      <!-- Hotel Information -->
+      <div class="form-group">
+        <h2>Hotel Information</h2>
+        {% set hotel = extracted_data.hotels[0] if extracted_data.hotels else {} %}
+        <div>
+          <label>Hotel Name</label>
+          <input id="hotelName" type="text" value="{{ hotel.name or '' }}"/>
+        </div>
+        <div class="form-row">
+          <div>
+            <label>City</label>
+            <input id="hotelCity" type="text" value=""/>
+          </div>
+          <div>
+            <label>Room Type</label>
+            <input id="roomType" type="text" value="{{ hotel.room_type or 'Standard Room' }}"/>
+          </div>
+        </div>
+        <div class="form-row">
+          <div>
+            <label>Check-in</label>
+            <input id="checkinDate" type="date" value="{{ hotel.checkin_date or '' }}"/>
+          </div>
+          <div>
+            <label>Check-out</label>
+            <input id="checkoutDate" type="date" value="{{ hotel.checkout_date or '' }}"/>
+          </div>
+        </div>
+      </div>
+
+      <!-- Actions -->
+      <div class="actions">
+        <button class="btn" onclick="updatePreview()">🔄 Update Preview</button>
+        <button class="btn-pink" id="browserPdfBtn" onclick="printToPDF()">📄 Save as PDF (Browser)</button>
+        <button class="btn-green" id="html2pdfBtn" onclick="generatePDF()">💾 Save as PDF (html2pdf)</button>
+        <button class="btn-orange" onclick="directPrint()">🖨️ Quick Print</button>
+        <button class="btn-green" onclick="saveVoucherChanges()">💾 Save Changes</button>
+        <a href="{{ url_for('booking.details', booking_id=booking.id) }}" class="btn btn-back">🔙 Back to Booking</a>
+      </div>
+    </div>
+
+    <!-- ===== Preview ===== -->
+    <div class="preview-panel">
       <div class="voucher" id="voucher">
         <div class="voucher-header">
           <div class="company-info">
@@ -276,64 +310,56 @@
 
         <div class="section">
           <div class="section-title">Flights</div>
-          {% for flight in extracted_data.flights %}
           <div class="flight-card">
-            <div style="padding:15px; background:#f8f9fa; border-radius:8px; margin-bottom:15px;">
-              <div style="font-weight:800; color:#2c5aa0; font-size:16px; margin-bottom:10px;">
-                Flight {{ loop.index }}: {{ flight.flight_number }}
+            <div class="flight-route">
+              <div class="airport">
+                <div class="airport-code" id="displayFromCode">{% set flight = extracted_data.flights[0] if extracted_data.flights else {} %}{% if flight.route %}{{ flight.route.split(' - ')[0][:3] }}{% endif %}</div>
+                <div class="airport-time" id="displayDepTime">{% if flight.departure and ':' in flight.departure %}{{ flight.departure.split(' ')[-1] }}{% endif %}</div>
+                <div class="airport-time" id="displayFlightDate">{% if flight.departure %}{{ flight.departure.split(' ')[0] }}{% endif %}</div>
               </div>
-              <div style="display:grid; grid-template-columns: 1fr 1fr; gap: 15px;">
-                <div>
-                  <strong>Route:</strong> {{ flight.route or 'Route information not available' }}<br>
-                  <strong>PNR:</strong> {{ flight.pnr }}<br>
-                  <strong>Departure:</strong> {{ flight.departure }}<br>
-                  <strong>Class:</strong> {{ flight.class }}
-                </div>
-                <div>
-                  <strong>Aircraft:</strong> {{ flight.aircraft }}<br>
-                  <strong>E-ticket:</strong> {{ flight.eticket or 'Electronic ticket' }}<br>
-                  <strong>Arrival:</strong> {{ flight.arrival }}<br>
-                  <strong>Passengers:</strong> {{ flight.passengers | join(', ') }}
-                </div>
+              <div class="flight-arrow"><span>Non Stop</span><span>✈</span></div>
+              <div class="airport">
+                <div class="airport-code" id="displayToCode">{% if flight.route and ' - ' in flight.route %}{{ flight.route.split(' - ')[1][:3] }}{% endif %}</div>
+                <div class="airport-time" id="displayArrTime">{% if flight.arrival and ':' in flight.arrival %}{{ flight.arrival.split(' ')[-1] }}{% endif %}</div>
+                <div class="airport-time" id="displayFlightDate2">{% if flight.departure %}{{ flight.departure.split(' ')[0] }}{% endif %}</div>
+              </div>
+            </div>
+            <div style="padding:10px; background:#fff; border-radius:6px; margin-top:10px;">
+              <div style="font-weight:800; color:#2c5aa0;">
+                Trip 1 (<span id="displayFromCodeText">{% if flight.route %}{{ flight.route.split(' - ')[0] }} Airport{% endif %}</span> to <span id="displayToCodeText">{% if flight.route and ' - ' in flight.route %}{{ flight.route.split(' - ')[1] }} Airport{% endif %}</span>)
+              </div>
+              <div>
+                <span id="displayAirline">{% if flight.flight_number %}{{ flight.flight_number.split(' ')[0] }} Airways{% endif %}</span> <span id="displayFlightNumber">{{ flight.flight_number or '' }}</span>
+              </div>
+              <div style="margin-top:4px; font-size:14px;">
+                Passengers: • <span id="displayPassengerName2">{% if extracted_data.flights and extracted_data.flights[0].passengers %}{{ extracted_data.flights[0].passengers[0] }}{% else %}{% if booking.customer %}{{ booking.customer.name }}{% else %}{{ booking.requester.username }}{% endif %}{% endif %}</span> (Adult) (Ticket: <span id="displayTicketNumber2">{% if extracted_data.flights and extracted_data.flights[0].eticket %}{{ extracted_data.flights[0].eticket }}{% endif %}</span>)
               </div>
             </div>
           </div>
-          {% endfor %}
         </div>
 
         <div class="section">
           <div class="section-title">Hotel Accommodation</div>
-          {% for hotel in extracted_data.hotels %}
           <div class="hotel-card">
-            <div style="padding:15px; background:#fff8f0; border-left:4px solid #2c5aa0; border-radius:6px; margin-bottom:15px;">
-              <div style="font-weight:800; color:#2c5aa0; font-size:18px; margin-bottom:10px;">
-                {{ hotel.name }}
-              </div>
-              <table style="width:100%; border-collapse: collapse; font-size:14px;">
-                <thead>
-                  <tr style="background:#f8f9fa;">
-                    <th style="border:1px solid #ddd; padding:8px; text-align:left;">Check-In</th>
-                    <th style="border:1px solid #ddd; padding:8px; text-align:left;">Check-Out</th>
-                    <th style="border:1px solid #ddd; padding:8px; text-align:left;">Nights</th>
-                    <th style="border:1px solid #ddd; padding:8px; text-align:left;">Room Type</th>
-                    <th style="border:1px solid #ddd; padding:8px; text-align:left;">Board Basis</th>
-                    <th style="border:1px solid #ddd; padding:8px; text-align:left;">Lead Guest</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  <tr>
-                    <td style="border:1px solid #ddd; padding:8px;">{{ hotel.checkin_date }}</td>
-                    <td style="border:1px solid #ddd; padding:8px;">{{ hotel.checkout_date }}</td>
-                    <td style="border:1px solid #ddd; padding:8px;">{{ hotel.nights }}</td>
-                    <td style="border:1px solid #ddd; padding:8px;">{{ hotel.room_type }}</td>
-                    <td style="border:1px solid #ddd; padding:8px;">{{ hotel.meal_plan }}</td>
-                    <td style="border:1px solid #ddd; padding:8px;">{{ hotel.lead_passengers | join(', ') if hotel.lead_passengers else 'Guest' }}</td>
-                  </tr>
-                </tbody>
-              </table>
-            </div>
+            <div class="hotel-name"><span id="displayHotelName">{% set hotel = extracted_data.hotels[0] if extracted_data.hotels else {} %}{{ hotel.name or '' }}</span>, <span id="displayHotelCity"></span></div>
+            <table>
+              <thead>
+                <tr>
+                  <th>Check-In</th><th>Check-Out</th><th>Nights</th><th>Room Type</th><th>Board Basis</th><th>Lead Guest</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td id="displayCheckinDate">{{ hotel.checkin_date or '' }}</td>
+                  <td id="displayCheckoutDate">{{ hotel.checkout_date or '' }}</td>
+                  <td id="displayNights">{{ hotel.nights or '' }}</td>
+                  <td id="displayRoomType">{{ hotel.room_type or 'Standard Room' }}</td>
+                  <td>Room Only</td>
+                  <td id="displayPassengerName3">{% if extracted_data.flights and extracted_data.flights[0].passengers %}{{ extracted_data.flights[0].passengers[0] }}{% else %}{% if booking.customer %}{{ booking.customer.name }}{% else %}{{ booking.requester.username }}{% endif %}{% endif %}</td>
+                </tr>
+              </tbody>
+            </table>
           </div>
-          {% endfor %}
         </div>
 
         <div class="footer">
@@ -343,15 +369,6 @@
           <div>
             <strong>Contact:</strong> {{ company_config.email }} | {{ company_config.website }} | {{ company_config.phone }} | {{ company_config.address }}
           </div>
-        </div>
-        
-        <!-- Action Buttons at the bottom -->
-        <div style="text-align:center; margin-top:30px; padding-top:20px; border-top:2px solid #ddd;">
-          <form method="POST" action="/booking/{{ booking.id }}/voucher" style="display:inline-block; margin:0 10px;">
-            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}"/>
-            <button type="submit" class="btn btn-green">📄 Generate PDF</button>
-          </form>
-          <a href="{{ url_for('booking.details', booking_id=booking.id) }}" class="btn btn-back" style="display:inline-block; text-decoration:none; margin:0 10px;">🔙 Back to Booking</a>
         </div>
       </div>
     </div>
@@ -411,122 +428,66 @@
 
     function byId(id){ return document.getElementById(id); }
 
-    /* ===== Global Functions ===== */
-    
-    // Editor Toggle
-    window.toggleEditor = function() {
-      const panel = document.getElementById('editorPanel');
-      const toggle = document.getElementById('editorToggle');
-      if (panel.style.display === 'none') {
-        panel.style.display = 'block';
-        toggle.textContent = '▼';
-      } else {
-        panel.style.display = 'none';
-        toggle.textContent = '▶';
-      }
+    /* ===== Bind / Render ===== */
+    function updatePreview(){
+      // Basic
+      byId('displayVoucherId').textContent = byId('voucherId').value.trim();
+      byId('displayDate').textContent      = ddmmyyyy(byId('voucherDate').value);
+      byId('displayPnr').textContent       = byId('pnr').value.trim();
+      byId('displayPhone').textContent     = byId('phone').value.trim();
+      byId('displayEmail').textContent     = byId('email').value.trim();
+
+      // Pax
+      const pax   = byId('passengerName').value.trim();
+      const tNo   = byId('ticketNumber').value.trim();
+      ['displayPassengerName','displayPassengerName2','displayPassengerName3'].forEach(id => byId(id).textContent = pax);
+      ['displayTicketNumber','displayTicketNumber2'].forEach(id => byId(id).textContent = tNo);
+
+      // Flight
+      const fromC = byId('fromCode').value.trim().toUpperCase();
+      const toC   = byId('toCode').value.trim().toUpperCase();
+      byId('displayFromCode').textContent = fromC || '—';
+      byId('displayToCode').textContent   = toC   || '—';
+      byId('displayDepTime').textContent  = byId('depTime').value;
+      byId('displayArrTime').textContent  = byId('arrTime').value;
+
+      const fDate = byId('flightDate').value;
+      const fDateFmt = ddmmyyyy(fDate);
+      byId('displayFlightDate').textContent  = fDateFmt;
+      byId('displayFlightDate2').textContent = fDateFmt;
+
+      byId('displayAirline').textContent = byId('airline').value.trim();
+      byId('displayFlightNumber').textContent = byId('flightNumber').value.trim();
+
+      byId('displayFromCodeText').textContent = airportNames[fromC] || (fromC ? `${fromC} Airport` : '—');
+      byId('displayToCodeText').textContent   = airportNames[toC]   || (toC ? `${toC} Airport`   : '—');
+
+      // Hotel
+      byId('displayHotelName').textContent = byId('hotelName').value.trim();
+      byId('displayHotelCity').textContent = byId('hotelCity').value.trim();
+      byId('displayRoomType').textContent  = byId('roomType').value.trim();
+
+      const ci = byId('checkinDate').value, co = byId('checkoutDate').value;
+      byId('displayCheckinDate').textContent  = ddMonYYYY(ci);
+      byId('displayCheckoutDate').textContent = ddMonYYYY(co);
+      byId('displayNights').textContent       = calcNights(ci, co);
     }
 
-    // Update Preview
-    window.updatePreview = function(){
-      // Update basic details
-      const voucherId = byId('voucherId')?.value || '{{ booking.reference_number }}';
-      const voucherDate = byId('voucherDate')?.value || '{{ booking.created_at.strftime("%Y-%m-%d") }}';
-      const pnr = byId('pnr')?.value || '';
-      const phone = byId('phone')?.value || '';
-      const email = byId('email')?.value || '';
-      const passengerName = byId('passengerName')?.value || '';
-      const ticketNumber = byId('ticketNumber')?.value || '';
-      
-      // Update display elements if they exist
-      const displayVoucherId = document.getElementById('displayVoucherId');
-      if (displayVoucherId) displayVoucherId.textContent = voucherId;
-      
-      const displayDate = document.getElementById('displayDate');
-      if (displayDate && voucherDate) {
-        const date = new Date(voucherDate);
-        displayDate.textContent = date.toLocaleDateString('en-GB');
-      }
-      
-      const displayPnr = document.getElementById('displayPnr');
-      if (displayPnr) displayPnr.textContent = pnr;
-      
-      const displayPhone = document.getElementById('displayPhone');
-      if (displayPhone) displayPhone.textContent = phone;
-      
-      const displayEmail = document.getElementById('displayEmail');
-      if (displayEmail) displayEmail.textContent = email;
-      
-      const displayPassengerName = document.getElementById('displayPassengerName');
-      if (displayPassengerName) displayPassengerName.textContent = passengerName;
-      
-      const displayTicketNumber = document.getElementById('displayTicketNumber');
-      if (displayTicketNumber) displayTicketNumber.textContent = ticketNumber;
-      
-      showStatus('✅ Preview updated! Changes will appear in the PDF when generated.');
-    }
-    
-    // Save Voucher Changes
-    window.saveVoucherChanges = function(){
-      showStatus('💾 Saving changes...');
-      
-      // Prepare form data from all input fields
-      const formData = {
-        voucherId: byId('voucherId')?.value || '',
-        voucherDate: byId('voucherDate')?.value || '',
-        pnr: byId('pnr')?.value || '',
-        phone: byId('phone')?.value || '',
-        email: byId('email')?.value || '',
-        passengerName: byId('passengerName')?.value || '',
-        ticketNumber: byId('ticketNumber')?.value || '',
-        fromCode: byId('fromCode')?.value || '',
-        toCode: byId('toCode')?.value || '',
-        depTime: byId('depTime')?.value || '',
-        arrTime: byId('arrTime')?.value || '',
-        hotelName: byId('hotelName')?.value || '',
-        roomType: byId('roomType')?.value || '',
-        checkinDate: byId('checkinDate')?.value || '',
-        checkoutDate: byId('checkoutDate')?.value || ''
-      };
-      
-      // Send to server to save in session
-      fetch(`/api/booking/{{ booking.id }}/voucher/update`, {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          'X-CSRFToken': '{{ csrf_token() }}'
-        },
-        body: JSON.stringify(formData)
-      })
-      .then(response => response.json())
-      .then(data => {
-        if(data.success) {
-          showStatus('✅ Changes saved successfully!');
-        } else {
-          showStatus('❌ Error saving changes: ' + (data.error || 'Unknown error'), true);
-        }
-      })
-      .catch(error => {
-        showStatus('❌ Network error: ' + error.message, true);
-      });
-    }
-
-    // Auto-bind inputs for real-time updates
+    // Auto-bind inputs
     window.addEventListener('DOMContentLoaded', () => {
-      console.log('✅ Voucher editor loaded successfully - all functions ready!');
-      
-      // Auto-update preview when user types in input fields
-      const inputIds = ['voucherId', 'voucherDate', 'pnr', 'phone', 'email', 'passengerName', 'ticketNumber', 'hotelName', 'roomType', 'checkinDate', 'checkoutDate'];
-      
-      inputIds.forEach(id => {
-        const element = document.getElementById(id);
-        if (element) {
-          element.addEventListener('input', updatePreview);
-          element.addEventListener('change', updatePreview);
-        }
-      });
-      
-      // Run initial update
       updatePreview();
+      document.querySelectorAll('input, select, textarea').forEach(el => {
+        el.addEventListener('input', updatePreview);
+        el.addEventListener('change', updatePreview);
+      });
+
+      // Check if html2pdf is loaded
+      if (typeof html2pdf === 'undefined') {
+        const html2pdfBtn = document.getElementById('html2pdfBtn');
+        html2pdfBtn.disabled = true;
+        html2pdfBtn.title = 'html2pdf library failed to load';
+        html2pdfBtn.textContent = '💾 PDF Library Not Available';
+      }
     });
 
     /* ===== PDF/Print Actions ===== */
