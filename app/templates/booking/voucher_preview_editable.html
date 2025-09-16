@@ -12,12 +12,49 @@
     /* ===== Base / Layout ===== */
     * { margin: 0; padding: 0; box-sizing: border-box; }
     html, body { height: 100%; }
-    body { font-family: Arial, sans-serif; background: #f5f5f5; padding: 20px; color:#333; }
+    body { 
+      font-family: Arial, sans-serif; 
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); 
+      padding: 20px; 
+      color: #333; 
+      min-height: 100vh;
+      position: relative;
+    }
     h1, h2 { color: #2c5aa0; margin-bottom: 16px; }
+    
+    /* Popup Close Button */
+    .popup-close {
+      position: fixed;
+      top: 15px;
+      left: 15px;
+      background: #dc3545;
+      color: white;
+      border: none;
+      padding: 12px 16px;
+      border-radius: 50%;
+      cursor: pointer;
+      font-size: 18px;
+      z-index: 2000;
+      box-shadow: 0 4px 15px rgba(220, 53, 69, 0.4);
+      transition: all 0.3s ease;
+      width: 50px;
+      height: 50px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .popup-close:hover {
+      background: #c82333;
+      transform: scale(1.1);
+    }
 
     .container {
-      max-width: 1200px; margin: 0 auto;
-      display: grid; grid-template-columns: 1fr; gap: 30px;
+      max-width: 1200px; 
+      margin: 60px auto 0;
+      display: grid; 
+      grid-template-columns: 1fr; 
+      gap: 30px;
+      padding-top: 20px;
     }
 
     .editor-panel, .preview-panel {
@@ -225,6 +262,9 @@
   </style>
 </head>
 <body>
+  <!-- Popup Close Button -->
+  <button class="popup-close" onclick="closePopup()" title="Close Voucher Preview">×</button>
+
   <div id="status" class="status"></div>
 
   <!-- Fixed Toolbar (Always Visible) -->
@@ -1565,6 +1605,31 @@ ${voucherContent}
         }
       }, 100);
     }
+
+    /* ===== Popup Close Function ===== */
+    function closePopup() {
+      // Try to close the popup window
+      if (window.opener) {
+        // This is a popup window, close it
+        window.close();
+      } else {
+        // This is not a popup, go back in history or to dashboard
+        if (history.length > 1) {
+          history.back();
+        } else {
+          window.location.href = '/dashboard';
+        }
+      }
+    }
+
+    /* ===== Make links open in popup windows ===== */
+    window.addEventListener('DOMContentLoaded', function() {
+      // If this page was opened via window.open(), add popup styling
+      if (window.opener || window.name === 'voucher_popup') {
+        document.title = '✈️ ' + document.title;
+        console.log('Voucher opened as popup window');
+      }
+    });
 
   </script>
 </body>

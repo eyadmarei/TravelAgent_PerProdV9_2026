@@ -463,7 +463,7 @@
                     <i class="fas fa-edit me-1"></i> Update Status
                 </button>
 
-                <a href="{{ url_for('voucher.voucher_preview', booking_id=booking.id) }}" class="btn action-arrow-button">
+                <a href="#" onclick="openVoucherPopup('{{ url_for('voucher.voucher_preview', booking_id=booking.id) }}'); return false;" class="btn action-arrow-button">
                     <i class="fas fa-file-contract me-1"></i> Issue Voucher
                 </a>
                 {% endif %}
@@ -2176,6 +2176,23 @@ let paymentData = [
     {% endfor %}
 ];
 {% endif %}
+
+// Open voucher preview as popup window
+function openVoucherPopup(url) {
+    const popup = window.open(
+        url,
+        'voucher_popup',
+        'width=1200,height=800,scrollbars=yes,resizable=yes,menubar=no,toolbar=no,location=no,status=no'
+    );
+    
+    if (popup) {
+        popup.focus();
+        console.log('✅ Voucher popup opened successfully');
+    } else {
+        console.warn('⚠️ Popup blocked, opening in current tab');
+        window.location.href = url;
+    }
+}
 
 document.addEventListener('DOMContentLoaded', function() {
     // Service Type Buttons
