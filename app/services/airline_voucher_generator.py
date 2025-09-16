@@ -1309,6 +1309,8 @@ class AirlineVoucherGenerator:
             # Import weasyprint for HTML to PDF conversion
             from weasyprint import HTML
             
+            logging.info(f"PDF DEBUG: Using weasyprint to generate PDF for booking {self.booking.id}")
+            
             # Generate the HTML content
             html_content = self.generate_html()
             
@@ -1320,14 +1322,17 @@ class AirlineVoucherGenerator:
             html_doc.write_pdf(pdf_buffer)
             pdf_buffer.seek(0)
             
+            logging.info(f"PDF DEBUG: Weasyprint PDF generated successfully, size: {len(pdf_buffer.getvalue())} bytes")
             return pdf_buffer
             
         except ImportError as e:
-            logging.error(f"Weasyprint not available: {e}")
+            logging.error(f"PDF DEBUG: Weasyprint not available: {e}")
+            logging.info(f"PDF DEBUG: Falling back to reportlab (this won't include edits)")
             # Fallback: use reportlab for basic PDF generation
             return self._generate_pdf_reportlab()
         except Exception as e:
-            logging.error(f"Error generating PDF with weasyprint: {e}")
+            logging.error(f"PDF DEBUG: Error generating PDF with weasyprint: {e}")
+            logging.info(f"PDF DEBUG: Falling back to reportlab (this won't include edits)")
             # Fallback to reportlab
             return self._generate_pdf_reportlab()
     
