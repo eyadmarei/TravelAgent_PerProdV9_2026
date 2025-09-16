@@ -67,10 +67,10 @@ def analyze_ticket():
             current_app.logger.error(f"[{timestamp}] Error reading file: {str(e)}")
             return jsonify({'error': f"Could not process file: {str(e)}"}), 400
 
-        current_app.logger.info(f"[{timestamp}] Sending document to OpenAI for analysis.")
+        current_app.logger.info(f"[{timestamp}] Sending document to {selected_model.upper()} for analysis.")
 
         # First try hotel analysis
-        analysis_results = analyze_hotel_document(file_data, file.filename)
+        analysis_results = analyze_hotel_document(file_data, file.filename, selected_model)
         
         # Check if it's a hotel document
         if analysis_results and 'error' not in analysis_results and analysis_results.get('hotel_name'):
@@ -79,7 +79,7 @@ def analyze_ticket():
         
         # If hotel analysis failed or no hotel data, try flight analysis
         current_app.logger.info(f"[{timestamp}] Hotel analysis failed or no hotel data found, trying flight analysis")
-        analysis_results = analyze_document(file_data, file.filename)
+        analysis_results = analyze_document(file_data, file.filename, selected_model)
 
         if 'error' in analysis_results and analysis_results['error']:
             error_msg = analysis_results['error']

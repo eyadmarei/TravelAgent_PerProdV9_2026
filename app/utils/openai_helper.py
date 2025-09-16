@@ -257,12 +257,13 @@ def convert_pdf_to_image(pdf_data):
             logger.error(f"Fallback also failed: {str(fallback_e)}")
         return None
 
-def analyze_flight_ticket(image_data):
+def analyze_flight_ticket(image_data, model='openai'):
     """
-    Analyze a flight ticket image using OpenAI's vision capabilities.
+    Analyze a flight ticket image using selected AI model's vision capabilities.
 
     Args:
         image_data: Base64 encoded image data
+        model: AI model to use ('openai' or 'deepseek')
 
     Returns:
         Dictionary containing extracted flight information
@@ -755,13 +756,14 @@ def extract_ticket_numbers_plain_text(image_data):
         logger.error(f"Error in plain text extraction: {str(e)}")
         return []
 
-def analyze_hotel_document(file_data, filename):
+def analyze_hotel_document(file_data, filename, model='openai'):
     """
     Analyze a hotel booking/confirmation document for hotel information.
     
     Args:
         file_data: Raw file data (bytes)
         filename: Original filename to determine file type
+        model: AI model to use ('openai' or 'deepseek')
         
     Returns:
         Dictionary containing extracted hotel information
@@ -778,16 +780,16 @@ def analyze_hotel_document(file_data, filename):
             logger.info(f"Processing hotel image file: {filename}")
             image_data = base64.b64encode(file_data).decode('utf-8')
 
-        # Use OpenAI to analyze the hotel document
-        return analyze_hotel_image(image_data)
+        # For vision analysis, always use OpenAI (DeepSeek doesn't support vision)
+        return analyze_hotel_image(image_data, 'openai')
         
     except Exception as e:
         logger.error(f"Error analyzing hotel document: {str(e)}")
         return {"error": f"Error analyzing hotel document: {str(e)}"}
 
-def analyze_hotel_image(image_data):
+def analyze_hotel_image(image_data, model='openai'):
     """
-    Analyze a hotel document image using OpenAI Vision API
+    Analyze a hotel document image using vision API (always uses OpenAI for vision)
     """
     api_key = os.environ.get("OPENAI_API_KEY")
     if not api_key:
@@ -954,7 +956,7 @@ def analyze_hotel_image(image_data):
         logger.error(f"Error in OpenAI hotel analysis: {str(e)}")
         return {"error": f"Error analyzing hotel document: {str(e)}"}
 
-def analyze_document(file_data, filename):
+def analyze_document(file_data, filename, model='openai'):
     """
     Analyze a document (PDF or image) for travel information.
     Determines document type and uses appropriate analysis function.
@@ -962,6 +964,7 @@ def analyze_document(file_data, filename):
     Args:
         file_data: Raw file data (bytes)
         filename: Original filename to determine file type
+        model: AI model to use ('openai' or 'deepseek')
         
     Returns:
         Dictionary containing extracted travel information
@@ -971,7 +974,7 @@ def analyze_document(file_data, filename):
         # In the future, this could be more sophisticated
         
         # First try hotel analysis
-        hotel_result = analyze_hotel_document(file_data, filename)
+        hotel_result = analyze_hotel_document(file_data, filename, model)
         if hotel_result and "error" not in hotel_result and hotel_result.get("hotel_name"):
             logger.info("Document identified as hotel booking")
             return hotel_result
@@ -990,8 +993,8 @@ def analyze_document(file_data, filename):
             logger.info(f"Processing image file: {filename}")
             image_data = base64.b64encode(file_data).decode('utf-8')
             
-        # Analyze with OpenAI
-        return analyze_flight_ticket(image_data)
+        # Analyze with selected AI model
+        return analyze_flight_ticket(image_data, model)
         
     except Exception as e:
         logger.error(f"Error analyzing document {filename}: {str(e)}")
