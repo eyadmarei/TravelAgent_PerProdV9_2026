@@ -24,11 +24,28 @@
       background:#fff; border-radius:10px; box-shadow:0 4px 15px rgba(0,0,0,.1);
     }
     .editor-panel { 
-      padding: 24px; 
-      max-height: 2000px;
-      overflow: visible;
+      padding: 20px; 
+      max-height: 500px;
+      overflow-y: auto;
+      overflow-x: hidden;
       opacity: 1;
       transition: all 0.4s ease-in-out;
+      scrollbar-width: thin;
+      scrollbar-color: #f39c12 #f5f5f5;
+    }
+    .editor-panel::-webkit-scrollbar {
+      width: 8px;
+    }
+    .editor-panel::-webkit-scrollbar-track {
+      background: #f5f5f5;
+      border-radius: 4px;
+    }
+    .editor-panel::-webkit-scrollbar-thumb {
+      background: linear-gradient(135deg, #f39c12, #f1c40f);
+      border-radius: 4px;
+    }
+    .editor-panel::-webkit-scrollbar-thumb:hover {
+      background: linear-gradient(135deg, #e67e22, #f39c12);
     }
     .editor-panel.hidden { 
       max-height: 0;
