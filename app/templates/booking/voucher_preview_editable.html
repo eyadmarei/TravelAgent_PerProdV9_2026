@@ -495,8 +495,9 @@
           </table>
         </div>
 
+        {% if extracted_data.flights %}
         <div class="section">
-          <div class="section-title">Flights</div>
+          <div class="section-title">✈️ Flights</div>
           <div id="displayFlights">
             {% for flight in extracted_data.flights %}
             <div class="flight-card" id="flightCard{{ loop.index0 }}">
@@ -526,9 +527,11 @@
             {% endfor %}
           </div>
         </div>
+        {% endif %}
 
+        {% if extracted_data.hotels %}
         <div class="section">
-          <div class="section-title">Hotel Accommodation</div>
+          <div class="section-title">🏨 Hotel Accommodation</div>
           <div id="displayHotels">
             {% for hotel in extracted_data.hotels %}
             <div class="hotel-card" id="hotelCard{{ loop.index0 }}">
@@ -563,9 +566,11 @@
             {% endfor %}
           </div>
         </div>
+        {% endif %}
 
+        {% if extracted_data.transports %}
         <div class="section">
-          <div class="section-title">Transport Services</div>
+          <div class="section-title">🚗 Transport Services</div>
           <div id="displayTransports">
             {% for transport in extracted_data.transports %}
             <div class="transport-card" id="transportCard{{ loop.index0 }}">
@@ -599,7 +604,9 @@
             {% endfor %}
           </div>
         </div>
+        {% endif %}
 
+        {% if extracted_data.visas %}
         <div class="section">
           <div class="section-title">📄 Visa Services</div>
           <div id="displayVisas">
@@ -635,6 +642,7 @@
             {% endfor %}
           </div>
         </div>
+        {% endif %}
 
         <div class="footer">
           <div style="margin-bottom:8px;">
