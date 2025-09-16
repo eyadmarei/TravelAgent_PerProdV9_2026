@@ -51,44 +51,55 @@ class AirlineVoucherGenerator:
             flight_data = self._extract_flight_data(service_items)
             flights = []
             
-            if flight_data:
-                for flight in flight_data:
+            logging.info(f"EXTRACT DEBUG: Raw flight data type: {type(flight_data)}")
+            logging.info(f"EXTRACT DEBUG: Raw flight data: {flight_data}")
+            
+            if flight_data and hasattr(flight_data, 'get'):
+                # flight_data is a dict with segments
+                segments = flight_data.get('segments', [])
+                logging.info(f"EXTRACT DEBUG: Found {len(segments)} flight segments")
+                
+                for i, segment in enumerate(segments):
                     flight_dict = {
-                        'flight_number': flight.get('flight_number', ''),
-                        'route': flight.get('route', ''),
-                        'pnr': flight.get('pnr', ''),
-                        'eticket': flight.get('eticket_number', ''),
-                        'departure': flight.get('departure_date', ''),
-                        'arrival': flight.get('arrival_date', ''),
-                        'class': flight.get('class', 'Economy'),
-                        'aircraft': flight.get('aircraft_type', ''),
-                        'baggage': flight.get('baggage_allowance', '20KG'),
-                        'passengers': flight.get('passengers', [])
+                        'flight_number': f"{segment.get('airline', '')} {segment.get('flight_number', '')}".strip(),
+                        'route': f"{segment.get('departure_city', '')} - {segment.get('arrival_city', '')}".strip(' -'),
+                        'pnr': segment.get('pnr', ''),
+                        'eticket': segment.get('ticket_number', ''),
+                        'departure': f"{segment.get('flight_date', '')} {segment.get('departure_time', '')}".strip(),
+                        'arrival': f"{segment.get('flight_date', '')} {segment.get('arrival_time', '')}".strip(),
+                        'class': segment.get('travel_class', 'Economy'),
+                        'aircraft': segment.get('aircraft_type', ''),
+                        'baggage': flight_data.get('baggage_allowance', '20KG'),
+                        'passengers': segment.get('passenger_names', flight_data.get('passenger_names', []))
                     }
                     flights.append(flight_dict)
-                    logging.info(f"EXTRACT DEBUG: Flight extracted: {flight_dict}")
+                    logging.info(f"EXTRACT DEBUG: Flight {i+1} extracted: {flight_dict}")
             
             # Extract hotels using existing working method  
             hotel_data = self._extract_hotel_data(service_items)
             hotels = []
             
-            if hotel_data:
-                for hotel in hotel_data:
-                    hotel_dict = {
-                        'name': hotel.get('name', ''),
-                        'confirmation_reference': hotel.get('confirmation_reference', ''),
-                        'address': hotel.get('address', ''),
-                        'phone': hotel.get('phone', ''),
-                        'checkin_date': hotel.get('checkin_date', ''),
-                        'checkout_date': hotel.get('checkout_date', ''),
-                        'nights': str(hotel.get('nights', '')),
-                        'room_type': hotel.get('room_type', 'Double'),
-                        'meal_plan': hotel.get('meal_plan', 'Room Only'),
-                        'total_room_count': hotel.get('total_room_count', 1),
-                        'lead_passengers': hotel.get('lead_passengers', [])
-                    }
-                    hotels.append(hotel_dict)
-                    logging.info(f"EXTRACT DEBUG: Hotel extracted: {hotel_dict}")
+            logging.info(f"EXTRACT DEBUG: Raw hotel data type: {type(hotel_data)}")
+            logging.info(f"EXTRACT DEBUG: Raw hotel data: {hotel_data}")
+            
+            if hotel_data and isinstance(hotel_data, list):
+                for i, hotel in enumerate(hotel_data):
+                    if isinstance(hotel, dict):
+                        hotel_dict = {
+                            'name': hotel.get('name', ''),
+                            'confirmation_reference': hotel.get('confirmation_reference', ''),
+                            'address': hotel.get('address', ''),
+                            'phone': hotel.get('phone', ''),
+                            'checkin_date': hotel.get('checkin_date', ''),
+                            'checkout_date': hotel.get('checkout_date', ''),
+                            'nights': str(hotel.get('nights', '')),
+                            'room_type': hotel.get('room_type', 'Double'),
+                            'meal_plan': hotel.get('meal_plan', 'Room Only'),
+                            'total_room_count': hotel.get('total_room_count', 1),
+                            'lead_passengers': hotel.get('lead_passengers', [])
+                        }
+                        hotels.append(hotel_dict)
+                        logging.info(f"EXTRACT DEBUG: Hotel {i+1} extracted: {hotel_dict}")
             
             result = {
                 'flights': flights,
