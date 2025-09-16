@@ -63,7 +63,7 @@ def create_claude_client():
             logger.error("ANTHROPIC_API_KEY not found in environment")
             return None
             
-        return Anthropic(api_key=api_key)
+        return Anthropic(api_key=api_key, timeout=45.0)
     except Exception as e:
         logger.error(f"Failed to create Claude client: {e}")
         return None
@@ -1049,8 +1049,8 @@ def analyze_hotel_image_claude(image_data):
             for block in message.content:
                 if hasattr(block, 'text'):
                     content += block.text
-                elif hasattr(block, 'content'):
-                    content += block.content
+                elif hasattr(block, 'type') and block.type == 'text' and hasattr(block, 'text'):
+                    content += block.text
         
         logger.info(f"Claude hotel analysis response: {content}")
 
@@ -1157,7 +1157,8 @@ def analyze_flight_ticket_claude(image_data):
         # Create message with image
         message = client.messages.create(
             model=CLAUDE_MODEL,  # Use the latest model from blueprint
-            max_tokens=2000,
+            max_tokens=1500,
+            timeout=45.0,
             messages=[
                 {
                     "role": "user",
@@ -1185,8 +1186,8 @@ def analyze_flight_ticket_claude(image_data):
             for block in message.content:
                 if hasattr(block, 'text'):
                     content += block.text
-                elif hasattr(block, 'content'):
-                    content += block.content
+                elif hasattr(block, 'type') and block.type == 'text' and hasattr(block, 'text'):
+                    content += block.text
         
         logger.info(f"Claude raw response: {content}")
 
@@ -1228,17 +1229,28 @@ def analyze_document(file_data, filename, model='openai'):
         Dictionary containing extracted travel information
     """
     try:
-        # For now, try to detect document type by analyzing content
-        # In the future, this could be more sophisticated
+        # Smart detection based on filename first to avoid double processing
+        filename_lower = filename.lower()
         
-        # First try hotel analysis
-        hotel_result = analyze_hotel_document(file_data, filename, model)
-        if hotel_result and "error" not in hotel_result and hotel_result.get("hotel_name"):
-            logger.info("Document identified as hotel booking")
-            return hotel_result
-            
-        # Fallback to flight analysis
-        logger.info("Analyzing as flight document")
+        # Check if filename suggests it's a flight document
+        if any(keyword in filename_lower for keyword in ['ticket', 'flight', 'airline', 'emirates', 'qatar', 'etihad']):
+            logger.info(f"Filename '{filename}' suggests flight document, analyzing directly as flight")
+            # Convert to image data for flight analysis
+            if filename.lower().endswith('.pdf'):
+                image_data = convert_pdf_to_image(file_data)
+                if not image_data:
+                    return {"error": "Failed to convert PDF to image"}
+            else:
+                image_data = base64.b64encode(file_data).decode('utf-8')
+            return analyze_flight_ticket(image_data, model)
+        
+        # Check if filename suggests it's a hotel document  
+        elif any(keyword in filename_lower for keyword in ['hotel', 'booking', 'reservation', 'accommodation']):
+            logger.info(f"Filename '{filename}' suggests hotel document, analyzing directly as hotel")
+            return analyze_hotel_document(file_data, filename, model)
+        
+        # For unclear filenames, try flight first (more common), then hotel
+        logger.info(f"Filename '{filename}' unclear, trying flight analysis first")
         
         # Check if it's a PDF
         if filename.lower().endswith('.pdf'):
