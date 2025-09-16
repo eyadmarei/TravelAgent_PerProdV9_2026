@@ -1113,10 +1113,14 @@ class AirlineVoucherGenerator:
                         print(f"DEBUG: Room count in parsed_data: '{parsed_data.get('room_count', 'NOT FOUND')}'")
                         print(f"DEBUG: Rooms data in parsed_data: '{parsed_data.get('rooms', 'NOT FOUND')}'")
                         
-                        # Use real hotel name from confirmation
+                        # Use real hotel name from confirmation, fallback to service item description
                         if 'hotel_name' in parsed_data and parsed_data['hotel_name']:
                             hotel_data['name'] = parsed_data['hotel_name']
                             print(f"DEBUG: Set hotel name to: '{hotel_data['name']}'")
+                        elif hotel.description and hotel.description.strip():
+                            # Fallback to service item description if hotel_name is empty
+                            hotel_data['name'] = hotel.description.strip()
+                            print(f"DEBUG: Using service item description as hotel name: '{hotel_data['name']}'")
                             
                         # Use real dates from confirmation
                         if 'from_date' in parsed_data and parsed_data['from_date']:
@@ -1270,11 +1274,8 @@ class AirlineVoucherGenerator:
         
         print(f"DEBUG: Sorted {len(all_hotels)} hotels by check-in date")
         
-        # Return all hotels or just the first one for backward compatibility
-        if len(all_hotels) == 1:
-            return all_hotels[0]
-        else:
-            return {'multiple_hotels': all_hotels, 'hotel_count': len(all_hotels)}
+        # Always return the same format for consistency
+        return {'multiple_hotels': all_hotels, 'hotel_count': len(all_hotels)}
     
     def _get_hotel_contact_info(self, hotel_name):
         """Look up hotel address and phone from CSV database"""
