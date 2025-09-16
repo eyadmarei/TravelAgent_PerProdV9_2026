@@ -39,39 +39,56 @@ class AirlineVoucherGenerator:
         return hotels_data
     
     def extract_voucher_data(self):
-        """Extract structured voucher data for editable preview"""
+        """Extract structured voucher data for editable preview - reuses existing working logic"""
         try:
             logging.info(f"EXTRACT DEBUG: Starting voucher data extraction for booking {self.booking.id}")
             
-            # Use specific service item if provided, otherwise use all service items
-            if self.service_item:
-                service_items = [self.service_item]
-            else:
-                service_items = list(self.booking.service_items)
-            
+            # Use the existing working flight and hotel extraction methods
+            service_items = list(self.booking.service_items)
             logging.info(f"EXTRACT DEBUG: Found {len(service_items)} service items")
-            for item in service_items:
-                logging.info(f"EXTRACT DEBUG: Service item {item.id}: {item.service_type} - {item.description}")
             
-            # Extract flight data
+            # Extract flights using existing working method
+            flight_data = self._extract_flight_data(service_items)
             flights = []
-            for service_item in service_items:
-                if service_item.service_type == 'FLIGHT':
-                    logging.info(f"EXTRACT DEBUG: Processing FLIGHT service item {service_item.id}")
-                    flight_info = self._extract_single_flight_data(service_item)
-                    logging.info(f"EXTRACT DEBUG: Flight info extracted: {flight_info}")
-                    if flight_info:
-                        flights.append(flight_info)
             
-            # Extract hotel data  
+            if flight_data:
+                for flight in flight_data:
+                    flight_dict = {
+                        'flight_number': flight.get('flight_number', ''),
+                        'route': flight.get('route', ''),
+                        'pnr': flight.get('pnr', ''),
+                        'eticket': flight.get('eticket_number', ''),
+                        'departure': flight.get('departure_date', ''),
+                        'arrival': flight.get('arrival_date', ''),
+                        'class': flight.get('class', 'Economy'),
+                        'aircraft': flight.get('aircraft_type', ''),
+                        'baggage': flight.get('baggage_allowance', '20KG'),
+                        'passengers': flight.get('passengers', [])
+                    }
+                    flights.append(flight_dict)
+                    logging.info(f"EXTRACT DEBUG: Flight extracted: {flight_dict}")
+            
+            # Extract hotels using existing working method  
+            hotel_data = self._extract_hotel_data(service_items)
             hotels = []
-            for service_item in service_items:
-                if service_item.service_type == 'HOTEL':
-                    logging.info(f"EXTRACT DEBUG: Processing HOTEL service item {service_item.id}")
-                    hotel_info = self._extract_single_hotel_data(service_item)
-                    logging.info(f"EXTRACT DEBUG: Hotel info extracted: {hotel_info}")
-                    if hotel_info:
-                        hotels.append(hotel_info)
+            
+            if hotel_data:
+                for hotel in hotel_data:
+                    hotel_dict = {
+                        'name': hotel.get('name', ''),
+                        'confirmation_reference': hotel.get('confirmation_reference', ''),
+                        'address': hotel.get('address', ''),
+                        'phone': hotel.get('phone', ''),
+                        'checkin_date': hotel.get('checkin_date', ''),
+                        'checkout_date': hotel.get('checkout_date', ''),
+                        'nights': str(hotel.get('nights', '')),
+                        'room_type': hotel.get('room_type', 'Double'),
+                        'meal_plan': hotel.get('meal_plan', 'Room Only'),
+                        'total_room_count': hotel.get('total_room_count', 1),
+                        'lead_passengers': hotel.get('lead_passengers', [])
+                    }
+                    hotels.append(hotel_dict)
+                    logging.info(f"EXTRACT DEBUG: Hotel extracted: {hotel_dict}")
             
             result = {
                 'flights': flights,
@@ -199,6 +216,60 @@ class AirlineVoucherGenerator:
         flight_data = self._extract_flight_data(service_items)
         hotel_data = self._extract_hotel_data(service_items)
         passenger_data = self._prepare_passenger_data(customer)
+        
+        # **APPLY SESSION-STORED EDITS** - This fixes the "edits not taking effect" issue
+        from flask import session
+        session_key = f'voucher_updates_{self.booking.id}'
+        if session_key in session:
+            voucher_updates = session[session_key]
+            logging.info(f"EDIT APPLY: Found session edits for booking {self.booking.id}: {voucher_updates}")
+            
+            # Apply customer edits
+            if 'customer_name' in voucher_updates:
+                passenger_data['name'] = voucher_updates['customer_name']
+            if 'customer_email' in voucher_updates:
+                passenger_data['email'] = voucher_updates['customer_email']
+            if 'customer_phone' in voucher_updates:
+                passenger_data['phone'] = voucher_updates['customer_phone']
+            
+            # Apply flight edits
+            for i, flight_edit_key in enumerate([k for k in voucher_updates.keys() if k.startswith('flights[')]):
+                if flight_data and i < len(flight_data):
+                    if 'flight_number' in flight_edit_key:
+                        flight_data[i]['flight_number'] = voucher_updates[flight_edit_key]
+                    elif 'pnr' in flight_edit_key:
+                        flight_data[i]['pnr'] = voucher_updates[flight_edit_key]
+                    elif 'route' in flight_edit_key:
+                        flight_data[i]['route'] = voucher_updates[flight_edit_key]
+                    elif 'departure' in flight_edit_key:
+                        flight_data[i]['departure_date'] = voucher_updates[flight_edit_key]
+                    elif 'class' in flight_edit_key:
+                        flight_data[i]['class'] = voucher_updates[flight_edit_key]
+                    elif 'passengers' in flight_edit_key:
+                        flight_data[i]['passengers'] = voucher_updates[flight_edit_key].split('\n') if voucher_updates[flight_edit_key] else []
+            
+            # Apply hotel edits  
+            for i, hotel_edit_key in enumerate([k for k in voucher_updates.keys() if k.startswith('hotels[')]):
+                if hotel_data and i < len(hotel_data):
+                    if 'name' in hotel_edit_key:
+                        hotel_data[i]['name'] = voucher_updates[hotel_edit_key]
+                    elif 'confirmation_reference' in hotel_edit_key:
+                        hotel_data[i]['confirmation_reference'] = voucher_updates[hotel_edit_key] 
+                    elif 'checkin_date' in hotel_edit_key:
+                        hotel_data[i]['checkin_date'] = voucher_updates[hotel_edit_key]
+                    elif 'checkout_date' in hotel_edit_key:
+                        hotel_data[i]['checkout_date'] = voucher_updates[hotel_edit_key]
+                    elif 'nights' in hotel_edit_key:
+                        hotel_data[i]['nights'] = voucher_updates[hotel_edit_key]
+                    elif 'room_type' in hotel_edit_key:
+                        hotel_data[i]['room_type'] = voucher_updates[hotel_edit_key]
+                    elif 'meal_plan' in hotel_edit_key:
+                        hotel_data[i]['meal_plan'] = voucher_updates[hotel_edit_key]
+                    elif 'lead_passengers' in hotel_edit_key:
+                        hotel_data[i]['lead_passengers'] = voucher_updates[hotel_edit_key].split('\n') if voucher_updates[hotel_edit_key] else []
+        else:
+            logging.info(f"EDIT APPLY: No session edits found for booking {self.booking.id}")
+        
         logo_url = self._get_logo_path()
         
         # Generate HTML exactly matching the template
