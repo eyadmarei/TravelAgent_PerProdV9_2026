@@ -101,21 +101,29 @@ class AirlineVoucherGenerator:
             if transport_data and isinstance(transport_data, list):
                 transports = transport_data
             
+            # Extract visa data
+            visa_data = self._extract_visa_data(service_items)
+            visas = []
+            
+            if visa_data and isinstance(visa_data, list):
+                visas = visa_data
+            
             result = {
                 'flights': flights,
                 'hotels': hotels,
                 'transports': transports,
+                'visas': visas,
                 'customer': self.booking.customer if hasattr(self.booking, 'customer') else None
             }
             
-            logging.info(f"EXTRACT DEBUG: Final result: {len(flights)} flights, {len(hotels)} hotels, {len(transports)} transports")
+            logging.info(f"EXTRACT DEBUG: Final result: {len(flights)} flights, {len(hotels)} hotels, {len(transports)} transports, {len(visas)} visas")
             return result
             
         except Exception as e:
             logging.error(f"Error extracting voucher data: {e}")
             import traceback
             logging.error(f"Traceback: {traceback.format_exc()}")
-            return {'flights': [], 'hotels': [], 'transports': [], 'customer': None}
+            return {'flights': [], 'hotels': [], 'transports': [], 'visas': [], 'customer': None}
     
     def _extract_single_flight_data(self, service_item):
         """Extract flight data from a single service item"""
@@ -1368,6 +1376,98 @@ class AirlineVoucherGenerator:
         
         print(f"DEBUG: Extracted {len(all_transports)} transport items")
         return all_transports
+    
+    def _extract_visa_data(self, service_items):
+        """Extract visa data from service items and confirmation documents"""
+        visa_items = [item for item in service_items if item.service_type == 'VISA']
+        
+        if not visa_items:
+            return []
+        
+        all_visas = []
+        
+        for visa in visa_items:
+            # Initialize with dynamic defaults from service item data
+            visa_data = {
+                'visa_type': visa.description or 'Visa service',
+                'confirmation_reference': 'Not provided',
+                'country': 'Country not specified',
+                'application_date': visa.start_date.strftime("%d-%b-%Y") if visa.start_date else "Date not specified",
+                'validity_date': visa.end_date.strftime("%d-%b-%Y") if visa.end_date else "Date not specified",
+                'passport_number': 'Not provided',
+                'applicant_name': 'Not specified',
+                'status': 'Status not specified',
+                'description': visa.description or 'Visa processing'
+            }
+            
+            print(f"DEBUG: Visa description from ServiceItem: {visa.description}")
+            print(f"DEBUG: Number of documents for visa: {len(visa.documents)}")
+            
+            # Extract real data from confirmation documents  
+            for document in visa.documents:
+                print(f"DEBUG: Checking visa document ID {document.id}")
+                print(f"DEBUG: Document type: {document.document_type}")
+                print(f"DEBUG: Document notes length: {len(document.notes) if document.notes else 0}")
+                
+                if document.document_type in ['CONFIRMATION', 'VISA'] and document.notes:
+                    try:
+                        # Parse JSON notes for confirmation details
+                        parsed_data = json.loads(document.notes)
+                        print(f"DEBUG: Successfully parsed visa JSON from notes")
+                        print(f"DEBUG: Visa parsed data keys: {list(parsed_data.keys())}")
+                        
+                        # Extract visa details from confirmation
+                        if 'visa_type' in parsed_data and parsed_data['visa_type']:
+                            visa_data['visa_type'] = parsed_data['visa_type']
+                        elif 'type' in parsed_data and parsed_data['type']:
+                            visa_data['visa_type'] = parsed_data['type']
+                        
+                        if 'country' in parsed_data and parsed_data['country']:
+                            visa_data['country'] = parsed_data['country']
+                            
+                        if 'destination_country' in parsed_data and parsed_data['destination_country']:
+                            visa_data['country'] = parsed_data['destination_country']
+                            
+                        if 'application_date' in parsed_data and parsed_data['application_date']:
+                            try:
+                                app_date = datetime.strptime(parsed_data['application_date'], '%Y-%m-%d')
+                                visa_data['application_date'] = app_date.strftime("%d-%b-%Y")
+                            except Exception as e:
+                                logging.warning(f"Failed to parse application_date '{parsed_data['application_date']}': {e}")
+                                visa_data['application_date'] = parsed_data['application_date']
+                                
+                        if 'validity_date' in parsed_data and parsed_data['validity_date']:
+                            try:
+                                valid_date = datetime.strptime(parsed_data['validity_date'], '%Y-%m-%d')
+                                visa_data['validity_date'] = valid_date.strftime("%d-%b-%Y")
+                            except Exception as e:
+                                logging.warning(f"Failed to parse validity_date '{parsed_data['validity_date']}': {e}")
+                                visa_data['validity_date'] = parsed_data['validity_date']
+                                
+                        if 'passport_number' in parsed_data and parsed_data['passport_number']:
+                            visa_data['passport_number'] = parsed_data['passport_number']
+                            
+                        if 'applicant_name' in parsed_data and parsed_data['applicant_name']:
+                            visa_data['applicant_name'] = parsed_data['applicant_name']
+                            
+                        if 'status' in parsed_data and parsed_data['status']:
+                            visa_data['status'] = parsed_data['status']
+                            
+                        # Use confirmation reference from document
+                        if hasattr(document, 'document_number') and document.document_number:
+                            visa_data['confirmation_reference'] = document.document_number
+                        
+                        print(f"DEBUG: Set visa details from confirmation")
+                        
+                    except Exception as e:
+                        logging.warning(f"Failed to parse visa confirmation JSON: {e}")
+                        continue
+            
+            all_visas.append(visa_data)
+            print(f"DEBUG: Added visa: {visa_data['visa_type']} for {visa_data['country']}")
+        
+        print(f"DEBUG: Extracted {len(all_visas)} visa items")
+        return all_visas
     
     def _get_hotel_contact_info(self, hotel_name):
         """Look up hotel address and phone from CSV database"""

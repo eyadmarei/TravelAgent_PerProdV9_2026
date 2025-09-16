@@ -233,7 +233,7 @@
 
       <!-- Flight Information - Dynamic for Multiple Flights -->
       <div class="form-group">
-        <h2>Flight Information</h2>
+        <h2>✈️ Flight Information</h2>
         <div id="flightSections">
           {% for flight in extracted_data.flights %}
           <div class="flight-section" style="border: 1px solid #ddd; border-radius: 8px; padding: 15px; margin-bottom: 15px; background: #f8f9fa;">
@@ -284,7 +284,7 @@
 
       <!-- Hotel Information - Dynamic for Multiple Hotels -->
       <div class="form-group">
-        <h2>Hotel Information</h2>
+        <h2>🏨 Hotel Information</h2>
         <div id="hotelSections">
           {% for hotel in extracted_data.hotels %}
           <div class="hotel-section" style="border: 1px solid #ddd; border-radius: 8px; padding: 15px; margin-bottom: 15px; background: #fff8f0;">
@@ -346,7 +346,7 @@
 
       <!-- Transport Information - Dynamic for Multiple Transports -->
       <div class="form-group">
-        <h2>Transport Information</h2>
+        <h2>🚗 Transport Information</h2>
         <div id="transportSections">
           {% for transport in extracted_data.transports %}
           <div class="transport-section" style="border: 1px solid #ddd; border-radius: 8px; padding: 15px; margin-bottom: 15px; background: #f0f8ff;">
@@ -393,6 +393,63 @@
           {% endfor %}
         </div>
         <button type="button" class="btn" onclick="addTransportSection()" style="margin-top: 10px;">+ Add Transport</button>
+      </div>
+
+      <!-- Visa Information - Dynamic for Multiple Visas -->
+      <div class="form-group">
+        <h2>📄 Visa Information</h2>
+        <div id="visaSections">
+          {% for visa in extracted_data.visas %}
+          <div class="visa-section" style="border: 1px solid #ddd; border-radius: 8px; padding: 15px; margin-bottom: 15px; background: #fff5f0;">
+            <h3 style="color: #ff6347; margin-bottom: 10px;">Visa {{ loop.index }}</h3>
+            <div>
+              <label>Visa Type</label>
+              <input id="visaType{{ loop.index0 }}" type="text" value="{{ visa.visa_type or '' }}"/>
+            </div>
+            <div class="form-row">
+              <div>
+                <label>Country</label>
+                <input id="visaCountry{{ loop.index0 }}" type="text" value="{{ visa.country or '' }}"/>
+              </div>
+              <div>
+                <label>Status</label>
+                <select id="visaStatus{{ loop.index0 }}">
+                  <option value="Applied" {% if visa.status == 'Applied' %}selected{% endif %}>Applied</option>
+                  <option value="Processing" {% if visa.status == 'Processing' %}selected{% endif %}>Processing</option>
+                  <option value="Approved" {% if visa.status == 'Approved' %}selected{% endif %}>Approved</option>
+                  <option value="Issued" {% if visa.status == 'Issued' %}selected{% endif %}>Issued</option>
+                  <option value="Rejected" {% if visa.status == 'Rejected' %}selected{% endif %}>Rejected</option>
+                </select>
+              </div>
+            </div>
+            <div class="form-row">
+              <div>
+                <label>Application Date</label>
+                <input id="visaAppDate{{ loop.index0 }}" type="date" value="{% if visa.application_date %}{{ visa.application_date|replace('-Sep-', '-09-')|replace('-Oct-', '-10-')|replace('-Nov-', '-11-')|replace('-Dec-', '-12-')|replace('-Jan-', '-01-')|replace('-Feb-', '-02-')|replace('-Mar-', '-03-')|replace('-Apr-', '-04-')|replace('-May-', '-05-')|replace('-Jun-', '-06-')|replace('-Jul-', '-07-')|replace('-Aug-', '-08-') }}{% endif %}"/>
+              </div>
+              <div>
+                <label>Validity Date</label>
+                <input id="visaValidDate{{ loop.index0 }}" type="date" value="{% if visa.validity_date %}{{ visa.validity_date|replace('-Sep-', '-09-')|replace('-Oct-', '-10-')|replace('-Nov-', '-11-')|replace('-Dec-', '-12-')|replace('-Jan-', '-01-')|replace('-Feb-', '-02-')|replace('-Mar-', '-03-')|replace('-Apr-', '-04-')|replace('-May-', '-05-')|replace('-Jun-', '-06-')|replace('-Jul-', '-07-')|replace('-Aug-', '-08-') }}{% endif %}"/>
+              </div>
+            </div>
+            <div class="form-row">
+              <div>
+                <label>Applicant Name</label>
+                <input id="visaApplicant{{ loop.index0 }}" type="text" value="{{ visa.applicant_name or '' }}"/>
+              </div>
+              <div>
+                <label>Passport Number</label>
+                <input id="visaPassport{{ loop.index0 }}" type="text" value="{{ visa.passport_number or '' }}"/>
+              </div>
+            </div>
+            <div>
+              <label>Confirmation Reference</label>
+              <input id="visaConfirmation{{ loop.index0 }}" type="text" value="{{ visa.confirmation_reference or '' }}"/>
+            </div>
+          </div>
+          {% endfor %}
+        </div>
+        <button type="button" class="btn" onclick="addVisaSection()" style="margin-top: 10px;">+ Add Visa</button>
       </div>
 
       <!-- Actions moved to top -->
@@ -543,6 +600,42 @@
           </div>
         </div>
 
+        <div class="section">
+          <div class="section-title">📄 Visa Services</div>
+          <div id="displayVisas">
+            {% for visa in extracted_data.visas %}
+            <div class="visa-card" id="visaCard{{ loop.index0 }}">
+              <div style="font-weight:800; color:#2c5aa0; margin-bottom:10px; font-size:18px;">
+                Visa {{ loop.index }}: <span class="display-visa-type">{{ visa.visa_type or 'Visa Type' }}</span>
+              </div>
+              <table style="width:100%; border-collapse: collapse; margin-top:10px; border:1px solid #ddd;">
+                <thead>
+                  <tr style="background:#fff5f0;">
+                    <th style="border:1px solid #ddd; padding:8px;">Country</th>
+                    <th style="border:1px solid #ddd; padding:8px;">Status</th>
+                    <th style="border:1px solid #ddd; padding:8px;">Application Date</th>
+                    <th style="border:1px solid #ddd; padding:8px;">Validity Date</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td style="border:1px solid #ddd; padding:8px;" class="display-visa-country">{{ visa.country or 'Country' }}</td>
+                    <td style="border:1px solid #ddd; padding:8px;" class="display-visa-status">{{ visa.status or 'Status' }}</td>
+                    <td style="border:1px solid #ddd; padding:8px;" class="display-visa-appdate">{{ visa.application_date or 'Application Date' }}</td>
+                    <td style="border:1px solid #ddd; padding:8px;" class="display-visa-validdate">{{ visa.validity_date or 'Validity Date' }}</td>
+                  </tr>
+                </tbody>
+              </table>
+              <div style="margin-top:8px; font-size:14px;">
+                <strong>Applicant:</strong> <span class="display-visa-applicant">{{ visa.applicant_name or 'Applicant' }}</span><br>
+                <strong>Passport:</strong> <span class="display-visa-passport">{{ visa.passport_number or 'Passport Number' }}</span><br>
+                <strong>Reference:</strong> <span class="display-visa-confirmation">{{ visa.confirmation_reference or 'Not provided' }}</span>
+              </div>
+            </div>
+            {% endfor %}
+          </div>
+        </div>
+
         <div class="footer">
           <div style="margin-bottom:8px;">
             <strong>Banking:</strong> {{ company_config.banking_info }}
@@ -613,6 +706,7 @@
     let flightCount = {{ extracted_data.flights|length or 0 }};
     let hotelCount = {{ extracted_data.hotels|length or 0 }};
     let transportCount = {{ extracted_data.transports|length or 0 }};
+    let visaCount = {{ extracted_data.visas|length or 0 }};
 
     function addFlightSection() {
       const flightSections = document.getElementById('flightSections');
@@ -697,6 +791,35 @@
       
       transportSections.appendChild(newTransportDiv);
       transportCount++;
+      updatePreview();
+    }
+
+    function addVisaSection() {
+      const visaSections = document.getElementById('visaSections');
+      const newVisaDiv = document.createElement('div');
+      newVisaDiv.className = 'visa-section';
+      newVisaDiv.style.cssText = 'border: 1px solid #ddd; border-radius: 8px; padding: 15px; margin-bottom: 15px; background: #fff5f0;';
+      
+      newVisaDiv.innerHTML = `
+        <h3 style="color: #ff6347; margin-bottom: 10px;">Visa ${visaCount + 1}</h3>
+        <div><label>Visa Type</label><input id="visaType${visaCount}" type="text" placeholder="Visa Type"/></div>
+        <div class="form-row">
+          <div><label>Country</label><input id="visaCountry${visaCount}" type="text" placeholder="Country"/></div>
+          <div><label>Status</label><select id="visaStatus${visaCount}"><option value="Applied">Applied</option><option value="Processing">Processing</option><option value="Approved">Approved</option><option value="Issued">Issued</option><option value="Rejected">Rejected</option></select></div>
+        </div>
+        <div class="form-row">
+          <div><label>Application Date</label><input id="visaAppDate${visaCount}" type="date"/></div>
+          <div><label>Validity Date</label><input id="visaValidDate${visaCount}" type="date"/></div>
+        </div>
+        <div class="form-row">
+          <div><label>Applicant Name</label><input id="visaApplicant${visaCount}" type="text" placeholder="Applicant Name"/></div>
+          <div><label>Passport Number</label><input id="visaPassport${visaCount}" type="text" placeholder="Passport Number"/></div>
+        </div>
+        <div><label>Confirmation Reference</label><input id="visaConfirmation${visaCount}" type="text" placeholder="Confirmation Reference"/></div>
+      `;
+      
+      visaSections.appendChild(newVisaDiv);
+      visaCount++;
       updatePreview();
     }
 
@@ -863,6 +986,54 @@
             if (transportConfirmation) {
               const displayElement = transportCard.querySelector('.display-transport-confirmation');
               if (displayElement) displayElement.textContent = transportConfirmation.value || 'N/A';
+            }
+          }
+        }
+
+        // Update visas dynamically
+        for (let i = 0; i < visaCount; i++) {
+          const visaCard = document.getElementById(`visaCard${i}`);
+          if (visaCard) {
+            const visaType = document.getElementById(`visaType${i}`);
+            const visaCountry = document.getElementById(`visaCountry${i}`);
+            const visaStatus = document.getElementById(`visaStatus${i}`);
+            const visaAppDate = document.getElementById(`visaAppDate${i}`);
+            const visaValidDate = document.getElementById(`visaValidDate${i}`);
+            const visaApplicant = document.getElementById(`visaApplicant${i}`);
+            const visaPassport = document.getElementById(`visaPassport${i}`);
+            const visaConfirmation = document.getElementById(`visaConfirmation${i}`);
+
+            if (visaType) {
+              const displayElement = visaCard.querySelector('.display-visa-type');
+              if (displayElement) displayElement.textContent = visaType.value || 'Visa Type';
+            }
+            if (visaCountry) {
+              const displayElement = visaCard.querySelector('.display-visa-country');
+              if (displayElement) displayElement.textContent = visaCountry.value || 'Country';
+            }
+            if (visaStatus) {
+              const displayElement = visaCard.querySelector('.display-visa-status');
+              if (displayElement) displayElement.textContent = visaStatus.value || 'Status';
+            }
+            if (visaAppDate) {
+              const displayElement = visaCard.querySelector('.display-visa-appdate');
+              if (displayElement) displayElement.textContent = ddMonYYYY(visaAppDate.value) || 'Application Date';
+            }
+            if (visaValidDate) {
+              const displayElement = visaCard.querySelector('.display-visa-validdate');
+              if (displayElement) displayElement.textContent = ddMonYYYY(visaValidDate.value) || 'Validity Date';
+            }
+            if (visaApplicant) {
+              const displayElement = visaCard.querySelector('.display-visa-applicant');
+              if (displayElement) displayElement.textContent = visaApplicant.value || 'Applicant';
+            }
+            if (visaPassport) {
+              const displayElement = visaCard.querySelector('.display-visa-passport');
+              if (displayElement) displayElement.textContent = visaPassport.value || 'Passport Number';
+            }
+            if (visaConfirmation) {
+              const displayElement = visaCard.querySelector('.display-visa-confirmation');
+              if (displayElement) displayElement.textContent = visaConfirmation.value || 'Not provided';
             }
           }
         }
