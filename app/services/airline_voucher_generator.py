@@ -268,6 +268,14 @@ class AirlineVoucherGenerator:
         
         logo_url = self._get_logo_path()
         
+        # Get company configuration
+        from app.config import CompanyConfig
+        company_config = CompanyConfig.get_all_config()
+        company_name = company_config['name']
+        company_tagline = company_config['tagline']
+        banking_info = company_config['banking_info']
+        contact_info = f"{company_config['email']} | {company_config['website']} | {company_config['phone']} | {company_config['address']}"
+        
         # Generate HTML exactly matching the template
         html_content = f"""<!DOCTYPE html>
 <html lang="en">
@@ -561,8 +569,8 @@ class AirlineVoucherGenerator:
         <div class="company-header">
             <img src="{logo_url}" alt="Arabi Travel" class="company-logo">
             <div class="company-info">
-                <h1 class="company-name">ARABI TRAVEL</h1>
-                <p class="company-tagline">Travel Voucher</p>
+                <h1 class="company-name">{company_name}</h1>
+                <p class="company-tagline">{company_tagline}</p>
                 <div class="tagline-underline"></div>
             </div>
             <div style="width: 50px;"></div> <!-- Spacer for balance -->
@@ -887,10 +895,10 @@ class AirlineVoucherGenerator:
         html_content += """
         <div class="footer">
             <div style="margin-bottom: 5px; font-size: 10px;">
-                <strong>Banking:</strong> Arabi Travel Bank USD: 9070-142464-510 | Bank Of Palestine: 0458/2220908/001/3000/000 | Arab Bank: 142464
+                <strong>Banking:</strong> {banking_info}
             </div>
             <div style="font-size: 10px;">
-                <strong>Contact:</strong> sales@arabtravel.ps | www.arabtravel.ps | +97022956640 | Alersal St, zakat Bld, Ramallah, P.O.BOX: 27
+                <strong>Contact:</strong> {contact_info}
             </div>
         </div>
     </div>
@@ -1367,7 +1375,11 @@ class AirlineVoucherGenerator:
         content = []
         
         # Header
-        content.append(Paragraph("Arab Travel Group", title_style))
+        # Get company configuration
+        from app.config import CompanyConfig
+        company_config = CompanyConfig.get_all_config()
+        
+        content.append(Paragraph(company_config['name'], title_style))
         content.append(Paragraph(f"Travel Voucher - {self.booking.reference_number}", styles['Heading2']))
         content.append(Spacer(1, 20))
         
@@ -1390,8 +1402,8 @@ class AirlineVoucherGenerator:
         
         # Footer
         content.append(Spacer(1, 30))
-        content.append(Paragraph("Arab Travel Group - Professional Travel Services", styles['Normal']))
-        content.append(Paragraph("sales@arabtravel.ps | www.arabtravel.ps | +97022956640", styles['Normal']))
+        content.append(Paragraph(f"{company_config['name']} - Professional Travel Services", styles['Normal']))
+        content.append(Paragraph(f"{company_config['email']} | {company_config['website']} | {company_config['phone']}", styles['Normal']))
         
         # Build PDF
         doc.build(content)

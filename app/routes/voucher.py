@@ -37,9 +37,13 @@ def voucher_preview(booking_id):
     logging.info(f"ROUTE DEBUG: Flights count: {len(extracted_data.get('flights', []))}")
     logging.info(f"ROUTE DEBUG: Hotels count: {len(extracted_data.get('hotels', []))}")
     
+    # Import company configuration
+    from app.config import CompanyConfig
+    
     return render_template('booking/voucher_preview_editable.html', 
                          booking=booking, 
-                         extracted_data=extracted_data)
+                         extracted_data=extracted_data,
+                         company_config=CompanyConfig.get_all_config())
 
 @voucher_bp.route('/booking/<int:booking_id>/voucher', methods=['POST', 'GET'])
 @login_required
@@ -130,10 +134,20 @@ def api_generate_voucher(booking_id):
 
 
 @voucher_bp.route('/api/booking/<int:booking_id>/voucher/update', methods=['POST'])
-@login_required  
+@login_required
 def update_voucher_data(booking_id):
     """Update voucher data with user edits"""
     try:
+        # Validate CSRF token
+        from flask_wtf.csrf import validate_csrf
+        try:
+            validate_csrf(request.form.get('csrf_token'))
+        except Exception as e:
+            return jsonify({
+                'success': False,
+                'error': 'CSRF token validation failed'
+            }), 400
+        
         booking = Booking.query.get_or_404(booking_id)
         
         # Authorization check: user must own the booking or have booking permissions
@@ -146,20 +160,49 @@ def update_voucher_data(booking_id):
         # Store the updated voucher data in session for the PDF generation
         voucher_updates = {}
         
-        # Extract customer data
-        if request.form.get('customer_name'):
+        # Extract customer data - handle both old and new field names
+        customer_name = request.form.get('customer_name') or request.form.get('passengerName')
+        customer_email = request.form.get('customer_email') or request.form.get('email')  
+        customer_phone = request.form.get('customer_phone') or request.form.get('phone')
+        
+        if customer_name or customer_email or customer_phone:
             voucher_updates['customer'] = {
-                'name': request.form.get('customer_name', ''),
-                'email': request.form.get('customer_email', ''),
-                'phone': request.form.get('customer_phone', ''),
+                'name': customer_name or '',
+                'email': customer_email or '',
+                'phone': customer_phone or '',
                 'address': request.form.get('customer_address', '')
             }
         
-        # Extract flight data
+        # Extract basic voucher info from new template
+        if request.form.get('voucherId'):
+            voucher_updates['voucher_id'] = request.form.get('voucherId', '')
+        if request.form.get('voucherDate'):
+            voucher_updates['voucher_date'] = request.form.get('voucherDate', '')
+        if request.form.get('pnr'):
+            voucher_updates['pnr'] = request.form.get('pnr', '')
+        
+        # Extract flight data - handle both old nested structure and new single flight
         flights = []
-        i = 0
-        while request.form.get(f'flights[{i}][flight_number]') is not None:
-            flight = {
+        
+        # Check for new template single flight structure first
+        if request.form.get('flightNumber') or request.form.get('fromCode'):
+            single_flight = {
+                'flight_number': request.form.get('flightNumber', ''),
+                'route': f"{request.form.get('fromCode', '')} - {request.form.get('toCode', '')}".strip(' -'),
+                'pnr': request.form.get('pnr', ''),  # Already handled above, but included for completeness
+                'eticket': request.form.get('ticketNumber', ''),
+                'departure': f"{request.form.get('flightDate', '')} {request.form.get('depTime', '')}".strip(),
+                'arrival': f"{request.form.get('flightDate', '')} {request.form.get('arrTime', '')}".strip(),
+                'class': 'Economy',  # Default value
+                'aircraft': request.form.get('airline', ''),
+                'passengers': [request.form.get('passengerName', '')] if request.form.get('passengerName') else []
+            }
+            flights.append(single_flight)
+        else:
+            # Handle old nested flight structure
+            i = 0
+            while request.form.get(f'flights[{i}][flight_number]') is not None:
+                flight = {
                 'flight_number': request.form.get(f'flights[{i}][flight_number]', ''),
                 'route': request.form.get(f'flights[{i}][route]', ''),
                 'pnr': request.form.get(f'flights[{i}][pnr]', ''),
@@ -170,18 +213,38 @@ def update_voucher_data(booking_id):
                 'aircraft': request.form.get(f'flights[{i}][aircraft]', ''),
                 'baggage': request.form.get(f'flights[{i}][baggage]', ''),
                 'passengers': request.form.get(f'flights[{i}][passengers]', '').split('\n') if request.form.get(f'flights[{i}][passengers]') else []
-            }
-            flights.append(flight)
-            i += 1
+                }
+                flights.append(flight)
+                i += 1
         
         if flights:
             voucher_updates['flights'] = flights
         
-        # Extract hotel data  
+        # Extract hotel data - handle both old nested structure and new single hotel
         hotels = []
-        i = 0
-        while request.form.get(f'hotels[{i}][name]') is not None:
-            hotel = {
+        
+        # Check for new template single hotel structure first  
+        if request.form.get('hotelName') or request.form.get('checkinDate'):
+            single_hotel = {
+                'name': request.form.get('hotelName', ''),
+                'confirmation_reference': '',
+                'address': request.form.get('hotelCity', ''),
+                'phone': '',
+                'checkin_date': request.form.get('checkinDate', ''),
+                'checkout_date': request.form.get('checkoutDate', ''),
+                'nights': '',  # Will be calculated if needed
+                'room_type': request.form.get('roomType', 'Standard Room'),
+                'meal_plan': 'Room Only',
+                'total_room_count': '1',
+                'lead_passengers': [request.form.get('passengerName', '')] if request.form.get('passengerName') else [],
+                'description': ''
+            }
+            hotels.append(single_hotel)
+        else:
+            # Handle old nested hotel structure
+            i = 0
+            while request.form.get(f'hotels[{i}][name]') is not None:
+                hotel = {
                 'name': request.form.get(f'hotels[{i}][name]', ''),
                 'confirmation_reference': request.form.get(f'hotels[{i}][confirmation_reference]', ''),
                 'address': request.form.get(f'hotels[{i}][address]', ''),
@@ -194,9 +257,9 @@ def update_voucher_data(booking_id):
                 'total_room_count': request.form.get(f'hotels[{i}][total_room_count]', ''),
                 'lead_passengers': request.form.get(f'hotels[{i}][lead_passengers]', '').split('\n') if request.form.get(f'hotels[{i}][lead_passengers]') else [],
                 'description': request.form.get(f'hotels[{i}][description]', '')
-            }
-            hotels.append(hotel)
-            i += 1
+                }
+                hotels.append(hotel)
+                i += 1
         
         if hotels:
             voucher_updates['hotels'] = hotels
@@ -237,9 +300,13 @@ def booking_voucher_preview(booking_id):
         # Extract voucher data using AirlineVoucherGenerator
         generator = AirlineVoucherGenerator(booking)
         extracted_data = generator.extract_voucher_data()
+        # Import company configuration
+        from app.config import CompanyConfig
+        
         return render_template('booking/voucher_preview_editable.html', 
                              booking=booking, 
-                             extracted_data=extracted_data)
+                             extracted_data=extracted_data,
+                             company_config=CompanyConfig.get_all_config())
         
     except Exception as e:
         import logging
