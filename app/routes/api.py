@@ -149,12 +149,9 @@ def scan_passport():
                 'error': 'Empty file uploaded'
             }), 400
         
-        # Convert to base64
-        base64_image = base64.b64encode(file_content).decode('utf-8')
-        
         # Initialize passport scanner and extract data
         scanner = PassportScanner()
-        extracted_data = scanner.extract_passport_data(base64_image)
+        extracted_data = scanner.extract_passport_data(file_content)
         
         if extracted_data:
             return jsonify({
