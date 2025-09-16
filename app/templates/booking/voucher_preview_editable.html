@@ -278,6 +278,16 @@
             </div>
             <div class="form-row">
               <div>
+                <label>Origin Airport</label>
+                <input id="flightOrigin{{ loop.index0 }}" type="text" value="{{ flight.departure_airport or '' }}" placeholder="e.g., Amman Queen Alia (AMM)"/>
+              </div>
+              <div>
+                <label>Destination Airport</label>
+                <input id="flightDestination{{ loop.index0 }}" type="text" value="{{ flight.arrival_airport or '' }}" placeholder="e.g., Dubai International (DXB)"/>
+              </div>
+            </div>
+            <div class="form-row">
+              <div>
                 <label>Class</label>
                 <select id="flightClass{{ loop.index0 }}">
                   <option value="Economy" {% if flight.class == 'Economy' %}selected{% endif %}>Economy</option>
@@ -288,6 +298,26 @@
               <div>
                 <label>Aircraft</label>
                 <input id="flightAircraft{{ loop.index0 }}" type="text" value="{{ flight.aircraft or '' }}"/>
+              </div>
+            </div>
+            <div class="form-row">
+              <div>
+                <label>Baggage Allowance (KG)</label>
+                <input id="flightBaggage{{ loop.index0 }}" type="text" value="{{ flight.baggage or '' }}" placeholder="e.g., 23 KG"/>
+              </div>
+              <div>
+                <label>Duration</label>
+                <input id="flightDuration{{ loop.index0 }}" type="text" value="{{ flight.duration or '' }}" placeholder="e.g., 2h 30m"/>
+              </div>
+            </div>
+            <div class="form-row">
+              <div>
+                <label>Departure Terminal</label>
+                <input id="flightDepTerminal{{ loop.index0 }}" type="text" value="{{ flight.departure_terminal or '' }}" placeholder="Terminal 3"/>
+              </div>
+              <div>
+                <label>Arrival Terminal</label>
+                <input id="flightArrTerminal{{ loop.index0 }}" type="text" value="{{ flight.arrival_terminal or '' }}" placeholder="Terminal 2"/>
               </div>
             </div>
             <div>
@@ -519,26 +549,77 @@
           <div id="displayFlights">
             {% for flight in extracted_data.flights %}
             <div class="flight-card" id="flightCard{{ loop.index0 }}">
-              <div style="padding:10px; background:#f8f9fa; border-radius:6px; margin-bottom:10px;">
-                <div style="font-weight:800; color:#2c5aa0; margin-bottom:5px;">
+              <div style="padding:15px; background:#f8f9fa; border-radius:8px; margin-bottom:15px; border-left: 4px solid #2c5aa0;">
+                <div style="font-weight:800; color:#2c5aa0; margin-bottom:10px; font-size:18px;">
                   Flight {{ loop.index }}: <span class="display-flight-number">{{ flight.flight_number or 'Flight Number' }}</span>
                 </div>
-                <div style="margin-bottom:5px;">
-                  <strong>Route:</strong> <span class="display-flight-route">{{ flight.route or 'Route' }}</span>
+                
+                <!-- Route with full airport details -->
+                <div style="background:#fff; padding:10px; border-radius:6px; margin-bottom:10px;">
+                  <div style="font-weight:700; color:#333; margin-bottom:5px;">✈️ Route</div>
+                  <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom:8px;">
+                    <div style="text-align: center; flex: 1;">
+                      <div style="font-size: 16px; font-weight: 700; color: #2c5aa0;" class="display-flight-origin">{{ flight.departure_airport or 'Origin Airport' }}</div>
+                    </div>
+                    <div style="padding: 0 15px; color: #666;">→</div>
+                    <div style="text-align: center; flex: 1;">
+                      <div style="font-size: 16px; font-weight: 700; color: #2c5aa0;" class="display-flight-destination">{{ flight.arrival_airport or 'Destination Airport' }}</div>
+                    </div>
+                  </div>
                 </div>
-                <div style="margin-bottom:5px;">
-                  <strong>Departure:</strong> <span class="display-flight-departure">{{ flight.departure or 'Departure' }}</span> | 
-                  <strong>Arrival:</strong> <span class="display-flight-arrival">{{ flight.arrival or 'Arrival' }}</span>
+                
+                <!-- Flight Details Table -->
+                <table style="width:100%; border-collapse: collapse; margin-bottom:10px; border:1px solid #ddd;">
+                  <thead>
+                    <tr style="background:#2c5aa0; color: white;">
+                      <th style="border:1px solid #ddd; padding:8px; text-align:left;">Departure</th>
+                      <th style="border:1px solid #ddd; padding:8px; text-align:left;">Arrival</th>
+                      <th style="border:1px solid #ddd; padding:8px; text-align:left;">Duration</th>
+                      <th style="border:1px solid #ddd; padding:8px; text-align:left;">Class</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr>
+                      <td style="border:1px solid #ddd; padding:8px;" class="display-flight-departure">{{ flight.departure or 'Departure Time' }}</td>
+                      <td style="border:1px solid #ddd; padding:8px;" class="display-flight-arrival">{{ flight.arrival or 'Arrival Time' }}</td>
+                      <td style="border:1px solid #ddd; padding:8px;" class="display-flight-duration">{{ flight.duration or 'Duration' }}</td>
+                      <td style="border:1px solid #ddd; padding:8px;" class="display-flight-class">{{ flight.class or 'Economy' }}</td>
+                    </tr>
+                  </tbody>
+                </table>
+                
+                <!-- Additional Flight Information -->
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 15px; margin-bottom:10px;">
+                  <div>
+                    <div style="font-weight:600; color:#555; margin-bottom:3px;">Aircraft Type:</div>
+                    <div class="display-flight-aircraft" style="color:#333;">{{ flight.aircraft or 'Aircraft Type' }}</div>
+                  </div>
+                  <div>
+                    <div style="font-weight:600; color:#555; margin-bottom:3px;">Baggage Allowance:</div>
+                    <div class="display-flight-baggage" style="color:#333; font-weight:600;">{{ flight.baggage or '23 KG' }}</div>
+                  </div>
                 </div>
-                <div style="margin-bottom:5px;">
-                  <strong>Class:</strong> <span class="display-flight-class">{{ flight.class or 'Economy' }}</span> | 
-                  <strong>Aircraft:</strong> <span class="display-flight-aircraft">{{ flight.aircraft or 'Aircraft' }}</span>
+                
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 15px; margin-bottom:10px;">
+                  <div>
+                    <div style="font-weight:600; color:#555; margin-bottom:3px;">Departure Terminal:</div>
+                    <div class="display-flight-dep-terminal" style="color:#333;">{{ flight.departure_terminal or 'Terminal' }}</div>
+                  </div>
+                  <div>
+                    <div style="font-weight:600; color:#555; margin-bottom:3px;">Arrival Terminal:</div>
+                    <div class="display-flight-arr-terminal" style="color:#333;">{{ flight.arrival_terminal or 'Terminal' }}</div>
+                  </div>
                 </div>
-                <div style="margin-bottom:5px;">
-                  <strong>PNR:</strong> <span class="display-flight-pnr">{{ flight.pnr or 'PNR' }}</span>
+                
+                <!-- PNR and Passengers -->
+                <div style="background:#fff3cd; padding:10px; border-radius:6px; margin-bottom:10px;">
+                  <div style="font-weight:600; color:#856404; margin-bottom:5px;">Booking Reference:</div>
+                  <div style="font-size:16px; font-weight:700; color:#856404;" class="display-flight-pnr">{{ flight.pnr or 'PNR' }}</div>
                 </div>
+                
                 <div style="font-size:14px;">
-                  <strong>Passengers:</strong> <span class="display-flight-passengers">{{ flight.passengers|join(', ') if flight.passengers else 'Passengers' }}</span>
+                  <div style="font-weight:600; color:#555; margin-bottom:5px;">Passengers:</div>
+                  <div class="display-flight-passengers" style="color:#333;">{{ flight.passengers|join(', ') if flight.passengers else 'Passenger Names' }}</div>
                 </div>
               </div>
             </div>
@@ -917,6 +998,39 @@
               const displayElement = flightCard.querySelector('.display-flight-passengers');
               if (displayElement) displayElement.textContent = flightPassengers.value.replace(/\n/g, ', ') || 'Passengers';
             }
+
+            // Update new flight fields
+            const flightOrigin = document.getElementById(`flightOrigin${i}`);
+            const flightDestination = document.getElementById(`flightDestination${i}`);
+            const flightBaggage = document.getElementById(`flightBaggage${i}`);
+            const flightDuration = document.getElementById(`flightDuration${i}`);
+            const flightDepTerminal = document.getElementById(`flightDepTerminal${i}`);
+            const flightArrTerminal = document.getElementById(`flightArrTerminal${i}`);
+
+            if (flightOrigin) {
+              const displayElement = flightCard.querySelector('.display-flight-origin');
+              if (displayElement) displayElement.textContent = flightOrigin.value || 'Origin Airport';
+            }
+            if (flightDestination) {
+              const displayElement = flightCard.querySelector('.display-flight-destination');
+              if (displayElement) displayElement.textContent = flightDestination.value || 'Destination Airport';
+            }
+            if (flightBaggage) {
+              const displayElement = flightCard.querySelector('.display-flight-baggage');
+              if (displayElement) displayElement.textContent = flightBaggage.value || '23 KG';
+            }
+            if (flightDuration) {
+              const displayElement = flightCard.querySelector('.display-flight-duration');
+              if (displayElement) displayElement.textContent = flightDuration.value || 'Duration';
+            }
+            if (flightDepTerminal) {
+              const displayElement = flightCard.querySelector('.display-flight-dep-terminal');
+              if (displayElement) displayElement.textContent = flightDepTerminal.value || 'Terminal';
+            }
+            if (flightArrTerminal) {
+              const displayElement = flightCard.querySelector('.display-flight-arr-terminal');
+              if (displayElement) displayElement.textContent = flightArrTerminal.value || 'Terminal';
+            }
           }
         }
 
@@ -1269,8 +1383,14 @@ ${voucherContent}
             pnr: document.getElementById(`flightPnr${i}`)?.value?.trim() || '',
             departure: document.getElementById(`flightDeparture${i}`)?.value || '',
             arrival: document.getElementById(`flightArrival${i}`)?.value || '',
+            departure_airport: document.getElementById(`flightOrigin${i}`)?.value?.trim() || '',
+            arrival_airport: document.getElementById(`flightDestination${i}`)?.value?.trim() || '',
             class: document.getElementById(`flightClass${i}`)?.value || 'Economy',
             aircraft: document.getElementById(`flightAircraft${i}`)?.value?.trim() || '',
+            baggage: document.getElementById(`flightBaggage${i}`)?.value?.trim() || '',
+            duration: document.getElementById(`flightDuration${i}`)?.value?.trim() || '',
+            departure_terminal: document.getElementById(`flightDepTerminal${i}`)?.value?.trim() || '',
+            arrival_terminal: document.getElementById(`flightArrTerminal${i}`)?.value?.trim() || '',
             passengers: document.getElementById(`flightPassengers${i}`)?.value?.split('\n').filter(p => p.trim()) || []
           };
           flights.push(flightData);
