@@ -234,8 +234,12 @@ def update_voucher_data(booking_id):
 @login_required
 def booking_voucher_preview(booking_id):
     """Show editable voucher preview page for a booking"""
+    import logging
+    logging.info(f"ROUTE DEBUG: Voucher preview route called for booking {booking_id}")
+    
     try:
         booking = Booking.query.get_or_404(booking_id)
+        logging.info(f"ROUTE DEBUG: Found booking {booking.id} with {len(list(booking.service_items))} service items")
         
         # Authorization check: user must own the booking or have booking permissions
         if not (booking.user_id == current_user.id or current_user.has_permission('bookings')):
@@ -243,11 +247,13 @@ def booking_voucher_preview(booking_id):
             return redirect(url_for('main.dashboard'))
         
         # Extract voucher data using AirlineVoucherGenerator
+        logging.info(f"ROUTE DEBUG: Creating AirlineVoucherGenerator for booking {booking_id}")
         generator = AirlineVoucherGenerator(booking)
+        
+        logging.info(f"ROUTE DEBUG: Calling extract_voucher_data()")
         extracted_data = generator.extract_voucher_data()
         
         # Debug logging to see what data is extracted
-        import logging
         logging.info(f"DEBUG: Extracted data for booking {booking_id}: {extracted_data}")
         logging.info(f"DEBUG: Flights count: {len(extracted_data.get('flights', []))}")
         logging.info(f"DEBUG: Hotels count: {len(extracted_data.get('hotels', []))}")
@@ -258,6 +264,7 @@ def booking_voucher_preview(booking_id):
             for i, hotel in enumerate(extracted_data['hotels']):
                 logging.info(f"DEBUG: Hotel {i+1}: {hotel}")
         
+        logging.info(f"ROUTE DEBUG: Rendering template with extracted data")
         return render_template('booking/voucher_preview_editable.html', 
                              booking=booking, 
                              extracted_data=extracted_data)

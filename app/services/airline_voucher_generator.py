@@ -41,17 +41,25 @@ class AirlineVoucherGenerator:
     def extract_voucher_data(self):
         """Extract structured voucher data for editable preview"""
         try:
+            logging.info(f"EXTRACT DEBUG: Starting voucher data extraction for booking {self.booking.id}")
+            
             # Use specific service item if provided, otherwise use all service items
             if self.service_item:
                 service_items = [self.service_item]
             else:
                 service_items = list(self.booking.service_items)
             
+            logging.info(f"EXTRACT DEBUG: Found {len(service_items)} service items")
+            for item in service_items:
+                logging.info(f"EXTRACT DEBUG: Service item {item.id}: {item.service_type} - {item.description}")
+            
             # Extract flight data
             flights = []
             for service_item in service_items:
                 if service_item.service_type == 'FLIGHT':
+                    logging.info(f"EXTRACT DEBUG: Processing FLIGHT service item {service_item.id}")
                     flight_info = self._extract_single_flight_data(service_item)
+                    logging.info(f"EXTRACT DEBUG: Flight info extracted: {flight_info}")
                     if flight_info:
                         flights.append(flight_info)
             
@@ -59,17 +67,25 @@ class AirlineVoucherGenerator:
             hotels = []
             for service_item in service_items:
                 if service_item.service_type == 'HOTEL':
+                    logging.info(f"EXTRACT DEBUG: Processing HOTEL service item {service_item.id}")
                     hotel_info = self._extract_single_hotel_data(service_item)
+                    logging.info(f"EXTRACT DEBUG: Hotel info extracted: {hotel_info}")
                     if hotel_info:
                         hotels.append(hotel_info)
             
-            return {
+            result = {
                 'flights': flights,
                 'hotels': hotels,
                 'customer': self.booking.customer if hasattr(self.booking, 'customer') else None
             }
+            
+            logging.info(f"EXTRACT DEBUG: Final result: {len(flights)} flights, {len(hotels)} hotels")
+            return result
+            
         except Exception as e:
             logging.error(f"Error extracting voucher data: {e}")
+            import traceback
+            logging.error(f"Traceback: {traceback.format_exc()}")
             return {'flights': [], 'hotels': [], 'customer': None}
     
     def _extract_single_flight_data(self, service_item):
