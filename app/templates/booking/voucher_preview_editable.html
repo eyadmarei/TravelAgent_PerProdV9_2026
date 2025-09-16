@@ -23,7 +23,29 @@
     .editor-panel, .preview-panel {
       background:#fff; border-radius:10px; box-shadow:0 4px 15px rgba(0,0,0,.1);
     }
-    .editor-panel { padding: 24px; height: fit-content; }
+    .editor-panel { 
+      padding: 24px; height: fit-content; 
+      display: none; /* Hidden by default */
+      transition: all 0.3s ease;
+    }
+    .editor-panel.show { display: block; }
+    
+    .toggle-edit-btn {
+      position: fixed;
+      top: 20px;
+      right: 20px;
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      color: white;
+      border: none;
+      padding: 12px 18px;
+      border-radius: 24px;
+      cursor: pointer;
+      font-weight: 700;
+      z-index: 1000;
+      box-shadow: 0 4px 15px rgba(0,0,0,0.2);
+      transition: transform 0.2s ease;
+    }
+    .toggle-edit-btn:hover { transform: translateY(-2px); }
 
     .preview-panel { overflow: hidden; }
 
@@ -142,9 +164,12 @@
 <body>
   <div id="status" class="status"></div>
 
+  <!-- Toggle Edit Button -->
+  <button class="toggle-edit-btn" onclick="toggleEditPanel()">📝 Edit Voucher</button>
+
   <div class="container">
     <!-- ===== Editor ===== -->
-    <div class="editor-panel">
+    <div class="editor-panel" id="editorPanel">
       <h1>✈️ Travel Voucher Designer</h1>
       <p style="color:#666; margin-bottom:20px;">Editing voucher for booking: <strong>{{ booking.reference_number }}</strong></p>
 
@@ -932,6 +957,22 @@ ${voucherContent}
       } catch (error) {
         console.error('Error preparing voucher data:', error);
         showStatus('❌ Error preparing data. Please try again.', true);
+      }
+    }
+
+    /* ===== Toggle Edit Panel ===== */
+    function toggleEditPanel() {
+      const panel = document.getElementById('editorPanel');
+      const toggleBtn = document.querySelector('.toggle-edit-btn');
+      
+      if (panel.classList.contains('show')) {
+        panel.classList.remove('show');
+        toggleBtn.innerHTML = '📝 Edit Voucher';
+        toggleBtn.style.background = 'linear-gradient(135deg, #667eea 0%, #764ba2 100%)';
+      } else {
+        panel.classList.add('show');
+        toggleBtn.innerHTML = '❌ Hide Editor';
+        toggleBtn.style.background = 'linear-gradient(135deg, #e74c3c 0%, #c0392b 100%)';
       }
     }
 
