@@ -1088,18 +1088,18 @@ class AirlineVoucherGenerator:
         all_hotels = []
         
         for hotel in hotel_items:
-            # Initialize with defaults for each hotel - DO NOT use hotel.description as it may be wrong
+            # Initialize with dynamic defaults from service item data
             hotel_data = {
-                'name': 'Hotel Accommodation',  # Will be overridden by confirmation data
-                'address': 'Hotel Address',
-                'phone': 'N/A',
-                'checkin_date': hotel.start_date.strftime("%d-%b-%Y") if hotel.start_date else "N/A",
-                'checkout_date': hotel.end_date.strftime("%d-%b-%Y") if hotel.end_date else "N/A",
+                'name': hotel.description or 'Hotel Accommodation',  # Use service item description as primary name
+                'address': 'Address not specified',
+                'phone': 'Contact not specified',
+                'checkin_date': hotel.start_date.strftime("%d-%b-%Y") if hotel.start_date else "Date not specified",
+                'checkout_date': hotel.end_date.strftime("%d-%b-%Y") if hotel.end_date else "Date not specified",
                 'nights': (hotel.end_date - hotel.start_date).days if hotel.start_date and hotel.end_date else 1,
-                'room_type': 'Standard Room',
-                'meal_plan': 'Room Only',  # Will be overridden by confirmation data
+                'room_type': 'Room type not specified',
+                'meal_plan': 'Meal plan not specified',
                 'description': hotel.description or 'Hotel accommodation',
-                'confirmation_reference': 'N/A'  # Will be overridden by confirmation data
+                'confirmation_reference': 'Not provided'
             }
             
             print(f"DEBUG: Hotel description from ServiceItem: {hotel.description}")
@@ -1295,16 +1295,16 @@ class AirlineVoucherGenerator:
         all_transports = []
         
         for transport in transport_items:
-            # Initialize with defaults
+            # Initialize with dynamic defaults from service item data
             transport_data = {
-                'vehicle_type': 'Private Transfer',
-                'confirmation_reference': 'N/A',
-                'pickup_location': 'TBD',
-                'dropoff_location': 'TBD', 
-                'pickup_date': transport.start_date.strftime("%d-%b-%Y") if transport.start_date else "TBD",
-                'pickup_time': 'TBD',
-                'driver_name': 'TBD',
-                'driver_contact': 'TBD',
+                'vehicle_type': transport.description or 'Transport service',
+                'confirmation_reference': 'Not provided',
+                'pickup_location': 'Location not specified',
+                'dropoff_location': 'Destination not specified', 
+                'pickup_date': transport.start_date.strftime("%d-%b-%Y") if transport.start_date else "Date not specified",
+                'pickup_time': 'Time not specified',
+                'driver_name': 'Driver not assigned',
+                'driver_contact': 'Contact not provided',
                 'description': transport.description or 'Ground transport'
             }
             
