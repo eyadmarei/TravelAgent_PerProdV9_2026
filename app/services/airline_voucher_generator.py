@@ -94,20 +94,28 @@ class AirlineVoucherGenerator:
                         }
                         hotels.append(hotel_dict)
             
+            # Extract transport data
+            transport_data = self._extract_transport_data(service_items)
+            transports = []
+            
+            if transport_data and isinstance(transport_data, list):
+                transports = transport_data
+            
             result = {
                 'flights': flights,
                 'hotels': hotels,
+                'transports': transports,
                 'customer': self.booking.customer if hasattr(self.booking, 'customer') else None
             }
             
-            logging.info(f"EXTRACT DEBUG: Final result: {len(flights)} flights, {len(hotels)} hotels")
+            logging.info(f"EXTRACT DEBUG: Final result: {len(flights)} flights, {len(hotels)} hotels, {len(transports)} transports")
             return result
             
         except Exception as e:
             logging.error(f"Error extracting voucher data: {e}")
             import traceback
             logging.error(f"Traceback: {traceback.format_exc()}")
-            return {'flights': [], 'hotels': [], 'customer': None}
+            return {'flights': [], 'hotels': [], 'transports': [], 'customer': None}
     
     def _extract_single_flight_data(self, service_item):
         """Extract flight data from a single service item"""
@@ -1276,6 +1284,90 @@ class AirlineVoucherGenerator:
         
         # Always return the same format for consistency
         return {'multiple_hotels': all_hotels, 'hotel_count': len(all_hotels)}
+    
+    def _extract_transport_data(self, service_items):
+        """Extract transport data from service items and confirmation documents"""
+        transport_items = [item for item in service_items if item.service_type == 'TRANSPORT']
+        
+        if not transport_items:
+            return []
+        
+        all_transports = []
+        
+        for transport in transport_items:
+            # Initialize with defaults
+            transport_data = {
+                'vehicle_type': 'Private Transfer',
+                'confirmation_reference': 'N/A',
+                'pickup_location': 'TBD',
+                'dropoff_location': 'TBD', 
+                'pickup_date': transport.start_date.strftime("%d-%b-%Y") if transport.start_date else "TBD",
+                'pickup_time': 'TBD',
+                'driver_name': 'TBD',
+                'driver_contact': 'TBD',
+                'description': transport.description or 'Ground transport'
+            }
+            
+            print(f"DEBUG: Transport description from ServiceItem: {transport.description}")
+            print(f"DEBUG: Number of documents for transport: {len(transport.documents)}")
+            
+            # Extract real data from confirmation documents  
+            for document in transport.documents:
+                print(f"DEBUG: Checking transport document ID {document.id}")
+                print(f"DEBUG: Document type: {document.document_type}")
+                print(f"DEBUG: Document notes length: {len(document.notes) if document.notes else 0}")
+                
+                if document.document_type == 'CONFIRMATION' and document.notes:
+                    try:
+                        # Parse JSON notes for confirmation details
+                        parsed_data = json.loads(document.notes)
+                        print(f"DEBUG: Successfully parsed transport JSON from notes")
+                        print(f"DEBUG: Transport parsed data keys: {list(parsed_data.keys())}")
+                        
+                        # Extract transport details from confirmation
+                        if 'vehicle_type' in parsed_data and parsed_data['vehicle_type']:
+                            transport_data['vehicle_type'] = parsed_data['vehicle_type']
+                        elif 'transport_type' in parsed_data and parsed_data['transport_type']:
+                            transport_data['vehicle_type'] = parsed_data['transport_type']
+                        
+                        if 'pickup_location' in parsed_data and parsed_data['pickup_location']:
+                            transport_data['pickup_location'] = parsed_data['pickup_location']
+                            
+                        if 'dropoff_location' in parsed_data and parsed_data['dropoff_location']:
+                            transport_data['dropoff_location'] = parsed_data['dropoff_location']
+                            
+                        if 'pickup_date' in parsed_data and parsed_data['pickup_date']:
+                            try:
+                                from_date = datetime.strptime(parsed_data['pickup_date'], '%Y-%m-%d')
+                                transport_data['pickup_date'] = from_date.strftime("%d-%b-%Y")
+                            except Exception as e:
+                                logging.warning(f"Failed to parse pickup_date '{parsed_data['pickup_date']}': {e}")
+                                transport_data['pickup_date'] = parsed_data['pickup_date']
+                                
+                        if 'pickup_time' in parsed_data and parsed_data['pickup_time']:
+                            transport_data['pickup_time'] = parsed_data['pickup_time']
+                            
+                        if 'driver_name' in parsed_data and parsed_data['driver_name']:
+                            transport_data['driver_name'] = parsed_data['driver_name']
+                            
+                        if 'driver_contact' in parsed_data and parsed_data['driver_contact']:
+                            transport_data['driver_contact'] = parsed_data['driver_contact']
+                            
+                        # Use confirmation reference from document
+                        if hasattr(document, 'document_number') and document.document_number:
+                            transport_data['confirmation_reference'] = document.document_number
+                        
+                        print(f"DEBUG: Set transport details from confirmation")
+                        
+                    except Exception as e:
+                        logging.warning(f"Failed to parse transport confirmation JSON: {e}")
+                        continue
+            
+            all_transports.append(transport_data)
+            print(f"DEBUG: Added transport: {transport_data['pickup_location']} to {transport_data['dropoff_location']}")
+        
+        print(f"DEBUG: Extracted {len(all_transports)} transport items")
+        return all_transports
     
     def _get_hotel_contact_info(self, hotel_name):
         """Look up hotel address and phone from CSV database"""

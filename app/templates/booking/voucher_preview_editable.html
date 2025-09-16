@@ -344,6 +344,57 @@
         <button type="button" class="btn" onclick="addHotelSection()" style="margin-top: 10px;">+ Add Hotel</button>
       </div>
 
+      <!-- Transport Information - Dynamic for Multiple Transports -->
+      <div class="form-group">
+        <h2>Transport Information</h2>
+        <div id="transportSections">
+          {% for transport in extracted_data.transports %}
+          <div class="transport-section" style="border: 1px solid #ddd; border-radius: 8px; padding: 15px; margin-bottom: 15px; background: #f0f8ff;">
+            <h3 style="color: #4169e1; margin-bottom: 10px;">Transport {{ loop.index }}</h3>
+            <div>
+              <label>Vehicle Type</label>
+              <input id="transportVehicle{{ loop.index0 }}" type="text" value="{{ transport.vehicle_type or '' }}"/>
+            </div>
+            <div class="form-row">
+              <div>
+                <label>Pickup Location</label>
+                <input id="transportPickup{{ loop.index0 }}" type="text" value="{{ transport.pickup_location or '' }}"/>
+              </div>
+              <div>
+                <label>Dropoff Location</label>
+                <input id="transportDropoff{{ loop.index0 }}" type="text" value="{{ transport.dropoff_location or '' }}"/>
+              </div>
+            </div>
+            <div class="form-row">
+              <div>
+                <label>Pickup Date</label>
+                <input id="transportDate{{ loop.index0 }}" type="date" value="{% if transport.pickup_date %}{{ transport.pickup_date|replace('-Sep-', '-09-')|replace('-Oct-', '-10-')|replace('-Nov-', '-11-')|replace('-Dec-', '-12-')|replace('-Jan-', '-01-')|replace('-Feb-', '-02-')|replace('-Mar-', '-03-')|replace('-Apr-', '-04-')|replace('-May-', '-05-')|replace('-Jun-', '-06-')|replace('-Jul-', '-07-')|replace('-Aug-', '-08-') }}{% endif %}"/>
+              </div>
+              <div>
+                <label>Pickup Time</label>
+                <input id="transportTime{{ loop.index0 }}" type="time" value="{{ transport.pickup_time or '' }}"/>
+              </div>
+            </div>
+            <div class="form-row">
+              <div>
+                <label>Driver Name</label>
+                <input id="transportDriver{{ loop.index0 }}" type="text" value="{{ transport.driver_name or '' }}"/>
+              </div>
+              <div>
+                <label>Driver Contact</label>
+                <input id="transportContact{{ loop.index0 }}" type="text" value="{{ transport.driver_contact or '' }}"/>
+              </div>
+            </div>
+            <div>
+              <label>Confirmation Reference</label>
+              <input id="transportConfirmation{{ loop.index0 }}" type="text" value="{{ transport.confirmation_reference or '' }}"/>
+            </div>
+          </div>
+          {% endfor %}
+        </div>
+        <button type="button" class="btn" onclick="addTransportSection()" style="margin-top: 10px;">+ Add Transport</button>
+      </div>
+
       <!-- Actions moved to top -->
     </div>
 
@@ -456,6 +507,42 @@
           </div>
         </div>
 
+        <div class="section">
+          <div class="section-title">Transport Services</div>
+          <div id="displayTransports">
+            {% for transport in extracted_data.transports %}
+            <div class="transport-card" id="transportCard{{ loop.index0 }}">
+              <div style="font-weight:800; color:#2c5aa0; margin-bottom:10px; font-size:18px;">
+                Transport {{ loop.index }}: <span class="display-transport-vehicle">{{ transport.vehicle_type or 'Vehicle Type' }}</span>
+              </div>
+              <table style="width:100%; border-collapse: collapse; margin-top:10px; border:1px solid #ddd;">
+                <thead>
+                  <tr style="background:#f0f8ff;">
+                    <th style="border:1px solid #ddd; padding:8px;">Pickup Location</th>
+                    <th style="border:1px solid #ddd; padding:8px;">Dropoff Location</th>
+                    <th style="border:1px solid #ddd; padding:8px;">Date</th>
+                    <th style="border:1px solid #ddd; padding:8px;">Time</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td style="border:1px solid #ddd; padding:8px;" class="display-transport-pickup">{{ transport.pickup_location or 'Pickup Location' }}</td>
+                    <td style="border:1px solid #ddd; padding:8px;" class="display-transport-dropoff">{{ transport.dropoff_location or 'Dropoff Location' }}</td>
+                    <td style="border:1px solid #ddd; padding:8px;" class="display-transport-date">{{ transport.pickup_date or 'Date' }}</td>
+                    <td style="border:1px solid #ddd; padding:8px;" class="display-transport-time">{{ transport.pickup_time or 'Time' }}</td>
+                  </tr>
+                </tbody>
+              </table>
+              <div style="margin-top:8px; font-size:14px;">
+                <strong>Driver:</strong> <span class="display-transport-driver">{{ transport.driver_name or 'TBD' }}</span><br>
+                <strong>Contact:</strong> <span class="display-transport-contact">{{ transport.driver_contact or 'TBD' }}</span><br>
+                <strong>Confirmation:</strong> <span class="display-transport-confirmation">{{ transport.confirmation_reference or 'N/A' }}</span>
+              </div>
+            </div>
+            {% endfor %}
+          </div>
+        </div>
+
         <div class="footer">
           <div style="margin-bottom:8px;">
             <strong>Banking:</strong> {{ company_config.banking_info }}
@@ -525,6 +612,7 @@
     /* ===== Dynamic Multiple Items Management ===== */
     let flightCount = {{ extracted_data.flights|length or 0 }};
     let hotelCount = {{ extracted_data.hotels|length or 0 }};
+    let transportCount = {{ extracted_data.transports|length or 0 }};
 
     function addFlightSection() {
       const flightSections = document.getElementById('flightSections');
@@ -580,6 +668,35 @@
       
       hotelSections.appendChild(newHotelDiv);
       hotelCount++;
+      updatePreview();
+    }
+
+    function addTransportSection() {
+      const transportSections = document.getElementById('transportSections');
+      const newTransportDiv = document.createElement('div');
+      newTransportDiv.className = 'transport-section';
+      newTransportDiv.style.cssText = 'border: 1px solid #ddd; border-radius: 8px; padding: 15px; margin-bottom: 15px; background: #f0f8ff;';
+      
+      newTransportDiv.innerHTML = `
+        <h3 style="color: #4169e1; margin-bottom: 10px;">Transport ${transportCount + 1}</h3>
+        <div><label>Vehicle Type</label><input id="transportVehicle${transportCount}" type="text" placeholder="Vehicle Type"/></div>
+        <div class="form-row">
+          <div><label>Pickup Location</label><input id="transportPickup${transportCount}" type="text" placeholder="Pickup Location"/></div>
+          <div><label>Dropoff Location</label><input id="transportDropoff${transportCount}" type="text" placeholder="Dropoff Location"/></div>
+        </div>
+        <div class="form-row">
+          <div><label>Pickup Date</label><input id="transportDate${transportCount}" type="date"/></div>
+          <div><label>Pickup Time</label><input id="transportTime${transportCount}" type="time"/></div>
+        </div>
+        <div class="form-row">
+          <div><label>Driver Name</label><input id="transportDriver${transportCount}" type="text" placeholder="Driver Name"/></div>
+          <div><label>Driver Contact</label><input id="transportContact${transportCount}" type="text" placeholder="Driver Contact"/></div>
+        </div>
+        <div><label>Confirmation Reference</label><input id="transportConfirmation${transportCount}" type="text" placeholder="Confirmation Reference"/></div>
+      `;
+      
+      transportSections.appendChild(newTransportDiv);
+      transportCount++;
       updatePreview();
     }
 
@@ -698,6 +815,54 @@
             if (hotelGuests) {
               const displayElement = hotelCard.querySelector('.display-hotel-guests');
               if (displayElement) displayElement.textContent = hotelGuests.value.replace(/\n/g, ', ') || 'Guests';
+            }
+          }
+        }
+
+        // Update transports dynamically
+        for (let i = 0; i < transportCount; i++) {
+          const transportCard = document.getElementById(`transportCard${i}`);
+          if (transportCard) {
+            const transportVehicle = document.getElementById(`transportVehicle${i}`);
+            const transportPickup = document.getElementById(`transportPickup${i}`);
+            const transportDropoff = document.getElementById(`transportDropoff${i}`);
+            const transportDate = document.getElementById(`transportDate${i}`);
+            const transportTime = document.getElementById(`transportTime${i}`);
+            const transportDriver = document.getElementById(`transportDriver${i}`);
+            const transportContact = document.getElementById(`transportContact${i}`);
+            const transportConfirmation = document.getElementById(`transportConfirmation${i}`);
+
+            if (transportVehicle) {
+              const displayElement = transportCard.querySelector('.display-transport-vehicle');
+              if (displayElement) displayElement.textContent = transportVehicle.value || 'Vehicle Type';
+            }
+            if (transportPickup) {
+              const displayElement = transportCard.querySelector('.display-transport-pickup');
+              if (displayElement) displayElement.textContent = transportPickup.value || 'Pickup Location';
+            }
+            if (transportDropoff) {
+              const displayElement = transportCard.querySelector('.display-transport-dropoff');
+              if (displayElement) displayElement.textContent = transportDropoff.value || 'Dropoff Location';
+            }
+            if (transportDate) {
+              const displayElement = transportCard.querySelector('.display-transport-date');
+              if (displayElement) displayElement.textContent = ddMonYYYY(transportDate.value) || 'Date';
+            }
+            if (transportTime) {
+              const displayElement = transportCard.querySelector('.display-transport-time');
+              if (displayElement) displayElement.textContent = transportTime.value || 'Time';
+            }
+            if (transportDriver) {
+              const displayElement = transportCard.querySelector('.display-transport-driver');
+              if (displayElement) displayElement.textContent = transportDriver.value || 'TBD';
+            }
+            if (transportContact) {
+              const displayElement = transportCard.querySelector('.display-transport-contact');
+              if (displayElement) displayElement.textContent = transportContact.value || 'TBD';
+            }
+            if (transportConfirmation) {
+              const displayElement = transportCard.querySelector('.display-transport-confirmation');
+              if (displayElement) displayElement.textContent = transportConfirmation.value || 'N/A';
             }
           }
         }
