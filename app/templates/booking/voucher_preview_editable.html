@@ -24,16 +24,17 @@
       background:#fff; border-radius:10px; box-shadow:0 4px 15px rgba(0,0,0,.1);
     }
     .editor-panel { 
-      padding: 0 24px; 
-      max-height: 0;
-      overflow: hidden;
-      opacity: 0;
+      padding: 24px; 
+      max-height: 2000px;
+      overflow: visible;
+      opacity: 1;
       transition: all 0.4s ease-in-out;
     }
-    .editor-panel.show { 
-      max-height: 2000px;
-      padding: 24px;
-      opacity: 1;
+    .editor-panel.hidden { 
+      max-height: 0;
+      padding: 0 24px;
+      opacity: 0;
+      overflow: hidden;
     }
     
     .toggle-edit-btn {
@@ -975,16 +976,16 @@ ${voucherContent}
       const panel = document.getElementById('editorPanel');
       const toggleBtn = document.querySelector('.toggle-edit-btn');
       
-      if (panel.classList.contains('show')) {
-        // Collapse
-        panel.classList.remove('show');
-        toggleBtn.innerHTML = '📝 Edit Voucher';
-        toggleBtn.style.background = 'linear-gradient(135deg, #667eea 0%, #764ba2 100%)';
-      } else {
-        // Expand  
-        panel.classList.add('show');
+      if (panel.classList.contains('hidden')) {
+        // Show
+        panel.classList.remove('hidden');
         toggleBtn.innerHTML = '🔼 Collapse Editor';
         toggleBtn.style.background = 'linear-gradient(135deg, #f39c12 0%, #e67e22 100%)';
+      } else {
+        // Hide
+        panel.classList.add('hidden');
+        toggleBtn.innerHTML = '📝 Edit Voucher';
+        toggleBtn.style.background = 'linear-gradient(135deg, #667eea 0%, #764ba2 100%)';
       }
     }
 
