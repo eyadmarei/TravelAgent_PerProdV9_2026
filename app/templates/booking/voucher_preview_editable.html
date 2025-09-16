@@ -4,10 +4,10 @@
 <div class="row mb-4">
     <div class="col-md-9">
         <h2 class="fw-bold">
-            <i class="fas fa-edit me-2"></i>Editable Voucher Preview #{{ booking.reference_number }}
+            <i class="fas fa-edit me-2"></i>Voucher Editor - {{ booking.reference_number }}
         </h2>
         <p class="text-muted">
-            Review and edit voucher details before printing - Booking #{{ booking.reference_number }}
+            Edit voucher details exactly as they will appear on the final voucher
         </p>
     </div>
     <div class="col-md-3 text-end">
@@ -24,213 +24,179 @@
 
 <div id="alerts-container"></div>
 
+<!-- Voucher Preview Container - Matches Exact Layout -->
+<div class="voucher-container" style="max-width: 800px; margin: 0 auto; background: white; border: 2px solid #ddd; border-radius: 8px; box-shadow: 0 4px 8px rgba(0,0,0,0.1);">
+    
 <form id="voucherEditForm">
     <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
     
-    <!-- Customer Information Section -->
-    <div class="card mb-4">
-        <div class="card-header bg-primary text-white">
-            <h5 class="mb-0"><i class="fas fa-user me-2"></i>Customer Information</h5>
+    <!-- Voucher Header -->
+    <div class="voucher-header" style="text-align: center; padding: 20px; background: #f8f9fa; border-bottom: 2px solid #ddd;">
+        <h1 style="margin: 0; font-size: 28px; color: #333; font-weight: bold;">Arab Travel Group</h1>
+        <br>
+        <h2 style="margin: 10px 0; font-size: 22px; color: #666;">Travel Voucher - <span contenteditable="true" style="background: #fff3cd; padding: 2px 5px; border: 1px dashed #f0ad4e;">{{ booking.reference_number }}</span></h2>
+    </div>
+    
+    <!-- Customer Information Section - Voucher Style -->
+    <div class="voucher-customer" style="padding: 25px;">
+        <div style="margin-bottom: 15px;">
+            <strong style="display: inline-block; width: 80px; color: #333;">Customer:</strong>
+            <input type="text" name="customer_name" 
+                   style="border: none; border-bottom: 1px dashed #ccc; background: transparent; font-size: 16px; width: 300px; padding: 2px 5px;"
+                   value="{% if booking.customer %}{{ booking.customer.name }}{% else %}{{ booking.requester.username }}{% endif %}">
         </div>
-        <div class="card-body">
-            <div class="row">
-                <div class="col-md-6 mb-3">
-                    <label for="customer_name" class="form-label">Customer Name</label>
-                    <input type="text" id="customer_name" name="customer_name" class="form-control" 
-                           value="{% if booking.customer %}{{ booking.customer.name }}{% else %}{{ booking.requester.username }}{% endif %}">
-                </div>
-                <div class="col-md-6 mb-3">
-                    <label for="customer_email" class="form-label">Email</label>
-                    <input type="email" id="customer_email" name="customer_email" class="form-control" 
-                           value="{% if booking.customer %}{{ booking.customer.email }}{% else %}{{ booking.requester.email }}{% endif %}">
-                </div>
-                <div class="col-md-6 mb-3">
-                    <label for="customer_phone" class="form-label">Phone</label>
-                    <input type="text" id="customer_phone" name="customer_phone" class="form-control" 
-                           value="{% if booking.customer and booking.customer.phone %}{{ booking.customer.phone }}{% endif %}">
-                </div>
-                <div class="col-md-6 mb-3">
-                    <label for="customer_address" class="form-label">Address</label>
-                    <textarea id="customer_address" name="customer_address" class="form-control" rows="2">{% if booking.customer and booking.customer.address %}{{ booking.customer.get_full_address() }}{% endif %}</textarea>
-                </div>
-            </div>
+        <div style="margin-bottom: 15px;">
+            <strong style="display: inline-block; width: 80px; color: #333;">Email:</strong>
+            <input type="email" name="customer_email" 
+                   style="border: none; border-bottom: 1px dashed #ccc; background: transparent; font-size: 16px; width: 300px; padding: 2px 5px;"
+                   value="{% if booking.customer %}{{ booking.customer.email }}{% else %}{{ booking.requester.email }}{% endif %}">
+        </div>
+        <div style="margin-bottom: 15px;">
+            <strong style="display: inline-block; width: 80px; color: #333;">Phone:</strong>
+            <input type="text" name="customer_phone" 
+                   style="border: none; border-bottom: 1px dashed #ccc; background: transparent; font-size: 16px; width: 300px; padding: 2px 5px;"
+                   value="{% if booking.customer and booking.customer.phone %}{{ booking.customer.phone }}{% endif %}">
         </div>
     </div>
 
-    <!-- Flight Details Section -->
+    <!-- Flight Details Section - Voucher Style -->
     {% if extracted_data.flights %}
-    <div class="card mb-4">
-        <div class="card-header bg-info text-white">
-            <h5 class="mb-0"><i class="fas fa-plane me-2"></i>Flight Information</h5>
-        </div>
-        <div class="card-body">
-            {% for flight in extracted_data.flights %}
-            <div class="flight-section mb-4 p-3 border rounded">
-                <h6 class="text-primary mb-3">Flight {{ loop.index }}</h6>
-                <div class="row">
-                    <div class="col-md-4 mb-3">
-                        <label class="form-label">Flight Number</label>
-                        <input type="text" name="flights[{{ loop.index0 }}][flight_number]" class="form-control" 
-                               value="{{ flight.flight_number or '' }}">
-                    </div>
-                    <div class="col-md-4 mb-3">
-                        <label class="form-label">Route</label>
-                        <input type="text" name="flights[{{ loop.index0 }}][route]" class="form-control" 
-                               value="{{ flight.route or '' }}">
-                    </div>
-                    <div class="col-md-4 mb-3">
-                        <label class="form-label">PNR Number</label>
-                        <input type="text" name="flights[{{ loop.index0 }}][pnr]" class="form-control" 
-                               value="{{ flight.pnr or '' }}">
-                    </div>
-                    <div class="col-md-4 mb-3">
-                        <label class="form-label">E-Ticket Number</label>
-                        <input type="text" name="flights[{{ loop.index0 }}][eticket]" class="form-control" 
-                               value="{{ flight.eticket or '' }}">
-                    </div>
-                    <div class="col-md-4 mb-3">
-                        <label class="form-label">Departure Date & Time</label>
-                        <input type="text" name="flights[{{ loop.index0 }}][departure]" class="form-control" 
-                               value="{{ flight.departure or '' }}">
-                    </div>
-                    <div class="col-md-4 mb-3">
-                        <label class="form-label">Arrival Date & Time</label>
-                        <input type="text" name="flights[{{ loop.index0 }}][arrival]" class="form-control" 
-                               value="{{ flight.arrival or '' }}">
-                    </div>
-                    <div class="col-md-4 mb-3">
-                        <label class="form-label">Class</label>
-                        <select name="flights[{{ loop.index0 }}][class]" class="form-select">
-                            <option value="Economy" {% if flight.class == 'Economy' %}selected{% endif %}>Economy</option>
-                            <option value="Premium Economy" {% if flight.class == 'Premium Economy' %}selected{% endif %}>Premium Economy</option>
-                            <option value="Business" {% if flight.class == 'Business' %}selected{% endif %}>Business</option>
-                            <option value="First" {% if flight.class == 'First' %}selected{% endif %}>First</option>
-                        </select>
-                    </div>
-                    <div class="col-md-4 mb-3">
-                        <label class="form-label">Aircraft Type</label>
-                        <input type="text" name="flights[{{ loop.index0 }}][aircraft]" class="form-control" 
-                               value="{{ flight.aircraft or '' }}">
-                    </div>
-                    <div class="col-md-4 mb-3">
-                        <label class="form-label">Baggage Allowance</label>
-                        <input type="text" name="flights[{{ loop.index0 }}][baggage]" class="form-control" 
-                               value="{{ flight.baggage or '' }}">
-                    </div>
-                    <div class="col-md-12 mb-3">
-                        <label class="form-label">Passenger Names</label>
-                        <textarea name="flights[{{ loop.index0 }}][passengers]" class="form-control" rows="2" 
-                                  placeholder="Enter passenger names, one per line">{{ flight.passengers|join('\n') if flight.passengers else '' }}</textarea>
-                    </div>
+    <div class="voucher-section" style="padding: 0 25px; border-top: 1px solid #eee;">
+        <h3 style="color: #0066cc; margin: 20px 0 15px 0; font-size: 18px;"><i class="fas fa-plane me-2"></i>Flight Information</h3>
+        {% for flight in extracted_data.flights %}
+        <div class="flight-details" style="background: #f8f9fa; padding: 15px; margin-bottom: 15px; border-radius: 5px; border-left: 4px solid #0066cc;">
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 15px; margin-bottom: 10px;">
+                <div>
+                    <strong>Flight:</strong> 
+                    <input type="text" name="flights[{{ loop.index0 }}][flight_number]" 
+                           style="border: none; border-bottom: 1px dashed #ccc; background: transparent; width: 120px; margin-left: 5px;"
+                           value="{{ flight.flight_number or '' }}" placeholder="Flight No">
+                </div>
+                <div>
+                    <strong>PNR:</strong> 
+                    <input type="text" name="flights[{{ loop.index0 }}][pnr]" 
+                           style="border: none; border-bottom: 1px dashed #ccc; background: transparent; width: 120px; margin-left: 5px;"
+                           value="{{ flight.pnr or '' }}" placeholder="PNR Code">
                 </div>
             </div>
-            {% endfor %}
+            <div style="margin-bottom: 10px;">
+                <strong>Route:</strong> 
+                <input type="text" name="flights[{{ loop.index0 }}][route]" 
+                       style="border: none; border-bottom: 1px dashed #ccc; background: transparent; width: 250px; margin-left: 5px;"
+                       value="{{ flight.route or '' }}" placeholder="Origin - Destination">
+            </div>
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 15px; margin-bottom: 10px;">
+                <div>
+                    <strong>Departure:</strong> 
+                    <input type="text" name="flights[{{ loop.index0 }}][departure]" 
+                           style="border: none; border-bottom: 1px dashed #ccc; background: transparent; width: 150px; margin-left: 5px;"
+                           value="{{ flight.departure or '' }}" placeholder="Date & Time">
+                </div>
+                <div>
+                    <strong>Class:</strong> 
+                    <select name="flights[{{ loop.index0 }}][class]" style="border: none; border-bottom: 1px dashed #ccc; background: transparent; margin-left: 5px;">
+                        <option value="Economy" {% if flight.class == 'Economy' %}selected{% endif %}>Economy</option>
+                        <option value="Business" {% if flight.class == 'Business' %}selected{% endif %}>Business</option>
+                        <option value="First" {% if flight.class == 'First' %}selected{% endif %}>First</option>
+                    </select>
+                </div>
+            </div>
+            <div style="margin-bottom: 10px;">
+                <strong>Passengers:</strong><br>
+                <textarea name="flights[{{ loop.index0 }}][passengers]" 
+                          style="border: 1px dashed #ccc; background: #fff; width: 100%; height: 60px; padding: 5px; resize: vertical;"
+                          placeholder="Enter passenger names, one per line">{{ flight.passengers|join('\n') if flight.passengers else '' }}</textarea>
+            </div>
         </div>
+        {% endfor %}
     </div>
     {% endif %}
 
-    <!-- Hotel Details Section -->
+    <!-- Hotel Details Section - Voucher Style -->
     {% if extracted_data.hotels %}
-    <div class="card mb-4">
-        <div class="card-header bg-warning text-dark">
-            <h5 class="mb-0"><i class="fas fa-hotel me-2"></i>Hotel Information</h5>
-        </div>
-        <div class="card-body">
-            {% for hotel in extracted_data.hotels %}
-            <div class="hotel-section mb-4 p-3 border rounded">
-                <h6 class="text-warning mb-3">Hotel {{ loop.index }}</h6>
-                <div class="row">
-                    <div class="col-md-6 mb-3">
-                        <label class="form-label">Hotel Name</label>
-                        <input type="text" name="hotels[{{ loop.index0 }}][name]" class="form-control" 
-                               value="{{ hotel.name or '' }}">
-                    </div>
-                    <div class="col-md-6 mb-3">
-                        <label class="form-label">Confirmation Number</label>
-                        <input type="text" name="hotels[{{ loop.index0 }}][confirmation_reference]" class="form-control" 
-                               value="{{ hotel.confirmation_reference or '' }}">
-                    </div>
-                    <div class="col-md-12 mb-3">
-                        <label class="form-label">Address</label>
-                        <textarea name="hotels[{{ loop.index0 }}][address]" class="form-control" rows="2">{{ hotel.address or '' }}</textarea>
-                    </div>
-                    <div class="col-md-4 mb-3">
-                        <label class="form-label">Phone</label>
-                        <input type="text" name="hotels[{{ loop.index0 }}][phone]" class="form-control" 
-                               value="{{ hotel.phone or '' }}">
-                    </div>
-                    <div class="col-md-4 mb-3">
-                        <label class="form-label">Check-in Date</label>
-                        <input type="date" name="hotels[{{ loop.index0 }}][checkin_date]" class="form-control" 
-                               value="{{ hotel.checkin_date or '' }}">
-                    </div>
-                    <div class="col-md-4 mb-3">
-                        <label class="form-label">Check-out Date</label>
-                        <input type="date" name="hotels[{{ loop.index0 }}][checkout_date]" class="form-control" 
-                               value="{{ hotel.checkout_date or '' }}">
-                    </div>
-                    <div class="col-md-4 mb-3">
-                        <label class="form-label">Number of Nights</label>
-                        <input type="number" name="hotels[{{ loop.index0 }}][nights]" class="form-control" 
-                               value="{{ hotel.nights or '' }}">
-                    </div>
-                    <div class="col-md-4 mb-3">
-                        <label class="form-label">Room Type</label>
-                        <select name="hotels[{{ loop.index0 }}][room_type]" class="form-select">
-                            <option value="Single" {% if hotel.room_type == 'Single' %}selected{% endif %}>Single</option>
-                            <option value="Double" {% if hotel.room_type == 'Double' %}selected{% endif %}>Double</option>
-                            <option value="Twin" {% if hotel.room_type == 'Twin' %}selected{% endif %}>Twin</option>
-                            <option value="Triple" {% if hotel.room_type == 'Triple' %}selected{% endif %}>Triple</option>
-                            <option value="Suite" {% if hotel.room_type == 'Suite' %}selected{% endif %}>Suite</option>
-                            <option value="Deluxe" {% if hotel.room_type == 'Deluxe' %}selected{% endif %}>Deluxe</option>
-                        </select>
-                    </div>
-                    <div class="col-md-4 mb-3">
-                        <label class="form-label">Meal Plan</label>
-                        <select name="hotels[{{ loop.index0 }}][meal_plan]" class="form-select">
-                            <option value="Room Only" {% if hotel.meal_plan == 'Room Only' %}selected{% endif %}>Room Only</option>
-                            <option value="Bed & Breakfast" {% if hotel.meal_plan == 'Bed & Breakfast' %}selected{% endif %}>Bed & Breakfast</option>
-                            <option value="Half Board" {% if hotel.meal_plan == 'Half Board' %}selected{% endif %}>Half Board</option>
-                            <option value="Full Board" {% if hotel.meal_plan == 'Full Board' %}selected{% endif %}>Full Board</option>
-                            <option value="All Inclusive" {% if hotel.meal_plan == 'All Inclusive' %}selected{% endif %}>All Inclusive</option>
-                        </select>
-                    </div>
-                    {% if hotel.room_counts %}
-                    <div class="col-md-6 mb-3">
-                        <label class="form-label">Total Rooms</label>
-                        <input type="number" name="hotels[{{ loop.index0 }}][total_room_count]" class="form-control" 
-                               value="{{ hotel.total_room_count or '' }}">
-                    </div>
-                    {% endif %}
-                    <div class="col-md-12 mb-3">
-                        <label class="form-label">Lead Passengers</label>
-                        <textarea name="hotels[{{ loop.index0 }}][lead_passengers]" class="form-control" rows="2" 
-                                  placeholder="Enter lead passenger names, one per line">{{ hotel.lead_passengers|join('\n') if hotel.lead_passengers else '' }}</textarea>
-                    </div>
-                    <div class="col-md-12 mb-3">
-                        <label class="form-label">Special Instructions</label>
-                        <textarea name="hotels[{{ loop.index0 }}][description]" class="form-control" rows="2">{{ hotel.description or '' }}</textarea>
-                    </div>
+    <div class="voucher-section" style="padding: 0 25px; border-top: 1px solid #eee;">
+        <h3 style="color: #ff6b35; margin: 20px 0 15px 0; font-size: 18px;"><i class="fas fa-hotel me-2"></i>Hotel Information</h3>
+        {% for hotel in extracted_data.hotels %}
+        <div class="hotel-details" style="background: #fff8f0; padding: 15px; margin-bottom: 15px; border-radius: 5px; border-left: 4px solid #ff6b35;">
+            <div style="margin-bottom: 10px;">
+                <strong>Hotel:</strong> 
+                <input type="text" name="hotels[{{ loop.index0 }}][name]" 
+                       style="border: none; border-bottom: 1px dashed #ccc; background: transparent; width: 300px; margin-left: 5px; font-size: 16px;"
+                       value="{{ hotel.name or '' }}" placeholder="Hotel Name">
+            </div>
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 15px; margin-bottom: 10px;">
+                <div>
+                    <strong>Check-in:</strong> 
+                    <input type="date" name="hotels[{{ loop.index0 }}][checkin_date]" 
+                           style="border: none; border-bottom: 1px dashed #ccc; background: transparent; margin-left: 5px;"
+                           value="{{ hotel.checkin_date or '' }}">
+                </div>
+                <div>
+                    <strong>Check-out:</strong> 
+                    <input type="date" name="hotels[{{ loop.index0 }}][checkout_date]" 
+                           style="border: none; border-bottom: 1px dashed #ccc; background: transparent; margin-left: 5px;"
+                           value="{{ hotel.checkout_date or '' }}">
                 </div>
             </div>
-            {% endfor %}
+            <div style="display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 15px; margin-bottom: 10px;">
+                <div>
+                    <strong>Nights:</strong> 
+                    <input type="number" name="hotels[{{ loop.index0 }}][nights]" 
+                           style="border: none; border-bottom: 1px dashed #ccc; background: transparent; width: 60px; margin-left: 5px;"
+                           value="{{ hotel.nights or '' }}">
+                </div>
+                <div>
+                    <strong>Room Type:</strong> 
+                    <select name="hotels[{{ loop.index0 }}][room_type]" style="border: none; border-bottom: 1px dashed #ccc; background: transparent; margin-left: 5px;">
+                        <option value="Single" {% if hotel.room_type == 'Single' %}selected{% endif %}>Single</option>
+                        <option value="Double" {% if hotel.room_type == 'Double' %}selected{% endif %}>Double</option>
+                        <option value="Twin" {% if hotel.room_type == 'Twin' %}selected{% endif %}>Twin</option>
+                        <option value="Suite" {% if hotel.room_type == 'Suite' %}selected{% endif %}>Suite</option>
+                    </select>
+                </div>
+                <div>
+                    <strong>Meal Plan:</strong> 
+                    <select name="hotels[{{ loop.index0 }}][meal_plan]" style="border: none; border-bottom: 1px dashed #ccc; background: transparent; margin-left: 5px;">
+                        <option value="Room Only" {% if hotel.meal_plan == 'Room Only' %}selected{% endif %}>Room Only</option>
+                        <option value="Bed & Breakfast" {% if hotel.meal_plan == 'Bed & Breakfast' %}selected{% endif %}>B&B</option>
+                        <option value="Half Board" {% if hotel.meal_plan == 'Half Board' %}selected{% endif %}>Half Board</option>
+                        <option value="All Inclusive" {% if hotel.meal_plan == 'All Inclusive' %}selected{% endif %}>All Inclusive</option>
+                    </select>
+                </div>
+            </div>
+            <div style="margin-bottom: 10px;">
+                <strong>Confirmation:</strong> 
+                <input type="text" name="hotels[{{ loop.index0 }}][confirmation_reference]" 
+                       style="border: none; border-bottom: 1px dashed #ccc; background: transparent; width: 200px; margin-left: 5px;"
+                       value="{{ hotel.confirmation_reference or '' }}" placeholder="Confirmation Number">
+            </div>
+            <div style="margin-bottom: 10px;">
+                <strong>Guests:</strong><br>
+                <textarea name="hotels[{{ loop.index0 }}][lead_passengers]" 
+                          style="border: 1px dashed #ccc; background: #fff; width: 100%; height: 50px; padding: 5px; resize: vertical;"
+                          placeholder="Enter guest names, one per line">{{ hotel.lead_passengers|join('\n') if hotel.lead_passengers else '' }}</textarea>
+            </div>
         </div>
+        {% endfor %}
     </div>
     {% endif %}
 
-    <!-- Additional Notes Section -->
-    <div class="card mb-4">
-        <div class="card-header bg-secondary text-white">
-            <h5 class="mb-0"><i class="fas fa-sticky-note me-2"></i>Additional Notes</h5>
-        </div>
-        <div class="card-body">
-            <div class="mb-3">
-                <label for="special_instructions" class="form-label">Special Instructions</label>
-                <textarea id="special_instructions" name="special_instructions" class="form-control" rows="4" 
-                          placeholder="Any special instructions or notes for this voucher..."></textarea>
-            </div>
-        </div>
+    <!-- Additional Notes Section - Voucher Style -->
+    <div class="voucher-section" style="padding: 25px; border-top: 1px solid #eee;">
+        <h3 style="color: #6c757d; margin: 0 0 15px 0; font-size: 18px;"><i class="fas fa-sticky-note me-2"></i>Special Instructions</h3>
+        <textarea name="special_instructions" 
+                  style="border: 1px dashed #ccc; background: #f8f9fa; width: 100%; height: 80px; padding: 10px; border-radius: 5px; resize: vertical;"
+                  placeholder="Any special instructions or notes for this voucher..."></textarea>
     </div>
+    
+    <!-- Voucher Footer -->
+    <div class="voucher-footer" style="text-align: center; padding: 20px; background: #f8f9fa; border-top: 2px solid #ddd; color: #666; font-size: 14px;">
+        <p style="margin: 0;"><strong>Arab Travel Group - Professional Travel Services</strong></p>
+        <p style="margin: 5px 0 0 0;">sales@arabtravel.ps | www.arabtravel.ps | +97022956640</p>
+    </div>
+    
+</form>
+</div>
 
     <!-- Action Buttons -->
     <div class="row mb-4">

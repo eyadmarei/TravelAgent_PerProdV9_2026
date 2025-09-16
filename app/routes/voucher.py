@@ -246,6 +246,18 @@ def booking_voucher_preview(booking_id):
         generator = AirlineVoucherGenerator(booking)
         extracted_data = generator.extract_voucher_data()
         
+        # Debug logging to see what data is extracted
+        import logging
+        logging.info(f"DEBUG: Extracted data for booking {booking_id}: {extracted_data}")
+        logging.info(f"DEBUG: Flights count: {len(extracted_data.get('flights', []))}")
+        logging.info(f"DEBUG: Hotels count: {len(extracted_data.get('hotels', []))}")
+        if extracted_data.get('flights'):
+            for i, flight in enumerate(extracted_data['flights']):
+                logging.info(f"DEBUG: Flight {i+1}: {flight}")
+        if extracted_data.get('hotels'):
+            for i, hotel in enumerate(extracted_data['hotels']):
+                logging.info(f"DEBUG: Hotel {i+1}: {hotel}")
+        
         return render_template('booking/voucher_preview_editable.html', 
                              booking=booking, 
                              extracted_data=extracted_data)
