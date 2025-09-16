@@ -431,13 +431,16 @@ def analyze_flight_ticket(image_data):
         elif image_data.startswith("iVBOR"):
             image_format = "png"
 
+        # For vision tasks, always use OpenAI (DeepSeek doesn't support image analysis)
+        vision_client = create_vision_client()
+        
         messages = [
             {"role": "system", "content": system_prompt},
             create_vision_message("user", "Please analyze this flight ticket and extract all available information.", image_data)
         ]
 
-        response = client.chat.completions.create(
-            model=MODEL_NAME,
+        response = vision_client.chat.completions.create(
+            model="gpt-4o",  # Always use OpenAI's vision model
             messages=messages,
             response_format={"type": "json_object"},
             max_tokens=3000,
@@ -625,12 +628,15 @@ def extract_ticket_numbers_only(image_data):
         elif image_data.startswith("iVBOR"):
             image_format = "png"
 
+        # For vision tasks, always use OpenAI
+        vision_client = create_vision_client()
+        
         messages = [
             create_vision_message("user", "Find ALL ticket numbers in this document. Extract the COMPLETE ticket number including any prefix digits. For example: if you see 'TICKET: QR/ETKT 176 2391548297', extract '1762391548297' (all 13 digits). Look for patterns like: [3 digits] [space] [10 digits]. Return JSON: {\"exact_text_found\": \"exact line you see\", \"ticket_numbers\": [\"complete numbers with all digits\"]}", image_data)
         ]
 
-        response = client.chat.completions.create(
-            model=MODEL_NAME,
+        response = vision_client.chat.completions.create(
+            model="gpt-4o",  # Always use OpenAI's vision model
             messages=messages,
             response_format={"type": "json_object"},
             max_tokens=800,
@@ -708,12 +714,15 @@ def extract_ticket_numbers_plain_text(image_data):
     try:
         # Determine format
         image_format = "jpeg" if image_data.startswith("/9j/") else "png"
+        # For vision tasks, always use OpenAI
+        vision_client = create_vision_client()
+        
         messages = [
             create_vision_message("user", "Find the complete ticket number in this document. Look for patterns like 'TICKET: QR/ETKT 176 2391548297' and extract ALL digits including the 3-digit prefix. For example: if you see '176 2391548297', reply with '1762391548297'. Reply with the complete 13-digit number, nothing else.", image_data)
         ]
 
-        response = client.chat.completions.create(
-            model=MODEL_NAME,
+        response = vision_client.chat.completions.create(
+            model="gpt-4o",  # Always use OpenAI's vision model
             messages=messages,
             max_tokens=100,
             timeout=30
@@ -880,13 +889,16 @@ def analyze_hotel_image(image_data):
         elif image_data.startswith("iVBOR"):
             image_format = "png"
 
+        # For vision tasks, always use OpenAI (DeepSeek doesn't support image analysis)
+        vision_client = create_vision_client()
+        
         messages = [
             {"role": "system", "content": system_prompt},
             create_vision_message("user", "Please analyze this hotel booking document and extract all available information.", image_data)
         ]
 
-        response = client.chat.completions.create(
-            model=MODEL_NAME,
+        response = vision_client.chat.completions.create(
+            model="gpt-4o",  # Always use OpenAI's vision model
             messages=messages,
             response_format={"type": "json_object"},
             max_tokens=2000,
