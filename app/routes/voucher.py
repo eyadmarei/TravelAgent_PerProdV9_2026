@@ -17,33 +17,25 @@ voucher_bp = Blueprint('voucher', __name__)
 @login_required
 def voucher_preview(booking_id):
     """Show voucher preview page with detailed extracted data"""
+    import logging
+    logging.info(f"ROUTE DEBUG: Voucher preview route called for booking {booking_id}")
+    
     booking = Booking.query.get_or_404(booking_id)
+    logging.info(f"ROUTE DEBUG: Found booking {booking.id} with {len(list(booking.service_items))} service items")
     
     # Authorization check: user must own the booking or have booking permissions
     if not (booking.user_id == current_user.id or current_user.has_permission('bookings')):
         flash('Access denied. You are not authorized to view this voucher.', 'error')
         return redirect(url_for('main.dashboard'))
     
-    # Extract detailed voucher data using the voucher generator
+    # Extract voucher data using the working extract_voucher_data method
     generator = AirlineVoucherGenerator(booking)
-    service_items = list(booking.service_items)
+    logging.info(f"ROUTE DEBUG: Calling extract_voucher_data()")
+    extracted_data = generator.extract_voucher_data()
     
-    # Extract detailed data for each service type
-    extracted_data = {
-        'flights': [],
-        'hotels': [],
-        'customer': generator._prepare_passenger_data(booking.customer if hasattr(booking, 'customer') else None)
-    }
-    
-    for item in service_items:
-        if item.service_type == 'FLIGHT':
-            flight_data = generator._extract_flight_data([item])
-            if flight_data:
-                extracted_data['flights'].extend(flight_data)
-        elif item.service_type == 'HOTEL':
-            hotel_data = generator._extract_hotel_data([item])
-            if hotel_data:
-                extracted_data['hotels'].extend(hotel_data)
+    logging.info(f"ROUTE DEBUG: Extracted data: {extracted_data}")
+    logging.info(f"ROUTE DEBUG: Flights count: {len(extracted_data.get('flights', []))}")
+    logging.info(f"ROUTE DEBUG: Hotels count: {len(extracted_data.get('hotels', []))}")
     
     return render_template('booking/voucher_preview_editable.html', 
                          booking=booking, 
