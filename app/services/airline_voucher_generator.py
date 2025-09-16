@@ -221,40 +221,48 @@ class AirlineVoucherGenerator:
         hotel_data = self._extract_hotel_data(service_items)
         passenger_data = self._prepare_passenger_data(customer)
         
+        # Initialize header customer info from the actual customer
+        header_customer_name = customer.name if customer else "Customer Name"
+        header_customer_email = customer.email if customer else "customer@email.com"  
+        header_customer_phone = customer.phone if customer else "+970000000"
+        
         # **APPLY SESSION-STORED EDITS** - This fixes the "edits not taking effect" issue
         from flask import session
         session_key = f'voucher_updates_{self.booking.id}'
         if session_key in session:
             voucher_updates = session[session_key]
-            logging.info(f"EDIT APPLY: Found session edits for booking {self.booking.id}: {voucher_updates}")
             
             # Apply customer edits from nested structure
             if 'customer' in voucher_updates:
                 customer_edits = voucher_updates['customer']
                 if 'name' in customer_edits:
-                    passenger_data['name'] = customer_edits['name']
+                    header_customer_name = customer_edits['name']
                 if 'email' in customer_edits:
-                    passenger_data['email'] = customer_edits['email']
+                    header_customer_email = customer_edits['email']
                 if 'phone' in customer_edits:
-                    passenger_data['phone'] = customer_edits['phone']
+                    header_customer_phone = customer_edits['phone']
             
             # Apply flight edits from nested structure
             if 'flights' in voucher_updates and flight_data:
-                for i, flight_edit in enumerate(voucher_updates['flights']):
-                    if i < len(flight_data):
-                        # Apply each flight field from the edits
-                        for field, value in flight_edit.items():
-                            if field in flight_data[i]:
-                                flight_data[i][field] = value
+                # flight_data structure: {'segments': [...]}
+                if 'segments' in flight_data and flight_data['segments']:
+                    for i, flight_edit in enumerate(voucher_updates['flights']):
+                        if i < len(flight_data['segments']):
+                            # Apply each flight field from the edits to the segments
+                            for field, value in flight_edit.items():
+                                if field in flight_data['segments'][i]:
+                                    flight_data['segments'][i][field] = value
             
             # Apply hotel edits from nested structure
             if 'hotels' in voucher_updates and hotel_data:
-                for i, hotel_edit in enumerate(voucher_updates['hotels']):
-                    if i < len(hotel_data):
-                        # Apply each hotel field from the edits
-                        for field, value in hotel_edit.items():
-                            if field in hotel_data[i]:
-                                hotel_data[i][field] = value
+                # hotel_data structure: {'multiple_hotels': [...]}
+                if 'multiple_hotels' in hotel_data and hotel_data['multiple_hotels']:
+                    for i, hotel_edit in enumerate(voucher_updates['hotels']):
+                        if i < len(hotel_data['multiple_hotels']):
+                            # Apply each hotel field from the edits to the multiple_hotels
+                            for field, value in hotel_edit.items():
+                                if field in hotel_data['multiple_hotels'][i]:
+                                    hotel_data['multiple_hotels'][i][field] = value
         else:
             logging.info(f"EDIT APPLY: No session edits found for booking {self.booking.id}")
         
@@ -565,8 +573,8 @@ class AirlineVoucherGenerator:
             <span><strong>ID:</strong> {self.booking.reference_number}</span>
             <span><strong>Date:</strong> {self.booking.created_at.strftime('%d-%m-%Y') if self.booking.created_at else 'N/A'}</span>
             <span><strong>PNR:</strong> XVSQ4V</span>
-            <span><strong>Tel:</strong> {customer.phone if customer and customer.phone else '+97022956640'}</span>
-            <span><strong>Email:</strong> {customer.email if customer and customer.email else 'info@arabtravel.ps'}</span>
+            <span><strong>Tel:</strong> {header_customer_phone}</span>
+            <span><strong>Email:</strong> {header_customer_email}</span>
         </div>
         
         <!-- Passenger List Section -->
@@ -1309,7 +1317,6 @@ class AirlineVoucherGenerator:
             # Import weasyprint for HTML to PDF conversion
             from weasyprint import HTML
             
-            logging.info(f"PDF DEBUG: Using weasyprint to generate PDF for booking {self.booking.id}")
             
             # Generate the HTML content
             html_content = self.generate_html()
@@ -1322,17 +1329,14 @@ class AirlineVoucherGenerator:
             html_doc.write_pdf(pdf_buffer)
             pdf_buffer.seek(0)
             
-            logging.info(f"PDF DEBUG: Weasyprint PDF generated successfully, size: {len(pdf_buffer.getvalue())} bytes")
             return pdf_buffer
             
         except ImportError as e:
-            logging.error(f"PDF DEBUG: Weasyprint not available: {e}")
-            logging.info(f"PDF DEBUG: Falling back to reportlab (this won't include edits)")
+            logging.error(f"Weasyprint not available: {e}")
             # Fallback: use reportlab for basic PDF generation
             return self._generate_pdf_reportlab()
         except Exception as e:
-            logging.error(f"PDF DEBUG: Error generating PDF with weasyprint: {e}")
-            logging.info(f"PDF DEBUG: Falling back to reportlab (this won't include edits)")
+            logging.error(f"Error generating PDF with weasyprint: {e}")
             # Fallback to reportlab
             return self._generate_pdf_reportlab()
     
