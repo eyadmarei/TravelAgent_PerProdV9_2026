@@ -24,11 +24,17 @@
       background:#fff; border-radius:10px; box-shadow:0 4px 15px rgba(0,0,0,.1);
     }
     .editor-panel { 
-      padding: 24px; height: fit-content; 
-      display: none; /* Hidden by default */
-      transition: all 0.3s ease;
+      padding: 0 24px; 
+      max-height: 0;
+      overflow: hidden;
+      opacity: 0;
+      transition: all 0.4s ease-in-out;
     }
-    .editor-panel.show { display: block; }
+    .editor-panel.show { 
+      max-height: 2000px;
+      padding: 24px;
+      opacity: 1;
+    }
     
     .toggle-edit-btn {
       position: fixed;
@@ -960,19 +966,21 @@ ${voucherContent}
       }
     }
 
-    /* ===== Toggle Edit Panel ===== */
+    /* ===== Toggle Edit Panel (Collapsible) ===== */
     function toggleEditPanel() {
       const panel = document.getElementById('editorPanel');
       const toggleBtn = document.querySelector('.toggle-edit-btn');
       
       if (panel.classList.contains('show')) {
+        // Collapse
         panel.classList.remove('show');
         toggleBtn.innerHTML = '📝 Edit Voucher';
         toggleBtn.style.background = 'linear-gradient(135deg, #667eea 0%, #764ba2 100%)';
       } else {
+        // Expand  
         panel.classList.add('show');
-        toggleBtn.innerHTML = '❌ Hide Editor';
-        toggleBtn.style.background = 'linear-gradient(135deg, #e74c3c 0%, #c0392b 100%)';
+        toggleBtn.innerHTML = '🔼 Collapse Editor';
+        toggleBtn.style.background = 'linear-gradient(135deg, #f39c12 0%, #e67e22 100%)';
       }
     }
 
