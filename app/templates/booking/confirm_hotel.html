@@ -277,10 +277,11 @@
                         <label for="editBoardBasis" class="form-label">Board Basis</label>
                         <select id="editBoardBasis" class="form-select">
                             <option value="Room Only">Room Only</option>
-                            <option value="Bed & Breakfast">Bed & Breakfast</option>
-                            <option value="Half Board">Half Board</option>
-                            <option value="Full Board">Full Board</option>
-                            <option value="All Inclusive">All Inclusive</option>
+                            <option value="Bed & Breakfast">Bed & Breakfast (BB)</option>
+                            <option value="Half Board">Half Board (HB)</option>
+                            <option value="Full Board">Full Board (FB)</option>
+                            <option value="All Inclusive">All Inclusive (AI)</option>
+                            <option value="Ultra All Inclusive">Ultra All Inclusive</option>
                         </select>
                     </div>
                     <div class="col-md-12 mb-3">
@@ -307,6 +308,73 @@
     </div>
 </div>
 
+<!-- Voucher Preview Modal -->
+<div class="modal fade" id="voucherPreviewModal" tabindex="-1" aria-labelledby="voucherPreviewModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-xl">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="voucherPreviewModalLabel">
+                    <i class="fas fa-eye me-2"></i>Voucher Preview & Edit
+                </h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body p-0">
+                <!-- Voucher Edit Controls -->
+                <div class="bg-light p-3 border-bottom">
+                    <div class="row g-3">
+                        <div class="col-md-3">
+                            <label class="form-label small fw-bold">Hotel Name</label>
+                            <input type="text" id="voucherHotelName" class="form-control form-control-sm" placeholder="Hotel Name">
+                        </div>
+                        <div class="col-md-2">
+                            <label class="form-label small fw-bold">Check-in</label>
+                            <input type="date" id="voucherCheckin" class="form-control form-control-sm">
+                        </div>
+                        <div class="col-md-2">
+                            <label class="form-label small fw-bold">Check-out</label>
+                            <input type="date" id="voucherCheckout" class="form-control form-control-sm">
+                        </div>
+                        <div class="col-md-3">
+                            <label class="form-label small fw-bold">Confirmation Ref</label>
+                            <input type="text" id="voucherConfirmationRef" class="form-control form-control-sm" placeholder="Confirmation Reference">
+                        </div>
+                        <div class="col-md-2">
+                            <button type="button" class="btn btn-sm btn-primary mt-4" onclick="updateVoucherPreview()">
+                                <i class="fas fa-sync me-1"></i>Update Preview
+                            </button>
+                        </div>
+                    </div>
+                    <div class="row g-3 mt-2">
+                        <div class="col-md-12">
+                            <label class="form-label small fw-bold">Special Instructions</label>
+                            <textarea id="voucherInstructions" class="form-control form-control-sm" rows="2" placeholder="Any special instructions for the customer..."></textarea>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Voucher Preview Content -->
+                <div id="voucherPreviewContent" class="p-4" style="min-height: 400px;">
+                    <div class="text-center text-muted py-5">
+                        <i class="fas fa-spinner fa-spin fa-2x mb-3"></i>
+                        <p>Loading voucher preview...</p>
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">
+                    <i class="fas fa-times me-1"></i>Close
+                </button>
+                <button type="button" class="btn btn-success" onclick="saveVoucherChanges()">
+                    <i class="fas fa-save me-1"></i>Save Changes
+                </button>
+                <button type="button" class="btn btn-primary" onclick="printVoucherFromPreview()">
+                    <i class="fas fa-print me-1"></i>Print Voucher
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
 {% endblock %}
 
 {% block service_script %}
@@ -318,5 +386,348 @@
 <script defer src="{{ url_for('static', filename='js/room_setup.js') }}"></script>
 <!-- Hotel Scanner Modal -->
 <script defer src="{{ url_for('static', filename='js/hotel_scanner_modal.js') }}"></script>
+
+<script>
+// Enhanced voucher preview functionality
+window.previewVoucher = function() {
+    console.log('👁️ Opening integrated voucher preview modal...');
+    
+    // Get current form data to populate edit fields
+    const hotelName = document.querySelector('input[name="hotel_name"]')?.value || '';
+    const checkinDate = document.querySelector('input[name="from_date"]')?.value || '';
+    const checkoutDate = document.querySelector('input[name="to_date"]')?.value || '';
+    const confirmationRef = document.querySelector('input[name="confirmation_reference"]')?.value || '';
+    const specialNotes = document.querySelector('input[name="special_notes"]')?.value || '';
+    
+    // Populate edit fields
+    document.getElementById('voucherHotelName').value = hotelName;
+    document.getElementById('voucherCheckin').value = checkinDate;
+    document.getElementById('voucherCheckout').value = checkoutDate;
+    document.getElementById('voucherConfirmationRef').value = confirmationRef;
+    document.getElementById('voucherInstructions').value = specialNotes;
+    
+    // Show modal
+    const modal = new bootstrap.Modal(document.getElementById('voucherPreviewModal'));
+    modal.show();
+    
+    // Load voucher preview content
+    loadVoucherPreview();
+};
+
+window.loadVoucherPreview = function() {
+    console.log('📄 Loading voucher preview content...');
+    
+    // Get reliable item ID
+    const itemId = getServiceItemId();
+    
+    if (!itemId) {
+        document.getElementById('voucherPreviewContent').innerHTML = 
+            '<div class="text-center text-danger py-5"><i class="fas fa-exclamation-triangle fa-2x mb-3"></i><p>Unable to load voucher preview. Service item ID not found.</p></div>';
+        return;
+    }
+    
+    // Show loading state
+    document.getElementById('voucherPreviewContent').innerHTML = 
+        '<div class="text-center text-muted py-5"><i class="fas fa-spinner fa-spin fa-2x mb-3"></i><p>Loading voucher preview...</p></div>';
+    
+    // Load voucher preview via AJAX
+    fetch(`/booking/service/${itemId}/voucher/preview`)
+        .then(response => response.text())
+        .then(html => {
+            // Extract just the voucher content from the full HTML response
+            const parser = new DOMParser();
+            const doc = parser.parseFromString(html, 'text/html');
+            const voucherContent = doc.querySelector('#voucherContent');
+            
+            if (voucherContent) {
+                document.getElementById('voucherPreviewContent').innerHTML = voucherContent.innerHTML;
+            } else {
+                // If no specific voucher content found, show the main content
+                const mainContent = doc.querySelector('.card-body') || doc.querySelector('main') || doc.body;
+                document.getElementById('voucherPreviewContent').innerHTML = mainContent.innerHTML;
+            }
+            
+            console.log('✅ Voucher preview loaded successfully');
+        })
+        .catch(error => {
+            console.error('❌ Error loading voucher preview:', error);
+            document.getElementById('voucherPreviewContent').innerHTML = 
+                '<div class="text-center text-danger py-5"><i class="fas fa-exclamation-triangle fa-2x mb-3"></i><p>Error loading voucher preview. Please try again.</p></div>';
+        });
+};
+
+window.updateVoucherPreview = function() {
+    console.log('🔄 Updating voucher preview with new data...');
+    
+    // Get updated values from edit fields
+    const updatedData = {
+        hotel_name: document.getElementById('voucherHotelName').value,
+        checkin_date: document.getElementById('voucherCheckin').value,
+        checkout_date: document.getElementById('voucherCheckout').value,
+        confirmation_ref: document.getElementById('voucherConfirmationRef').value,
+        special_instructions: document.getElementById('voucherInstructions').value
+    };
+    
+    // Get reliable item ID
+    const itemId = getServiceItemId();
+    
+    if (!itemId) {
+        alert('Unable to update preview. Service item ID not found.');
+        return;
+    }
+    
+    // Show loading state
+    document.getElementById('voucherPreviewContent').innerHTML = 
+        '<div class="text-center text-muted py-5"><i class="fas fa-spinner fa-spin fa-2x mb-3"></i><p>Updating preview...</p></div>';
+    
+    // Send update to server
+    fetch(`/api/service/${itemId}/voucher/preview`, {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json',
+            'X-CSRFToken': document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') || 
+                          document.querySelector('input[name="csrf_token"]')?.value
+        },
+        body: JSON.stringify(updatedData)
+    })
+    .then(response => response.json())
+    .then(data => {
+        if (data.success) {
+            // Reload preview with updated data
+            loadVoucherPreview();
+            console.log('✅ Voucher preview updated successfully');
+        } else {
+            alert('Error updating voucher preview: ' + data.error);
+        }
+    })
+    .catch(error => {
+        console.error('❌ Error updating voucher preview:', error);
+        alert('Error updating voucher preview. Please try again.');
+    });
+};
+
+window.saveVoucherChanges = function() {
+    console.log('💾 Saving voucher changes...');
+    
+    // Get updated values
+    const updatedData = {
+        hotel_name: document.getElementById('voucherHotelName').value,
+        checkin_date: document.getElementById('voucherCheckin').value,
+        checkout_date: document.getElementById('voucherCheckout').value,
+        confirmation_ref: document.getElementById('voucherConfirmationRef').value,
+        special_instructions: document.getElementById('voucherInstructions').value
+    };
+    
+    // Update the main form fields with the edited values
+    const hotelNameField = document.querySelector('input[name="hotel_name"]');
+    const checkinField = document.querySelector('input[name="from_date"]');
+    const checkoutField = document.querySelector('input[name="to_date"]');
+    const confirmationRefField = document.querySelector('input[name="confirmation_reference"]');
+    const specialNotesField = document.querySelector('input[name="special_notes"]');
+    
+    if (hotelNameField) hotelNameField.value = updatedData.hotel_name;
+    if (checkinField) checkinField.value = updatedData.checkin_date;
+    if (checkoutField) checkoutField.value = updatedData.checkout_date;
+    if (confirmationRefField) confirmationRefField.value = updatedData.confirmation_ref;
+    if (specialNotesField) specialNotesField.value = updatedData.special_instructions;
+    
+    // Close modal
+    const modal = bootstrap.Modal.getInstance(document.getElementById('voucherPreviewModal'));
+    if (modal) {
+        modal.hide();
+    }
+    
+    alert('✅ Voucher changes have been applied to the main form. Remember to save the confirmation to persist these changes.');
+    console.log('✅ Voucher changes saved and applied to main form');
+};
+
+window.printVoucherFromPreview = function() {
+    console.log('🖨️ Printing voucher from preview...');
+    
+    // Get reliable item ID
+    const itemId = getServiceItemId();
+    
+    if (!itemId) {
+        alert('Unable to print voucher. Service item ID not found.');
+        return;
+    }
+    
+    // First save any pending changes
+    const updatedData = {
+        hotel_name: document.getElementById('voucherHotelName').value,
+        checkin_date: document.getElementById('voucherCheckin').value,
+        checkout_date: document.getElementById('voucherCheckout').value,
+        confirmation_ref: document.getElementById('voucherConfirmationRef').value,
+        special_instructions: document.getElementById('voucherInstructions').value
+    };
+    
+    // Send data and generate voucher
+    fetch(`/api/service/${itemId}/voucher/generate`, {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json',
+            'X-CSRFToken': document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') || 
+                          document.querySelector('input[name="csrf_token"]')?.value
+        },
+        body: JSON.stringify(updatedData)
+    })
+    .then(response => response.json())
+    .then(data => {
+        if (data.success && data.voucher_url) {
+            // Open PDF in new window
+            window.open(data.voucher_url, '_blank');
+            console.log('✅ Voucher printed successfully');
+        } else {
+            alert('Error generating voucher: ' + (data.error || 'Unknown error'));
+        }
+    })
+    .catch(error => {
+        console.error('❌ Error generating voucher:', error);
+        alert('Error generating voucher. Please try again.');
+    });
+};
+
+console.log('✅ Enhanced voucher preview functionality loaded');
+
+// HTML entity decoding function
+function decodeHtmlEntities(text) {
+    if (!text) return text;
+    const textarea = document.createElement('textarea');
+    textarea.innerHTML = text;
+    return textarea.value;
+}
+
+// Board basis mapper for normalization
+function normalizeBoardBasis(rawValue) {
+    if (!rawValue) return 'Room Only';
+    
+    // Decode HTML entities first
+    const decoded = decodeHtmlEntities(rawValue).toLowerCase().trim();
+    
+    // Mapping synonyms and codes to canonical values
+    const boardBasisMap = {
+        'room only': 'Room Only',
+        'ro': 'Room Only',
+        'bed & breakfast': 'Bed & Breakfast',
+        'bed and breakfast': 'Bed & Breakfast',
+        'bb': 'Bed & Breakfast',
+        'breakfast': 'Bed & Breakfast',
+        'half board': 'Half Board',
+        'hb': 'Half Board',
+        'full board': 'Full Board',
+        'fb': 'Full Board',
+        'all inclusive': 'All Inclusive',
+        'ai': 'All Inclusive',
+        'ultra all inclusive': 'Ultra All Inclusive',
+        'uai': 'Ultra All Inclusive'
+    };
+    
+    // Direct match
+    if (boardBasisMap[decoded]) {
+        return boardBasisMap[decoded];
+    }
+    
+    // Partial match (contains key)
+    for (const [key, value] of Object.entries(boardBasisMap)) {
+        if (decoded.includes(key) || key.includes(decoded)) {
+            return value;
+        }
+    }
+    
+    // Default fallback
+    return 'Room Only';
+}
+
+// Get reliable item ID function
+function getServiceItemId() {
+    // Try data attribute first (most reliable)
+    const form = document.querySelector('form[data-service-item-id]');
+    if (form) {
+        return form.getAttribute('data-service-item-id');
+    }
+    
+    // Fallback to URL parsing (less reliable)
+    const formAction = document.querySelector('form')?.action || '';
+    const itemIdMatch = formAction.match(/confirm_service\/(\d+)/);
+    return itemIdMatch ? itemIdMatch[1] : null;
+}
+
+// Enhanced room edit functionality with proper board basis handling
+window.editRoom = function(roomIndex) {
+    console.log('✏️ Editing room', roomIndex);
+    
+    const roomRow = document.querySelector(`tr[data-room-index="${roomIndex}"]`);
+    if (!roomRow) {
+        console.error('❌ Room row not found for index:', roomIndex);
+        alert('Error: Could not find room to edit. Please refresh the page.');
+        return;
+    }
+    
+    // Get current room data from hidden inputs with proper decoding
+    const currentData = {
+        category: document.querySelector(`input[name="rooms[${roomIndex}][category]"]`)?.value || 'Double',
+        lead_guest: document.querySelector(`input[name="rooms[${roomIndex}][lead_guest]"]`)?.value || '',
+        adults: document.querySelector(`input[name="rooms[${roomIndex}][adults]"]`)?.value || '2',
+        children: document.querySelector(`input[name="rooms[${roomIndex}][children]"]`)?.value || '0',
+        infants: document.querySelector(`input[name="rooms[${roomIndex}][infants]"]`)?.value || '0',
+        extra_beds: document.querySelector(`input[name="rooms[${roomIndex}][extra_beds]"]`)?.value || '0',
+        hotel_option: document.querySelector(`input[name="rooms[${roomIndex}][hotel_option]"]`)?.value || '',
+        board_basis: document.querySelector(`input[name="rooms[${roomIndex}][board_basis]"]`)?.value || 'Room Only',
+        dietary: document.querySelector(`input[name="rooms[${roomIndex}][dietary]"]`)?.value || '',
+        checkin: document.querySelector(`input[name="rooms[${roomIndex}][checkin]"]`)?.value || '',
+        checkout: document.querySelector(`input[name="rooms[${roomIndex}][checkout]"]`)?.value || ''
+    };
+    
+    console.log('📝 Loading edit modal with raw data:', currentData);
+    
+    // Normalize board basis using mapper
+    const normalizedBoardBasis = normalizeBoardBasis(currentData.board_basis);
+    console.log(`🔧 Board basis: original="${currentData.board_basis}" normalized="${normalizedBoardBasis}"`);
+    
+    // Populate edit modal with current data
+    document.getElementById('editRoomIndex').value = roomIndex;
+    document.getElementById('editCategory').value = currentData.category;
+    document.getElementById('editLeadGuest').value = currentData.lead_guest;
+    document.getElementById('editAdults').value = currentData.adults;
+    document.getElementById('editChildren').value = currentData.children;
+    document.getElementById('editInfants').value = currentData.infants;
+    document.getElementById('editExtraBeds').value = currentData.extra_beds;
+    document.getElementById('editHotelOption').value = currentData.hotel_option;
+    document.getElementById('editDietary').value = currentData.dietary;
+    document.getElementById('editCheckin').value = currentData.checkin;
+    document.getElementById('editCheckout').value = currentData.checkout;
+    
+    // Set normalized board basis value
+    document.getElementById('editBoardBasis').value = normalizedBoardBasis;
+    
+    console.log('✅ Edit modal fields populated:', {
+        category: document.getElementById('editCategory').value,
+        lead_guest: document.getElementById('editLeadGuest').value,
+        board_basis: document.getElementById('editBoardBasis').value,
+        hotel_option: document.getElementById('editHotelOption').value,
+        original_board_basis: currentData.board_basis,
+        normalized_board_basis: normalizedBoardBasis
+    });
+    
+    // Show modal
+    try {
+        const editModalElement = document.getElementById('roomEditModal');
+        if (!editModalElement) {
+            console.error('Edit modal element not found');
+            alert('Edit window not found. Please refresh the page.');
+            return;
+        }
+        
+        const modal = new bootstrap.Modal(editModalElement);
+        modal.show();
+        console.log('Room edit modal opened successfully for room:', roomIndex);
+    } catch (error) {
+        console.error('Error opening edit modal:', error);
+        alert('Error opening edit window. Please refresh the page and try again.');
+    }
+};
+
+console.log('✅ Enhanced room edit functionality with board basis fix loaded');
+</script>
 
 {% endblock %}
