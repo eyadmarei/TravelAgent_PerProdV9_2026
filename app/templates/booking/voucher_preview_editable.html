@@ -1050,6 +1050,53 @@
       return Math.max(0, Math.round(ms / (1000*60*60*24)));
     }
 
+    /* ===== Flight Duration Calculator ===== */
+    function calculateFlightDuration(departureDateTime, arrivalDateTime) {
+      if (!departureDateTime || !arrivalDateTime) return '';
+      
+      try {
+        // Handle both datetime-local format and time-only format
+        let depDate, arrDate;
+        
+        if (departureDateTime.includes('T')) {
+          // Full datetime format (YYYY-MM-DDTHH:MM)
+          depDate = new Date(departureDateTime);
+          arrDate = new Date(arrivalDateTime);
+        } else {
+          // Time only format (HH:MM) - assume same day initially
+          const today = new Date().toISOString().split('T')[0];
+          depDate = new Date(`${today}T${departureDateTime}:00`);
+          arrDate = new Date(`${today}T${arrivalDateTime}:00`);
+          
+          // If arrival time is earlier than departure, assume next day
+          if (arrDate <= depDate) {
+            arrDate.setDate(arrDate.getDate() + 1);
+          }
+        }
+        
+        if (isNaN(depDate.getTime()) || isNaN(arrDate.getTime())) {
+          console.log('Invalid date format for flight duration calculation');
+          return '';
+        }
+        
+        const durationMs = arrDate.getTime() - depDate.getTime();
+        const totalMinutes = Math.floor(durationMs / (1000 * 60));
+        
+        if (totalMinutes < 0) {
+          console.log('Negative duration calculated');
+          return '';
+        }
+        
+        const hours = Math.floor(totalMinutes / 60);
+        const minutes = totalMinutes % 60;
+        
+        return `${hours}h ${minutes}m`;
+      } catch (e) {
+        console.log('Error calculating flight duration:', e);
+        return '';
+      }
+    }
+
     function byId(id){ return document.getElementById(id); }
 
     /* ===== Dynamic Multiple Items Management ===== */
@@ -1286,6 +1333,16 @@
               const displayElement = flightCard.querySelector('.display-flight-baggage');
               if (displayElement) displayElement.textContent = flightBaggage.value || '23 KG';
             }
+            // Auto-calculate duration when both times are available
+            if (flightDeparture && flightArrival && flightDeparture.value && flightArrival.value) {
+              const calculatedDuration = calculateFlightDuration(flightDeparture.value, flightArrival.value);
+              
+              if (calculatedDuration) {
+                // Always update calculated duration
+                if (flightDuration) flightDuration.value = calculatedDuration;
+              }
+            }
+            
             if (flightDuration) {
               const displayElement = flightCard.querySelector('.display-flight-duration');
               if (displayElement) displayElement.textContent = flightDuration.value || 'Duration';
@@ -1326,10 +1383,19 @@
               const displayElement = hotelCard.querySelector('.display-hotel-checkout');
               if (displayElement) displayElement.textContent = ddMonYYYY(hotelCheckout.value) || 'Check-out';
             }
+            // Auto-calculate nights when both dates are available
+            if (hotelCheckin && hotelCheckout && hotelCheckin.value && hotelCheckout.value) {
+              const calculatedNights = calcNights(hotelCheckin.value, hotelCheckout.value);
+              if (calculatedNights && hotelNights) {
+                // Always update calculated nights
+                hotelNights.value = calculatedNights;
+              }
+            }
+            
             if (hotelNights) {
               const displayElement = hotelCard.querySelector('.display-hotel-nights');
-              let nightsValue = hotelNights.value || calcNights(hotelCheckin?.value, hotelCheckout?.value) || 'N/A';
-              if (nightsValue !== 'N/A') nightsValue += ' nights';
+              let nightsValue = hotelNights.value || 'N/A';
+              if (nightsValue !== 'N/A' && nightsValue !== '') nightsValue += ' nights';
               if (displayElement) displayElement.textContent = nightsValue;
             }
             if (hotelRoomType) {
