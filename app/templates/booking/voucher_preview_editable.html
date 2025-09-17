@@ -708,6 +708,20 @@
         <button type="button" class="btn" onclick="addVisaSection()" style="margin-top: 10px;">+ Add Visa</button>
       </div>
 
+      <!-- Comments Section -->
+      <div class="form-group">
+        <h2>💬 Comments & Special Instructions</h2>
+        <div style="border: 1px solid #ddd; border-radius: 8px; padding: 15px; background: #f9f9f9;">
+          <div>
+            <label>Additional Notes</label>
+            <textarea id="voucherComments" style="width: 100%; height: 80px; padding: 10px; border: 1px solid #ccc; border-radius: 5px; font-family: inherit;" placeholder="Add any special instructions, notes, or important information for this voucher...">{{ extracted_data.comments or '' }}</textarea>
+          </div>
+          <div style="margin-top: 10px; font-size: 12px; color: #666;">
+            💡 This section will appear at the bottom of the voucher for additional information
+          </div>
+        </div>
+      </div>
+
       <!-- Actions moved to top -->
         </div>
       </div>
@@ -961,6 +975,16 @@
           </div>
         </div>
         {% endif %}
+
+        <!-- Comments Section Display -->
+        <div class="comments-section" id="displayComments" style="margin-top: 20px; padding: 15px; background: #f8f9fa; border-left: 4px solid #2c5aa0; border-radius: 5px; display: none;">
+          <div style="font-weight: 600; color: #2c5aa0; margin-bottom: 8px; font-size: 14px;">
+            💬 Additional Information
+          </div>
+          <div style="color: #555; line-height: 1.4; font-size: 13px;" id="displayCommentsText">
+            <!-- Comments will be displayed here -->
+          </div>
+        </div>
 
         <div class="footer">
           <div style="margin-bottom:8px;">
@@ -1420,6 +1444,19 @@
             }
           }
         }
+
+        // Update comments display
+        const comments = document.getElementById('voucherComments')?.value?.trim() || '';
+        const commentsDisplay = document.getElementById('displayComments');
+        const commentsText = document.getElementById('displayCommentsText');
+        
+        if (comments) {
+          commentsText.textContent = comments;
+          commentsDisplay.style.display = 'block';
+        } else {
+          commentsDisplay.style.display = 'none';
+        }
+
       } catch (error) {
         console.error('Error updating preview:', error);
         showStatus('Error updating preview', true);
@@ -1659,7 +1696,11 @@ ${voucherContent}
         }
         formData.append('hotels', JSON.stringify(hotels));
         
-        console.log('Saving data:', { flights: flights.length, hotels: hotels.length });
+        // Add comments
+        const comments = document.getElementById('voucherComments')?.value?.trim() || '';
+        formData.append('comments', comments);
+        
+        console.log('Saving data:', { flights: flights.length, hotels: hotels.length, comments: !!comments });
         
         // Show loading state
         const saveBtn = document.querySelector('button[onclick="saveVoucherChanges()"]');
