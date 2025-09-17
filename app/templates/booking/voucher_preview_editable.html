@@ -1651,7 +1651,7 @@ ${voucherContent}
             checkout_date: document.getElementById(`hotelCheckout${i}`)?.value || '',
             nights: document.getElementById(`hotelNights${i}`)?.value || '',
             room_type: document.getElementById(`hotelRoomType${i}`)?.value || 'Standard Room',
-            meal_plan: document.getElementById(`hotelMealPlan${i}`)?.value || 'Room Only',
+            meal_plan: getMealPlanValue(i),
             confirmation_reference: document.getElementById(`hotelConfirmation${i}`)?.value?.trim() || '',
             lead_passengers: document.getElementById(`hotelGuests${i}`)?.value?.split('\n').filter(g => g.trim()) || []
           };
@@ -1746,6 +1746,18 @@ ${voucherContent}
       
       // Update the display immediately
       updatePreview();
+    }
+    
+    /* ===== Helper function to get meal plan value ===== */
+    function getMealPlanValue(hotelIndex) {
+      const selectElement = document.getElementById(`hotelMealPlan${hotelIndex}`);
+      const freeTextInput = document.getElementById(`hotelMealPlanFreeText${hotelIndex}`);
+      
+      if (selectElement && selectElement.value === 'Free Text') {
+        return freeTextInput && freeTextInput.value.trim() ? freeTextInput.value.trim() : 'Room Only';
+      }
+      
+      return selectElement ? selectElement.value || 'Room Only' : 'Room Only';
     }
 
     /* ===== Print Voucher ===== */
