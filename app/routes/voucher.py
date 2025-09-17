@@ -108,6 +108,14 @@ def generate_voucher_word(booking_id):
     try:
         from flask import Response, session
         
+        # Validate CSRF token
+        from flask_wtf.csrf import validate_csrf
+        try:
+            validate_csrf(request.form.get('csrf_token'))
+        except Exception as e:
+            flash('CSRF token validation failed', 'error')
+            return redirect(url_for('voucher.voucher_preview', booking_id=booking_id))
+        
         # Get the booking
         booking = Booking.query.get_or_404(booking_id)
         
