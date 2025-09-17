@@ -493,6 +493,7 @@
 
   <!-- Fixed Toolbar (Always Visible) -->
   <div class="fixed-toolbar">
+    <button class="toolbar-btn toggle-edit-btn" onclick="toggleEditorPanel()">✏️ Toggle Editor</button>
     <button class="toolbar-btn" onclick="openEditorModal()">📝 Edit Voucher</button>
     <button class="toolbar-btn" onclick="toggleAccessibilityMode()" id="accessibilityToggle">🔲 B&W Mode</button>
     <button class="toolbar-btn success" onclick="saveVoucherChanges()">💾 Save Changes</button>
@@ -662,11 +663,11 @@
             <div class="form-row">
               <div>
                 <label>Check-in</label>
-                <input id="hotelCheckin{{ loop.index0 }}" type="date" value="{% if hotel.checkin_date %}{{ hotel.checkin_date|replace('-Aug-', '-08-')|replace('-Sep-', '-09-')|replace('-Oct-', '-10-')|replace('-Nov-', '-11-')|replace('-Dec-', '-12-')|replace('-Jan-', '-01-')|replace('-Feb-', '-02-')|replace('-Mar-', '-03-')|replace('-Apr-', '-04-')|replace('-May-', '-05-')|replace('-Jun-', '-06-')|replace('-Jul-', '-07-') }}{% endif %}"/>
+                <input id="hotelCheckin{{ loop.index0 }}" type="date" value="" data-original-date="{{ hotel.checkin_date or '' }}"/>
               </div>
               <div>
                 <label>Check-out</label>
-                <input id="hotelCheckout{{ loop.index0 }}" type="date" value="{% if hotel.checkout_date %}{{ hotel.checkout_date|replace('-Aug-', '-08-')|replace('-Sep-', '-09-')|replace('-Oct-', '-10-')|replace('-Nov-', '-11-')|replace('-Dec-', '-12-')|replace('-Jan-', '-01-')|replace('-Feb-', '-02-')|replace('-Mar-', '-03-')|replace('-Apr-', '-04-')|replace('-May-', '-05-')|replace('-Jun-', '-06-')|replace('-Jul-', '-07-') }}{% endif %}"/>
+                <input id="hotelCheckout{{ loop.index0 }}" type="date" value="" data-original-date="{{ hotel.checkout_date or '' }}"/>
               </div>
             </div>
             <div class="form-row">
@@ -2225,6 +2226,20 @@ ${voucherContent}
       }, 100);
     }
 
+    /* ===== Toggle Editor Panel ===== */
+    function toggleEditorPanel() {
+      const modal = document.getElementById('editorModal');
+      const isVisible = modal.style.display === 'flex';
+      
+      if (isVisible) {
+        modal.style.display = 'none';
+        showStatus('📝 Editor panel hidden');
+      } else {
+        modal.style.display = 'flex';
+        showStatus('📝 Editor panel shown');
+      }
+    }
+
     /* ===== Export to Word ===== */
     function exportToWord() {
       // Show loading status
@@ -2284,6 +2299,64 @@ ${voucherContent}
       }
     }
 
+    /* ===== Date Conversion Functions ===== */
+    function convertDateToISO(dateStr) {
+      if (!dateStr) return '';
+      
+      // Handle formats like "27-Sep-2025" or "27-09-2025"
+      const monthNames = {
+        'Jan': '01', 'Feb': '02', 'Mar': '03', 'Apr': '04', 'May': '05', 'Jun': '06',
+        'Jul': '07', 'Aug': '08', 'Sep': '09', 'Oct': '10', 'Nov': '11', 'Dec': '12'
+      };
+      
+      try {
+        // Try to parse various date formats
+        if (dateStr.includes('-')) {
+          const parts = dateStr.split('-');
+          if (parts.length === 3) {
+            let day = parts[0];
+            let month = parts[1];
+            let year = parts[2];
+            
+            // Convert month name to number if needed
+            if (monthNames[month]) {
+              month = monthNames[month];
+            }
+            
+            // Ensure proper formatting
+            day = day.padStart(2, '0');
+            month = month.padStart(2, '0');
+            
+            // Return in ISO format YYYY-MM-DD
+            return `${year}-${month}-${day}`;
+          }
+        }
+        
+        // Fallback: try to parse with JavaScript Date
+        const date = new Date(dateStr);
+        if (!isNaN(date.getTime())) {
+          return date.toISOString().split('T')[0];
+        }
+      } catch (e) {
+        console.log('Date conversion error for:', dateStr, e);
+      }
+      
+      return '';
+    }
+    
+    function initializeDateInputs() {
+      // Convert all hotel date inputs from original format to ISO
+      document.querySelectorAll('input[type="date"][data-original-date]').forEach(input => {
+        const originalDate = input.getAttribute('data-original-date');
+        if (originalDate) {
+          const isoDate = convertDateToISO(originalDate);
+          if (isoDate) {
+            input.value = isoDate;
+          }
+        }
+      });
+    }
+
     /* ===== Page Initialization ===== */
     window.addEventListener('DOMContentLoaded', function() {
       // If this page was opened via window.open(), add popup styling
@@ -2291,6 +2364,9 @@ ${voucherContent}
         document.title = '✈️ ' + document.title;
         console.log('Voucher opened as popup window');
       }
+      
+      // Initialize date inputs with proper format conversion
+      initializeDateInputs();
       
       // Initialize contenteditable functionality
       initializeContenteditable();
