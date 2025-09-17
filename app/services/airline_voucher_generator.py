@@ -219,8 +219,7 @@ class AirlineVoucherGenerator:
     
     def _get_logo_path(self):
         """Get the correct logo path for PDF generation"""
-        logo_path = os.path.abspath('static/arab_travel_logo.png')
-        return f"file:///{logo_path}"
+        return "/static/arab_travel_logo.png"
     
     def generate_html(self):
         """Generate voucher HTML matching the exact template layout"""
@@ -301,10 +300,10 @@ class AirlineVoucherGenerator:
     <title>Travel Voucher - {self.booking.reference_number}</title>
     <style>
         body {{
-            font-family: 'Georgia', serif;
+            font-family: 'Segoe UI', 'Helvetica Neue', Arial, sans-serif;
             margin: 0;
             padding: 20px;
-            background-color: #f5f5f5;
+            background-color: #fffaf0;
             color: #333;
         }}
         .voucher-container {{
@@ -364,13 +363,13 @@ class AirlineVoucherGenerator:
             margin-bottom: 15px;
             border-bottom: 1px solid #ddd;
             padding-bottom: 5px;
-            font-family: 'Georgia', serif;
+            font-family: 'Segoe UI', 'Helvetica Neue', Arial, sans-serif;
         }}
         .info-table {{
             width: 100%;
             border-collapse: collapse;
             margin-bottom: 20px;
-            font-family: 'Georgia', serif;
+            font-family: 'Segoe UI', 'Helvetica Neue', Arial, sans-serif;
         }}
         .info-table td {{
             padding: 8px 10px;
@@ -424,7 +423,7 @@ class AirlineVoucherGenerator:
             color: #000;
             font-size: 11px;
             margin-bottom: 3px;
-            font-family: 'Georgia', serif;
+            font-family: 'Segoe UI', 'Helvetica Neue', Arial, sans-serif;
             flex: 1;
         }}
         .passenger-details-right {{
@@ -434,7 +433,7 @@ class AirlineVoucherGenerator:
             color: #2E5A87;
             font-size: 10px;
             margin-bottom: 2px;
-            font-family: 'Georgia', serif;
+            font-family: 'Segoe UI', 'Helvetica Neue', Arial, sans-serif;
         }}
         .pnr-number {{
             color: #2E5A87;
@@ -444,7 +443,7 @@ class AirlineVoucherGenerator:
             padding: 1px 3px;
             border-radius: 2px;
             display: inline-block;
-            font-family: 'Georgia', serif;
+            font-family: 'Segoe UI', 'Helvetica Neue', Arial, sans-serif;
         }}
         .eticket-number {{
             color: #FFD700;
@@ -453,7 +452,7 @@ class AirlineVoucherGenerator:
             border-radius: 2px;
             font-size: 10px;
             display: inline-block;
-            font-family: 'Georgia', serif;
+            font-family: 'Segoe UI', 'Helvetica Neue', Arial, sans-serif;
         }}
 
         .flight-details {{
@@ -478,30 +477,30 @@ class AirlineVoucherGenerator:
             color: #666;
             margin-bottom: 3px;
             font-size: 10px;
-            font-family: 'Georgia', serif;
+            font-family: 'Segoe UI', 'Helvetica Neue', Arial, sans-serif;
         }}
         .airport-time {{
             font-size: 10px;
             font-weight: bold;
             margin-bottom: 3px;
-            font-family: 'Georgia', serif;
+            font-family: 'Segoe UI', 'Helvetica Neue', Arial, sans-serif;
         }}
         .flight-date {{
             color: #666;
             margin-bottom: 3px;
             font-size: 10px;
-            font-family: 'Georgia', serif;
+            font-family: 'Segoe UI', 'Helvetica Neue', Arial, sans-serif;
         }}
         .airport-code {{
             color: #666;
             font-size: 10px;
-            font-family: 'Georgia', serif;
+            font-family: 'Segoe UI', 'Helvetica Neue', Arial, sans-serif;
         }}
         .flight-type {{
             font-weight: bold;
             margin-bottom: 5px;
             font-size: 10px;
-            font-family: 'Georgia', serif;
+            font-family: 'Segoe UI', 'Helvetica Neue', Arial, sans-serif;
         }}
         .aircraft-icon {{
             font-size: 18px;
@@ -513,7 +512,7 @@ class AirlineVoucherGenerator:
             padding: 5px 10px;
             border-radius: 3px;
             font-size: 10px;
-            font-family: 'Georgia', serif;
+            font-family: 'Segoe UI', 'Helvetica Neue', Arial, sans-serif;
         }}
         .hotel-header {{
             background-color: #f8f9fa;
@@ -527,34 +526,34 @@ class AirlineVoucherGenerator:
             font-weight: bold;
             color: #2E5A87;
             margin-bottom: 5px;
-            font-family: 'Georgia', serif;
+            font-family: 'Segoe UI', 'Helvetica Neue', Arial, sans-serif;
         }}
         .hotel-main-address {{
             font-size: 14px;
             color: #2E5A87;
             margin-bottom: 3px;
-            font-family: 'Georgia', serif;
+            font-family: 'Segoe UI', 'Helvetica Neue', Arial, sans-serif;
         }}
         .hotel-main-phone {{
             font-size: 12px;
             color: #666;
-            font-family: 'Georgia', serif;
+            font-family: 'Segoe UI', 'Helvetica Neue', Arial, sans-serif;
         }}
         .hotel-details-table {{
             width: 100%;
             border-collapse: collapse;
             margin-bottom: 20px;
-            font-family: 'Georgia', serif;
+            font-family: 'Segoe UI', 'Helvetica Neue', Arial, sans-serif;
         }}
         .hotel-details-table th, .hotel-details-table td {{
             border: 1px solid #ddd;
             padding: 8px;
             text-align: left;
             font-size: 12px;
-            font-family: 'Georgia', serif;
+            font-family: 'Segoe UI', 'Helvetica Neue', Arial, sans-serif;
         }}
         .hotel-details-table th {{
-            background-color: #f5f5f5;
+            background-color: #fffaf0;
             font-weight: bold;
             font-size: 12px;
         }}
@@ -563,14 +562,14 @@ class AirlineVoucherGenerator:
             padding: 8px;
             background-color: #f8f9fa;
             border-top: 1px solid #ddd;
-            font-family: 'Georgia', serif;
+            font-family: 'Segoe UI', 'Helvetica Neue', Arial, sans-serif;
             font-size: 10px;
         }}
         .footer-title {{
             font-weight: bold;
             color: #2E5A87;
             margin-bottom: 5px;
-            font-family: 'Georgia', serif;
+            font-family: 'Segoe UI', 'Helvetica Neue', Arial, sans-serif;
             font-size: 12px;
         }}
         @media print {{
