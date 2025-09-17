@@ -313,6 +313,20 @@
     }
 
 
+    /* Flight Duration Tag Styling */
+    .display-flight-duration {
+      background: #2c2c2c;
+      color: white;
+      padding: 6px 12px;
+      border-radius: 20px;
+      font-size: 12px;
+      font-weight: 600;
+      display: inline-block;
+      text-align: center;
+      min-width: 60px;
+      box-shadow: 0 2px 4px rgba(0,0,0,0.2);
+    }
+
     @media (max-width: 768px) {
       .container { grid-template-columns:1fr; }
       .voucher { width: 100%; min-height: auto; }
@@ -739,7 +753,7 @@
                     <tr>
                       <td style="border:1px solid #ddd; padding:8px;" class="display-flight-departure">{{ flight.departure or 'Departure Time' }}</td>
                       <td style="border:1px solid #ddd; padding:8px;" class="display-flight-arrival">{{ flight.arrival or 'Arrival Time' }}</td>
-                      <td style="border:1px solid #ddd; padding:8px;" class="display-flight-duration">{{ flight.duration or 'Duration' }}</td>
+                      <td style="border:1px solid #ddd; padding:8px;"><span class="display-flight-duration">{{ flight.duration or 'Duration' }}</span></td>
                       <td style="border:1px solid #ddd; padding:8px;" class="display-flight-class">{{ flight.class or 'Economy' }}</td>
                     </tr>
                   </tbody>
