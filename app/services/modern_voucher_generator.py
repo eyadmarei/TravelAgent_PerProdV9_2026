@@ -160,9 +160,9 @@ class ModernVoucherGenerator:
         import os
         
         # Try to load the logo with correct absolute path
-        logo_path = os.path.abspath('static/arab_travel_logo.png')
+        logo_path = os.path.abspath('app/static/arab_travel_logo.png')
         if not os.path.exists(logo_path):
-            logo_path = os.path.abspath('arab_travel_logo.png')  # Try root directory
+            logo_path = os.path.abspath('static/arab_travel_logo.png')  # Fallback to static folder
         
         if os.path.exists(logo_path):
             # Create header with logo and text aligned
@@ -173,7 +173,7 @@ class ModernVoucherGenerator:
             
             header_data = [
                 [logo_img, 
-                 Paragraph("ARABI TRAVEL<br/>TRAVEL VOUCHER", self.styles['CompanyHeader'])]
+                 Paragraph("Arab Office for Travel and Tourism<br/>TRAVEL VOUCHER", self.styles['CompanyHeader'])]
             ]
             
             header_table = Table(header_data, colWidths=[1.5*inch, 4.5*inch])
@@ -189,7 +189,7 @@ class ModernVoucherGenerator:
             content.append(header_table)
         else:
             # Fallback without logo
-            content.append(Paragraph("ARABI TRAVEL", self.styles['CompanyHeader']))
+            content.append(Paragraph("Arab Office for Travel and Tourism", self.styles['CompanyHeader']))
             content.append(Paragraph("TRAVEL VOUCHER", self.styles['VoucherTitle']))
         
         content.append(Spacer(1, 0.3*inch))
@@ -714,7 +714,7 @@ class ModernVoucherGenerator:
         
         # Add company name centered at top
         content.append(Spacer(1, 0.3*inch))
-        company_name = Paragraph("<para align='center'><font size='12'><b>ARABI TRAVEL</b></font></para>", self.styles['Normal'])
+        company_name = Paragraph("<para align='center'><font size='12'><b>Arab Office for Travel and Tourism</b></font></para>", self.styles['Normal'])
         content.append(company_name)
         content.append(Spacer(1, 0.15*inch))
         

@@ -101,6 +101,51 @@ def _generate_voucher_internal(booking_id):
 
 
 
+@voucher_bp.route('/booking/<int:booking_id>/voucher/word', methods=['POST'])
+@login_required
+def generate_voucher_word(booking_id):
+    """Generate Word document voucher"""
+    try:
+        from flask import Response, session
+        
+        # Get the booking
+        booking = Booking.query.get_or_404(booking_id)
+        
+        # Authorization check: user must own the booking or have booking permissions
+        if not (booking.user_id == current_user.id or current_user.has_permission('bookings')):
+            flash('Access denied. You are not authorized to generate this voucher.', 'error')
+            return redirect(url_for('main.dashboard'))
+        
+        # Check if there are saved voucher updates in session
+        voucher_updates = session.get(f'voucher_updates_{booking_id}')
+        
+        # Generate the voucher using airline generator with custom data
+        generator = AirlineVoucherGenerator(booking, custom_data=voucher_updates)
+        
+        # Generate Word document for download
+        import logging
+        logging.info(f"Generating Word document for booking {booking.reference_number}")
+        word_buffer = generator.generate_word()
+        
+        # Log Word generation success
+        word_size = len(word_buffer.getvalue())
+        logging.info(f"Word document generated successfully, size: {word_size} bytes")
+        
+        # Return Word document as download
+        return Response(
+            word_buffer.getvalue(),
+            mimetype='application/vnd.openxmlformats-officedocument.wordprocessingml.document',
+            headers={
+                'Content-Disposition': f'attachment; filename=Voucher_{booking.reference_number}.docx',
+                'Content-Type': 'application/vnd.openxmlformats-officedocument.wordprocessingml.document'
+            }
+        )
+        
+    except Exception as e:
+        logging.error(f"Error generating Word voucher: {str(e)}")
+        flash(f'Error generating Word voucher: {str(e)}', 'error')
+        return redirect(url_for('voucher.voucher_preview', booking_id=booking_id))
+
 @voucher_bp.route('/api/booking/<int:booking_id>/voucher', methods=['POST'])
 @login_required
 def api_generate_voucher(booking_id):

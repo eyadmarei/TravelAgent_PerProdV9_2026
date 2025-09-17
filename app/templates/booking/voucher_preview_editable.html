@@ -498,6 +498,7 @@
     <button class="toolbar-btn success" onclick="saveVoucherChanges()">💾 Save Changes</button>
     <button class="toolbar-btn primary" onclick="updatePreview()">🔄 Update Preview</button>
     <button class="toolbar-btn" onclick="printVoucher()">🖨️ Print Voucher</button>
+    <button class="toolbar-btn" onclick="exportToWord()">📄 Export to Word</button>
     <a href="{{ url_for('booking.details', booking_id=booking.id) }}" class="toolbar-btn secondary">🔙 Back to Booking</a>
   </div>
 
@@ -848,8 +849,8 @@
         <div class="voucher-header">
           <div style="display: flex; align-items: center; gap: 15px;">
             <img src="{{ url_for('static', filename='arab_travel_logo.png') }}" 
-                 alt="Arabi Travel" 
-                 style="width: 80px; height: 80px; object-fit: contain;">
+                 alt="Arab Office for Travel and Tourism" 
+                 style="width: 120px; height: 120px; object-fit: contain;">
             <div class="company-info">
               <h1>{{ company_config.name }}</h1>
               <div class="company-tagline">{{ company_config.tagline }}</div>
@@ -2222,6 +2223,49 @@ ${voucherContent}
           panel.classList.remove('hidden');
         }
       }, 100);
+    }
+
+    /* ===== Export to Word ===== */
+    function exportToWord() {
+      // Show loading status
+      showStatus('💫 Preparing Word document export...');
+      
+      // Save current changes first
+      saveVoucherChanges();
+      
+      // Wait a moment for save to complete, then trigger Word export
+      setTimeout(() => {
+        showStatus('📄 Generating Word document...');
+        
+        // Create a form to POST to the Word export endpoint
+        const form = document.createElement('form');
+        form.method = 'POST';
+        form.action = `{{ url_for('voucher.generate_voucher_word', booking_id=booking.id) }}`;
+        form.style.display = 'none';
+        
+        // Add CSRF token
+        const csrfToken = document.querySelector('meta[name=csrf-token]');
+        if (csrfToken) {
+          const csrfInput = document.createElement('input');
+          csrfInput.type = 'hidden';
+          csrfInput.name = 'csrf_token';
+          csrfInput.value = csrfToken.getAttribute('content');
+          form.appendChild(csrfInput);
+        }
+        
+        // Append form to body and submit
+        document.body.appendChild(form);
+        form.submit();
+        
+        // Clean up
+        document.body.removeChild(form);
+        
+        // Show success message
+        setTimeout(() => {
+          showStatus('✅ Word document download started!');
+        }, 1000);
+        
+      }, 500); // Wait for save to complete
     }
 
     /* ===== Popup Close Function ===== */

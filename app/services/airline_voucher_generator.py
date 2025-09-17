@@ -9,6 +9,12 @@ import logging
 from datetime import datetime
 from io import BytesIO
 import base64
+from docx import Document
+from docx.shared import Inches, Pt
+from docx.enum.text import WD_ALIGN_PARAGRAPH
+from docx.enum.table import WD_TABLE_ALIGNMENT
+from docx.oxml.parser import OxmlElement
+from docx.oxml.ns import qn
 
 class AirlineVoucherGenerator:
     def __init__(self, booking, service_item=None, selected_rooms=None, custom_data=None):
@@ -226,7 +232,7 @@ class AirlineVoucherGenerator:
             return None
     
     def _get_logo_path(self):
-        """Get the correct logo path for PDF generation"""
+        """Get the correct logo path for web URLs"""
         return "/static/arab_travel_logo.png"
     
     def generate_html(self):
@@ -588,9 +594,9 @@ class AirlineVoucherGenerator:
 </head>
 <body>
     <div class="voucher-container">
-        <!-- Company Header with Arab Travel Group Branding -->
+        <!-- Company Header with Arab Office for Travel and Tourism Branding -->
         <div class="company-header">
-            <img src="{logo_url}" alt="Arabi Travel" class="company-logo">
+            <img src="{logo_url}" alt="Arab Office for Travel and Tourism" class="company-logo">
             <div class="company-info">
                 <h1 class="company-name">{company_name}</h1>
                 <p class="company-tagline">{company_tagline}</p>
@@ -1608,6 +1614,427 @@ class AirlineVoucherGenerator:
         doc.build(content)
         buffer.seek(0)
         return buffer
+    
+    def generate_word(self):
+        """Generate Word document from voucher data"""
+        try:
+            # Create new Word document
+            doc = Document()
+            
+            # Set document margins
+            sections = doc.sections
+            for section in sections:
+                section.top_margin = Inches(0.5)
+                section.bottom_margin = Inches(0.5)
+                section.left_margin = Inches(0.7)
+                section.right_margin = Inches(0.7)
+            
+            # Import company configuration
+            from app.config import CompanyConfig
+            company_config = CompanyConfig.get_all_config()
+            
+            # Add header with logo
+            self._add_word_header(doc, company_config)
+            
+            # Extract voucher data
+            extracted_data = self.extract_voucher_data()
+            
+            # Add voucher details
+            self._add_word_voucher_details(doc)
+            
+            # Add customer information
+            self._add_word_customer_info(doc, extracted_data.get('customer'))
+            
+            # Add flights section
+            flights = extracted_data.get('flights', [])
+            if flights:
+                self._add_word_flights_section(doc, flights)
+            
+            # Add hotels section
+            hotels = extracted_data.get('hotels', [])
+            if hotels:
+                self._add_word_hotels_section(doc, hotels)
+            
+            # Add transport section
+            transports = extracted_data.get('transports', [])
+            if transports:
+                self._add_word_transport_section(doc, transports)
+            
+            # Add visa section
+            visas = extracted_data.get('visas', [])
+            if visas:
+                self._add_word_visa_section(doc, visas)
+            
+            # Add footer
+            self._add_word_footer(doc, company_config)
+            
+            # Save to BytesIO buffer
+            buffer = BytesIO()
+            doc.save(buffer)
+            buffer.seek(0)
+            
+            return buffer
+            
+        except Exception as e:
+            logging.error(f"Error generating Word document: {e}")
+            import traceback
+            logging.error(f"Traceback: {traceback.format_exc()}")
+            raise
+    
+    def _add_word_header(self, doc, company_config):
+        """Add header with logo and company information"""
+        try:
+            # Create header table
+            header_table = doc.add_table(rows=1, cols=2)
+            header_table.alignment = WD_TABLE_ALIGNMENT.CENTER
+            header_table.autofit = False
+            
+            # Set column widths
+            header_table.columns[0].width = Inches(1.5)  # Logo column
+            header_table.columns[1].width = Inches(5)    # Company info column
+            
+            # Logo cell
+            logo_cell = header_table.cell(0, 0)
+            logo_paragraph = logo_cell.paragraphs[0]
+            
+            # Try to add logo
+            logo_path = os.path.join(os.path.dirname(__file__), '../../app/static/arab_travel_logo.png')
+            if not os.path.exists(logo_path):
+                # Try alternative paths
+                logo_path = os.path.join(os.path.dirname(__file__), '../static/images/arabi-travel-logo.png')
+            if not os.path.exists(logo_path):
+                logo_path = os.path.join(os.path.dirname(__file__), '../static/arabi-travel-logo.png')
+            if not os.path.exists(logo_path):
+                logo_path = os.path.join(os.path.dirname(__file__), '../../static/arabilogo.jpg')
+                
+            if os.path.exists(logo_path):
+                run = logo_paragraph.runs[0] if logo_paragraph.runs else logo_paragraph.add_run()
+                run.add_picture(logo_path, width=Inches(1.2))
+            else:
+                # Add text if logo not found
+                logo_paragraph.add_run("LOGO").bold = True
+            
+            # Company info cell
+            info_cell = header_table.cell(0, 1)
+            info_paragraph = info_cell.paragraphs[0]
+            info_paragraph.alignment = WD_ALIGN_PARAGRAPH.CENTER
+            
+            # Company name
+            company_run = info_paragraph.add_run(company_config.get('name', 'Arab Office for Travel and Tourism'))
+            company_run.bold = True
+            company_run.font.size = Pt(16)
+            company_run.font.color.rgb = self._hex_to_rgb('#2c5aa0')
+            
+            # Company tagline
+            info_paragraph.add_run('\n')
+            tagline_run = info_paragraph.add_run(company_config.get('tagline', 'Professional Travel Services'))
+            tagline_run.font.size = Pt(10)
+            tagline_run.font.color.rgb = self._hex_to_rgb('#f39c12')
+            
+            # Remove table borders
+            self._remove_table_borders(header_table)
+            
+            # Add space after header
+            doc.add_paragraph()
+            
+        except Exception as e:
+            logging.error(f"Error adding Word header: {e}")
+            # Add simple text header as fallback
+            header = doc.add_paragraph()
+            header.alignment = WD_ALIGN_PARAGRAPH.CENTER
+            run = header.add_run(company_config.get('name', 'Arab Office for Travel and Tourism'))
+            run.bold = True
+            run.font.size = Pt(16)
+    
+    def _add_word_voucher_details(self, doc):
+        """Add voucher details section"""
+        # Title
+        title_para = doc.add_paragraph()
+        title_para.alignment = WD_ALIGN_PARAGRAPH.CENTER
+        title_run = title_para.add_run(f'TRAVEL VOUCHER - {self.booking.reference_number}')
+        title_run.bold = True
+        title_run.font.size = Pt(14)
+        title_run.font.color.rgb = self._hex_to_rgb('#2c5aa0')
+        
+        doc.add_paragraph()
+        
+        # Voucher details table
+        details_table = doc.add_table(rows=2, cols=4)
+        details_table.style = 'Table Grid'
+        
+        # Headers
+        headers = ['Voucher ID', 'Date', 'PNR', 'Status']
+        for i, header in enumerate(headers):
+            cell = details_table.cell(0, i)
+            cell.paragraphs[0].add_run(header).bold = True
+            self._set_cell_background(cell, '#f8f9fa')
+        
+        # Values
+        values = [
+            self.booking.reference_number,
+            self.booking.created_at.strftime('%Y-%m-%d') if self.booking.created_at else '',
+            'CONFIRMED',  # Could extract from flight data
+            self.booking.status or 'CONFIRMED'
+        ]
+        
+        for i, value in enumerate(values):
+            details_table.cell(1, i).paragraphs[0].add_run(str(value))
+        
+        doc.add_paragraph()
+    
+    def _add_word_customer_info(self, doc, customer):
+        """Add customer information section"""
+        if not customer:
+            return
+            
+        # Customer section title
+        customer_title = doc.add_paragraph()
+        customer_run = customer_title.add_run('PASSENGER INFORMATION')
+        customer_run.bold = True
+        customer_run.font.size = Pt(12)
+        customer_run.font.color.rgb = self._hex_to_rgb('#2c5aa0')
+        
+        # Customer details
+        customer_table = doc.add_table(rows=3, cols=2)
+        customer_table.style = 'Table Grid'
+        
+        # Customer data
+        customer_data = [
+            ('Name', f"{customer.first_name} {customer.last_name}" if hasattr(customer, 'first_name') else str(customer)),
+            ('Email', getattr(customer, 'email', '')),
+            ('Phone', getattr(customer, 'phone', ''))
+        ]
+        
+        for i, (label, value) in enumerate(customer_data):
+            label_cell = customer_table.cell(i, 0)
+            label_cell.paragraphs[0].add_run(label).bold = True
+            self._set_cell_background(label_cell, '#f8f9fa')
+            
+            value_cell = customer_table.cell(i, 1)
+            value_cell.paragraphs[0].add_run(str(value))
+        
+        doc.add_paragraph()
+    
+    def _add_word_flights_section(self, doc, flights):
+        """Add flights section"""
+        # Flights section title
+        flights_title = doc.add_paragraph()
+        flights_run = flights_title.add_run('FLIGHT DETAILS')
+        flights_run.bold = True
+        flights_run.font.size = Pt(12)
+        flights_run.font.color.rgb = self._hex_to_rgb('#2c5aa0')
+        
+        for i, flight in enumerate(flights):
+            # Flight card title
+            flight_para = doc.add_paragraph()
+            flight_run = flight_para.add_run(f"Flight {i+1}: {flight.get('flight_number', 'N/A')}")
+            flight_run.bold = True
+            flight_run.font.size = Pt(11)
+            
+            # Flight details table
+            flight_table = doc.add_table(rows=6, cols=2)
+            flight_table.style = 'Table Grid'
+            
+            flight_data = [
+                ('Route', flight.get('route', '')),
+                ('PNR', flight.get('pnr', '')),
+                ('E-Ticket', flight.get('eticket', '')),
+                ('Departure', flight.get('departure', '')),
+                ('Arrival', flight.get('arrival', '')),
+                ('Class', flight.get('class', 'Economy'))
+            ]
+            
+            for j, (label, value) in enumerate(flight_data):
+                label_cell = flight_table.cell(j, 0)
+                label_cell.paragraphs[0].add_run(label).bold = True
+                self._set_cell_background(label_cell, '#f8f9fa')
+                
+                value_cell = flight_table.cell(j, 1)
+                value_cell.paragraphs[0].add_run(str(value))
+            
+            # Passengers
+            passengers = flight.get('passengers', [])
+            if passengers:
+                doc.add_paragraph().add_run('Passengers:').bold = True
+                for passenger in passengers:
+                    doc.add_paragraph(f"• {passenger}", style='List Bullet')
+            
+            doc.add_paragraph()
+    
+    def _add_word_hotels_section(self, doc, hotels):
+        """Add hotels section"""
+        # Hotels section title
+        hotels_title = doc.add_paragraph()
+        hotels_run = hotels_title.add_run('HOTEL ACCOMMODATION')
+        hotels_run.bold = True
+        hotels_run.font.size = Pt(12)
+        hotels_run.font.color.rgb = self._hex_to_rgb('#2c5aa0')
+        
+        for i, hotel in enumerate(hotels):
+            # Hotel card title
+            hotel_para = doc.add_paragraph()
+            hotel_run = hotel_para.add_run(f"Hotel {i+1}: {hotel.get('name', 'N/A')}")
+            hotel_run.bold = True
+            hotel_run.font.size = Pt(11)
+            
+            # Hotel details table
+            hotel_table = doc.add_table(rows=7, cols=2)
+            hotel_table.style = 'Table Grid'
+            
+            hotel_data = [
+                ('Confirmation', hotel.get('confirmation_reference', '')),
+                ('Address', hotel.get('address', '')),
+                ('Check-in', hotel.get('checkin_date', '')),
+                ('Check-out', hotel.get('checkout_date', '')),
+                ('Nights', hotel.get('nights', '')),
+                ('Room Type', hotel.get('room_type', '')),
+                ('Meal Plan', hotel.get('meal_plan', ''))
+            ]
+            
+            for j, (label, value) in enumerate(hotel_data):
+                label_cell = hotel_table.cell(j, 0)
+                label_cell.paragraphs[0].add_run(label).bold = True
+                self._set_cell_background(label_cell, '#f8f9fa')
+                
+                value_cell = hotel_table.cell(j, 1)
+                value_cell.paragraphs[0].add_run(str(value))
+            
+            # Lead passengers
+            lead_passengers = hotel.get('lead_passengers', [])
+            if lead_passengers:
+                doc.add_paragraph().add_run('Lead Passengers:').bold = True
+                for passenger in lead_passengers:
+                    if passenger:
+                        doc.add_paragraph(f"• {passenger}", style='List Bullet')
+            
+            doc.add_paragraph()
+    
+    def _add_word_transport_section(self, doc, transports):
+        """Add transport section"""
+        if not transports:
+            return
+            
+        # Transport section title
+        transport_title = doc.add_paragraph()
+        transport_run = transport_title.add_run('TRANSPORT SERVICES')
+        transport_run.bold = True
+        transport_run.font.size = Pt(12)
+        transport_run.font.color.rgb = self._hex_to_rgb('#2c5aa0')
+        
+        for i, transport in enumerate(transports):
+            # Transport details
+            transport_para = doc.add_paragraph()
+            transport_run = transport_para.add_run(f"Transport {i+1}")
+            transport_run.bold = True
+            transport_run.font.size = Pt(11)
+            
+            # Add transport details as paragraph
+            details = []
+            if transport.get('type'):
+                details.append(f"Type: {transport['type']}")
+            if transport.get('route'):
+                details.append(f"Route: {transport['route']}")
+            if transport.get('date'):
+                details.append(f"Date: {transport['date']}")
+            
+            if details:
+                doc.add_paragraph(' | '.join(details))
+        
+        doc.add_paragraph()
+    
+    def _add_word_visa_section(self, doc, visas):
+        """Add visa section"""
+        if not visas:
+            return
+            
+        # Visa section title
+        visa_title = doc.add_paragraph()
+        visa_run = visa_title.add_run('VISA SERVICES')
+        visa_run.bold = True
+        visa_run.font.size = Pt(12)
+        visa_run.font.color.rgb = self._hex_to_rgb('#2c5aa0')
+        
+        for i, visa in enumerate(visas):
+            # Visa details
+            visa_para = doc.add_paragraph()
+            visa_run = visa_para.add_run(f"Visa {i+1}")
+            visa_run.bold = True
+            visa_run.font.size = Pt(11)
+            
+            # Add visa details as paragraph
+            details = []
+            if visa.get('destination'):
+                details.append(f"Destination: {visa['destination']}")
+            if visa.get('type'):
+                details.append(f"Type: {visa['type']}")
+            if visa.get('status'):
+                details.append(f"Status: {visa['status']}")
+            
+            if details:
+                doc.add_paragraph(' | '.join(details))
+        
+        doc.add_paragraph()
+    
+    def _add_word_footer(self, doc, company_config):
+        """Add footer with company information"""
+        doc.add_paragraph()
+        
+        # Footer
+        footer_para = doc.add_paragraph()
+        footer_para.alignment = WD_ALIGN_PARAGRAPH.CENTER
+        
+        footer_run = footer_para.add_run(f"{company_config.get('name', 'Arab Office for Travel and Tourism')}")
+        footer_run.bold = True
+        footer_run.font.size = Pt(10)
+        
+        footer_para.add_run('\n')
+        
+        contact_info = []
+        if company_config.get('email'):
+            contact_info.append(f"Email: {company_config['email']}")
+        if company_config.get('phone'):
+            contact_info.append(f"Phone: {company_config['phone']}")
+        if company_config.get('website'):
+            contact_info.append(f"Website: {company_config['website']}")
+        
+        if contact_info:
+            contact_run = footer_para.add_run(' | '.join(contact_info))
+            contact_run.font.size = Pt(9)
+    
+    def _hex_to_rgb(self, hex_color):
+        """Convert hex color to RGB tuple"""
+        from docx.shared import RGBColor
+        hex_color = hex_color.lstrip('#')
+        return RGBColor(int(hex_color[0:2], 16), int(hex_color[2:4], 16), int(hex_color[4:6], 16))
+    
+    def _set_cell_background(self, cell, color):
+        """Set cell background color"""
+        try:
+            # Remove # from color if present
+            color = color.lstrip('#')
+            
+            # Set cell background
+            cell_xml = cell._tc
+            cell_pr = cell_xml.get_or_add_tcPr()
+            shading = OxmlElement('w:shd')
+            shading.set(qn('w:fill'), color)
+            cell_pr.append(shading)
+        except Exception as e:
+            logging.warning(f"Could not set cell background color: {e}")
+    
+    def _remove_table_borders(self, table):
+        """Remove table borders"""
+        try:
+            tbl = table._tbl
+            tblPr = tbl.tblPr
+            tblBorders = OxmlElement('w:tblBorders')
+            for border_name in ['top', 'left', 'bottom', 'right', 'insideH', 'insideV']:
+                border = OxmlElement(f'w:{border_name}')
+                border.set(qn('w:val'), 'nil')
+                tblBorders.append(border)
+            tblPr.append(tblBorders)
+        except Exception as e:
+            logging.warning(f"Could not remove table borders: {e}")
     
     def _prepare_passenger_data(self, customer):
         """Prepare passenger data from ALL flight segments to show complete passenger list with ticket numbers"""

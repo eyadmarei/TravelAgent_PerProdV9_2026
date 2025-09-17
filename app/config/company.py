@@ -9,7 +9,7 @@ class CompanyConfig:
     
     @classmethod
     def get_company_name(cls):
-        return os.environ.get('COMPANY_NAME', 'Arabo office')
+        return os.environ.get('COMPANY_NAME', 'Arab Office for Travel and Tourism')
     
     @classmethod
     def get_company_tagline(cls):
