@@ -54,11 +54,19 @@ class AirlineVoucherGenerator:
                 segments = flight_data.get('segments', [])
                 
                 for i, segment in enumerate(segments):
+                    departure_airport = segment.get('departure_airport', '')
+                    arrival_airport = segment.get('arrival_airport', '')
+                    ticket_numbers = segment.get('ticket_numbers', [])
+                    ticket_number = ticket_numbers[0] if ticket_numbers else segment.get('ticket_number', '')
+                    
                     flight_dict = {
                         'flight_number': f"{segment.get('airline', '')} {segment.get('flight_number', '')}".strip(),
-                        'route': f"{segment.get('departure_airport', '')} → {segment.get('arrival_airport', '')}".strip(' →'),
+                        'route': f"{departure_airport} → {arrival_airport}".strip(' →'),
+                        'departure_airport': departure_airport,
+                        'arrival_airport': arrival_airport,
                         'pnr': segment.get('pnr', ''),
-                        'eticket': segment.get('ticket_number', ''),
+                        'eticket': ticket_number,
+                        'ticket_number': ticket_number,
                         'departure': f"{segment.get('flight_date', '')} {segment.get('departure_time', '')}".strip(),
                         'arrival': f"{segment.get('flight_date', '')} {segment.get('arrival_time', '')}".strip(),
                         'class': segment.get('travel_class', 'Economy'),

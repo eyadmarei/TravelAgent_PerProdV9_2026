@@ -646,11 +646,13 @@
                   <div style="font-weight:700; color:#333; margin-bottom:5px;">✈️ Route</div>
                   <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom:8px;">
                     <div style="text-align: center; flex: 1;">
-                      <div style="font-size: 16px; font-weight: 700; color: #2c5aa0;" class="display-flight-origin">{{ flight.departure_airport or 'Origin Airport' }}</div>
+                      <div style="font-size: 18px; font-weight: 800; color: #2c5aa0; margin-bottom: 4px;" class="display-flight-origin">{{ flight.departure_airport or 'Origin Airport' }}</div>
+                      <div style="font-size: 14px; color: #333; font-weight: 600;" class="display-flight-departure-time">{{ flight.departure.split(' ')[1] if flight.departure and ' ' in flight.departure else 'Time' }}</div>
                     </div>
-                    <div style="padding: 0 15px; color: #666;">→</div>
+                    <div style="padding: 0 15px; color: #2c5aa0; font-size: 20px; font-weight: bold;">✈</div>
                     <div style="text-align: center; flex: 1;">
-                      <div style="font-size: 16px; font-weight: 700; color: #2c5aa0;" class="display-flight-destination">{{ flight.arrival_airport or 'Destination Airport' }}</div>
+                      <div style="font-size: 18px; font-weight: 800; color: #2c5aa0; margin-bottom: 4px;" class="display-flight-destination">{{ flight.arrival_airport or 'Destination Airport' }}</div>
+                      <div style="font-size: 14px; color: #333; font-weight: 600;" class="display-flight-arrival-time">{{ flight.arrival.split(' ')[1] if flight.arrival and ' ' in flight.arrival else 'Time' }}</div>
                     </div>
                   </div>
                 </div>
@@ -1079,10 +1081,24 @@
             if (flightDeparture) {
               const displayElement = flightCard.querySelector('.display-flight-departure');
               if (displayElement) displayElement.textContent = flightDeparture.value.replace('T', ' ') || 'Departure';
+              
+              // Update departure time display
+              const timeDisplayElement = flightCard.querySelector('.display-flight-departure-time');
+              if (timeDisplayElement && flightDeparture.value) {
+                const timeOnly = flightDeparture.value.includes('T') ? flightDeparture.value.split('T')[1] : '';
+                timeDisplayElement.textContent = timeOnly || 'Time';
+              }
             }
             if (flightArrival) {
               const displayElement = flightCard.querySelector('.display-flight-arrival');
               if (displayElement) displayElement.textContent = flightArrival.value.replace('T', ' ') || 'Arrival';
+              
+              // Update arrival time display
+              const timeDisplayElement = flightCard.querySelector('.display-flight-arrival-time');
+              if (timeDisplayElement && flightArrival.value) {
+                const timeOnly = flightArrival.value.includes('T') ? flightArrival.value.split('T')[1] : '';
+                timeDisplayElement.textContent = timeOnly || 'Time';
+              }
             }
             if (flightClass) {
               const displayElement = flightCard.querySelector('.display-flight-class');
