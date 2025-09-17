@@ -103,4 +103,4 @@ localPort = 46703
 externalPort = 8081
 
 [agent]
-integrations = ["python_openai:1.0.0", "python_anthropic:1.0.0"]
+integrations = ["python_openai:1.0.0", "python_anthropic:1.0.0", "python_log_in_with_replit:1.0.0"]
