@@ -365,6 +365,119 @@
       color: white !important;
     }
 
+    /* ===== Contenteditable Styles ===== */
+    .editable {
+      cursor: text;
+      border: 2px solid transparent;
+      border-radius: 4px;
+      padding: 2px 4px;
+      transition: all 0.3s ease;
+      position: relative;
+      display: inline-block;
+      min-width: 50px;
+      background: rgba(255, 255, 255, 0.8);
+    }
+    
+    .editable:hover {
+      border-color: #ffd700;
+      background: rgba(255, 215, 0, 0.1);
+      box-shadow: 0 2px 8px rgba(255, 215, 0, 0.3);
+    }
+    
+    .editable:focus {
+      outline: none;
+      border-color: #2c5aa0;
+      background: rgba(44, 90, 160, 0.05);
+      box-shadow: 0 2px 12px rgba(44, 90, 160, 0.4);
+    }
+    
+    .editable::before {
+      content: '✏️';
+      position: absolute;
+      right: -20px;
+      top: 50%;
+      transform: translateY(-50%);
+      font-size: 12px;
+      opacity: 0;
+      transition: opacity 0.3s ease;
+      pointer-events: none;
+    }
+    
+    .editable:hover::before {
+      opacity: 1;
+    }
+    
+    .editable-table-cell {
+      cursor: text;
+      border: 1px solid transparent !important;
+      padding: 8px !important;
+      transition: all 0.3s ease;
+      background: rgba(255, 255, 255, 0.8);
+    }
+    
+    .editable-table-cell:hover {
+      border-color: #ffd700 !important;
+      background: rgba(255, 215, 0, 0.1) !important;
+      box-shadow: inset 0 0 5px rgba(255, 215, 0, 0.3);
+    }
+    
+    .editable-table-cell:focus {
+      outline: none;
+      border-color: #2c5aa0 !important;
+      background: rgba(44, 90, 160, 0.05) !important;
+      box-shadow: inset 0 0 8px rgba(44, 90, 160, 0.3);
+    }
+    
+    /* Special styling for different service types */
+    .flight-editable {
+      border-left: 3px solid #2c5aa0;
+      padding-left: 8px;
+    }
+    
+    .hotel-editable {
+      border-left: 3px solid #ff6b35;
+      padding-left: 8px;
+    }
+    
+    .transport-editable {
+      border-left: 3px solid #4169e1;
+      padding-left: 8px;
+    }
+    
+    .visa-editable {
+      border-left: 3px solid #ff6347;
+      padding-left: 8px;
+    }
+    
+    /* Edit indicator tooltip */
+    .edit-hint {
+      position: fixed;
+      background: rgba(0, 0, 0, 0.8);
+      color: white;
+      padding: 4px 8px;
+      border-radius: 4px;
+      font-size: 12px;
+      z-index: 3000;
+      pointer-events: none;
+      opacity: 0;
+      transition: opacity 0.3s ease;
+    }
+    
+    .edit-hint.show {
+      opacity: 1;
+    }
+
+    @media print {
+      .editable, .editable-table-cell {
+        border: none !important;
+        background: transparent !important;
+        box-shadow: none !important;
+      }
+      .editable::before {
+        display: none !important;
+      }
+    }
+
     @media (max-width: 768px) {
       .container { grid-template-columns:1fr; }
       .voucher { width: 100%; min-height: auto; }
@@ -747,11 +860,11 @@
 
         <div class="voucher-details">
           <div class="details-grid">
-            <div class="detail-item"><span class="detail-label">ID:</span> <span id="displayVoucherId">{{ booking.reference_number }}</span></div>
-            <div class="detail-item"><span class="detail-label">Date:</span> <span id="displayDate">{{ booking.created_at.strftime('%d-%m-%Y') }}</span></div>
-            <div class="detail-item"><span class="detail-label">PNR:</span> <span id="displayPnr">{% if extracted_data.flights and extracted_data.flights[0].pnr %}{{ extracted_data.flights[0].pnr }}{% endif %}</span></div>
-            <div class="detail-item"><span class="detail-label">Tel:</span> <span id="displayPhone">{% if booking.customer and booking.customer.phone %}{{ booking.customer.phone }}{% endif %}</span></div>
-            <div class="detail-item"><span class="detail-label">Email:</span> <span id="displayEmail">{% if booking.customer %}{{ booking.customer.email }}{% else %}{{ booking.requester.email }}{% endif %}</span></div>
+            <div class="detail-item"><span class="detail-label">ID:</span> <span id="displayVoucherId" class="editable" contenteditable="true" data-field="voucherId">{{ booking.reference_number }}</span></div>
+            <div class="detail-item"><span class="detail-label">Date:</span> <span id="displayDate" class="editable" contenteditable="true" data-field="voucherDate" data-type="date">{{ booking.created_at.strftime('%d-%m-%Y') }}</span></div>
+            <div class="detail-item"><span class="detail-label">PNR:</span> <span id="displayPnr" class="editable" contenteditable="true" data-field="pnr">{% if extracted_data.flights and extracted_data.flights[0].pnr %}{{ extracted_data.flights[0].pnr }}{% endif %}</span></div>
+            <div class="detail-item"><span class="detail-label">Tel:</span> <span id="displayPhone" class="editable" contenteditable="true" data-field="phone">{% if booking.customer and booking.customer.phone %}{{ booking.customer.phone }}{% endif %}</span></div>
+            <div class="detail-item"><span class="detail-label">Email:</span> <span id="displayEmail" class="editable" contenteditable="true" data-field="email">{% if booking.customer %}{{ booking.customer.email }}{% else %}{{ booking.requester.email }}{% endif %}</span></div>
           </div>
         </div>
 
@@ -761,9 +874,9 @@
             <thead><tr><th>Name</th><th>Type</th><th>Ticket No</th></tr></thead>
             <tbody>
               <tr>
-                <td id="displayPassengerName">{% if extracted_data.flights and extracted_data.flights[0].passengers %}{{ extracted_data.flights[0].passengers[0] }}{% else %}{% if booking.customer %}{{ booking.customer.name }}{% else %}{{ booking.requester.username }}{% endif %}{% endif %}</td>
+                <td id="displayPassengerName" class="editable-table-cell" contenteditable="true" data-field="passengerName">{% if extracted_data.flights and extracted_data.flights[0].passengers %}{{ extracted_data.flights[0].passengers[0] }}{% else %}{% if booking.customer %}{{ booking.customer.name }}{% else %}{{ booking.requester.username }}{% endif %}{% endif %}</td>
                 <td>Adult</td>
-                <td id="displayTicketNumber">{% if extracted_data.flights and extracted_data.flights[0].eticket %}{{ extracted_data.flights[0].eticket }}{% endif %}</td>
+                <td id="displayTicketNumber" class="editable-table-cell" contenteditable="true" data-field="ticketNumber">{% if extracted_data.flights and extracted_data.flights[0].eticket %}{{ extracted_data.flights[0].eticket }}{% endif %}</td>
               </tr>
             </tbody>
           </table>
@@ -777,7 +890,7 @@
             <div class="flight-card" id="flightCard{{ loop.index0 }}">
               <div style="padding:15px; background:#f8f9fa; border-radius:8px; margin-bottom:15px; border: 1px solid #e0e0e0;">
                 <div style="font-weight:800; color:#2c5aa0; margin-bottom:10px; font-size:18px;">
-                  Flight {{ loop.index }}: <span class="display-flight-airline">{{ flight.airline or 'Airline' }}</span> <span class="display-flight-number">{{ flight.flight_number or 'Flight Number' }}</span>
+                  Flight {{ loop.index }}: <span class="display-flight-airline editable flight-editable" contenteditable="true" data-field="flightAirline{{ loop.index0 }}">{{ flight.airline or 'Airline' }}</span> <span class="display-flight-number editable flight-editable" contenteditable="true" data-field="flightNumber{{ loop.index0 }}">{{ flight.flight_number or 'Flight Number' }}</span>
                 </div>
                 
                 <!-- Route with full airport details -->
@@ -785,13 +898,13 @@
                   <div style="font-weight:700; color:#333; margin-bottom:5px;">✈️ Route</div>
                   <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom:8px;">
                     <div style="text-align: center; flex: 1;">
-                      <div style="font-size: 18px; font-weight: 800; color: #2c5aa0; margin-bottom: 4px;" class="display-flight-origin">{{ flight.departure_airport or 'Origin Airport' }}</div>
-                      <div style="font-size: 14px; color: #333; font-weight: 600;" class="display-flight-departure-time">{{ flight.departure.split(' ')[1] if flight.departure and ' ' in flight.departure else 'Time' }}</div>
+                      <div style="font-size: 18px; font-weight: 800; color: #2c5aa0; margin-bottom: 4px;" class="display-flight-origin editable flight-editable" contenteditable="true" data-field="flightOrigin{{ loop.index0 }}">{{ flight.departure_airport or 'Origin Airport' }}</div>
+                      <div style="font-size: 14px; color: #333; font-weight: 600;" class="display-flight-departure-time editable flight-editable" contenteditable="true" data-field="flightDeparture{{ loop.index0 }}" data-type="time">{{ flight.departure.split(' ')[1] if flight.departure and ' ' in flight.departure else 'Time' }}</div>
                     </div>
                     <div style="padding: 0 15px; color: #2c5aa0; font-size: 20px; font-weight: bold;">✈</div>
                     <div style="text-align: center; flex: 1;">
-                      <div style="font-size: 18px; font-weight: 800; color: #2c5aa0; margin-bottom: 4px;" class="display-flight-destination">{{ flight.arrival_airport or 'Destination Airport' }}</div>
-                      <div style="font-size: 14px; color: #333; font-weight: 600;" class="display-flight-arrival-time">{{ flight.arrival.split(' ')[1] if flight.arrival and ' ' in flight.arrival else 'Time' }}</div>
+                      <div style="font-size: 18px; font-weight: 800; color: #2c5aa0; margin-bottom: 4px;" class="display-flight-destination editable flight-editable" contenteditable="true" data-field="flightDestination{{ loop.index0 }}">{{ flight.arrival_airport or 'Destination Airport' }}</div>
+                      <div style="font-size: 14px; color: #333; font-weight: 600;" class="display-flight-arrival-time editable flight-editable" contenteditable="true" data-field="flightArrival{{ loop.index0 }}" data-type="time">{{ flight.arrival.split(' ')[1] if flight.arrival and ' ' in flight.arrival else 'Time' }}</div>
                     </div>
                   </div>
                 </div>
@@ -808,10 +921,10 @@
                   </thead>
                   <tbody>
                     <tr>
-                      <td style="border:1px solid #ddd; padding:8px;" class="display-flight-departure">{{ flight.departure or 'Departure Time' }}</td>
-                      <td style="border:1px solid #ddd; padding:8px;" class="display-flight-arrival">{{ flight.arrival or 'Arrival Time' }}</td>
-                      <td style="border:1px solid #ddd; padding:8px;"><span class="display-flight-duration">{{ flight.duration or 'Duration' }}</span></td>
-                      <td style="border:1px solid #ddd; padding:8px;" class="display-flight-class">{{ flight.class or 'Economy' }}</td>
+                      <td style="border:1px solid #ddd; padding:8px;" class="display-flight-departure editable-table-cell" contenteditable="true" data-field="flightDeparture{{ loop.index0 }}" data-type="datetime">{{ flight.departure or 'Departure Time' }}</td>
+                      <td style="border:1px solid #ddd; padding:8px;" class="display-flight-arrival editable-table-cell" contenteditable="true" data-field="flightArrival{{ loop.index0 }}" data-type="datetime">{{ flight.arrival or 'Arrival Time' }}</td>
+                      <td style="border:1px solid #ddd; padding:8px;"><span class="display-flight-duration editable flight-editable" contenteditable="true" data-field="flightDuration{{ loop.index0 }}" data-auto-calc="true">{{ flight.duration or 'Duration' }}</span></td>
+                      <td style="border:1px solid #ddd; padding:8px;" class="display-flight-class editable-table-cell" contenteditable="true" data-field="flightClass{{ loop.index0 }}">{{ flight.class or 'Economy' }}</td>
                     </tr>
                   </tbody>
                 </table>
@@ -820,39 +933,39 @@
                 <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 15px; margin-bottom:10px;">
                   <div>
                     <div style="font-weight:600; color:#555; margin-bottom:3px;">Aircraft Type:</div>
-                    <div class="display-flight-aircraft" style="color:#333;">{{ flight.aircraft or 'Aircraft Type' }}</div>
+                    <div class="display-flight-aircraft editable flight-editable" contenteditable="true" data-field="flightAircraft{{ loop.index0 }}" style="color:#333;">{{ flight.aircraft or 'Aircraft Type' }}</div>
                   </div>
                   <div>
                     <div style="font-weight:600; color:#555; margin-bottom:3px;">Baggage Allowance:</div>
-                    <div class="display-flight-baggage" style="color:#333; font-weight:600;">{{ flight.baggage or '23 KG' }}</div>
+                    <div class="display-flight-baggage editable flight-editable" contenteditable="true" data-field="flightBaggage{{ loop.index0 }}" style="color:#333; font-weight:600;">{{ flight.baggage or '23 KG' }}</div>
                   </div>
                 </div>
                 
                 <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 15px; margin-bottom:10px;">
                   <div>
                     <div style="font-weight:600; color:#555; margin-bottom:3px;">Departure Terminal:</div>
-                    <div class="display-flight-dep-terminal" style="color:#333;">{{ flight.departure_terminal or 'Terminal' }}</div>
+                    <div class="display-flight-dep-terminal editable flight-editable" contenteditable="true" data-field="flightDepTerminal{{ loop.index0 }}" style="color:#333;">{{ flight.departure_terminal or 'Terminal' }}</div>
                   </div>
                   <div>
                     <div style="font-weight:600; color:#555; margin-bottom:3px;">Arrival Terminal:</div>
-                    <div class="display-flight-arr-terminal" style="color:#333;">{{ flight.arrival_terminal or 'Terminal' }}</div>
+                    <div class="display-flight-arr-terminal editable flight-editable" contenteditable="true" data-field="flightArrTerminal{{ loop.index0 }}" style="color:#333;">{{ flight.arrival_terminal or 'Terminal' }}</div>
                   </div>
                 </div>
                 
                 <!-- PNR and Passengers -->
                 <div style="background:#fff3cd; padding:10px; border-radius:6px; margin-bottom:10px;">
                   <div style="font-weight:600; color:#856404; margin-bottom:5px;">Booking Reference:</div>
-                  <div style="font-size:16px; font-weight:700; color:#856404;" class="display-flight-pnr">{{ flight.pnr or 'PNR' }}</div>
+                  <div style="font-size:16px; font-weight:700; color:#856404;" class="display-flight-pnr editable flight-editable" contenteditable="true" data-field="flightPnr{{ loop.index0 }}">{{ flight.pnr or 'PNR' }}</div>
                 </div>
                 
                 <div style="background:#e8f4fd; padding:10px; border-radius:6px; margin-bottom:10px;">
                   <div style="font-weight:600; color:#1e40af; margin-bottom:5px;">Ticket Information:</div>
-                  <div style="font-size:14px; color:#1e40af;" class="display-flight-ticket">{{ flight.eticket or flight.ticket_number or 'Ticket Number' }}</div>
+                  <div style="font-size:14px; color:#1e40af;" class="display-flight-ticket editable flight-editable" contenteditable="true" data-field="flightTicket{{ loop.index0 }}">{{ flight.eticket or flight.ticket_number or 'Ticket Number' }}</div>
                 </div>
                 
                 <div style="font-size:14px;">
                   <div style="font-weight:600; color:#555; margin-bottom:5px;">Passengers:</div>
-                  <div class="display-flight-passengers" style="color:#333;">{{ flight.passengers|join(', ') if flight.passengers else 'Passenger Names' }}</div>
+                  <div class="display-flight-passengers editable flight-editable" contenteditable="true" data-field="flightPassengers{{ loop.index0 }}" style="color:#333;">{{ flight.passengers|join(', ') if flight.passengers else 'Passenger Names' }}</div>
                 </div>
               </div>
             </div>
@@ -868,7 +981,7 @@
             {% for hotel in extracted_data.hotels %}
             <div class="hotel-card" id="hotelCard{{ loop.index0 }}">
               <div style="font-weight:800; color:#2c5aa0; margin-bottom:10px; font-size:18px;">
-                Hotel {{ loop.index }}: <span class="display-hotel-name">{{ hotel.name or 'Hotel Name' }}</span>
+                Hotel {{ loop.index }}: <span class="display-hotel-name editable hotel-editable" contenteditable="true" data-field="hotelName{{ loop.index0 }}">{{ hotel.name or 'Hotel Name' }}</span>
               </div>
               <table style="width:100%; border-collapse: collapse; margin-top:10px; border:1px solid #ddd;">
                 <thead>
@@ -882,17 +995,17 @@
                 </thead>
                 <tbody>
                   <tr>
-                    <td style="border:1px solid #ddd; padding:8px;" class="display-hotel-checkin">{{ hotel.checkin_date or 'Check-in' }}</td>
-                    <td style="border:1px solid #ddd; padding:8px;" class="display-hotel-checkout">{{ hotel.checkout_date or 'Check-out' }}</td>
-                    <td style="border:1px solid #ddd; padding:8px;" class="display-hotel-nights">{{ hotel.nights or 'Nights' }} nights</td>
-                    <td style="border:1px solid #ddd; padding:8px;" class="display-hotel-roomtype">{{ hotel.room_type or 'Room Type' }}</td>
-                    <td style="border:1px solid #ddd; padding:8px;" class="display-hotel-mealplan">{{ hotel.meal_plan or 'Room Only' }}</td>
+                    <td style="border:1px solid #ddd; padding:8px;" class="display-hotel-checkin editable-table-cell" contenteditable="true" data-field="hotelCheckin{{ loop.index0 }}" data-type="date">{{ hotel.checkin_date or 'Check-in' }}</td>
+                    <td style="border:1px solid #ddd; padding:8px;" class="display-hotel-checkout editable-table-cell" contenteditable="true" data-field="hotelCheckout{{ loop.index0 }}" data-type="date">{{ hotel.checkout_date or 'Check-out' }}</td>
+                    <td style="border:1px solid #ddd; padding:8px;" class="display-hotel-nights editable-table-cell" contenteditable="true" data-field="hotelNights{{ loop.index0 }}" data-auto-calc="true">{{ hotel.nights or 'Nights' }} nights</td>
+                    <td style="border:1px solid #ddd; padding:8px;" class="display-hotel-roomtype editable-table-cell" contenteditable="true" data-field="hotelRoomType{{ loop.index0 }}">{{ hotel.room_type or 'Room Type' }}</td>
+                    <td style="border:1px solid #ddd; padding:8px;" class="display-hotel-mealplan editable-table-cell" contenteditable="true" data-field="hotelMealPlan{{ loop.index0 }}">{{ hotel.meal_plan or 'Room Only' }}</td>
                   </tr>
                 </tbody>
               </table>
               <div style="margin-top:8px; font-size:14px;">
-                <strong>Confirmation:</strong> <span class="display-hotel-confirmation">{{ hotel.confirmation_reference or 'N/A' }}</span><br>
-                <strong>Guests:</strong> <span class="display-hotel-guests">{{ hotel.lead_passengers|join(', ') if hotel.lead_passengers else 'Guests' }}</span>
+                <strong>Confirmation:</strong> <span class="display-hotel-confirmation editable hotel-editable" contenteditable="true" data-field="hotelConfirmation{{ loop.index0 }}">{{ hotel.confirmation_reference or 'N/A' }}</span><br>
+                <strong>Guests:</strong> <span class="display-hotel-guests editable hotel-editable" contenteditable="true" data-field="hotelGuests{{ loop.index0 }}">{{ hotel.lead_passengers|join(', ') if hotel.lead_passengers else 'Guests' }}</span>
               </div>
             </div>
             {% endfor %}
@@ -907,7 +1020,7 @@
             {% for transport in extracted_data.transports %}
             <div class="transport-card" id="transportCard{{ loop.index0 }}">
               <div style="font-weight:800; color:#2c5aa0; margin-bottom:10px; font-size:18px;">
-                Transport {{ loop.index }}: <span class="display-transport-vehicle">{{ transport.vehicle_type or 'Vehicle Type' }}</span>
+                Transport {{ loop.index }}: <span class="display-transport-vehicle editable transport-editable" contenteditable="true" data-field="transportVehicle{{ loop.index0 }}">{{ transport.vehicle_type or 'Vehicle Type' }}</span>
               </div>
               <table style="width:100%; border-collapse: collapse; margin-top:10px; border:1px solid #ddd;">
                 <thead>
@@ -920,17 +1033,17 @@
                 </thead>
                 <tbody>
                   <tr>
-                    <td style="border:1px solid #ddd; padding:8px;" class="display-transport-pickup">{{ transport.pickup_location or 'Pickup Location' }}</td>
-                    <td style="border:1px solid #ddd; padding:8px;" class="display-transport-dropoff">{{ transport.dropoff_location or 'Dropoff Location' }}</td>
-                    <td style="border:1px solid #ddd; padding:8px;" class="display-transport-date">{{ transport.pickup_date or 'Date' }}</td>
-                    <td style="border:1px solid #ddd; padding:8px;" class="display-transport-time">{{ transport.pickup_time or 'Time' }}</td>
+                    <td style="border:1px solid #ddd; padding:8px;" class="display-transport-pickup editable-table-cell" contenteditable="true" data-field="transportPickup{{ loop.index0 }}">{{ transport.pickup_location or 'Pickup Location' }}</td>
+                    <td style="border:1px solid #ddd; padding:8px;" class="display-transport-dropoff editable-table-cell" contenteditable="true" data-field="transportDropoff{{ loop.index0 }}">{{ transport.dropoff_location or 'Dropoff Location' }}</td>
+                    <td style="border:1px solid #ddd; padding:8px;" class="display-transport-date editable-table-cell" contenteditable="true" data-field="transportDate{{ loop.index0 }}" data-type="date">{{ transport.pickup_date or 'Date' }}</td>
+                    <td style="border:1px solid #ddd; padding:8px;" class="display-transport-time editable-table-cell" contenteditable="true" data-field="transportTime{{ loop.index0 }}" data-type="time">{{ transport.pickup_time or 'Time' }}</td>
                   </tr>
                 </tbody>
               </table>
               <div style="margin-top:8px; font-size:14px;">
-                <strong>Driver:</strong> <span class="display-transport-driver">{{ transport.driver_name or 'TBD' }}</span><br>
-                <strong>Contact:</strong> <span class="display-transport-contact">{{ transport.driver_contact or 'TBD' }}</span><br>
-                <strong>Confirmation:</strong> <span class="display-transport-confirmation">{{ transport.confirmation_reference or 'N/A' }}</span>
+                <strong>Driver:</strong> <span class="display-transport-driver editable transport-editable" contenteditable="true" data-field="transportDriver{{ loop.index0 }}">{{ transport.driver_name or 'TBD' }}</span><br>
+                <strong>Contact:</strong> <span class="display-transport-contact editable transport-editable" contenteditable="true" data-field="transportContact{{ loop.index0 }}">{{ transport.driver_contact or 'TBD' }}</span><br>
+                <strong>Confirmation:</strong> <span class="display-transport-confirmation editable transport-editable" contenteditable="true" data-field="transportConfirmation{{ loop.index0 }}">{{ transport.confirmation_reference or 'N/A' }}</span>
               </div>
             </div>
             {% endfor %}
@@ -945,7 +1058,7 @@
             {% for visa in extracted_data.visas %}
             <div class="visa-card" id="visaCard{{ loop.index0 }}">
               <div style="font-weight:800; color:#2c5aa0; margin-bottom:10px; font-size:18px;">
-                Visa {{ loop.index }}: <span class="display-visa-type">{{ visa.visa_type or 'Visa Type' }}</span>
+                Visa {{ loop.index }}: <span class="display-visa-type editable visa-editable" contenteditable="true" data-field="visaType{{ loop.index0 }}">{{ visa.visa_type or 'Visa Type' }}</span>
               </div>
               <table style="width:100%; border-collapse: collapse; margin-top:10px; border:1px solid #ddd;">
                 <thead>
@@ -958,17 +1071,17 @@
                 </thead>
                 <tbody>
                   <tr>
-                    <td style="border:1px solid #ddd; padding:8px;" class="display-visa-country">{{ visa.country or 'Country' }}</td>
-                    <td style="border:1px solid #ddd; padding:8px;" class="display-visa-status">{{ visa.status or 'Status' }}</td>
-                    <td style="border:1px solid #ddd; padding:8px;" class="display-visa-appdate">{{ visa.application_date or 'Application Date' }}</td>
-                    <td style="border:1px solid #ddd; padding:8px;" class="display-visa-validdate">{{ visa.validity_date or 'Validity Date' }}</td>
+                    <td style="border:1px solid #ddd; padding:8px;" class="display-visa-country editable-table-cell" contenteditable="true" data-field="visaCountry{{ loop.index0 }}">{{ visa.country or 'Country' }}</td>
+                    <td style="border:1px solid #ddd; padding:8px;" class="display-visa-status editable-table-cell" contenteditable="true" data-field="visaStatus{{ loop.index0 }}">{{ visa.status or 'Status' }}</td>
+                    <td style="border:1px solid #ddd; padding:8px;" class="display-visa-appdate editable-table-cell" contenteditable="true" data-field="visaAppDate{{ loop.index0 }}" data-type="date">{{ visa.application_date or 'Application Date' }}</td>
+                    <td style="border:1px solid #ddd; padding:8px;" class="display-visa-validdate editable-table-cell" contenteditable="true" data-field="visaValidDate{{ loop.index0 }}" data-type="date">{{ visa.validity_date or 'Validity Date' }}</td>
                   </tr>
                 </tbody>
               </table>
               <div style="margin-top:8px; font-size:14px;">
-                <strong>Applicant:</strong> <span class="display-visa-applicant">{{ visa.applicant_name or 'Applicant' }}</span><br>
-                <strong>Passport:</strong> <span class="display-visa-passport">{{ visa.passport_number or 'Passport Number' }}</span><br>
-                <strong>Reference:</strong> <span class="display-visa-confirmation">{{ visa.confirmation_reference or 'Not provided' }}</span>
+                <strong>Applicant:</strong> <span class="display-visa-applicant editable visa-editable" contenteditable="true" data-field="visaApplicant{{ loop.index0 }}">{{ visa.applicant_name or 'Applicant' }}</span><br>
+                <strong>Passport:</strong> <span class="display-visa-passport editable visa-editable" contenteditable="true" data-field="visaPassport{{ loop.index0 }}">{{ visa.passport_number or 'Passport Number' }}</span><br>
+                <strong>Reference:</strong> <span class="display-visa-confirmation editable visa-editable" contenteditable="true" data-field="visaConfirmation{{ loop.index0 }}">{{ visa.confirmation_reference or 'Not provided' }}</span>
               </div>
             </div>
             {% endfor %}
@@ -981,7 +1094,7 @@
           <div style="font-weight: 600; color: #2c5aa0; margin-bottom: 8px; font-size: 14px;">
             💬 Additional Information
           </div>
-          <div style="color: #555; line-height: 1.4; font-size: 13px;" id="displayCommentsText">
+          <div style="color: #555; line-height: 1.4; font-size: 13px;" id="displayCommentsText" class="editable" contenteditable="true" data-field="voucherComments">
             <!-- Comments will be displayed here -->
           </div>
         </div>
@@ -1218,6 +1331,212 @@
       visaSections.appendChild(newVisaDiv);
       visaCount++;
       updatePreview();
+    }
+
+    /* ===== Contenteditable Event Handlers ===== */
+    
+    // Edit hint tooltip element
+    const editHint = document.createElement('div');
+    editHint.className = 'edit-hint';
+    editHint.textContent = 'Click to edit';
+    document.body.appendChild(editHint);
+    
+    // Function to show edit hint
+    function showEditHint(event, element) {
+      const rect = element.getBoundingClientRect();
+      editHint.style.left = rect.left + 'px';
+      editHint.style.top = (rect.bottom + 5) + 'px';
+      editHint.classList.add('show');
+    }
+    
+    // Function to hide edit hint
+    function hideEditHint() {
+      editHint.classList.remove('show');
+    }
+    
+    // Function to sync editable content to form fields
+    function syncToFormField(element) {
+      const field = element.getAttribute('data-field');
+      const type = element.getAttribute('data-type');
+      const autoCalc = element.getAttribute('data-auto-calc');
+      const value = element.textContent.trim();
+      
+      // Find the corresponding form field
+      const formField = document.getElementById(field);
+      if (formField) {
+        // Handle different data types
+        if (type === 'date') {
+          // Convert display date format (dd-mm-yyyy or dd-Mon-yyyy) to form format (yyyy-mm-dd)
+          const dateMatch = value.match(/^(\d{1,2})-(\d{1,2})-(\d{4})$/) || 
+                           value.match(/^(\d{1,2})-(Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)-(\d{4})$/);
+          if (dateMatch) {
+            let day, month, year;
+            if (dateMatch[2].length === 3) {
+              // Month name format
+              const monthNames = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+              day = dateMatch[1];
+              month = (monthNames.indexOf(dateMatch[2]) + 1).toString();
+              year = dateMatch[3];
+            } else {
+              // Numeric month format
+              day = dateMatch[1];
+              month = dateMatch[2];
+              year = dateMatch[3];
+            }
+            formField.value = `${year}-${month.padStart(2, '0')}-${day.padStart(2, '0')}`;
+          } else {
+            formField.value = value;
+          }
+        } else if (type === 'datetime') {
+          // Handle datetime format
+          formField.value = value.replace(' ', 'T');
+        } else if (type === 'time') {
+          // Handle time format
+          formField.value = value;
+        } else {
+          formField.value = value;
+        }
+        
+        // Trigger change event to update other dependent fields
+        formField.dispatchEvent(new Event('input', { bubbles: true }));
+        formField.dispatchEvent(new Event('change', { bubbles: true }));
+      }
+      
+      // Handle auto-calculations
+      if (autoCalc === 'true') {
+        if (field.includes('Duration')) {
+          // Flight duration - trigger recalculation
+          const flightIndex = field.match(/\d+/)[0];
+          const depField = document.getElementById(`flightDeparture${flightIndex}`);
+          const arrField = document.getElementById(`flightArrival${flightIndex}`);
+          if (depField && arrField && depField.value && arrField.value) {
+            const calculatedDuration = calculateFlightDuration(depField.value, arrField.value);
+            if (calculatedDuration && calculatedDuration !== value) {
+              element.textContent = calculatedDuration;
+              if (formField) formField.value = calculatedDuration;
+            }
+          }
+        } else if (field.includes('Nights')) {
+          // Hotel nights - trigger recalculation
+          const hotelIndex = field.match(/\d+/)[0];
+          const checkinField = document.getElementById(`hotelCheckin${hotelIndex}`);
+          const checkoutField = document.getElementById(`hotelCheckout${hotelIndex}`);
+          if (checkinField && checkoutField && checkinField.value && checkoutField.value) {
+            const calculatedNights = calcNights(checkinField.value, checkoutField.value);
+            if (calculatedNights && calculatedNights.toString() !== value.replace(' nights', '')) {
+              element.textContent = calculatedNights + ' nights';
+              if (formField) formField.value = calculatedNights;
+            }
+          }
+        }
+      }
+    }
+    
+    // Function to handle contenteditable focus
+    function handleEditableFocus(event) {
+      const element = event.target;
+      element.setAttribute('data-original-content', element.textContent);
+      hideEditHint();
+    }
+    
+    // Function to handle contenteditable blur
+    function handleEditableBlur(event) {
+      const element = event.target;
+      const originalContent = element.getAttribute('data-original-content');
+      const newContent = element.textContent.trim();
+      
+      // Only sync if content changed
+      if (originalContent !== newContent) {
+        syncToFormField(element);
+        showStatus('Field updated successfully');
+        updatePreview();
+      }
+      
+      element.removeAttribute('data-original-content');
+    }
+    
+    // Function to handle key events in editable fields
+    function handleEditableKeydown(event) {
+      const element = event.target;
+      
+      // Handle Enter key
+      if (event.key === 'Enter') {
+        event.preventDefault();
+        element.blur();
+      }
+      
+      // Handle Escape key
+      if (event.key === 'Escape') {
+        event.preventDefault();
+        const originalContent = element.getAttribute('data-original-content');
+        if (originalContent) {
+          element.textContent = originalContent;
+        }
+        element.blur();
+      }
+    }
+    
+    // Function to initialize contenteditable functionality
+    function initializeContenteditable() {
+      const editableElements = document.querySelectorAll('.editable, .editable-table-cell');
+      
+      editableElements.forEach(element => {
+        // Add event listeners
+        element.addEventListener('mouseenter', (e) => showEditHint(e, element));
+        element.addEventListener('mouseleave', hideEditHint);
+        element.addEventListener('focus', handleEditableFocus);
+        element.addEventListener('blur', handleEditableBlur);
+        element.addEventListener('keydown', handleEditableKeydown);
+        
+        // Prevent line breaks in single-line fields
+        if (!element.getAttribute('data-multiline')) {
+          element.addEventListener('keypress', (e) => {
+            if (e.key === 'Enter') {
+              e.preventDefault();
+            }
+          });
+        }
+      });
+    }
+    
+    // Function to handle auto-calculations when related fields change
+    function handleAutoCalculations() {
+      // Flight duration auto-calculation
+      document.addEventListener('input', (event) => {
+        const field = event.target;
+        if (field.id && (field.id.includes('flightDeparture') || field.id.includes('flightArrival'))) {
+          const flightIndex = field.id.match(/\d+/)[0];
+          const depField = document.getElementById(`flightDeparture${flightIndex}`);
+          const arrField = document.getElementById(`flightArrival${flightIndex}`);
+          const durationDisplay = document.querySelector(`.display-flight-duration[data-field="flightDuration${flightIndex}"]`);
+          
+          if (depField && arrField && durationDisplay && depField.value && arrField.value) {
+            const calculatedDuration = calculateFlightDuration(depField.value, arrField.value);
+            if (calculatedDuration) {
+              durationDisplay.textContent = calculatedDuration;
+              const durationField = document.getElementById(`flightDuration${flightIndex}`);
+              if (durationField) durationField.value = calculatedDuration;
+            }
+          }
+        }
+        
+        // Hotel nights auto-calculation
+        if (field.id && (field.id.includes('hotelCheckin') || field.id.includes('hotelCheckout'))) {
+          const hotelIndex = field.id.match(/\d+/)[0];
+          const checkinField = document.getElementById(`hotelCheckin${hotelIndex}`);
+          const checkoutField = document.getElementById(`hotelCheckout${hotelIndex}`);
+          const nightsDisplay = document.querySelector(`.display-hotel-nights[data-field="hotelNights${hotelIndex}"]`);
+          
+          if (checkinField && checkoutField && nightsDisplay && checkinField.value && checkoutField.value) {
+            const calculatedNights = calcNights(checkinField.value, checkoutField.value);
+            if (calculatedNights) {
+              nightsDisplay.textContent = calculatedNights + ' nights';
+              const nightsField = document.getElementById(`hotelNights${hotelIndex}`);
+              if (nightsField) nightsField.value = calculatedNights;
+            }
+          }
+        }
+      });
     }
 
     /* ===== Dynamic Update Preview ===== */
@@ -1921,13 +2240,22 @@ ${voucherContent}
       }
     }
 
-    /* ===== Make links open in popup windows ===== */
+    /* ===== Page Initialization ===== */
     window.addEventListener('DOMContentLoaded', function() {
       // If this page was opened via window.open(), add popup styling
       if (window.opener || window.name === 'voucher_popup') {
         document.title = '✈️ ' + document.title;
         console.log('Voucher opened as popup window');
       }
+      
+      // Initialize contenteditable functionality
+      initializeContenteditable();
+      handleAutoCalculations();
+      
+      // Show welcome message about direct editing
+      setTimeout(() => {
+        showStatus('✨ You can now click on any field to edit it directly!');
+      }, 1000);
     });
 
   </script>
