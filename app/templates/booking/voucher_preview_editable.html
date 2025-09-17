@@ -14,7 +14,7 @@
     html, body { height: 100%; }
     body { 
       font-family: 'Segoe UI', 'Helvetica Neue', Arial, sans-serif; 
-      background: #fffaf0; 
+      background: #f8f9fa; 
       padding: 20px; 
       color: #333; 
       min-height: 100vh;
@@ -51,20 +51,67 @@
     .container {
       max-width: 1200px; 
       margin: 60px auto 0;
-      display: grid; 
-      grid-template-columns: 1fr; 
-      gap: 30px;
       padding-top: 20px;
     }
-    .container.editor-expanded {
-      grid-template-columns: 1fr;
-    }
-    .container.editor-expanded .preview-panel {
+    
+    /* Modal Overlay for Editor */
+    .modal-overlay {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: rgba(0, 0, 0, 0.7);
+      z-index: 2000;
       display: none;
     }
-    .container.editor-expanded .editor-panel {
-      max-width: none;
-      width: 100%;
+    
+    .modal-overlay.show {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    
+    .modal-content {
+      background: white;
+      border-radius: 15px;
+      width: 90%;
+      max-width: 1000px;
+      max-height: 90vh;
+      overflow: hidden;
+      box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+      position: relative;
+    }
+    
+    .modal-header {
+      background: linear-gradient(135deg, #2c5aa0, #4a7bc8);
+      color: white;
+      padding: 20px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    
+    .modal-close {
+      background: rgba(255, 255, 255, 0.2);
+      border: none;
+      color: white;
+      font-size: 24px;
+      cursor: pointer;
+      padding: 8px 12px;
+      border-radius: 50%;
+      transition: all 0.3s ease;
+    }
+    
+    .modal-close:hover {
+      background: rgba(255, 255, 255, 0.3);
+      transform: scale(1.1);
+    }
+    
+    .modal-body {
+      padding: 0;
+      max-height: calc(90vh - 120px);
+      overflow-y: auto;
     }
 
     .editor-panel, .preview-panel {
@@ -265,9 +312,78 @@
       }
     }
 
+    /* Layout Styles */
+    .voucher.layout-table .section {
+      margin-bottom: 20px;
+    }
+    
+    .voucher.layout-table .flight-card {
+      background: none;
+      border: none;
+      padding: 0;
+      margin: 0;
+    }
+    
+    .voucher.layout-table .flight-card > div {
+      display: none; /* Hide fancy route display */
+    }
+    
+    .voucher.layout-table .flight-details-table {
+      display: table !important;
+      width: 100%;
+      margin-top: 10px;
+    }
+    
+    .voucher.layout-timeline .section {
+      position: relative;
+      margin-left: 30px;
+      padding-left: 20px;
+      border-left: 3px solid #2c5aa0;
+    }
+    
+    .voucher.layout-timeline .section::before {
+      content: '•';
+      position: absolute;
+      left: -8px;
+      top: 10px;
+      background: #2c5aa0;
+      color: white;
+      border-radius: 50%;
+      width: 16px;
+      height: 16px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 12px;
+    }
+    
+    .voucher.layout-timeline .flight-card {
+      background: #f8f9fa;
+      border-left: 4px solid #f39c12;
+      margin: 10px 0;
+      position: relative;
+    }
+    
+    .voucher.layout-timeline .flight-card::before {
+      content: '✈';
+      position: absolute;
+      left: -40px;
+      top: 15px;
+      background: #f39c12;
+      color: white;
+      border-radius: 50%;
+      width: 24px;
+      height: 24px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 12px;
+    }
+
     @media (max-width: 768px) {
       .container { grid-template-columns:1fr; }
       .voucher { width: 100%; min-height: auto; }
+      .modal-content { width: 95%; margin: 10px; }
     }
   </style>
 </head>
@@ -279,18 +395,31 @@
 
   <!-- Fixed Toolbar (Always Visible) -->
   <div class="fixed-toolbar">
-    <button class="toolbar-btn" onclick="toggleEditPanel()">📝 Toggle Editor</button>
+    <button class="toolbar-btn" onclick="openEditorModal()">📝 Edit Voucher</button>
+    <div style="display: flex; gap: 10px; align-items: center; background: rgba(255,255,255,0.1); padding: 8px; border-radius: 15px;">
+      <label style="color: white; font-size: 12px;">Layout:</label>
+      <select id="layoutSelector" onchange="changeLayout()" style="padding: 5px; border-radius: 5px; border: none;">
+        <option value="default">Default</option>
+        <option value="table">Plain Tables</option>
+        <option value="timeline">Timeline</option>
+      </select>
+    </div>
     <button class="toolbar-btn success" onclick="saveVoucherChanges()">💾 Save Changes</button>
     <button class="toolbar-btn primary" onclick="updatePreview()">🔄 Update Preview</button>
     <button class="toolbar-btn" onclick="printVoucher()">🖨️ Print Voucher</button>
     <a href="{{ url_for('booking.details', booking_id=booking.id) }}" class="toolbar-btn secondary">🔙 Back to Booking</a>
   </div>
 
-  <div class="container">
-    <!-- ===== Editor ===== -->
-    <div class="editor-panel" id="editorPanel">
-      <h1>✈️ Travel Voucher Designer</h1>
-      <p style="color:#666; margin-bottom:20px;">Editing voucher for booking: <strong>{{ booking.reference_number }}</strong></p>
+  <!-- Editor Modal -->
+  <div class="modal-overlay" id="editorModal">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h2>✈️ Travel Voucher Designer</h2>
+        <button class="modal-close" onclick="closeEditorModal()">×</button>
+      </div>
+      <div class="modal-body">
+        <div class="editor-panel" id="editorPanel">
+      <p style="color:#666; margin-bottom:20px; padding: 15px;">Editing voucher for booking: <strong>{{ booking.reference_number }}</strong></p>
 
       <!-- Basic Information -->
       <div class="form-group">
@@ -598,8 +727,12 @@
       </div>
 
       <!-- Actions moved to top -->
+        </div>
+      </div>
     </div>
+  </div>
 
+  <div class="container">
     <!-- ===== Preview ===== -->
     <div class="preview-panel">
       <div class="voucher" id="voucher">
@@ -1580,24 +1713,41 @@ ${voucherContent}
       }
     }
 
-    /* ===== Toggle Edit Panel (Full Width) ===== */
-    function toggleEditPanel() {
-      const panel = document.getElementById('editorPanel');
-      const container = document.querySelector('.container');
-      const toggleBtn = document.querySelector('.fixed-toolbar .toolbar-btn[onclick="toggleEditPanel()"]');
-      
-      if (container.classList.contains('editor-expanded')) {
-        // Switch back to normal view (side by side)
-        container.classList.remove('editor-expanded');
-        if (toggleBtn) toggleBtn.innerHTML = '📝 Full Editor';
-      } else {
-        // Expand editor to full width
-        container.classList.add('editor-expanded');
-        if (toggleBtn) toggleBtn.innerHTML = '📝 Split View';
-        
-        // Ensure editor is visible
-        panel.classList.remove('hidden');
+    /* ===== Modal Functions ===== */
+    function openEditorModal() {
+      const modal = document.getElementById('editorModal');
+      modal.classList.add('show');
+      document.body.style.overflow = 'hidden'; // Prevent background scrolling
+    }
+    
+    function closeEditorModal() {
+      const modal = document.getElementById('editorModal');
+      modal.classList.remove('show');
+      document.body.style.overflow = 'auto'; // Restore scrolling
+    }
+    
+    // Close modal when clicking outside
+    document.addEventListener('click', function(event) {
+      const modal = document.getElementById('editorModal');
+      if (event.target === modal) {
+        closeEditorModal();
       }
+    });
+    
+    /* ===== Layout Functions ===== */
+    function changeLayout() {
+      const layoutSelector = document.getElementById('layoutSelector');
+      const selectedLayout = layoutSelector.value;
+      const voucherElement = document.getElementById('voucher');
+      
+      // Remove existing layout classes
+      voucherElement.classList.remove('layout-default', 'layout-table', 'layout-timeline');
+      
+      // Add new layout class
+      voucherElement.classList.add(`layout-${selectedLayout}`);
+      
+      console.log(`✅ Changed layout to: ${selectedLayout}`);
+      showStatus(`Layout changed to: ${selectedLayout.charAt(0).toUpperCase() + selectedLayout.slice(1)}`);
     }
 
     /* ===== Print Voucher ===== */
