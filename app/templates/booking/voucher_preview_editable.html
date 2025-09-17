@@ -280,7 +280,7 @@
     th, td { border:1px solid #ddd; padding:10px; text-align:left; }
     th { background:#f8f9fa; font-weight:700; }
 
-    .flight-card { background:#f8f9fa; border:1px solid #e0e0e0; border-radius:8px; padding:14px; margin-top:10px; }
+    .flight-card { background:#f8f9fa; border:1px solid #e0e0e0; border-radius:8px; padding:14px; margin-top:10px; box-shadow: 0 2px 4px rgba(0,0,0,0.05); }
     .flight-route { display:flex; align-items:center; justify-content:space-between; margin-bottom:10px; }
     .airport { text-align:center; min-width: 160px; }
     .airport-code { font-size:18px; font-weight:800; color:#2c5aa0; }
@@ -775,7 +775,7 @@
           <div id="displayFlights">
             {% for flight in extracted_data.flights %}
             <div class="flight-card" id="flightCard{{ loop.index0 }}">
-              <div style="padding:15px; background:#f8f9fa; border-radius:8px; margin-bottom:15px; border-left: 4px solid #2c5aa0;">
+              <div style="padding:15px; background:#f8f9fa; border-radius:8px; margin-bottom:15px; border: 1px solid #e0e0e0;">
                 <div style="font-weight:800; color:#2c5aa0; margin-bottom:10px; font-size:18px;">
                   Flight {{ loop.index }}: <span class="display-flight-airline">{{ flight.airline or 'Airline' }}</span> <span class="display-flight-number">{{ flight.flight_number or 'Flight Number' }}</span>
                 </div>
@@ -1507,7 +1507,7 @@ body { font-family: 'Segoe UI', 'Helvetica Neue', Arial, sans-serif; background:
 table { width: 100%; border-collapse: collapse; margin-top: 10px; border: 1px solid #ddd; }
 th, td { border: 1px solid #ddd; padding: 10px; text-align: left; }
 th { background: #f8f9fa; font-weight: 700; }
-.flight-card { background: #f8f9fa; border: 1px solid #e0e0e0; border-radius: 8px; padding: 14px; margin-top: 10px; }
+.flight-card { background: #f8f9fa; border: 1px solid #e0e0e0; border-radius: 8px; padding: 14px; margin-top: 10px; box-shadow: 0 2px 4px rgba(0,0,0,0.05); }
 .flight-route { display: flex; align-items: center; justify-content: space-between; margin-bottom: 10px; }
 .airport { text-align: center; min-width: 160px; }
 .airport-code { font-size: 18px; font-weight: 800; color: #2c5aa0; }
