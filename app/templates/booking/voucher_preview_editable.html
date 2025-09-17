@@ -312,73 +312,6 @@
       }
     }
 
-    /* Layout Styles */
-    .voucher.layout-table .section {
-      margin-bottom: 20px;
-    }
-    
-    .voucher.layout-table .flight-card {
-      background: none;
-      border: none;
-      padding: 0;
-      margin: 0;
-    }
-    
-    .voucher.layout-table .flight-card > div {
-      display: none; /* Hide fancy route display */
-    }
-    
-    .voucher.layout-table .flight-details-table {
-      display: table !important;
-      width: 100%;
-      margin-top: 10px;
-    }
-    
-    .voucher.layout-timeline .section {
-      position: relative;
-      margin-left: 30px;
-      padding-left: 20px;
-      border-left: 3px solid #2c5aa0;
-    }
-    
-    .voucher.layout-timeline .section::before {
-      content: '•';
-      position: absolute;
-      left: -8px;
-      top: 10px;
-      background: #2c5aa0;
-      color: white;
-      border-radius: 50%;
-      width: 16px;
-      height: 16px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-size: 12px;
-    }
-    
-    .voucher.layout-timeline .flight-card {
-      background: #f8f9fa;
-      border-left: 4px solid #f39c12;
-      margin: 10px 0;
-      position: relative;
-    }
-    
-    .voucher.layout-timeline .flight-card::before {
-      content: '✈';
-      position: absolute;
-      left: -40px;
-      top: 15px;
-      background: #f39c12;
-      color: white;
-      border-radius: 50%;
-      width: 24px;
-      height: 24px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-size: 12px;
-    }
 
     @media (max-width: 768px) {
       .container { grid-template-columns:1fr; }
@@ -396,14 +329,6 @@
   <!-- Fixed Toolbar (Always Visible) -->
   <div class="fixed-toolbar">
     <button class="toolbar-btn" onclick="openEditorModal()">📝 Edit Voucher</button>
-    <div style="display: flex; gap: 10px; align-items: center; background: rgba(255,255,255,0.1); padding: 8px; border-radius: 15px;">
-      <label style="color: white; font-size: 12px;">Layout:</label>
-      <select id="layoutSelector" onchange="changeLayout()" style="padding: 5px; border-radius: 5px; border: none;">
-        <option value="default">Default</option>
-        <option value="table">Plain Tables</option>
-        <option value="timeline">Timeline</option>
-      </select>
-    </div>
     <button class="toolbar-btn success" onclick="saveVoucherChanges()">💾 Save Changes</button>
     <button class="toolbar-btn primary" onclick="updatePreview()">🔄 Update Preview</button>
     <button class="toolbar-btn" onclick="printVoucher()">🖨️ Print Voucher</button>
@@ -1734,21 +1659,6 @@ ${voucherContent}
       }
     });
     
-    /* ===== Layout Functions ===== */
-    function changeLayout() {
-      const layoutSelector = document.getElementById('layoutSelector');
-      const selectedLayout = layoutSelector.value;
-      const voucherElement = document.getElementById('voucher');
-      
-      // Remove existing layout classes
-      voucherElement.classList.remove('layout-default', 'layout-table', 'layout-timeline');
-      
-      // Add new layout class
-      voucherElement.classList.add(`layout-${selectedLayout}`);
-      
-      console.log(`✅ Changed layout to: ${selectedLayout}`);
-      showStatus(`Layout changed to: ${selectedLayout.charAt(0).toUpperCase() + selectedLayout.slice(1)}`);
-    }
 
     /* ===== Print Voucher ===== */
     function printVoucher() {
