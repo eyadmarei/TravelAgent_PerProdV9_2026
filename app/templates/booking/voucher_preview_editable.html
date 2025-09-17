@@ -56,6 +56,16 @@
       gap: 30px;
       padding-top: 20px;
     }
+    .container.editor-expanded {
+      grid-template-columns: 1fr;
+    }
+    .container.editor-expanded .preview-panel {
+      display: none;
+    }
+    .container.editor-expanded .editor-panel {
+      max-width: none;
+      width: 100%;
+    }
 
     .editor-panel, .preview-panel {
       background:#fff; border-radius:10px; box-shadow:0 4px 15px rgba(0,0,0,.1);
@@ -1570,19 +1580,23 @@ ${voucherContent}
       }
     }
 
-    /* ===== Toggle Edit Panel (Collapsible) ===== */
+    /* ===== Toggle Edit Panel (Full Width) ===== */
     function toggleEditPanel() {
       const panel = document.getElementById('editorPanel');
+      const container = document.querySelector('.container');
       const toggleBtn = document.querySelector('.fixed-toolbar .toolbar-btn[onclick="toggleEditPanel()"]');
       
-      if (panel.classList.contains('hidden')) {
-        // Show
-        panel.classList.remove('hidden');
-        if (toggleBtn) toggleBtn.innerHTML = '📝 Hide Editor';
+      if (container.classList.contains('editor-expanded')) {
+        // Switch back to normal view (side by side)
+        container.classList.remove('editor-expanded');
+        if (toggleBtn) toggleBtn.innerHTML = '📝 Full Editor';
       } else {
-        // Hide
-        panel.classList.add('hidden');
-        if (toggleBtn) toggleBtn.innerHTML = '📝 Show Editor';
+        // Expand editor to full width
+        container.classList.add('editor-expanded');
+        if (toggleBtn) toggleBtn.innerHTML = '📝 Split View';
+        
+        // Ensure editor is visible
+        panel.classList.remove('hidden');
       }
     }
 
