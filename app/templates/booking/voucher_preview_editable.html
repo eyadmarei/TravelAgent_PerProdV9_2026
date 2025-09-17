@@ -2372,10 +2372,11 @@ ${voucherContent}
       initializeContenteditable();
       handleAutoCalculations();
       
-      // Show welcome message about direct editing
+      // Update the preview once after all initialization
       setTimeout(() => {
+        updatePreview();
         showStatus('✨ You can now click on any field to edit it directly!');
-      }, 1000);
+      }, 500);
     });
 
   </script>
