@@ -326,6 +326,44 @@
       min-width: 60px;
       box-shadow: 0 2px 4px rgba(0,0,0,0.2);
     }
+    
+    /* Flight Table Header Styling */
+    .voucher table thead th {
+      background: #2c5aa0 !important;
+      color: white !important;
+      padding: 12px 8px !important;
+      font-weight: 600 !important;
+      text-align: center !important;
+      border: 1px solid #2c5aa0 !important;
+    }
+    
+    /* Black & White Accessibility Mode */
+    .voucher.bw-mode {
+      background: white !important;
+      color: black !important;
+    }
+    
+    .voucher.bw-mode .voucher-header {
+      background: white !important;
+      color: black !important;
+      border-bottom: 2px solid black !important;
+    }
+    
+    .voucher.bw-mode .section-title {
+      background: black !important;
+      color: white !important;
+    }
+    
+    .voucher.bw-mode table thead th {
+      background: black !important;
+      color: white !important;
+      border: 1px solid black !important;
+    }
+    
+    .voucher.bw-mode .display-flight-duration {
+      background: black !important;
+      color: white !important;
+    }
 
     @media (max-width: 768px) {
       .container { grid-template-columns:1fr; }
@@ -343,6 +381,7 @@
   <!-- Fixed Toolbar (Always Visible) -->
   <div class="fixed-toolbar">
     <button class="toolbar-btn" onclick="openEditorModal()">📝 Edit Voucher</button>
+    <button class="toolbar-btn" onclick="toggleAccessibilityMode()" id="accessibilityToggle">🔲 B&W Mode</button>
     <button class="toolbar-btn success" onclick="saveVoucherChanges()">💾 Save Changes</button>
     <button class="toolbar-btn primary" onclick="updatePreview()">🔄 Update Preview</button>
     <button class="toolbar-btn" onclick="printVoucher()">🖨️ Print Voucher</button>
@@ -535,12 +574,16 @@
             <div class="form-row">
               <div>
                 <label>Meal Plan</label>
-                <select id="hotelMealPlan{{ loop.index0 }}">
+                <select id="hotelMealPlan{{ loop.index0 }}" onchange="handleMealPlanChange({{ loop.index0 }})">
                   <option value="Room Only" {% if hotel.meal_plan == 'Room Only' %}selected{% endif %}>Room Only</option>
                   <option value="Bed & Breakfast" {% if hotel.meal_plan == 'Bed & Breakfast' %}selected{% endif %}>B&B</option>
                   <option value="Half Board" {% if hotel.meal_plan == 'Half Board' %}selected{% endif %}>Half Board</option>
+                  <option value="Full Board" {% if hotel.meal_plan == 'Full Board' %}selected{% endif %}>Full Board</option>
                   <option value="All Inclusive" {% if hotel.meal_plan == 'All Inclusive' %}selected{% endif %}>All Inclusive</option>
+                  <option value="Ultra Inclusive" {% if hotel.meal_plan == 'Ultra Inclusive' %}selected{% endif %}>Ultra Inclusive</option>
+                  <option value="Free Text" {% if hotel.meal_plan == 'Free Text' %}selected{% endif %}>Free Text</option>
                 </select>
+                <input id="hotelMealPlanFreeText{{ loop.index0 }}" type="text" placeholder="Enter custom meal plan..." style="width:100%; margin-top: 5px; display: {% if hotel.meal_plan == 'Free Text' %}block{% else %}none{% endif %};" value="{% if hotel.meal_plan == 'Free Text' %}{{ hotel.custom_meal_text or '' }}{% endif %}"/>
               </div>
               <div>
                 <label>Confirmation</label>
@@ -1037,7 +1080,7 @@
           <div><label>Room Type</label><select id="hotelRoomType${hotelCount}"><option value="Single">Single</option><option value="Double">Double</option><option value="Twin">Twin</option><option value="Suite">Suite</option><option value="Standard Room">Standard Room</option></select></div>
         </div>
         <div class="form-row">
-          <div><label>Meal Plan</label><select id="hotelMealPlan${hotelCount}"><option value="Room Only">Room Only</option><option value="Bed & Breakfast">B&B</option><option value="Half Board">Half Board</option><option value="All Inclusive">All Inclusive</option></select></div>
+          <div><label>Meal Plan</label><select id="hotelMealPlan${hotelCount}" onchange="handleMealPlanChange(${hotelCount})"><option value="Room Only">Room Only</option><option value="Bed & Breakfast">B&B</option><option value="Half Board">Half Board</option><option value="Full Board">Full Board</option><option value="All Inclusive">All Inclusive</option><option value="Ultra Inclusive">Ultra Inclusive</option><option value="Free Text">Free Text</option></select><input id="hotelMealPlanFreeText${hotelCount}" type="text" placeholder="Enter custom meal plan..." style="width:100%; margin-top: 5px; display: none;"/></div>
           <div><label>Confirmation</label><input id="hotelConfirmation${hotelCount}" type="text" placeholder="Confirmation Number"/></div>
         </div>
         <div><label>Lead Passengers</label><textarea id="hotelGuests${hotelCount}" style="width: 100%; height: 50px; padding: 5px;" placeholder="Enter guest names, one per line"></textarea></div>
@@ -1673,6 +1716,37 @@ ${voucherContent}
       }
     });
     
+    /* ===== Accessibility Toggle ===== */
+    function toggleAccessibilityMode() {
+      const voucher = document.getElementById('voucher');
+      const toggleBtn = document.getElementById('accessibilityToggle');
+      
+      if (voucher.classList.contains('bw-mode')) {
+        voucher.classList.remove('bw-mode');
+        toggleBtn.innerHTML = '🔲 B&W Mode';
+      } else {
+        voucher.classList.add('bw-mode');
+        toggleBtn.innerHTML = '🔳 Color Mode';
+      }
+      
+      showStatus(`Switched to ${voucher.classList.contains('bw-mode') ? 'Black & White' : 'Color'} mode`);
+    }
+    
+    /* ===== Meal Plan Change Handler ===== */
+    function handleMealPlanChange(hotelIndex) {
+      const selectElement = document.getElementById(`hotelMealPlan${hotelIndex}`);
+      const freeTextInput = document.getElementById(`hotelMealPlanFreeText${hotelIndex}`);
+      
+      if (selectElement.value === 'Free Text') {
+        freeTextInput.style.display = 'block';
+        freeTextInput.focus();
+      } else {
+        freeTextInput.style.display = 'none';
+      }
+      
+      // Update the display immediately
+      updatePreview();
+    }
 
     /* ===== Print Voucher ===== */
     function printVoucher() {
