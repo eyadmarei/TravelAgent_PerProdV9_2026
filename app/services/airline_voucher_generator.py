@@ -1065,7 +1065,6 @@ class AirlineVoucherGenerator:
         if flight_data['segments']:
             def get_flight_date(segment):
                 try:
-                    from datetime import datetime
                     flight_date_str = segment.get('flight_date', '')
                     print(f"DEBUG: Flight {segment.get('airline', '')} {segment.get('flight_number', '')} has date: '{flight_date_str}'")
                     if not flight_date_str:
@@ -1277,7 +1276,6 @@ class AirlineVoucherGenerator:
         # Sort hotels by check-in date (ascending order)
         def get_checkin_date(hotel):
             try:
-                from datetime import datetime
                 checkin_str = hotel.get('checkin_date', 'N/A')
                 print(f"DEBUG: Hotel '{hotel.get('name', 'Unknown')}' has check-in date: '{checkin_str}'")
                 if checkin_str == 'N/A':

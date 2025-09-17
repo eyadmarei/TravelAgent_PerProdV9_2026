@@ -21,11 +21,11 @@ from reportlab.graphics import renderPDF
 
 class ModernVoucherGenerator:
     def __init__(self):
-        # Brand colors matching dashboard - using correct 0-1 range
-        self.primary_color = colors.Color(0, 0, 0.5)      # #000080 - Dark blue
-        self.accent_color = colors.Color(1, 0.549, 0)     # #FF8C00 - Orange
-        self.gold_color = colors.Color(1, 0.843, 0)       # #FFD700 - Gold
-        self.light_gray = colors.Color(0.95, 0.95, 0.95)  # Light gray for backgrounds
+        # Brand colors matching dashboard - using hex color strings instead of Color constructor
+        self.primary_color = colors.HexColor('#000080')      # #000080 - Dark blue
+        self.accent_color = colors.HexColor('#FF8C00')      # #FF8C00 - Orange
+        self.gold_color = colors.HexColor('#FFD700')        # #FFD700 - Gold
+        self.light_gray = colors.HexColor('#F2F2F2')        # Light gray for backgrounds
         
         self.styles = getSampleStyleSheet()
         self.setup_custom_styles()
@@ -406,23 +406,23 @@ class ModernVoucherGenerator:
         flight_table.setStyle(TableStyle([
             # Section header row (row 0) - span across all columns with dark blue background
             ('SPAN', (0, 0), (-1, 0)),
-            ('BACKGROUND', (0, 0), (-1, 0), colors.Color(0, 0, 0.5)),
+            ('BACKGROUND', (0, 0), (-1, 0), self.primary_color),
             ('FONTNAME', (0, 0), (-1, 0), 'Helvetica-Bold'),
             ('FONTSIZE', (0, 0), (-1, 0), 9),
             ('TEXTCOLOR', (0, 0), (-1, 0), colors.white),
             ('ALIGN', (0, 0), (-1, 0), 'LEFT'),
             
             # Column header row (row 1) - light gray background with dark blue text
-            ('BACKGROUND', (0, 1), (-1, 1), colors.Color(0.95, 0.95, 0.95)),
+            ('BACKGROUND', (0, 1), (-1, 1), self.light_gray),
             ('FONTNAME', (0, 1), (-1, 1), 'Helvetica-Bold'),
             ('FONTSIZE', (0, 1), (-1, 1), 9),
-            ('TEXTCOLOR', (0, 1), (-1, 1), colors.Color(0, 0, 0.5)),
+            ('TEXTCOLOR', (0, 1), (-1, 1), self.primary_color),
             
             # Font size for data rows
             ('FONTSIZE', (0, 2), (-1, -1), 9),
             
             # Alternating row colors for data rows only (starting from row 2)
-            ('ROWBACKGROUNDS', (0, 2), (-1, -1), [colors.white, colors.Color(0.98, 0.98, 0.98)]),
+            ('ROWBACKGROUNDS', (0, 2), (-1, -1), [colors.white, colors.HexColor('#FAFAFA')]),
             
             # Only outer border and lines under headers
             ('BOX', (0, 0), (-1, -1), 0.5, colors.grey),
@@ -565,23 +565,23 @@ class ModernVoucherGenerator:
         hotel_table.setStyle(TableStyle([
             # Section header row (row 0) - span across all columns with dark blue background
             ('SPAN', (0, 0), (-1, 0)),
-            ('BACKGROUND', (0, 0), (-1, 0), colors.Color(0, 0, 0.5)),
+            ('BACKGROUND', (0, 0), (-1, 0), self.primary_color),
             ('FONTNAME', (0, 0), (-1, 0), 'Helvetica-Bold'),
             ('FONTSIZE', (0, 0), (-1, 0), 9),
             ('TEXTCOLOR', (0, 0), (-1, 0), colors.white),
             ('ALIGN', (0, 0), (-1, 0), 'LEFT'),
             
             # Column header row (row 1) - light gray background with dark blue text
-            ('BACKGROUND', (0, 1), (-1, 1), colors.Color(0.95, 0.95, 0.95)),
+            ('BACKGROUND', (0, 1), (-1, 1), self.light_gray),
             ('FONTNAME', (0, 1), (-1, 1), 'Helvetica-Bold'),
             ('FONTSIZE', (0, 1), (-1, 1), 9),
-            ('TEXTCOLOR', (0, 1), (-1, 1), colors.Color(0, 0, 0.5)),
+            ('TEXTCOLOR', (0, 1), (-1, 1), self.primary_color),
             
             # Font size for data rows
             ('FONTSIZE', (0, 2), (-1, -1), 9),
             
             # Alternating row colors for data rows only (starting from row 2)
-            ('ROWBACKGROUNDS', (0, 2), (-1, -1), [colors.white, colors.Color(0.98, 0.98, 0.98)]),
+            ('ROWBACKGROUNDS', (0, 2), (-1, -1), [colors.white, colors.HexColor('#FAFAFA')]),
             
             # Only outer border and lines under headers
             ('BOX', (0, 0), (-1, -1), 0.5, colors.grey),
@@ -660,23 +660,23 @@ class ModernVoucherGenerator:
         payment_table.setStyle(TableStyle([
             # Section header row (row 0) - span across all columns with dark blue background
             ('SPAN', (0, 0), (-1, 0)),
-            ('BACKGROUND', (0, 0), (-1, 0), colors.Color(0, 0, 0.5)),
+            ('BACKGROUND', (0, 0), (-1, 0), self.primary_color),
             ('FONTNAME', (0, 0), (-1, 0), 'Helvetica-Bold'),
             ('FONTSIZE', (0, 0), (-1, 0), 9),
             ('TEXTCOLOR', (0, 0), (-1, 0), colors.white),
             ('ALIGN', (0, 0), (-1, 0), 'LEFT'),
             
             # Column header row (row 1) - light gray background with dark blue text
-            ('BACKGROUND', (0, 1), (-1, 1), colors.Color(0.95, 0.95, 0.95)),
+            ('BACKGROUND', (0, 1), (-1, 1), self.light_gray),
             ('FONTNAME', (0, 1), (-1, 1), 'Helvetica-Bold'),
             ('FONTSIZE', (0, 1), (-1, 1), 9),
-            ('TEXTCOLOR', (0, 1), (-1, 1), colors.Color(0, 0, 0.5)),
+            ('TEXTCOLOR', (0, 1), (-1, 1), self.primary_color),
             
             # Font size for data rows
             ('FONTSIZE', (0, 2), (-1, -1), 9),
             
             # Alternating row colors for data rows only (starting from row 2)
-            ('ROWBACKGROUNDS', (0, 2), (-1, -1), [colors.white, colors.Color(0.98, 0.98, 0.98)]),
+            ('ROWBACKGROUNDS', (0, 2), (-1, -1), [colors.white, colors.HexColor('#FAFAFA')]),
             
             # Only outer border and lines under headers
             ('BOX', (0, 0), (-1, -1), 0.5, colors.grey),
@@ -752,7 +752,7 @@ class ModernVoucherGenerator:
             ('BOTTOMPADDING', (0, 0), (-1, -1), 8),
             ('TEXTCOLOR', (0, 0), (-1, 0), colors.grey),
             # Light gray background for footer
-            ('BACKGROUND', (0, 0), (-1, -1), colors.Color(0.95, 0.95, 0.95)),
+            ('BACKGROUND', (0, 0), (-1, -1), self.light_gray),
             ('BOX', (0, 0), (-1, -1), 0.5, colors.lightgrey),
         ]))
         

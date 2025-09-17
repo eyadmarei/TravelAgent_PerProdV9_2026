@@ -10,6 +10,7 @@ from app.models.service import ServiceItem
 import tempfile
 import os
 import json
+import logging
 
 voucher_bp = Blueprint('voucher', __name__)
 
@@ -17,7 +18,6 @@ voucher_bp = Blueprint('voucher', __name__)
 @login_required
 def voucher_preview(booking_id):
     """Show voucher preview page with detailed extracted data"""
-    import logging
     logging.info(f"ROUTE DEBUG: Voucher preview route called for booking {booking_id}")
     
     booking = Booking.query.get_or_404(booking_id)
@@ -73,7 +73,7 @@ def _generate_voucher_internal(booking_id):
         
         if request.method == 'POST':
             # Generate PDF for download
-            import logging
+    
             logging.info(f"Generating PDF for booking {booking.reference_number}")
             pdf_buffer = generator.generate_pdf()
             
@@ -131,7 +131,7 @@ def generate_voucher_word(booking_id):
         generator = AirlineVoucherGenerator(booking, custom_data=voucher_updates)
         
         # Generate Word document for download
-        import logging
+
         logging.info(f"Generating Word document for booking {booking.reference_number}")
         word_buffer = generator.generate_word()
         
@@ -331,7 +331,7 @@ def update_voucher_data(booking_id):
         })
         
     except Exception as e:
-        import logging
+
         logging.error(f"Error updating voucher data: {e}")
         return jsonify({
             'success': False,
@@ -362,7 +362,7 @@ def booking_voucher_preview(booking_id):
                              company_config=CompanyConfig.get_all_config())
         
     except Exception as e:
-        import logging
+
         logging.error(f"Error loading voucher preview: {e}")
         flash('Error loading voucher preview', 'error')
         return redirect(url_for('booking.booking_details', booking_id=booking_id))
