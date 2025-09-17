@@ -884,7 +884,7 @@
                   <tr>
                     <td style="border:1px solid #ddd; padding:8px;" class="display-hotel-checkin">{{ hotel.checkin_date or 'Check-in' }}</td>
                     <td style="border:1px solid #ddd; padding:8px;" class="display-hotel-checkout">{{ hotel.checkout_date or 'Check-out' }}</td>
-                    <td style="border:1px solid #ddd; padding:8px;" class="display-hotel-nights">{{ hotel.nights or 'Nights' }}</td>
+                    <td style="border:1px solid #ddd; padding:8px;" class="display-hotel-nights">{{ hotel.nights or 'Nights' }} nights</td>
                     <td style="border:1px solid #ddd; padding:8px;" class="display-hotel-roomtype">{{ hotel.room_type or 'Room Type' }}</td>
                     <td style="border:1px solid #ddd; padding:8px;" class="display-hotel-mealplan">{{ hotel.meal_plan or 'Room Only' }}</td>
                   </tr>
@@ -1328,7 +1328,9 @@
             }
             if (hotelNights) {
               const displayElement = hotelCard.querySelector('.display-hotel-nights');
-              if (displayElement) displayElement.textContent = hotelNights.value || calcNights(hotelCheckin?.value, hotelCheckout?.value) || 'Nights';
+              let nightsValue = hotelNights.value || calcNights(hotelCheckin?.value, hotelCheckout?.value) || 'N/A';
+              if (nightsValue !== 'N/A') nightsValue += ' nights';
+              if (displayElement) displayElement.textContent = nightsValue;
             }
             if (hotelRoomType) {
               const displayElement = hotelCard.querySelector('.display-hotel-roomtype');
