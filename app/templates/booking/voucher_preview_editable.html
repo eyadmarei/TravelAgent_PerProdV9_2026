@@ -2233,8 +2233,10 @@ ${voucherContent}
       const isVisible = modal.style.display === 'flex';
       
       if (isVisible) {
+        // Sync changes back to main preview before hiding
+        updatePreview();
         modal.style.display = 'none';
-        showStatus('📝 Editor panel hidden');
+        showStatus('💾 Changes synced to preview - Editor panel hidden');
       } else {
         modal.style.display = 'flex';
         showStatus('📝 Editor panel shown');
