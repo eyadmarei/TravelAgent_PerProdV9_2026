@@ -162,6 +162,20 @@
                                 <td colspan="3" class="text-end"><strong>Total:</strong></td>
                                 <td class="text-end"><strong>${{ "%.2f"|format(booking.total_amount) }}</strong></td>
                             </tr>
+                            <!-- Credit Memos Section -->
+                            {% set credit_memos = booking.get_credit_memos() %}
+                            {% if credit_memos %}
+                                {% for memo in credit_memos %}
+                                <tr>
+                                    <td colspan="3" class="text-end text-danger">
+                                        <strong>Credit Memo {{ memo.invoice_number }} ({{ memo.invoice_date.strftime('%d %b %Y') }}):</strong>
+                                    </td>
+                                    <td class="text-end text-danger">${{ "%.2f"|format(memo.total_amount) }}</td>
+                                </tr>
+                                {% endfor %}
+                            {% endif %}
+                            
+                            <!-- Payments Section -->
                             {% if booking.payments %}
                                 {% for payment in booking.payments %}
                                 <tr>
@@ -171,14 +185,15 @@
                                     <td class="text-end text-success">-${{ "%.2f"|format(payment.amount) }}</td>
                                 </tr>
                                 {% endfor %}
-                                
-                                {% set total_paid = booking.payments|sum(attribute='amount') %}
-                                {% set balance = booking.total_amount - total_paid %}
-                                <tr class="table-active">
-                                    <td colspan="3" class="text-end"><strong>Balance Due:</strong></td>
-                                    <td class="text-end"><strong>${{ "%.2f"|format(balance) }}</strong></td>
-                                </tr>
                             {% endif %}
+                            
+                            {% set total_paid = booking.payments|sum(attribute='amount') if booking.payments else 0 %}
+                            {% set total_credited = booking.get_total_credits() %}
+                            {% set balance = booking.total_amount - total_paid - total_credited %}
+                            <tr class="table-active">
+                                <td colspan="3" class="text-end"><strong>Net Amount Due:</strong></td>
+                                <td class="text-end"><strong>${{ "%.2f"|format(balance) }}</strong></td>
+                            </tr>
                         </tfoot>
                     </table>
                 </div>
@@ -215,9 +230,9 @@
                     <div class="card-body p-4">
                         <h5 class="mb-3"><i class="fas fa-file-invoice-dollar text-danger me-2"></i>Credit Memos</h5>
                         
-                        {% set credit_items = booking.service_items|selectattr('is_cancelled', 'equalto', true)|selectattr('credit_memo_number', 'defined')|list %}
+                        {% set credit_memos = booking.get_credit_memos() %}
                         
-                        {% if credit_items %}
+                        {% if credit_memos %}
                             <div class="table-responsive">
                                 <table class="table table-striped">
                                     <thead class="table-light">
@@ -230,35 +245,49 @@
                                         </tr>
                                     </thead>
                                     <tbody>
-                                        {% for item in credit_items %}
+                                        {% for memo in credit_memos %}
+                                            {% set service_item = booking.service_items|selectattr('invoice_number', 'equalto', memo.referenced_invoice)|first %}
                                             <tr>
-                                                <td><span class="badge bg-danger">{{ item.credit_memo_number }}</span></td>
+                                                <td><span class="badge bg-danger">{{ memo.invoice_number }}</span></td>
                                                 <td>
                                                     <div class="d-flex align-items-center">
-                                                        {% if item.service_type == 'FLIGHT' %}
-                                                            <i class="fas fa-plane service-icon-table text-danger me-2"></i>
-                                                        {% elif item.service_type == 'HOTEL' %}
-                                                            <i class="fas fa-hotel service-icon-table text-danger me-2"></i>
-                                                        {% elif item.service_type == 'TRANSPORT' %}
-                                                            <i class="fas fa-taxi service-icon-table text-danger me-2"></i>
-                                                        {% elif item.service_type == 'VISA' %}
-                                                            <i class="fas fa-passport service-icon-table text-danger me-2"></i>
-                                                        {% elif item.service_type == 'INSURANCE' %}
-                                                            <i class="fas fa-shield-alt service-icon-table text-danger me-2"></i>
+                                                        {% if service_item %}
+                                                            {% if service_item.service_type == 'FLIGHT' %}
+                                                                <i class="fas fa-plane service-icon-table text-danger me-2"></i>
+                                                            {% elif service_item.service_type == 'HOTEL' %}
+                                                                <i class="fas fa-hotel service-icon-table text-danger me-2"></i>
+                                                            {% elif service_item.service_type == 'TRANSPORT' %}
+                                                                <i class="fas fa-taxi service-icon-table text-danger me-2"></i>
+                                                            {% elif service_item.service_type == 'VISA' %}
+                                                                <i class="fas fa-passport service-icon-table text-danger me-2"></i>
+                                                            {% elif service_item.service_type == 'INSURANCE' %}
+                                                                <i class="fas fa-shield-alt service-icon-table text-danger me-2"></i>
+                                                            {% endif %}
+                                                            {{ service_item.service_type }}
+                                                        {% else %}
+                                                            <i class="fas fa-file-invoice-dollar service-icon-table text-danger me-2"></i>
+                                                            CREDIT
                                                         {% endif %}
-                                                        {{ item.service_type }}
                                                     </div>
                                                 </td>
-                                                <td>{{ item.description }}</td>
-                                                <td>{{ item.updated_at.strftime('%d %b %Y') }}</td>
-                                                <td class="text-end text-danger">-${{ "%.2f"|format(item.amount) }}</td>
+                                                <td>
+                                                    {% if service_item %}
+                                                        {{ service_item.description }}
+                                                    {% elif memo.notes %}
+                                                        {{ memo.notes }}
+                                                    {% else %}
+                                                        Credit memo adjustment
+                                                    {% endif %}
+                                                </td>
+                                                <td>{{ memo.invoice_date.strftime('%d %b %Y') }}</td>
+                                                <td class="text-end text-danger">${{ "%.2f"|format(memo.total_amount) }}</td>
                                             </tr>
                                         {% endfor %}
                                     </tbody>
                                     <tfoot>
                                         <tr class="table-active">
                                             <td colspan="4" class="text-end"><strong>Total Credited:</strong></td>
-                                            <td class="text-end text-danger"><strong>-${{ "%.2f"|format(credit_items|sum(attribute='amount')) }}</strong></td>
+                                            <td class="text-end text-danger"><strong>${{ "%.2f"|format(booking.get_total_credits()*-1) }}</strong></td>
                                         </tr>
                                     </tfoot>
                                 </table>
