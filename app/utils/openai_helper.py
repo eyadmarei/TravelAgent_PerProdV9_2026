@@ -1361,8 +1361,8 @@ def analyze_hotel_voucher(image_data):
         - confirmation_number
         - total_cost
         - nights
-        - address
-        - phone
+        - address (full hotel address)
+        - phone (hotel contact number)
         - room_count (total number of rooms as integer)
         - rooms (array of room objects with keys: room_count, room_type, meal_plan, checkin_date, checkout_date, adults, children, lead_passenger)
 

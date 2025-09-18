@@ -1176,6 +1176,18 @@ class AirlineVoucherGenerator:
                                 logging.warning(f"Failed to parse to_date '{parsed_data['to_date']}': {e}")
                                 hotel_data['checkout_date'] = parsed_data['to_date']
                         
+                        # Extract address from confirmation if available
+                        if 'address' in parsed_data and parsed_data['address']:
+                            hotel_data['address'] = parsed_data['address']
+                        elif 'hotel_address' in parsed_data and parsed_data['hotel_address']:
+                            hotel_data['address'] = parsed_data['hotel_address']
+                        
+                        # Extract phone from confirmation if available    
+                        if 'phone' in parsed_data and parsed_data['phone']:
+                            hotel_data['phone'] = parsed_data['phone']
+                        elif 'hotel_phone' in parsed_data and parsed_data['hotel_phone']:
+                            hotel_data['phone'] = parsed_data['hotel_phone']
+                        
                         # Extract room information 
                         lead_passengers = []  # Initialize outside conditional blocks
                         rooms_data = None     # Initialize outside conditional blocks
@@ -1197,11 +1209,14 @@ class AirlineVoucherGenerator:
                                         # Set the first room type as main room type for backward compatibility
                                         if 'room_type' not in hotel_data:
                                             hotel_data['room_type'] = room['room_type']
-                                    if 'board_basis' in room and room['board_basis']:
+                                    if 'meal_plan' in room and room['meal_plan']:
+                                        board_bases.append(room['meal_plan'])
+                                        # Set the first meal plan as main meal plan for backward compatibility
+                                        hotel_data['meal_plan'] = room['meal_plan']
+                                    elif 'board_basis' in room and room['board_basis']:
                                         board_bases.append(room['board_basis'])
-                                        # Set the first board basis as main meal plan for backward compatibility
-                                        if 'meal_plan' not in hotel_data:
-                                            hotel_data['meal_plan'] = room['board_basis']
+                                        # Fallback to board_basis for backward compatibility
+                                        hotel_data['meal_plan'] = room['board_basis']
                                     # Get room count for each room entry
                                     room_count = room.get('room_count', 1)
                                     room_counts.append(room_count)
