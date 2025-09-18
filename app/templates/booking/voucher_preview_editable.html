@@ -1218,7 +1218,6 @@
       
       flightSections.appendChild(newFlightDiv);
       flightCount++;
-      updatePreview();
     }
 
     function addHotelSection() {
@@ -1247,7 +1246,6 @@
       
       hotelSections.appendChild(newHotelDiv);
       hotelCount++;
-      updatePreview();
     }
 
     function addTransportSection() {
@@ -1276,7 +1274,6 @@
       
       transportSections.appendChild(newTransportDiv);
       transportCount++;
-      updatePreview();
     }
 
     function addVisaSection() {
@@ -1305,7 +1302,6 @@
       
       visaSections.appendChild(newVisaDiv);
       visaCount++;
-      updatePreview();
     }
 
     /* ===== Contenteditable Event Handlers ===== */
@@ -1424,7 +1420,7 @@
       if (originalContent !== newContent) {
         syncToFormField(element);
         showStatus('Field updated successfully');
-        updatePreview();
+        // Skip updatePreview() to prevent constant updating
       }
       
       element.removeAttribute('data-original-content');
@@ -2147,8 +2143,12 @@ ${voucherContent}
         freeTextInput.style.display = 'none';
       }
       
-      // Update the display immediately
-      updatePreview();
+      // Update the display immediately (meal plan change only)  
+      const hotelCard = document.querySelector(`#hotelCard${hotelIndex}`);
+      if (hotelCard) {
+        const displayElement = hotelCard.querySelector('.display-hotel-mealplan');
+        if (displayElement) displayElement.textContent = getMealPlanValue(hotelIndex);
+      }
     }
     
     /* ===== Helper function to get meal plan value ===== */
