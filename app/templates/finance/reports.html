@@ -217,28 +217,33 @@
 {{ super() }}
 <script>
     document.addEventListener('DOMContentLoaded', function() {
+        console.log('DOM loaded, setting up report cards...');
+        
         // Handle report type selection
         const reportCards = document.querySelectorAll('.report-card');
-        const reportTypeInput = document.getElementById('report_type');
+        console.log('Found report cards:', reportCards.length);
         
-        reportCards.forEach(card => {
-            card.addEventListener('click', function() {
+        reportCards.forEach((card, index) => {
+            console.log(`Setting up card ${index}:`, card.dataset.reportType);
+            
+            card.addEventListener('click', function(e) {
+                e.preventDefault();
+                console.log('Card clicked:', this.dataset.reportType);
+                
                 // Remove selected class from all cards
                 reportCards.forEach(c => c.classList.remove('selected'));
                 
                 // Add selected class to clicked card
                 this.classList.add('selected');
                 
-                // Update hidden input value
-                reportTypeInput.value = this.dataset.reportType;
-                
                 // Directly navigate to the report with this month's data
                 const reportType = this.dataset.reportType;
-                const today = new Date();
-                const thisMonth = today.getFullYear() + '-' + String(today.getMonth() + 1).padStart(2, '0');
+                console.log('Navigating to report:', reportType);
                 
                 // Navigate directly to the report
-                window.location.href = `{{ url_for('finance.generate_report') }}?report_type=${reportType}&date_range=this_month`;
+                const url = `{{ url_for('finance.generate_report') }}?report_type=${reportType}&date_range=this_month`;
+                console.log('URL:', url);
+                window.location.href = url;
             });
         });
         
@@ -246,17 +251,19 @@
         const dateRangeSelect = document.getElementById('date_range');
         const customDateRange = document.querySelector('.date-range-custom');
         
-        dateRangeSelect.addEventListener('change', function() {
-            if (this.value === 'custom') {
+        if (dateRangeSelect) {
+            dateRangeSelect.addEventListener('change', function() {
+                if (this.value === 'custom') {
+                    customDateRange.style.display = 'block';
+                } else {
+                    customDateRange.style.display = 'none';
+                }
+            });
+            
+            // Initialize date range visibility
+            if (dateRangeSelect.value === 'custom') {
                 customDateRange.style.display = 'block';
-            } else {
-                customDateRange.style.display = 'none';
             }
-        });
-        
-        // Initialize date range visibility
-        if (dateRangeSelect.value === 'custom') {
-            customDateRange.style.display = 'block';
         }
     });
 </script>
