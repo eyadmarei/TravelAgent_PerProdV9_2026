@@ -810,7 +810,7 @@ def analyze_hotel_image_openai(image_data):
         - Hotel name and location
         - Check-in and check-out dates (format as YYYY-MM-DD)
         - Room details (type, number of rooms, guests per room)
-        - Board basis (Room Only, Bed & Breakfast, Half Board, Full Board, All Inclusive)
+        - Meal plan (Room Only, Bed & Breakfast, Half Board, Full Board, All Inclusive)
         - Confirmation/booking reference number
         - Total cost and currency
         - Guest names and room assignments
@@ -827,7 +827,7 @@ def analyze_hotel_image_openai(image_data):
         
         STRONG SIGNALS FOR BREAKFAST INCLUDED (booking-specific):
         - "Included in price: breakfast" or "Included in price: Breakfast" = BREAKFAST INCLUDED
-        - "Board basis: BB" or "Board basis: Bed & Breakfast" = BREAKFAST INCLUDED  
+        - "Meal plan: BB" or "Meal plan: Bed & Breakfast" = BREAKFAST INCLUDED  
         - "Rate includes breakfast" = BREAKFAST INCLUDED
         - "breakfast included" (in rate/inclusions section) = BREAKFAST INCLUDED
         - "with breakfast" (in rate/room description) = BREAKFAST INCLUDED
@@ -867,7 +867,7 @@ def analyze_hotel_image_openai(image_data):
             "rooms": [
                 {
                     "room_type": "Deluxe Double Room",
-                    "board_basis": "Half Board",
+                    "meal_plan": "Half Board",
                     "adults": 2,
                     "children": 0,
                     "lead_passenger": "John Smith",
@@ -937,7 +937,7 @@ def analyze_hotel_image_openai(image_data):
             if not result['rooms']:
                 result['rooms'] = [{
                     "room_type": "",
-                    "board_basis": "Room Only",
+                    "meal_plan": "Room Only",
                     "adults": 2,
                     "children": 0,
                     "lead_passenger": "",
@@ -986,7 +986,7 @@ def analyze_hotel_image_claude(image_data):
         - Hotel name and location
         - Check-in and check-out dates (format as YYYY-MM-DD)
         - Room details (type, number of rooms, guests per room)
-        - Board basis (Room Only, Bed & Breakfast, Half Board, Full Board, All Inclusive)
+        - Meal plan (Room Only, Bed & Breakfast, Half Board, Full Board, All Inclusive)
         - Confirmation/booking reference number
         - Total cost and currency
         - Guest names and room assignments
@@ -1004,7 +1004,7 @@ def analyze_hotel_image_claude(image_data):
             "rooms": [
                 {
                     "room_type": "Standard Double",
-                    "board_basis": "Bed & Breakfast",
+                    "meal_plan": "Bed & Breakfast",
                     "adults": 2,
                     "children": 0,
                     "lead_passenger": "Guest Name"
@@ -1286,7 +1286,7 @@ def get_empty_hotel_result_template(error_message=None):
             {
                 "room_count": 1,
                 "room_type": "",
-                "board_basis": "Room Only",
+                "meal_plan": "Room Only",
                 "checkin_date": "",
                 "checkout_date": "",
                 "adults": 2,
@@ -1341,7 +1341,7 @@ def analyze_hotel_voucher(image_data):
         For each room, include:
         - Room count: Number of rooms of this specific type (e.g., if "03 Dbl" then room_count=3)
         - Room type: Extract the EXACT room type name as written (e.g., "STD ROOM", "Urban Deluxe Twin Bed", "Dbl", "Standard Double Room", etc.)
-        - Board basis: Look for meal plan information and standardize it:
+        - Meal plan: Look for meal plan information and standardize it:
           * "Room Only" (if no meals mentioned)
           * "Bed & Breakfast" (if BB, breakfast, or similar mentioned)
           * "Half Board" (if HB, half board, or dinner+breakfast mentioned)
@@ -1364,7 +1364,7 @@ def analyze_hotel_voucher(image_data):
         - address
         - phone
         - room_count (total number of rooms as integer)
-        - rooms (array of room objects with keys: room_count, room_type, board_basis, checkin_date, checkout_date, adults, children, lead_passenger)
+        - rooms (array of room objects with keys: room_count, room_type, meal_plan, checkin_date, checkout_date, adults, children, lead_passenger)
 
         Example for multiple rooms:
         {
@@ -1379,21 +1379,21 @@ def analyze_hotel_voucher(image_data):
           "rooms": [
             {
               "room_type": "urban deluxe twin bed",
-              "board_basis": "Bed & Breakfast (BB)",
+              "meal_plan": "Bed & Breakfast",
               "adults": 2,
               "children": 0,
               "lead_passenger": "Mr. YOUSEF ABUSALEEM"
             },
             {
               "room_type": "urban deluxe twin bed",
-              "board_basis": "Bed & Breakfast (BB)",
+              "meal_plan": "Bed & Breakfast",
               "adults": 2,
               "children": 0,
               "lead_passenger": "Mr. Yazan Abdalnabi"
             },
             {
               "room_type": "urban deluxe twin bed",
-              "board_basis": "Bed & Breakfast (BB)",
+              "meal_plan": "Bed & Breakfast",
               "adults": 2,
               "children": 0,
               "lead_passenger": "Mr. Malik Abdalnabi"
@@ -1415,7 +1415,7 @@ Otherwise, extract all the hotel details as requested, paying special attention 
 - Multiple rooms if shown in a table format
 - Each room's lead passenger name (may be same person for multiple rooms)
 - Room types exactly as written (like "STD ROOM", "urban deluxe twin bed", "Dbl", "Standard Room")
-- Board basis - Look carefully for meal plan text that might be abbreviated or contain typos:
+- Meal plan - Look carefully for meal plan text that might be abbreviated or contain typos:
   * "ALL INCLUSIVE", "ALL INCLSIVE", "AI", "All Inc", "All-Inclusive" → use "All Inclusive"
   * "BB", "Breakfast", "B&B" → use "Bed & Breakfast"
   * "HB", "Half Board" → use "Half Board" 
