@@ -77,15 +77,16 @@ def dashboard():
     # Calculate KPIs
     # 1. Revenue - based on invoiced bookings (single source of truth: booking table)
     
-    # Current month invoiced revenue from booking table
-    current_month_invoices = db.session.query(func.sum(Booking.total_amount)).filter(
-        Booking.invoice_date >= first_day,
-        Booking.invoice_date <= last_day,
-        Booking.invoice_number.isnot(None)  # Only invoiced bookings
+    # Revenue computation - use consistent invoice-based source for all periods
+    from app.models.invoice import Invoice
+    
+    # Current month invoiced revenue - use Invoice table for consistency
+    current_month_invoices = db.session.query(func.sum(Invoice.total_amount)).filter(
+        Invoice.invoice_date >= first_day,
+        Invoice.invoice_date <= last_day,
+        Invoice.is_credit_memo == False
     ).scalar() or 0
     
-    # Credit memos are stored separately in the invoice table
-    from app.models.invoice import Invoice
     current_month_credits = db.session.query(func.sum(Invoice.total_amount)).filter(
         Invoice.invoice_date >= first_day,
         Invoice.invoice_date <= last_day,
@@ -94,14 +95,13 @@ def dashboard():
     
     current_month_revenue = current_month_invoices - abs(current_month_credits)
     
-    # Previous month invoiced revenue
+    # Previous month invoiced revenue - same consistent approach
     prev_month_invoices = db.session.query(func.sum(Invoice.total_amount)).filter(
         Invoice.invoice_date >= prev_first,
         Invoice.invoice_date <= prev_last,
         Invoice.is_credit_memo == False
     ).scalar() or 0
     
-    # Previous month credit memos
     prev_month_credits = db.session.query(func.sum(Invoice.total_amount)).filter(
         Invoice.invoice_date >= prev_first,
         Invoice.invoice_date <= prev_last,
@@ -227,18 +227,18 @@ def dashboard():
         ref_filter = request.args.get('booking_reference')
         booking_query = booking_query.filter(Booking.reference_number.ilike(f'%{ref_filter}%'))
     
-    # Apply custom date range filters if provided
+    # Apply custom date range filters if provided (use invoice_date for consistency)
     if request.args.get('date_from'):
         try:
             date_from = datetime.strptime(request.args.get('date_from'), '%Y-%m-%d').date()
-            booking_query = booking_query.filter(Booking.created_at >= date_from)
+            booking_query = booking_query.filter(Booking.invoice_date >= date_from)
         except (ValueError, TypeError):
             pass  # Invalid date format, ignore filter
     
     if request.args.get('date_to'):
         try:
             date_to = datetime.strptime(request.args.get('date_to'), '%Y-%m-%d').date()
-            booking_query = booking_query.filter(Booking.created_at <= date_to)
+            booking_query = booking_query.filter(Booking.invoice_date <= date_to)
         except (ValueError, TypeError):
             pass  # Invalid date format, ignore filter
     
@@ -250,10 +250,20 @@ def dashboard():
         month_first = date(month_date.year, month_date.month, 1)
         month_last = date(month_date.year, month_date.month, monthrange(month_date.year, month_date.month)[1])
         
-        month_revenue = db.session.query(func.sum(Payment.amount)).filter(
-            Payment.payment_date >= month_first,
-            Payment.payment_date <= month_last
+        # Use invoice-based revenue for consistency 
+        month_invoices = db.session.query(func.sum(Invoice.total_amount)).filter(
+            Invoice.invoice_date >= month_first,
+            Invoice.invoice_date <= month_last,
+            Invoice.is_credit_memo == False
         ).scalar() or 0
+        
+        month_credits = db.session.query(func.sum(Invoice.total_amount)).filter(
+            Invoice.invoice_date >= month_first,
+            Invoice.invoice_date <= month_last,
+            Invoice.is_credit_memo == True
+        ).scalar() or 0
+        
+        month_revenue = month_invoices - abs(month_credits)
         
         month_expenses = db.session.query(func.sum(Expense.amount)).filter(
             Expense.date_incurred >= month_first,
@@ -277,8 +287,8 @@ def dashboard():
     # Get recent expenses
     recent_expenses = Expense.query.order_by(Expense.date_incurred.desc()).limit(5).all()
     
-    # Get recent supplier payments
-    upcoming_payments = SupplierPayment.query.filter(
+    # Get recent supplier payments (last 30 days)
+    recent_supplier_payments = SupplierPayment.query.filter(
         SupplierPayment.payment_date >= today - timedelta(days=30)
     ).order_by(SupplierPayment.payment_date.desc()).limit(5).all()
     
@@ -301,26 +311,8 @@ def dashboard():
         SupplierPayment.payment_date <= last_day
     ).order_by(SupplierPayment.payment_date.desc()).all()
     
-    # Debug output to verify prepayment lines are loaded
-    print(f"Loaded {len(supplier_payments)} supplier payments for breakdown", file=sys.stderr)
-    for payment in supplier_payments:
-        prepayment_count = len(payment.prepayment_lines) if payment.prepayment_lines else 0
-        print(f"Payment ID {payment.id}: {prepayment_count} prepayment lines", file=sys.stderr)
-        
-        # Print booking references for each prepayment line
-        if payment.prepayment_lines:
-            for line in payment.prepayment_lines:
-                # Get booking reference using the booking_id directly
-                # Booking already imported at top of file
-                booking = Booking.query.get(line.booking_id)
-                if booking:
-                    print(f"  → Booking reference: {booking.reference_number}", file=sys.stderr)
-                else:
-                    print(f"  → No booking found for line {line.id}", file=sys.stderr)
-                    
-        # Also verify service confirmation path for backwards compatibility
-        if payment.service_confirmation and payment.service_confirmation.service_item and payment.service_confirmation.service_item.booking:
-            print(f"  → Service confirmation booking reference: {payment.service_confirmation.service_item.booking.reference_number}", file=sys.stderr)
+    # Remove debug prints - use proper logging if needed
+    # Supplier payments are properly loaded via the query above
 
     # Get display name for the selected period
     if selected_month == 'current':
@@ -358,7 +350,7 @@ def dashboard():
         expense_by_category=expense_by_category,
         last_12_months=last_12_months,
         recent_expenses=recent_expenses,
-        upcoming_payments=upcoming_payments,
+        recent_supplier_payments=recent_supplier_payments,
         supplier_payments=supplier_payments,
         selected_month=selected_month,
         revenue_bookings=revenue_bookings,
