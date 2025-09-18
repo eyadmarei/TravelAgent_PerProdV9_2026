@@ -20,6 +20,33 @@ BASE_URL = "https://api.openai.com/v1"
 # The newest Anthropic model is "claude-sonnet-4-20250514", not "claude-3-7-sonnet-20250219", "claude-3-5-sonnet-20241022" nor "claude-3-sonnet-20240229".
 CLAUDE_MODEL = "claude-sonnet-4-20250514"
 
+def normalize_meal_plan(meal_plan_value):
+    """
+    Normalize meal plan values to standard format
+    """
+    if not meal_plan_value:
+        return "Room Only"
+    
+    # Convert to lowercase for easier matching
+    value = meal_plan_value.strip().lower()
+    
+    # Normalize to standard meal plan values
+    if value in ['breakfast', 'with breakfast', 'bb', 'b&b', 'b&bf', 'bed & breakfast', 'breakfast included', 'continental breakfast', 'cp']:
+        return "Bed & Breakfast"
+    elif value in ['room only', 'ro', 'accommodation only', 'no breakfast']:
+        return "Room Only"
+    elif value in ['half board', 'hb', 'half-board']:
+        return "Half Board"
+    elif value in ['full board', 'fb', 'full-board']:
+        return "Full Board"
+    elif value in ['all inclusive', 'ai', 'all inclsive', 'all-inclusive']:
+        return "All Inclusive"
+    elif value in ['ultra all inclusive', 'uai', 'premium all inclusive']:
+        return "Ultra All Inclusive"
+    else:
+        # Return as-is if no match found
+        return meal_plan_value
+
 # Create a more robust AI client with better SSL handling
 def create_robust_openai_client():
     """Create OpenAI client with robust connection handling"""
@@ -843,7 +870,7 @@ def analyze_hotel_image_openai(image_data):
         
         BOARD BASIS MAPPING (return EXACT canonical values):
         * "No Breakfast", "Room Only", "RO", "Accommodation Only" = "Room Only"
-        * "With Breakfast", "BB", "B&B", "B&Bf", "Bed & Breakfast", "Breakfast Included", "Continental Breakfast", "CP" = "Bed & Breakfast"
+        * "Breakfast", "With Breakfast", "BB", "B&B", "B&Bf", "Bed & Breakfast", "Breakfast Included", "Continental Breakfast", "CP" = "Bed & Breakfast"
         * "Half Board", "HB", "HB+", "MAP", "Dinner & Breakfast", "Half Pension" = "Half Board"
         * "Full Board", "FB", "FB+", "AP", "All Meals", "Full Pension" = "Full Board"
         * "All Inclusive", "AI", "AI+", "All Inc", "Soft AI", "Ultra All Inclusive", "UAI" = "All Inclusive"
@@ -932,6 +959,11 @@ def analyze_hotel_image_openai(image_data):
             # Ensure rooms is a list
             if 'rooms' not in result or not isinstance(result['rooms'], list):
                 result['rooms'] = []
+
+            # Normalize meal plan values in all rooms
+            for room in result['rooms']:
+                if 'meal_plan' in room:
+                    room['meal_plan'] = normalize_meal_plan(room['meal_plan'])
 
             # If no rooms found, create a default room
             if not result['rooms']:
@@ -1343,7 +1375,7 @@ def analyze_hotel_voucher(image_data):
         - Room type: Extract the EXACT room type name as written (e.g., "STD ROOM", "Urban Deluxe Twin Bed", "Dbl", "Standard Double Room", etc.)
         - Meal plan: Look for meal plan information and standardize it:
           * "Room Only" (if no meals mentioned)
-          * "Bed & Breakfast" (if BB, breakfast, or similar mentioned)
+          * "Bed & Breakfast" (if BB, breakfast, Breakfast, or similar mentioned)
           * "Half Board" (if HB, half board, or dinner+breakfast mentioned)
           * "Full Board" (if FB, full board, or all meals mentioned)
           * "All Inclusive" (if AI, ALL INCLUSIVE, ALL INCLSIVE, all inclusive, or similar mentioned)
@@ -1462,6 +1494,12 @@ EXAMPLE: If you see "03 Dbl" with "6 adults, 1 child" total, create ONE room ent
                 content = content[3:-3]  # Remove ``` and ```
             
             result = json.loads(content)
+            
+            # Normalize meal plan values in all rooms
+            if 'rooms' in result and isinstance(result['rooms'], list):
+                for room in result['rooms']:
+                    if 'meal_plan' in room:
+                        room['meal_plan'] = normalize_meal_plan(room['meal_plan'])
             
             # Ensure all expected keys exist with default values
             template = get_empty_hotel_result_template()
