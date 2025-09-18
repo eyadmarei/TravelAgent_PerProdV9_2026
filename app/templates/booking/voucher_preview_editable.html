@@ -35,12 +35,9 @@
       color: white;
       border: none;
       padding: 12px 16px;
-      border-radius: 50%;
       cursor: pointer;
       font-size: 18px;
       z-index: 2000;
-      box-shadow: 0 4px 15px rgba(220, 53, 69, 0.4);
-      transition: all 0.3s ease;
       width: 50px;
       height: 50px;
       display: flex;
@@ -49,7 +46,6 @@
     }
     .popup-close:hover {
       background: #c82333;
-      transform: scale(1.1);
     }
 
     .container {
@@ -78,17 +74,16 @@
     
     .modal-content {
       background: white;
-      border-radius: 15px;
       width: 90%;
       max-width: 1000px;
       max-height: 90vh;
       overflow: hidden;
-      box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+      border: 1px solid #ddd;
       position: relative;
     }
     
     .modal-header {
-      background: linear-gradient(135deg, #2c5aa0, #4a7bc8);
+      background: #2c5aa0;
       color: white;
       padding: 20px;
       display: flex;
@@ -97,19 +92,16 @@
     }
     
     .modal-close {
-      background: rgba(255, 255, 255, 0.2);
+      background: transparent;
       border: none;
       color: white;
       font-size: 24px;
       cursor: pointer;
       padding: 8px 12px;
-      border-radius: 50%;
-      transition: all 0.3s ease;
     }
     
     .modal-close:hover {
-      background: rgba(255, 255, 255, 0.3);
-      transform: scale(1.1);
+      background: rgba(255, 255, 255, 0.1);
     }
     
     .modal-body {
@@ -119,7 +111,7 @@
     }
 
     .editor-panel, .preview-panel {
-      background:#fff; border-radius:10px; box-shadow:0 4px 15px rgba(0,0,0,.1);
+      background:#fff; border: 1px solid #e9ecef;
     }
     .editor-panel { 
       padding: 15px; 
@@ -129,21 +121,19 @@
       opacity: 1;
       transition: all 0.4s ease-in-out;
       scrollbar-width: thin;
-      scrollbar-color: #f39c12 #f5f5f5;
+      scrollbar-color: #ccc #f5f5f5;
     }
     .editor-panel::-webkit-scrollbar {
       width: 8px;
     }
     .editor-panel::-webkit-scrollbar-track {
       background: #f5f5f5;
-      border-radius: 4px;
     }
     .editor-panel::-webkit-scrollbar-thumb {
-      background: linear-gradient(135deg, #f39c12, #f1c40f);
-      border-radius: 4px;
+      background: #ccc;
     }
     .editor-panel::-webkit-scrollbar-thumb:hover {
-      background: linear-gradient(135deg, #e67e22, #f39c12);
+      background: #999;
     }
     .editor-panel.hidden { 
       max-height: 0;
@@ -164,21 +154,16 @@
       gap: 10px;
       padding: 20px;
       background: #fff;
-      border-radius: 10px;
-      box-shadow: 0 4px 15px rgba(0,0,0,0.1);
       border: 1px solid #e9ecef;
     }
     .toolbar-btn {
-      background: linear-gradient(135deg, #ffd700, #ffed4a);
-      color: black;
-      border: none;
+      background: #f8f9fa;
+      color: #333;
+      border: 1px solid #ddd;
       padding: 12px 16px;
-      border-radius: 10px;
       cursor: pointer;
       font-weight: 500;
       font-size: 14px;
-      box-shadow: 0 4px 15px rgba(0,0,0,0.15);
-      transition: transform 0.2s ease;
       text-decoration: none;
       display: flex;
       align-items: center;
@@ -188,34 +173,33 @@
       white-space: nowrap;
     }
     .toolbar-btn:hover { 
-      transform: translateY(-2px); 
-      color: black;
+      background: #e9ecef;
+      color: #333;
       text-decoration: none;
-      background: linear-gradient(135deg, #ffed4a, #ffd700);
     }
     .toolbar-btn.success { 
-      background: linear-gradient(135deg, #ffd700, #ffed4a); 
-      color: black;
+      background: #d4edda; 
+      color: #155724;
     }
     .toolbar-btn.success:hover { 
-      background: linear-gradient(135deg, #ffed4a, #ffd700); 
-      color: black;
+      background: #c3e6cb; 
+      color: #155724;
     }
     .toolbar-btn.primary { 
-      background: linear-gradient(135deg, #ffd700, #ffed4a); 
-      color: black;
+      background: #cce5ff; 
+      color: #0056b3;
     }
     .toolbar-btn.primary:hover { 
-      background: linear-gradient(135deg, #ffed4a, #ffd700); 
-      color: black;
+      background: #b3d9ff; 
+      color: #0056b3;
     }
     .toolbar-btn.secondary { 
-      background: linear-gradient(135deg, #2c3e50, #34495e); 
-      color: #ffd700;
+      background: #e2e3e5; 
+      color: #495057;
     }
     .toolbar-btn.secondary:hover { 
-      background: linear-gradient(135deg, #34495e, #2c3e50); 
-      color: #ffed4a;
+      background: #d6d8db; 
+      color: #495057;
     }
 
     .preview-panel { overflow: hidden; }
@@ -224,27 +208,26 @@
     .form-row { display:grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-bottom: 14px; }
     label { display:block; margin-bottom:6px; font-weight:600; color:#333; }
     input, select, textarea {
-      width:100%; padding:10px; border:2px solid #e0e0e0; border-radius:6px; font-size:14px;
-      transition: border-color .2s ease;
+      width:100%; padding:10px; border:1px solid #ddd; font-size:14px;
     }
     input:focus, select:focus, textarea:focus { outline:none; border-color:#2c5aa0; }
 
     .actions { display:flex; flex-wrap:wrap; gap:10px; margin-top: 8px; }
     .btn {
-      background: linear-gradient(135deg, #f39c12, #f1c40f);
-      color: black; padding:12px 18px; border:none; border-radius:24px; cursor:pointer; font-weight:700;
-      transition: transform .2s ease; text-decoration: none; display: inline-block;
+      background: #f8f9fa;
+      color: #333; padding:12px 18px; border: 1px solid #ddd; cursor:pointer; font-weight:600;
+      text-decoration: none; display: inline-block;
     }
-    .btn:hover { transform: translateY(-2px); color: black; text-decoration: none; }
+    .btn:hover { background: #e9ecef; color: #333; text-decoration: none; }
     .btn:disabled {
       opacity: 0.6;
       cursor: not-allowed;
       transform: none;
     }
-    .btn-green { background: linear-gradient(135deg, #f39c12, #f1c40f); color: black; }
-    .btn-orange { background: linear-gradient(135deg,#FF9800 0%,#F57C00 100%); }
-    .btn-pink { background: linear-gradient(135deg,#f093fb 0%,#f5576c 100%); }
-    .btn-back { background: linear-gradient(135deg,#6c757d 0%,#495057 100%); }
+    .btn-green { background: #d4edda; color: #155724; }
+    .btn-orange { background: #fff3cd; color: #856404; }
+    .btn-pink { background: #f8d7da; color: #721c24; }
+    .btn-back { background: #e2e3e5; color: #495057; }
 
     /* Status indicator */
     .status {
@@ -252,14 +235,14 @@
       top: 20px;
       right: 20px;
       padding: 10px 15px;
-      border-radius: 6px;
-      background: #4CAF50;
-      color: white;
+      background: #d4edda;
+      color: #155724;
+      border: 1px solid #c3e6cb;
       font-size: 14px;
       z-index: 1000;
       display: none;
     }
-    .status.error { background: #f44336; }
+    .status.error { background: #f8d7da; color: #721c24; border: 1px solid #f5c6cb; }
 
     /* ===== Voucher ===== */
     .voucher {
@@ -274,37 +257,37 @@
     }
     .voucher-header {
       display:flex; justify-content:space-between; align-items:center;
-      margin-bottom:26px; padding-bottom:16px; border-bottom:3px solid #2c5aa0;
+      margin-bottom:26px; padding-bottom:16px; border-bottom:1px solid #dee2e6;
     }
     .company-info h1 { color:#2c5aa0; font-size:28px; }
     .company-tagline {
-      color:#f39c12; font-weight:700; background:#fff3cd; padding:4px 12px; border-radius:18px;
+      color:#666; font-weight:600; background:transparent; padding:4px 0;
       display:inline-block; margin-top:6px;
     }
 
-    .voucher-details { background:#f8f9fa; padding:14px; border-radius:8px; margin-bottom:22px; }
+    .voucher-details { background:#f8f9fa; padding:14px; margin-bottom:22px; }
     .details-grid { display:grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px; }
     .detail-item { display:flex; gap:6px; align-items:center; }
     .detail-label { font-weight:700; color:#666; }
 
     .section { margin-bottom:22px; }
-    .section-title { background:#2c5aa0; color:#fff; padding:10px 14px; font-weight:700; border-radius:6px; }
+    .section-title { background:#f8f9fa; color:#333; padding:10px 14px; font-weight:700; border-left: 3px solid #2c5aa0; }
 
-    table { width:100%; border-collapse: collapse; margin-top:10px; border:1px solid #ddd; }
-    th, td { border:1px solid #ddd; padding:10px; text-align:left; }
-    th { background:#f8f9fa; font-weight:700; }
+    table { width:100%; border-collapse: collapse; margin-top:10px; }
+    th, td { border-bottom:1px solid #eee; padding:10px; text-align:left; }
+    th { background:#f8f9fa; font-weight:600; }
 
-    .flight-card { background:#f8f9fa; border:1px solid #e0e0e0; border-radius:8px; padding:14px; margin-top:10px; box-shadow: 0 2px 4px rgba(0,0,0,0.05); }
+    .flight-card { background:#f8f9fa; border:1px solid #e0e0e0; padding:14px; margin-top:10px; }
     .flight-route { display:flex; align-items:center; justify-content:space-between; margin-bottom:10px; }
     .airport { text-align:center; min-width: 160px; }
     .airport-code { font-size:18px; font-weight:800; color:#2c5aa0; }
     .airport-time { font-size:13px; color:#666; }
-    .flight-arrow { background:#333; color:#fff; padding:5px 14px; border-radius:14px; font-size:12px; display:flex; gap:6px; align-items:center; }
+    .flight-arrow { background:#333; color:#fff; padding:5px 14px; font-size:12px; display:flex; gap:6px; align-items:center; }
 
-    .hotel-card { background:#f8f9fa; border-left:4px solid #2c5aa0; padding:14px; border-radius:6px; margin-top:10px; }
+    .hotel-card { background:#f8f9fa; border-left:3px solid #2c5aa0; padding:14px; margin-top:10px; }
     .hotel-name { font-size:18px; font-weight:800; color:#2c5aa0; }
 
-    .footer { margin-top:24px; padding-top:12px; border-top:2px solid #e0e0e0; text-align:center; font-size:12px; color:#666; }
+    .footer { margin-top:24px; padding-top:12px; border-top:1px solid #e0e0e0; text-align:center; font-size:12px; color:#666; }
 
     /* Force exact page size/margins when printing */
     @page {
@@ -329,26 +312,24 @@
 
     /* Flight Duration Tag Styling */
     .display-flight-duration {
-      background: #2c2c2c;
+      background: #333;
       color: white;
       padding: 6px 12px;
-      border-radius: 20px;
       font-size: 12px;
       font-weight: 600;
       display: inline-block;
       text-align: center;
       min-width: 60px;
-      box-shadow: 0 2px 4px rgba(0,0,0,0.2);
     }
     
     /* Flight Table Header Styling */
     .voucher table thead th {
-      background: #2c5aa0 !important;
-      color: white !important;
+      background: #f8f9fa !important;
+      color: #333 !important;
       padding: 12px 8px !important;
       font-weight: 600 !important;
-      text-align: center !important;
-      border: 1px solid #2c5aa0 !important;
+      text-align: left !important;
+      border-bottom: 2px solid #dee2e6 !important;
     }
     
     /* Black & White Accessibility Mode */
@@ -382,27 +363,23 @@
     /* ===== Contenteditable Styles ===== */
     .editable {
       cursor: text;
-      border: 2px solid transparent;
-      border-radius: 4px;
+      border: 1px solid transparent;
       padding: 2px 4px;
-      transition: all 0.3s ease;
       position: relative;
       display: inline-block;
       min-width: 50px;
-      background: rgba(255, 255, 255, 0.8);
+      background: transparent;
     }
     
     .editable:hover {
-      border-color: #ffd700;
-      background: rgba(255, 215, 0, 0.1);
-      box-shadow: 0 2px 8px rgba(255, 215, 0, 0.3);
+      border-color: #ccc;
+      background: #f8f9fa;
     }
     
     .editable:focus {
       outline: none;
       border-color: #2c5aa0;
-      background: rgba(44, 90, 160, 0.05);
-      box-shadow: 0 2px 12px rgba(44, 90, 160, 0.4);
+      background: #f8f9fa;
     }
     
     .editable::before {
@@ -425,56 +402,35 @@
       cursor: text;
       border: 1px solid transparent !important;
       padding: 8px !important;
-      transition: all 0.3s ease;
-      background: rgba(255, 255, 255, 0.8);
+      background: transparent;
     }
     
     .editable-table-cell:hover {
-      border-color: #ffd700 !important;
-      background: rgba(255, 215, 0, 0.1) !important;
-      box-shadow: inset 0 0 5px rgba(255, 215, 0, 0.3);
+      border-color: #ccc !important;
+      background: #f8f9fa !important;
     }
     
     .editable-table-cell:focus {
       outline: none;
       border-color: #2c5aa0 !important;
-      background: rgba(44, 90, 160, 0.05) !important;
-      box-shadow: inset 0 0 8px rgba(44, 90, 160, 0.3);
+      background: #f8f9fa !important;
     }
     
-    /* Special styling for different service types */
-    .flight-editable {
-      border-left: 3px solid #2c5aa0;
-      padding-left: 8px;
-    }
-    
-    .hotel-editable {
-      border-left: 3px solid #ff6b35;
-      padding-left: 8px;
-    }
-    
-    .transport-editable {
-      border-left: 3px solid #4169e1;
-      padding-left: 8px;
-    }
-    
-    .visa-editable {
-      border-left: 3px solid #ff6347;
-      padding-left: 8px;
+    /* Simplified styling for different service types */
+    .flight-editable, .hotel-editable, .transport-editable, .visa-editable {
+      padding-left: 4px;
     }
     
     /* Edit indicator tooltip */
     .edit-hint {
       position: fixed;
-      background: rgba(0, 0, 0, 0.8);
+      background: #333;
       color: white;
       padding: 4px 8px;
-      border-radius: 4px;
       font-size: 12px;
       z-index: 3000;
       pointer-events: none;
       opacity: 0;
-      transition: opacity 0.3s ease;
     }
     
     .edit-hint.show {
