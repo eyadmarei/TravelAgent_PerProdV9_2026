@@ -380,9 +380,9 @@
                                                 <td style="padding: 12px 15px; vertical-align: middle; font-weight: 600;">${{ "%.2f"|format(expense.amount) }}</td>
                                                 <td style="padding: 12px 15px; vertical-align: middle;">
                                                     {% if expense.is_paid %}
-                                                        <span class="badge" style="background-color: #28a745; color: white; padding: 4px 8px; border-radius: 4px; font-size: 0.75rem;">Paid</span>
+                                                        <span class="badge" style="background-color: #FFBF00; color: #333333; padding: 4px 8px; border-radius: 4px; font-size: 0.75rem;">Paid</span>
                                                     {% else %}
-                                                        <span class="badge" style="background-color: #FFBF00; color: #333333; padding: 4px 8px; border-radius: 4px; font-size: 0.75rem;">Unpaid</span>
+                                                        <span class="badge" style="background-color: #6c757d; color: white; padding: 4px 8px; border-radius: 4px; font-size: 0.75rem;">Unpaid</span>
                                                     {% endif %}
                                                 </td>
                                             </tr>
@@ -438,7 +438,7 @@
                                         <td style="padding: 15px; vertical-align: middle;">{{ payment.payment_date.strftime('%d %b, %Y') }}</td>
                                         <td style="padding: 15px; vertical-align: middle;">
                                             <div class="d-flex align-items-center">
-                                                <i class="fas fa-building me-2" style="color: #FFA500;"></i>
+                                                <i class="fas fa-building me-2" style="color: #FFBF00;"></i>
                                                 <div>
                                                     <strong>{{ supplier.name }}</strong>
                                                     {% if supplier.supplier_type %}
@@ -448,7 +448,7 @@
                                             </div>
                                         </td>
                                         <td style="padding: 15px; vertical-align: middle;">
-                                            <strong style="color: #dc3545; font-weight: 600;">${{ "%.2f"|format(payment.amount) }}</strong>
+                                            <strong style="color: #333333; font-weight: 600;">${{ "%.2f"|format(payment.amount) }}</strong>
                                         </td>
                                         <td style="padding: 15px; vertical-align: middle;">
                                             {% if payment.reference_number %}
