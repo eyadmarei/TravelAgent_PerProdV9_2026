@@ -241,9 +241,14 @@
                         <i class="fas fa-chart-line me-2" style="color: #FFBF00;"></i>
                         Revenue Breakdown - {{ current_month }}
                     </h6>
-                    <button class="btn btn-sm" style="background-color: #FFBF00; color: #333333; border: none; padding: 6px 12px; border-radius: 4px;" type="button" data-bs-toggle="collapse" data-bs-target="#revenueFilterCollapse" aria-expanded="false" aria-controls="revenueFilterCollapse" onmouseover="this.style.backgroundColor='#e6ac00'" onmouseout="this.style.backgroundColor='#FFBF00'">
-                        <i class="fas fa-filter me-1"></i> Filters
-                    </button>
+                    <div class="d-flex gap-2">
+                        <button class="btn btn-sm" style="background-color: transparent; border: 1px solid #FFBF00; color: #FFBF00; padding: 6px 12px; border-radius: 4px;" type="button" data-bs-toggle="collapse" data-bs-target="#revenueTableCollapse" aria-expanded="true" aria-controls="revenueTableCollapse" onmouseover="this.style.backgroundColor='#FFBF00'; this.style.color='#333333'" onmouseout="this.style.backgroundColor='transparent'; this.style.color='#FFBF00'">
+                            <i class="fas fa-eye-slash me-1 table-collapse-icon"></i> <span class="table-collapse-text">Hide Table</span>
+                        </button>
+                        <button class="btn btn-sm" style="background-color: #FFBF00; color: #333333; border: none; padding: 6px 12px; border-radius: 4px;" type="button" data-bs-toggle="collapse" data-bs-target="#revenueFilterCollapse" aria-expanded="false" aria-controls="revenueFilterCollapse" onmouseover="this.style.backgroundColor='#e6ac00'" onmouseout="this.style.backgroundColor='#FFBF00'">
+                            <i class="fas fa-filter me-1"></i> Filters
+                        </button>
+                    </div>
                 </div>
                     <div class="collapse" id="revenueFilterCollapse">
                         <div class="card-body bg-light border-bottom">
@@ -267,6 +272,7 @@
                             </form>
                         </div>
                     </div>
+                <div class="collapse show" id="revenueTableCollapse">
                     <div class="card-body">
                         <div class="table-responsive">
                             <table class="table table-hover" id="revenueTable" width="100%" cellspacing="0" style="border-collapse: separate; border-spacing: 0;">
@@ -322,6 +328,7 @@
                         </div>
                     </div>
                 </div>
+                </div>
             </div>
         </div>
 
@@ -329,15 +336,15 @@
     <div class="row mb-4">
         <div class="col-12">
             <div class="card shadow-sm">
-                <div class="card-header py-3 d-flex flex-row align-items-center justify-content-between" style="background-color: #f8d7da; border-bottom: 1px solid #f5c6cb; cursor: pointer;" onclick="toggleCollapse('expenseDetailsCollapse', this)">
+                <div class="card-header py-3 d-flex flex-row align-items-center justify-content-between" style="background-color: #f8d7da; border-bottom: 1px solid #f5c6cb;">
                     <h6 class="m-0 font-weight-bold text-dark d-flex align-items-center">
                         <i class="fas fa-receipt me-2" style="color: #dc3545;"></i>
                         Expense Details - {{ current_month }}
                     </h6>
-                    <div class="d-flex align-items-center">
-                        <span class="badge me-3" style="background-color: #dc3545; color: white; padding: 6px 12px; border-radius: 4px; font-weight: 500;">Total: ${{ "%.2f"|format(current_month_expenses) }}</span>
-                        <button class="btn btn-sm" style="background-color: transparent; border: 1px solid #dc3545; color: #dc3545; padding: 6px 12px; border-radius: 4px;" type="button" data-bs-toggle="collapse" data-bs-target="#expenseDetailsCollapse" aria-expanded="false" onmouseover="this.style.backgroundColor='#dc3545'; this.style.color='white'" onmouseout="this.style.backgroundColor='transparent'; this.style.color='#dc3545'">
-                            <i class="fas fa-chevron-down me-1 collapse-icon"></i> <span class="collapse-text">View Details</span>
+                    <div class="d-flex align-items-center gap-2">
+                        <span class="badge" style="background-color: #dc3545; color: white; padding: 6px 12px; border-radius: 4px; font-weight: 500;">Total: ${{ "%.2f"|format(current_month_expenses) }}</span>
+                        <button class="btn btn-sm" style="background-color: transparent; border: 1px solid #dc3545; color: #dc3545; padding: 8px 16px; border-radius: 4px; font-weight: 500;" type="button" data-bs-toggle="collapse" data-bs-target="#expenseDetailsCollapse" aria-expanded="false" onmouseover="this.style.backgroundColor='#dc3545'; this.style.color='white'" onmouseout="this.style.backgroundColor='transparent'; this.style.color='#dc3545'">
+                            <i class="fas fa-eye me-1 collapse-icon"></i> <span class="collapse-text">Show Details</span>
                         </button>
                     </div>
                 </div>
@@ -400,15 +407,15 @@
     <div class="row mb-4">
         <div class="col-12">
             <div class="card shadow-sm">
-                <div class="card-header py-3 d-flex flex-row align-items-center justify-content-between" style="background-color: #fff3cd; border-bottom: 1px solid #ffeaa7; cursor: pointer;" onclick="toggleCollapse('supplierDetailsCollapse', this)">
+                <div class="card-header py-3 d-flex flex-row align-items-center justify-content-between" style="background-color: #fff3cd; border-bottom: 1px solid #ffeaa7;">
                     <h6 class="m-0 font-weight-bold text-dark d-flex align-items-center">
                         <i class="fas fa-truck me-2" style="color: #FFA500;"></i>
                         Supplier Costs - {{ current_month }}
                     </h6>
-                    <div class="d-flex align-items-center">
-                        <span class="badge me-3" style="background-color: #FFA500; color: #333333; padding: 6px 12px; border-radius: 4px; font-weight: 500;">Total: ${{ "%.2f"|format(current_month_supplier_costs) }}</span>
-                        <button class="btn btn-sm" style="background-color: transparent; border: 1px solid #FFA500; color: #FFA500; padding: 6px 12px; border-radius: 4px;" type="button" data-bs-toggle="collapse" data-bs-target="#supplierDetailsCollapse" aria-expanded="false" onmouseover="this.style.backgroundColor='#FFA500'; this.style.color='#333333'" onmouseout="this.style.backgroundColor='transparent'; this.style.color='#FFA500'">
-                            <i class="fas fa-chevron-down me-1 collapse-icon"></i> <span class="collapse-text">View Details</span>
+                    <div class="d-flex align-items-center gap-2">
+                        <span class="badge" style="background-color: #FFA500; color: #333333; padding: 6px 12px; border-radius: 4px; font-weight: 500;">Total: ${{ "%.2f"|format(current_month_supplier_costs) }}</span>
+                        <button class="btn btn-sm" style="background-color: transparent; border: 1px solid #FFA500; color: #FFA500; padding: 8px 16px; border-radius: 4px; font-weight: 500;" type="button" data-bs-toggle="collapse" data-bs-target="#supplierDetailsCollapse" aria-expanded="false" onmouseover="this.style.backgroundColor='#FFA500'; this.style.color='#333333'" onmouseout="this.style.backgroundColor='transparent'; this.style.color='#FFA500'">
+                            <i class="fas fa-eye me-1 collapse-icon"></i> <span class="collapse-text">Show Details</span>
                         </button>
                     </div>
                 </div>
@@ -735,29 +742,6 @@
         });
     });
     
-    // Global collapsible toggle functionality
-    function toggleCollapse(targetId, headerElement) {
-        const target = document.getElementById(targetId);
-        const icon = headerElement.querySelector('.collapse-icon');
-        const text = headerElement.querySelector('.collapse-text');
-        
-        if (target && target.classList.contains('show')) {
-            // Collapsing
-            if (icon) {
-                icon.classList.remove('fa-chevron-up');
-                icon.classList.add('fa-chevron-down');
-            }
-            if (text) text.textContent = 'View Details';
-        } else {
-            // Expanding
-            if (icon) {
-                icon.classList.remove('fa-chevron-down');
-                icon.classList.add('fa-chevron-up');
-            }
-            if (text) text.textContent = 'Hide Details';
-        }
-    }
-    
     // Initialize collapse functionality when DOM loads
     document.addEventListener('DOMContentLoaded', function() {
         // Add event listeners for bootstrap collapse events
@@ -766,26 +750,40 @@
             element.addEventListener('shown.bs.collapse', function() {
                 const button = document.querySelector('[data-bs-target="#' + element.id + '"]');
                 if (button) {
-                    const icon = button.querySelector('.collapse-icon');
-                    const text = button.querySelector('.collapse-text');
-                    if (icon) {
-                        icon.classList.remove('fa-chevron-down');
-                        icon.classList.add('fa-chevron-up');
+                    const icon = button.querySelector('.collapse-icon, .table-collapse-icon');
+                    const text = button.querySelector('.collapse-text, .table-collapse-text');
+                    if (icon && text) {
+                        // Handle different button types
+                        if (element.id === 'revenueTableCollapse') {
+                            icon.classList.remove('fa-eye');
+                            icon.classList.add('fa-eye-slash');
+                            text.textContent = 'Hide Table';
+                        } else {
+                            icon.classList.remove('fa-eye');
+                            icon.classList.add('fa-eye-slash');
+                            text.textContent = 'Hide Details';
+                        }
                     }
-                    if (text) text.textContent = 'Hide Details';
                 }
             });
             
             element.addEventListener('hidden.bs.collapse', function() {
                 const button = document.querySelector('[data-bs-target="#' + element.id + '"]');
                 if (button) {
-                    const icon = button.querySelector('.collapse-icon');
-                    const text = button.querySelector('.collapse-text');
-                    if (icon) {
-                        icon.classList.remove('fa-chevron-up');
-                        icon.classList.add('fa-chevron-down');
+                    const icon = button.querySelector('.collapse-icon, .table-collapse-icon');
+                    const text = button.querySelector('.collapse-text, .table-collapse-text');
+                    if (icon && text) {
+                        // Handle different button types
+                        if (element.id === 'revenueTableCollapse') {
+                            icon.classList.remove('fa-eye-slash');
+                            icon.classList.add('fa-eye');
+                            text.textContent = 'Show Table';
+                        } else {
+                            icon.classList.remove('fa-eye-slash');
+                            icon.classList.add('fa-eye');
+                            text.textContent = 'Show Details';
+                        }
                     }
-                    if (text) text.textContent = 'View Details';
                 }
             });
         });
