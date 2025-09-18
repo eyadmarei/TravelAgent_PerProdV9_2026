@@ -1,0 +1,191 @@
+{% extends 'base.html' %}
+
+{% block title %}Revenue Summary Report - TravelBookPro{% endblock %}
+
+{% block extra_css %}
+<style>
+.report-card {
+    box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+    border-radius: 8px;
+    border: none;
+}
+.golden-header {
+    background: linear-gradient(135deg, #FFB000 0%, #E6A000 100%);
+    color: #000000;
+    text-shadow: 1px 1px 2px rgba(255,255,255,0.3);
+    border-bottom: 2px solid #D69E00;
+}
+.metric-value {
+    font-size: 2rem;
+    font-weight: bold;
+    color: #28a745;
+}
+.percentage-positive { color: #28a745; }
+.percentage-negative { color: #dc3545; }
+.period-row:hover {
+    background-color: #f8f9fa;
+}
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <div class="d-sm-flex align-items-center justify-content-between mb-4">
+        <h1 class="h3 mb-0 text-gray-800">
+            <i class="fas fa-chart-line text-warning me-2"></i>
+            Revenue Summary Report
+        </h1>
+        <div>
+            <a href="{{ url_for('finance.reports') }}" class="btn btn-secondary me-2">
+                <i class="fas fa-arrow-left me-1"></i> Back to Reports
+            </a>
+            {% if export_format == 'csv' %}
+            <a href="{{ url_for('finance.generate_report', report_type='revenue_summary', export='csv', date_from=date_from, date_to=date_to, group_by=group_by) }}" class="btn btn-success">
+                <i class="fas fa-download me-1"></i> Export CSV
+            </a>
+            {% endif %}
+        </div>
+    </div>
+
+    <!-- Summary Cards -->
+    <div class="row mb-4">
+        <div class="col-xl-4 col-md-6 mb-4">
+            <div class="card report-card border-left-success">
+                <div class="card-body">
+                    <div class="row no-gutters align-items-center">
+                        <div class="col mr-2">
+                            <div class="text-xs font-weight-bold text-success text-uppercase mb-1">Total Revenue</div>
+                            <div class="metric-value">${{ "%.2f"|format(data.summary.total_revenue) }}</div>
+                        </div>
+                        <div class="col-auto">
+                            <i class="fas fa-dollar-sign fa-2x text-gray-300"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-xl-4 col-md-6 mb-4">
+            <div class="card report-card border-left-info">
+                <div class="card-body">
+                    <div class="row no-gutters align-items-center">
+                        <div class="col mr-2">
+                            <div class="text-xs font-weight-bold text-info text-uppercase mb-1">Service Types</div>
+                            <div class="h5 mb-0 font-weight-bold text-gray-800">{{ data.summary.by_service_type|length }}</div>
+                        </div>
+                        <div class="col-auto">
+                            <i class="fas fa-list fa-2x text-gray-300"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-xl-4 col-md-6 mb-4">
+            <div class="card report-card border-left-warning">
+                <div class="card-body">
+                    <div class="row no-gutters align-items-center">
+                        <div class="col mr-2">
+                            <div class="text-xs font-weight-bold text-warning text-uppercase mb-1">Time Periods</div>
+                            <div class="h5 mb-0 font-weight-bold text-gray-800">{{ data.periods|length }}</div>
+                        </div>
+                        <div class="col-auto">
+                            <i class="fas fa-calendar fa-2x text-gray-300"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Service Type Breakdown -->
+    {% if data.summary.by_service_type %}
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="card report-card">
+                <div class="card-header golden-header py-3">
+                    <h6 class="m-0 font-weight-bold">Revenue by Service Type</h6>
+                </div>
+                <div class="card-body">
+                    <div class="table-responsive">
+                        <table class="table table-hover">
+                            <thead class="golden-header">
+                                <tr>
+                                    <th>Service Type</th>
+                                    <th class="text-end">Revenue</th>
+                                    <th class="text-end">Percentage</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for service in data.summary.by_service_type %}
+                                <tr>
+                                    <td>{{ service.service_type }}</td>
+                                    <td class="text-end font-weight-bold">${{ "%.2f"|format(service.total_revenue) }}</td>
+                                    <td class="text-end">{{ "%.1f"|format(service.percentage) }}%</td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    {% endif %}
+
+    <!-- Period Breakdown -->
+    {% if data.periods %}
+    <div class="row">
+        <div class="col-12">
+            <div class="card report-card">
+                <div class="card-header golden-header py-3">
+                    <h6 class="m-0 font-weight-bold">Revenue by Period ({{ group_by|title }})</h6>
+                </div>
+                <div class="card-body">
+                    <div class="table-responsive">
+                        <table class="table table-hover">
+                            <thead class="golden-header">
+                                <tr>
+                                    <th>Period</th>
+                                    <th class="text-end">Revenue</th>
+                                    {% if data.periods|length > 1 %}
+                                    <th class="text-end">Change</th>
+                                    {% endif %}
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for period in data.periods %}
+                                <tr class="period-row">
+                                    <td>{{ period.period }}</td>
+                                    <td class="text-end font-weight-bold">${{ "%.2f"|format(period.revenue) }}</td>
+                                    {% if data.periods|length > 1 and loop.index > 1 %}
+                                    <td class="text-end">
+                                        {% set prev_period = data.periods[loop.index0 - 1] %}
+                                        {% if prev_period.revenue > 0 %}
+                                            {% set change = ((period.revenue - prev_period.revenue) / prev_period.revenue * 100) %}
+                                            <span class="{{ 'percentage-positive' if change >= 0 else 'percentage-negative' }}">
+                                                {{ "%.1f"|format(change) }}%
+                                            </span>
+                                        {% else %}
+                                            <span class="text-muted">N/A</span>
+                                        {% endif %}
+                                    </td>
+                                    {% elif data.periods|length > 1 %}
+                                    <td class="text-end text-muted">-</td>
+                                    {% endif %}
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    {% endif %}
+
+    <div class="text-muted mt-3 text-center">
+        <small>Report generated on {{ moment().format('MMMM Do YYYY, h:mm:ss a') }}</small>
+    </div>
+</div>
+{% endblock %}

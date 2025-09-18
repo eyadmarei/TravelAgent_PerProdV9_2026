@@ -724,67 +724,710 @@ def generate_report():
 # Helper functions for report generation
 def generate_profit_loss_report(start_date, end_date, group_by='month'):
     """Generate profit and loss report data"""
-    # TODO: Implement calculations for profit and loss report
-    # This is a placeholder for the actual implementation
+    from app.models.invoice import Invoice
+    from app.models.finance import Expense
+    from app.models.supplier import SupplierPayment
     
-    # Sample data structure for the profit and loss report
+    # Calculate total revenue (positive invoices only)
+    total_revenue = db.session.query(func.sum(Invoice.total_amount)).filter(
+        Invoice.invoice_date >= start_date,
+        Invoice.invoice_date <= end_date,
+        Invoice.total_amount > 0,
+        Invoice.is_credit_memo == False
+    ).scalar() or 0.0
+    
+    # Calculate total expenses
+    total_expenses = db.session.query(func.sum(Expense.amount)).filter(
+        Expense.date_incurred >= start_date,
+        Expense.date_incurred <= end_date
+    ).scalar() or 0.0
+    
+    # Calculate total supplier costs (payments to suppliers)
+    total_supplier_costs = db.session.query(func.sum(SupplierPayment.amount)).filter(
+        SupplierPayment.payment_date >= start_date,
+        SupplierPayment.payment_date <= end_date
+    ).scalar() or 0.0
+    
+    # Calculate profit metrics
+    gross_profit = total_revenue - total_supplier_costs
+    net_profit = total_revenue - total_expenses - total_supplier_costs
+    
+    # Period-by-period breakdown
+    periods = []
+    
+    if group_by == 'month':
+        # Generate month-by-month breakdown
+        current_date = start_date.replace(day=1)  # Start of month
+        
+        while current_date <= end_date:
+            # Calculate last day of current month
+            if current_date.month == 12:
+                next_month = current_date.replace(year=current_date.year + 1, month=1)
+            else:
+                next_month = current_date.replace(month=current_date.month + 1)
+            
+            month_end = (next_month - timedelta(days=1))
+            period_end = min(month_end, end_date)
+            
+            # Revenue for this month
+            month_revenue = db.session.query(func.sum(Invoice.total_amount)).filter(
+                Invoice.invoice_date >= current_date,
+                Invoice.invoice_date <= period_end,
+                Invoice.total_amount > 0,
+                Invoice.is_credit_memo == False
+            ).scalar() or 0.0
+            
+            # Expenses for this month
+            month_expenses = db.session.query(func.sum(Expense.amount)).filter(
+                Expense.date_incurred >= current_date,
+                Expense.date_incurred <= period_end
+            ).scalar() or 0.0
+            
+            # Supplier costs for this month
+            month_supplier_costs = db.session.query(func.sum(SupplierPayment.amount)).filter(
+                SupplierPayment.payment_date >= current_date,
+                SupplierPayment.payment_date <= period_end
+            ).scalar() or 0.0
+            
+            # Calculate period profits
+            period_gross_profit = month_revenue - month_supplier_costs
+            period_net_profit = month_revenue - month_expenses - month_supplier_costs
+            
+            periods.append({
+                'label': current_date.strftime('%B %Y'),
+                'start_date': current_date,
+                'end_date': period_end,
+                'revenue': month_revenue,
+                'expenses': month_expenses,
+                'supplier_costs': month_supplier_costs,
+                'gross_profit': period_gross_profit,
+                'net_profit': period_net_profit,
+                'margin': (period_net_profit / month_revenue * 100) if month_revenue > 0 else 0
+            })
+            
+            # Move to next month
+            current_date = next_month
+            if current_date > end_date:
+                break
+    
+    elif group_by == 'quarter':
+        # Generate quarterly breakdown
+        year = start_date.year
+        quarter = (start_date.month - 1) // 3 + 1
+        
+        while True:
+            # Define quarter start and end dates
+            quarter_start = date(year, (quarter - 1) * 3 + 1, 1)
+            if quarter == 4:
+                quarter_end = date(year, 12, 31)
+            else:
+                quarter_end = date(year, quarter * 3, monthrange(year, quarter * 3)[1])
+            
+            # Adjust for report date range
+            period_start = max(quarter_start, start_date)
+            period_end = min(quarter_end, end_date)
+            
+            if period_start > end_date:
+                break
+                
+            # Calculate quarter metrics
+            quarter_revenue = db.session.query(func.sum(Invoice.total_amount)).filter(
+                Invoice.invoice_date >= period_start,
+                Invoice.invoice_date <= period_end,
+                Invoice.total_amount > 0,
+                Invoice.is_credit_memo == False
+            ).scalar() or 0.0
+            
+            quarter_expenses = db.session.query(func.sum(Expense.amount)).filter(
+                Expense.date_incurred >= period_start,
+                Expense.date_incurred <= period_end
+            ).scalar() or 0.0
+            
+            quarter_supplier_costs = db.session.query(func.sum(SupplierPayment.amount)).filter(
+                SupplierPayment.payment_date >= period_start,
+                SupplierPayment.payment_date <= period_end
+            ).scalar() or 0.0
+            
+            quarter_gross_profit = quarter_revenue - quarter_supplier_costs
+            quarter_net_profit = quarter_revenue - quarter_expenses - quarter_supplier_costs
+            
+            periods.append({
+                'label': f'Q{quarter} {year}',
+                'start_date': period_start,
+                'end_date': period_end,
+                'revenue': quarter_revenue,
+                'expenses': quarter_expenses,
+                'supplier_costs': quarter_supplier_costs,
+                'gross_profit': quarter_gross_profit,
+                'net_profit': quarter_net_profit,
+                'profit_margin': (quarter_net_profit / quarter_revenue * 100) if quarter_revenue > 0 else 0
+            })
+            
+            # Move to next quarter
+            quarter += 1
+            if quarter > 4:
+                quarter = 1
+                year += 1
+    
+    elif group_by == 'year':
+        # Generate yearly breakdown
+        current_year = start_date.year
+        
+        while current_year <= end_date.year:
+            year_start = max(date(current_year, 1, 1), start_date)
+            year_end = min(date(current_year, 12, 31), end_date)
+            
+            # Calculate year metrics
+            year_revenue = db.session.query(func.sum(Invoice.total_amount)).filter(
+                Invoice.invoice_date >= year_start,
+                Invoice.invoice_date <= year_end,
+                Invoice.total_amount > 0,
+                Invoice.is_credit_memo == False
+            ).scalar() or 0.0
+            
+            year_expenses = db.session.query(func.sum(Expense.amount)).filter(
+                Expense.date_incurred >= year_start,
+                Expense.date_incurred <= year_end
+            ).scalar() or 0.0
+            
+            year_supplier_costs = db.session.query(func.sum(SupplierPayment.amount)).filter(
+                SupplierPayment.payment_date >= year_start,
+                SupplierPayment.payment_date <= year_end
+            ).scalar() or 0.0
+            
+            year_gross_profit = year_revenue - year_supplier_costs
+            year_net_profit = year_revenue - year_expenses - year_supplier_costs
+            
+            periods.append({
+                'label': str(current_year),
+                'start_date': year_start,
+                'end_date': year_end,
+                'revenue': year_revenue,
+                'expenses': year_expenses,
+                'supplier_costs': year_supplier_costs,
+                'gross_profit': year_gross_profit,
+                'net_profit': year_net_profit,
+                'profit_margin': (year_net_profit / year_revenue * 100) if year_revenue > 0 else 0
+            })
+            
+            current_year += 1
+    
     report_data = {
         'summary': {
-            'total_revenue': 0.0,
-            'total_expenses': 0.0,
-            'total_supplier_costs': 0.0,
-            'gross_profit': 0.0,
-            'net_profit': 0.0
+            'total_revenue': total_revenue,
+            'total_expenses': total_expenses,
+            'total_supplier_costs': total_supplier_costs,
+            'gross_profit': gross_profit,
+            'net_profit': net_profit,
+            'profit_margin': (net_profit / total_revenue * 100) if total_revenue > 0 else 0,
+            'expense_ratio': (total_expenses / total_revenue * 100) if total_revenue > 0 else 0,
+            'supplier_cost_ratio': (total_supplier_costs / total_revenue * 100) if total_revenue > 0 else 0
         },
-        'periods': []  # Will contain period-by-period breakdown
+        'periods': periods
     }
     
     return report_data
 
 def generate_expense_summary_report(start_date, end_date, group_by='month', include_details=False):
     """Generate expense summary report data"""
-    # TODO: Implement calculations for expense summary report
-    # This is a placeholder for the actual implementation
+    from app.models.finance import Expense, ExpenseCategory
     
-    # Sample data structure for the expense summary report
+    # Get all expenses in the date range
+    expenses_query = db.session.query(Expense, ExpenseCategory).join(
+        ExpenseCategory, Expense.category_id == ExpenseCategory.id
+    ).filter(
+        Expense.date_incurred >= start_date,
+        Expense.date_incurred <= end_date
+    ).order_by(Expense.date_incurred.desc())
+    
+    expense_records = expenses_query.all()
+    
+    # Calculate total expenses
+    total_expenses = sum(record.Expense.amount for record in expense_records)
+    
+    # Group by category
+    category_totals = {}
+    for expense_record in expense_records:
+        expense = expense_record.Expense
+        category = expense_record.ExpenseCategory
+        
+        if category.id not in category_totals:
+            category_totals[category.id] = {
+                'category_id': category.id,
+                'category_name': category.name,
+                'category_code': category.code,
+                'total_amount': 0.0,
+                'expense_count': 0,
+                'expenses': [] if include_details else None
+            }
+        
+        category_totals[category.id]['total_amount'] += expense.amount
+        category_totals[category.id]['expense_count'] += 1
+        
+        # Add expense details if requested
+        if include_details:
+            category_totals[category.id]['expenses'].append({
+                'id': expense.id,
+                'title': expense.title,
+                'description': expense.description,
+                'amount': expense.amount,
+                'date_incurred': expense.date_incurred,
+                'payment_date': expense.payment_date,
+                'payment_method': expense.payment_method,
+                'reference_number': expense.reference_number,
+                'vendor_name': expense.vendor_name,
+                'is_paid': expense.is_paid
+            })
+    
+    # Convert to list and sort by total amount descending
+    by_category = list(category_totals.values())
+    by_category.sort(key=lambda x: x['total_amount'], reverse=True)
+    
+    # Add percentage calculations
+    for category_data in by_category:
+        if total_expenses > 0:
+            category_data['percentage'] = (category_data['total_amount'] / total_expenses) * 100
+        else:
+            category_data['percentage'] = 0.0
+    
+    # Period breakdown
+    periods = []
+    
+    if group_by == 'month':
+        # Group by month
+        current_date = start_date.replace(day=1)
+        
+        while current_date <= end_date:
+            # Calculate last day of current month
+            if current_date.month == 12:
+                next_month = current_date.replace(year=current_date.year + 1, month=1)
+            else:
+                next_month = current_date.replace(month=current_date.month + 1)
+            
+            month_end = (next_month - timedelta(days=1))
+            period_end = min(month_end, end_date)
+            
+            # Get expenses for this month
+            month_expenses = db.session.query(Expense, ExpenseCategory).join(
+                ExpenseCategory, Expense.category_id == ExpenseCategory.id
+            ).filter(
+                Expense.date_incurred >= current_date,
+                Expense.date_incurred <= period_end
+            ).all()
+            
+            month_total = sum(record.Expense.amount for record in month_expenses)
+            
+            # Group month expenses by category
+            month_by_category = {}
+            for expense_record in month_expenses:
+                expense = expense_record.Expense
+                category = expense_record.ExpenseCategory
+                
+                if category.name not in month_by_category:
+                    month_by_category[category.name] = 0.0
+                month_by_category[category.name] += expense.amount
+            
+            periods.append({
+                'label': current_date.strftime('%B %Y'),
+                'start_date': current_date,
+                'end_date': period_end,
+                'total_expenses': month_total,
+                'expense_count': len(month_expenses),
+                'by_category': month_by_category
+            })
+            
+            # Move to next month
+            current_date = next_month
+            if current_date > end_date:
+                break
+    
+    elif group_by == 'quarter':
+        # Group by quarter
+        year = start_date.year
+        quarter = (start_date.month - 1) // 3 + 1
+        
+        while True:
+            # Define quarter start and end dates
+            quarter_start = date(year, (quarter - 1) * 3 + 1, 1)
+            if quarter == 4:
+                quarter_end = date(year, 12, 31)
+            else:
+                quarter_end = date(year, quarter * 3, monthrange(year, quarter * 3)[1])
+            
+            # Adjust for report date range
+            period_start = max(quarter_start, start_date)
+            period_end = min(quarter_end, end_date)
+            
+            if period_start > end_date:
+                break
+            
+            # Get expenses for this quarter
+            quarter_expenses = db.session.query(Expense, ExpenseCategory).join(
+                ExpenseCategory, Expense.category_id == ExpenseCategory.id
+            ).filter(
+                Expense.date_incurred >= period_start,
+                Expense.date_incurred <= period_end
+            ).all()
+            
+            quarter_total = sum(record.Expense.amount for record in quarter_expenses)
+            
+            # Group quarter expenses by category
+            quarter_by_category = {}
+            for expense_record in quarter_expenses:
+                expense = expense_record.Expense
+                category = expense_record.ExpenseCategory
+                
+                if category.name not in quarter_by_category:
+                    quarter_by_category[category.name] = 0.0
+                quarter_by_category[category.name] += expense.amount
+            
+            periods.append({
+                'label': f'Q{quarter} {year}',
+                'start_date': period_start,
+                'end_date': period_end,
+                'total_expenses': quarter_total,
+                'expense_count': len(quarter_expenses),
+                'by_category': quarter_by_category
+            })
+            
+            # Move to next quarter
+            quarter += 1
+            if quarter > 4:
+                quarter = 1
+                year += 1
+    
+    elif group_by == 'year':
+        # Group by year
+        current_year = start_date.year
+        
+        while current_year <= end_date.year:
+            year_start = max(date(current_year, 1, 1), start_date)
+            year_end = min(date(current_year, 12, 31), end_date)
+            
+            # Get expenses for this year
+            year_expenses = db.session.query(Expense, ExpenseCategory).join(
+                ExpenseCategory, Expense.category_id == ExpenseCategory.id
+            ).filter(
+                Expense.date_incurred >= year_start,
+                Expense.date_incurred <= year_end
+            ).all()
+            
+            year_total = sum(record.Expense.amount for record in year_expenses)
+            
+            # Group year expenses by category
+            year_by_category = {}
+            for expense_record in year_expenses:
+                expense = expense_record.Expense
+                category = expense_record.ExpenseCategory
+                
+                if category.name not in year_by_category:
+                    year_by_category[category.name] = 0.0
+                year_by_category[category.name] += expense.amount
+            
+            periods.append({
+                'label': str(current_year),
+                'start_date': year_start,
+                'end_date': year_end,
+                'total_expenses': year_total,
+                'expense_count': len(year_expenses),
+                'by_category': year_by_category
+            })
+            
+            current_year += 1
+    
+    # Payment status summary
+    paid_total = sum(record.Expense.amount for record in expense_records if record.Expense.is_paid)
+    unpaid_total = sum(record.Expense.amount for record in expense_records if not record.Expense.is_paid)
+    
+    # Payment method summary
+    method_totals = {}
+    for expense_record in expense_records:
+        expense = expense_record.Expense
+        method = expense.payment_method or 'UNPAID'
+        if method not in method_totals:
+            method_totals[method] = {'count': 0, 'amount': 0.0}
+        method_totals[method]['count'] += 1
+        method_totals[method]['amount'] += expense.amount
+    
     report_data = {
         'summary': {
-            'total_expenses': 0.0,
-            'by_category': []  # Will contain category breakdown
+            'total_expenses': total_expenses,
+            'expense_count': len(expense_records),
+            'category_count': len(by_category),
+            'paid_amount': paid_total,
+            'unpaid_amount': unpaid_total,
+            'by_category': by_category,
+            'by_payment_method': method_totals
         },
-        'periods': []  # Will contain period-by-period breakdown
+        'periods': periods
     }
     
     return report_data
 
 def generate_revenue_summary_report(start_date, end_date, group_by='month'):
     """Generate revenue summary report data"""
-    # TODO: Implement calculations for revenue summary report
-    # This is a placeholder for the actual implementation
+    from app.models.invoice import Invoice
+    from app.models.service import ServiceItem
+    from app.models.booking import Booking
+    from app.models import (
+        SERVICE_FLIGHT, SERVICE_HOTEL, SERVICE_TRANSPORT, 
+        SERVICE_VISA, SERVICE_INSURANCE
+    )
     
-    # Sample data structure for the revenue summary report
+    # Get all positive invoices in the date range
+    revenue_query = db.session.query(Invoice).filter(
+        Invoice.invoice_date >= start_date,
+        Invoice.invoice_date <= end_date,
+        Invoice.total_amount > 0,
+        Invoice.is_credit_memo == False
+    )
+    
+    invoices = revenue_query.all()
+    
+    # Calculate total revenue
+    total_revenue = sum(invoice.total_amount for invoice in invoices)
+    
+    # Group revenue by service type by examining service items for each booking
+    service_type_revenue = {}
+    service_types = [SERVICE_FLIGHT, SERVICE_HOTEL, SERVICE_TRANSPORT, SERVICE_VISA, SERVICE_INSURANCE]
+    
+    # Initialize service type totals
+    for service_type in service_types:
+        service_type_revenue[service_type] = 0.0
+    
+    # For each invoice, get the booking's service items and distribute revenue proportionally
+    for invoice in invoices:
+        booking_service_items = ServiceItem.query.filter_by(booking_id=invoice.booking_id).all()
+        
+        if booking_service_items:
+            # Calculate total service item amount to determine proportional distribution
+            total_service_amount = sum(item.amount for item in booking_service_items if item.amount > 0)
+            
+            if total_service_amount > 0:
+                # Distribute invoice amount proportionally based on service item amounts
+                for service_item in booking_service_items:
+                    if service_item.amount > 0:
+                        proportion = service_item.amount / total_service_amount
+                        allocated_revenue = invoice.total_amount * proportion
+                        service_type_revenue[service_item.service_type] += allocated_revenue
+            else:
+                # If no service item amounts, distribute equally among service types
+                revenue_per_service = invoice.total_amount / len(booking_service_items)
+                for service_item in booking_service_items:
+                    service_type_revenue[service_item.service_type] += revenue_per_service
+        else:
+            # If no service items found, attribute to 'OTHER' category
+            if 'OTHER' not in service_type_revenue:
+                service_type_revenue['OTHER'] = 0.0
+            service_type_revenue['OTHER'] += invoice.total_amount
+    
+    # Format service type breakdown
+    by_service_type = []
+    for service_type, revenue in service_type_revenue.items():
+        if revenue > 0:  # Only include service types with revenue
+            percentage = (revenue / total_revenue * 100) if total_revenue > 0 else 0
+            by_service_type.append({
+                'service_type': service_type,
+                'revenue': revenue,
+                'percentage': percentage
+            })
+    
+    # Sort by revenue descending
+    by_service_type.sort(key=lambda x: x['revenue'], reverse=True)
+    
+    # Group by periods
+    periods = []
+    
+    if group_by == 'month':
+        # Group by month
+        monthly_revenue = {}
+        for invoice in invoices:
+            month_key = invoice.invoice_date.strftime('%Y-%m')
+            if month_key not in monthly_revenue:
+                monthly_revenue[month_key] = 0.0
+            monthly_revenue[month_key] += invoice.total_amount
+        
+        # Convert to list and format
+        for month_key in sorted(monthly_revenue.keys()):
+            month_date = datetime.strptime(month_key, '%Y-%m').date()
+            periods.append({
+                'label': month_date.strftime('%B %Y'),
+                'revenue': monthly_revenue[month_key],
+                'start_date': month_date,
+                'end_date': month_date.replace(day=monthrange(month_date.year, month_date.month)[1])
+            })
+    
+    elif group_by == 'quarter':
+        # Group by quarter
+        quarterly_revenue = {}
+        for invoice in invoices:
+            quarter = (invoice.invoice_date.month - 1) // 3 + 1
+            quarter_key = f"{invoice.invoice_date.year}-Q{quarter}"
+            if quarter_key not in quarterly_revenue:
+                quarterly_revenue[quarter_key] = 0.0
+            quarterly_revenue[quarter_key] += invoice.total_amount
+        
+        # Convert to list and format
+        for quarter_key in sorted(quarterly_revenue.keys()):
+            year, quarter = quarter_key.split('-Q')
+            periods.append({
+                'label': f"Q{quarter} {year}",
+                'revenue': quarterly_revenue[quarter_key],
+                'period_key': quarter_key
+            })
+    
+    elif group_by == 'year':
+        # Group by year
+        yearly_revenue = {}
+        for invoice in invoices:
+            year_key = str(invoice.invoice_date.year)
+            if year_key not in yearly_revenue:
+                yearly_revenue[year_key] = 0.0
+            yearly_revenue[year_key] += invoice.total_amount
+        
+        # Convert to list and format
+        for year_key in sorted(yearly_revenue.keys()):
+            periods.append({
+                'label': year_key,
+                'revenue': yearly_revenue[year_key],
+                'year': int(year_key)
+            })
+    
     report_data = {
         'summary': {
-            'total_revenue': 0.0,
-            'by_service_type': []  # Will contain service type breakdown
+            'total_revenue': total_revenue,
+            'by_service_type': by_service_type,
+            'invoice_count': len(invoices)
         },
-        'periods': []  # Will contain period-by-period breakdown
+        'periods': periods
     }
     
     return report_data
 
 def generate_supplier_payments_report(start_date, end_date):
     """Generate supplier payments report data"""
-    # TODO: Implement calculations for supplier payments report
-    # This is a placeholder for the actual implementation
+    from app.models.supplier import SupplierPayment, Supplier
     
-    # Sample data structure for the supplier payments report
+    # Get all supplier payments in the date range
+    payments_query = db.session.query(SupplierPayment, Supplier).join(
+        Supplier, SupplierPayment.supplier_id == Supplier.id
+    ).filter(
+        SupplierPayment.payment_date >= start_date,
+        SupplierPayment.payment_date <= end_date
+    ).order_by(SupplierPayment.payment_date.desc())
+    
+    payment_records = payments_query.all()
+    
+    # Calculate total payments
+    total_payments = sum(payment.SupplierPayment.amount for payment in payment_records)
+    
+    # Group by supplier
+    supplier_totals = {}
+    for payment_record in payment_records:
+        payment = payment_record.SupplierPayment
+        supplier = payment_record.Supplier
+        
+        if supplier.id not in supplier_totals:
+            supplier_totals[supplier.id] = {
+                'supplier_id': supplier.id,
+                'supplier_name': supplier.name,
+                'supplier_code': supplier.code,
+                'supplier_type': supplier.supplier_type,
+                'total_amount': 0.0,
+                'payment_count': 0,
+                'payments': []
+            }
+        
+        supplier_totals[supplier.id]['total_amount'] += payment.amount
+        supplier_totals[supplier.id]['payment_count'] += 1
+        
+        # Add payment details
+        supplier_totals[supplier.id]['payments'].append({
+            'id': payment.id,
+            'amount': payment.amount,
+            'payment_date': payment.payment_date,
+            'payment_reference': payment.payment_reference,
+            'payment_method': payment.payment_method,
+            'status': payment.status,
+            'invoice_number': payment.invoice_number,
+            'invoice_date': payment.invoice_date,
+            'due_date': payment.due_date,
+            'notes': payment.notes,
+            'booking_reference': payment.booking_reference if hasattr(payment, 'booking_reference') else None,
+            'service_type': payment.service_type if hasattr(payment, 'service_type') else None
+        })
+    
+    # Convert to list and sort by total amount descending
+    by_supplier = list(supplier_totals.values())
+    by_supplier.sort(key=lambda x: x['total_amount'], reverse=True)
+    
+    # Add percentage calculations
+    for supplier_data in by_supplier:
+        if total_payments > 0:
+            supplier_data['percentage'] = (supplier_data['total_amount'] / total_payments) * 100
+        else:
+            supplier_data['percentage'] = 0.0
+    
+    # Create detailed payments list
+    payments_list = []
+    for payment_record in payment_records:
+        payment = payment_record.SupplierPayment
+        supplier = payment_record.Supplier
+        
+        payment_info = {
+            'id': payment.id,
+            'supplier_name': supplier.name,
+            'supplier_code': supplier.code,
+            'supplier_type': supplier.supplier_type,
+            'amount': payment.amount,
+            'payment_date': payment.payment_date,
+            'payment_reference': payment.payment_reference,
+            'payment_method': payment.payment_method,
+            'status': payment.status,
+            'invoice_number': payment.invoice_number,
+            'invoice_date': payment.invoice_date,
+            'due_date': payment.due_date,
+            'notes': payment.notes
+        }
+        
+        # Add booking and service information if available
+        if payment.service_confirmation:
+            payment_info['booking_reference'] = payment.booking_reference
+            payment_info['service_type'] = payment.service_type
+            payment_info['confirmation_reference'] = payment.service_confirmation.confirmation_reference if payment.service_confirmation else None
+        
+        payments_list.append(payment_info)
+    
+    # Payment status summary
+    status_counts = {}
+    for payment_record in payment_records:
+        payment = payment_record.SupplierPayment
+        status = payment.status
+        if status not in status_counts:
+            status_counts[status] = {'count': 0, 'amount': 0.0}
+        status_counts[status]['count'] += 1
+        status_counts[status]['amount'] += payment.amount
+    
+    # Payment method summary
+    method_counts = {}
+    for payment_record in payment_records:
+        payment = payment_record.SupplierPayment
+        method = payment.payment_method or 'UNKNOWN'
+        if method not in method_counts:
+            method_counts[method] = {'count': 0, 'amount': 0.0}
+        method_counts[method]['count'] += 1
+        method_counts[method]['amount'] += payment.amount
+    
     report_data = {
         'summary': {
-            'total_payments': 0.0,
-            'by_supplier': []  # Will contain supplier breakdown
+            'total_payments': total_payments,
+            'payment_count': len(payment_records),
+            'supplier_count': len(by_supplier),
+            'by_supplier': by_supplier,
+            'by_status': status_counts,
+            'by_payment_method': method_counts
         },
-        'payments': []  # Will contain list of payments
+        'payments': payments_list
     }
     
     return report_data

@@ -1,0 +1,218 @@
+{% extends 'base.html' %}
+
+{% block title %}Supplier Payments Report - TravelBookPro{% endblock %}
+
+{% block extra_css %}
+<style>
+.report-card {
+    box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+    border-radius: 8px;
+    border: none;
+}
+.golden-header {
+    background: linear-gradient(135deg, #FFB000 0%, #E6A000 100%);
+    color: #000000;
+    text-shadow: 1px 1px 2px rgba(255,255,255,0.3);
+    border-bottom: 2px solid #D69E00;
+}
+.metric-value {
+    font-size: 2rem;
+    font-weight: bold;
+    color: #28a745;
+}
+.status-badge {
+    padding: 6px 12px;
+    border-radius: 6px;
+    font-weight: 600;
+    font-size: 0.75rem;
+    text-transform: uppercase;
+}
+.payment-row:hover {
+    background-color: #f8f9fa;
+}
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <div class="d-sm-flex align-items-center justify-content-between mb-4">
+        <h1 class="h3 mb-0 text-gray-800">
+            <i class="fas fa-truck text-warning me-2"></i>
+            Supplier Payments Report
+        </h1>
+        <div>
+            <a href="{{ url_for('finance.reports') }}" class="btn btn-secondary me-2">
+                <i class="fas fa-arrow-left me-1"></i> Back to Reports
+            </a>
+            {% if export_format == 'csv' %}
+            <a href="{{ url_for('finance.generate_report', report_type='supplier_payments', export='csv', date_from=date_from, date_to=date_to) }}" class="btn btn-success">
+                <i class="fas fa-download me-1"></i> Export CSV
+            </a>
+            {% endif %}
+        </div>
+    </div>
+
+    <!-- Summary Cards -->
+    <div class="row mb-4">
+        <div class="col-xl-3 col-md-6 mb-4">
+            <div class="card report-card border-left-success">
+                <div class="card-body">
+                    <div class="row no-gutters align-items-center">
+                        <div class="col mr-2">
+                            <div class="text-xs font-weight-bold text-success text-uppercase mb-1">Total Payments</div>
+                            <div class="metric-value">${{ "%.2f"|format(data.summary.total_payments) }}</div>
+                        </div>
+                        <div class="col-auto">
+                            <i class="fas fa-dollar-sign fa-2x text-gray-300"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-xl-3 col-md-6 mb-4">
+            <div class="card report-card border-left-info">
+                <div class="card-body">
+                    <div class="row no-gutters align-items-center">
+                        <div class="col mr-2">
+                            <div class="text-xs font-weight-bold text-info text-uppercase mb-1">Suppliers</div>
+                            <div class="h5 mb-0 font-weight-bold text-gray-800">{{ data.summary.by_supplier|length }}</div>
+                        </div>
+                        <div class="col-auto">
+                            <i class="fas fa-building fa-2x text-gray-300"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-xl-3 col-md-6 mb-4">
+            <div class="card report-card border-left-warning">
+                <div class="card-body">
+                    <div class="row no-gutters align-items-center">
+                        <div class="col mr-2">
+                            <div class="text-xs font-weight-bold text-warning text-uppercase mb-1">Total Payments</div>
+                            <div class="h5 mb-0 font-weight-bold text-gray-800">{{ data.payments|length }}</div>
+                        </div>
+                        <div class="col-auto">
+                            <i class="fas fa-receipt fa-2x text-gray-300"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-xl-3 col-md-6 mb-4">
+            <div class="card report-card border-left-primary">
+                <div class="card-body">
+                    <div class="row no-gutters align-items-center">
+                        <div class="col mr-2">
+                            <div class="text-xs font-weight-bold text-primary text-uppercase mb-1">Avg Payment</div>
+                            <div class="h5 mb-0 font-weight-bold text-gray-800">
+                                {% if data.payments|length > 0 %}
+                                    ${{ "%.2f"|format(data.summary.total_payments / data.payments|length) }}
+                                {% else %}
+                                    $0.00
+                                {% endif %}
+                            </div>
+                        </div>
+                        <div class="col-auto">
+                            <i class="fas fa-calculator fa-2x text-gray-300"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Supplier Breakdown -->
+    {% if data.summary.by_supplier %}
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="card report-card">
+                <div class="card-header golden-header py-3">
+                    <h6 class="m-0 font-weight-bold">Payments by Supplier</h6>
+                </div>
+                <div class="card-body">
+                    <div class="table-responsive">
+                        <table class="table table-hover">
+                            <thead class="golden-header">
+                                <tr>
+                                    <th>Supplier</th>
+                                    <th class="text-end">Total Payments</th>
+                                    <th class="text-end">Payment Count</th>
+                                    <th class="text-end">Percentage</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for supplier in data.summary.by_supplier %}
+                                <tr>
+                                    <td>{{ supplier.supplier_name }}</td>
+                                    <td class="text-end font-weight-bold">${{ "%.2f"|format(supplier.total_payments) }}</td>
+                                    <td class="text-end">{{ supplier.payment_count }}</td>
+                                    <td class="text-end">{{ "%.1f"|format(supplier.percentage) }}%</td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    {% endif %}
+
+    <!-- Detailed Payments -->
+    {% if data.payments %}
+    <div class="row">
+        <div class="col-12">
+            <div class="card report-card">
+                <div class="card-header golden-header py-3">
+                    <h6 class="m-0 font-weight-bold">Payment Details</h6>
+                </div>
+                <div class="card-body">
+                    <div class="table-responsive">
+                        <table class="table table-hover">
+                            <thead class="golden-header">
+                                <tr>
+                                    <th>Date</th>
+                                    <th>Supplier</th>
+                                    <th>Invoice #</th>
+                                    <th class="text-end">Amount</th>
+                                    <th>Method</th>
+                                    <th>Status</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for payment in data.payments %}
+                                <tr class="payment-row">
+                                    <td>{{ payment.payment_date.strftime('%d %b, %Y') }}</td>
+                                    <td>{{ payment.supplier_name }}</td>
+                                    <td>{{ payment.invoice_number or '-' }}</td>
+                                    <td class="text-end font-weight-bold">${{ "%.2f"|format(payment.amount) }}</td>
+                                    <td>{{ payment.payment_method or 'N/A' }}</td>
+                                    <td>
+                                        {% if payment.status == 'PAID' %}
+                                            <span class="status-badge" style="background-color: #28a745; color: white;">PAID</span>
+                                        {% elif payment.status == 'PENDING' %}
+                                            <span class="status-badge" style="background-color: #ffc107; color: black;">PENDING</span>
+                                        {% else %}
+                                            <span class="status-badge" style="background-color: #6c757d; color: white;">{{ payment.status }}</span>
+                                        {% endif %}
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    {% endif %}
+
+    <div class="text-muted mt-3 text-center">
+        <small>Report generated on {{ moment().format('MMMM Do YYYY, h:mm:ss a') }}</small>
+    </div>
+</div>
+{% endblock %}
