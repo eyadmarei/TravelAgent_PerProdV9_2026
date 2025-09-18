@@ -76,7 +76,8 @@
       background: white;
       width: 90%;
       max-width: 1000px;
-      max-height: 90vh;
+      max-height: 95vh;
+      height: 85vh;
       overflow: hidden;
       border: 1px solid #ddd;
       position: relative;
@@ -106,8 +107,11 @@
     
     .modal-body {
       padding: 0;
-      max-height: calc(90vh - 120px);
+      max-height: calc(85vh - 120px);
+      height: calc(85vh - 120px);
       overflow-y: auto;
+      scrollbar-width: auto;
+      scrollbar-color: #666 #f0f0f0;
     }
 
     .editor-panel, .preview-panel {
@@ -115,25 +119,26 @@
     }
     .editor-panel { 
       padding: 15px; 
-      max-height: 600px;
+      height: 100%;
       overflow-y: auto;
       overflow-x: hidden;
       opacity: 1;
       transition: all 0.4s ease-in-out;
-      scrollbar-width: thin;
+      scrollbar-width: auto;
       scrollbar-color: #ccc #f5f5f5;
     }
     .editor-panel::-webkit-scrollbar {
-      width: 8px;
+      width: 12px;
     }
     .editor-panel::-webkit-scrollbar-track {
-      background: #f5f5f5;
+      background: #f0f0f0;
     }
     .editor-panel::-webkit-scrollbar-thumb {
-      background: #ccc;
+      background: #666;
+      border-radius: 6px;
     }
     .editor-panel::-webkit-scrollbar-thumb:hover {
-      background: #999;
+      background: #444;
     }
     .editor-panel.hidden { 
       max-height: 0;
@@ -153,13 +158,13 @@
       justify-content: center;
       gap: 10px;
       padding: 20px;
-      background: #fff;
-      border: 1px solid #e9ecef;
+      background: #2c5aa0;
+      border: 1px solid #1e3d73;
     }
     .toolbar-btn {
-      background: #f8f9fa;
-      color: #333;
-      border: 1px solid #ddd;
+      background: #e9ecef;
+      color: #495057;
+      border: 1px solid #ced4da;
       padding: 12px 16px;
       cursor: pointer;
       font-weight: 500;
@@ -173,8 +178,8 @@
       white-space: nowrap;
     }
     .toolbar-btn:hover { 
-      background: #e9ecef;
-      color: #333;
+      background: #dee2e6;
+      color: #495057;
       text-decoration: none;
     }
     .toolbar-btn.success { 
