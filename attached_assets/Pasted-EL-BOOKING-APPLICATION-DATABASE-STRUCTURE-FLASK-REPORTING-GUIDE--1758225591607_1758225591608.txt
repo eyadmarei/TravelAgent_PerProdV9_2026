@@ -1,0 +1,736 @@
+EL BOOKING APPLICATION - DATABASE STRUCTURE & FLASK REPORTING GUIDE
+=======================================================================
+
+TABLE STRUCTURES FOR FINANCIAL REPORTING
+========================================
+
+REVENUE TABLES
+--------------
+
+1. booking (Main Revenue Source)
+   - id (INTEGER, PRIMARY KEY)
+   - reference_number (STRING 20, UNIQUE) -- Booking reference like "BK-25-0001"
+   - user_id (INTEGER, FK to user.id) -- Staff member who created booking
+   - customer_id (INTEGER, FK to customer.id) -- Customer who made booking
+   - status (STRING 20) -- REQUEST, BOOKED, IN_PROGRESS, CONFIRMED, COMPLETED
+   - total_amount (FLOAT) -- Total booking value (sum of all service items)
+   - deposit_amount (FLOAT) -- Required deposit amount
+   - payment_status (STRING 20) -- NONE, PARTIAL, FULL
+   - invoice_number (STRING 20) -- Generated invoice number
+   - invoice_date (DATETIME) -- When invoice was generated
+   - payment_date (DATETIME) -- When payment was received
+   - created_at (DATETIME)
+   - updated_at (DATETIME)
+
+2. payment (Customer Payments Received)
+   - id (INTEGER, PRIMARY KEY)
+   - booking_id (INTEGER, FK to booking.id)
+   - amount (FLOAT) -- Payment amount received from customer
+   - payment_date (DATETIME)
+   - payment_method (STRING 50) -- CASH, CREDIT_CARD, BANK_TRANSFER, CHECK, PAYPAL
+   - transaction_id (STRING 100) -- Bank/payment processor reference
+   - notes (TEXT)
+
+3. service_item (Individual Services Within Bookings)
+   - id (INTEGER, PRIMARY KEY)
+   - booking_id (INTEGER, FK to booking.id)
+   - service_type (STRING 50) -- FLIGHT, HOTEL, TRANSPORT, VISA, INSURANCE
+   - start_date (DATE) -- Service start date
+   - end_date (DATE) -- Service end date
+   - description (STRING 200) -- Service details
+   - amount (FLOAT) -- Service selling price to customer
+   - status (STRING 20) -- REQUEST, BOOKED, CONFIRMED, COMPLETED
+   - agent_id (INTEGER, FK to agent.id) -- Assigned agent
+   - invoice_number (STRING 20)
+   - invoice_date (DATETIME)
+   - is_invoiced (BOOLEAN)
+   - is_cancelled (BOOLEAN)
+   - credit_memo_number (STRING 20)
+   - created_at (DATETIME)
+   - updated_at (DATETIME)
+
+SUPPLIER COST TABLES
+-------------------
+
+4. supplier (Supplier Master Data)
+   - id (INTEGER, PRIMARY KEY)
+   - name (STRING 100) -- "British Airways", "Hilton Hotels"
+   - code (STRING 20, UNIQUE) -- Short code like "BA", "HIL"
+   - supplier_type (STRING 20) -- AIRLINE, HOTEL, TRANSPORT, VISA, INSURANCE
+   - email (STRING 120)
+   - phone (STRING 20)
+   - website (STRING 100)
+   - contact_person (STRING 100)
+   - address (TEXT)
+   - city (STRING 50)
+   - country (STRING 50)
+   - payment_terms (STRING 100) -- "NET 30", "Prepaid", "COD"
+   - default_currency (STRING 3) -- USD, EUR, GBP
+   - bank_name (STRING 100)
+   - bank_account (STRING 100)
+   - tax_number (STRING 50)
+   - notes (TEXT)
+   - is_active (BOOLEAN)
+   - created_at (DATETIME)
+   - updated_at (DATETIME)
+
+5. supplier_payment (Payments Made to Suppliers)
+   - id (INTEGER, PRIMARY KEY)
+   - supplier_id (INTEGER, FK to supplier.id)
+   - service_confirmation_id (INTEGER, FK to service_confirmation.id) -- Links to specific service
+   - amount (FLOAT) -- Payment amount to supplier
+   - payment_date (DATE)
+   - payment_reference (STRING 100) -- Bank transfer reference
+   - payment_method (STRING 50) -- BANK_TRANSFER, CREDIT_CARD, CHECK
+   - notes (TEXT)
+   - invoice_number (STRING 100) -- Supplier's invoice number
+   - invoice_date (DATE) -- Supplier invoice date
+   - due_date (DATE) -- Payment due date
+   - status (STRING 20) -- PENDING, PAID, CANCELLED
+   - created_at (DATETIME)
+   - updated_at (DATETIME)
+
+6. service_confirmation (Supplier Cost Details)
+   - id (INTEGER, PRIMARY KEY)
+   - service_item_id (INTEGER, FK to service_item.id)
+   - supplier_id (INTEGER, FK to supplier.id)
+   - confirmation_reference (STRING 100) -- Supplier booking reference "BA123456"
+   - cost_amount (FLOAT) -- What we pay the supplier (COST)
+   - cost_currency (STRING 3)
+   - payment_due_date (DATE)
+   - is_paid (BOOLEAN)
+   - payment_date (DATE)
+   - selling_amount (FLOAT) -- What we charge the customer (REVENUE)
+   - selling_currency (STRING 3)
+   - confirmation_date (DATETIME)
+   - notes (TEXT)
+   - created_at (DATETIME)
+   - updated_at (DATETIME)
+
+7. supplier_prepayment_line (Cost Allocation Details)
+   - id (INTEGER, PRIMARY KEY)
+   - supplier_payment_id (INTEGER, FK to supplier_payment.id)
+   - booking_id (INTEGER, FK to booking.id)
+   - service_item_id (INTEGER, FK to service_item.id)
+   - amount (FLOAT) -- Allocated cost amount
+   - notes (TEXT)
+   - confirmation_reference (STRING 100)
+   - supplier_name (STRING 100)
+   - service_type (STRING 50)
+   - payment_status (STRING 20)
+   - invoice_reference (STRING 100)
+   - created_at (DATETIME)
+   - updated_at (DATETIME)
+
+INVOICE TABLES
+--------------
+
+8. invoice (Customer Invoices & Credit Memos)
+   - id (INTEGER, PRIMARY KEY)
+   - booking_id (INTEGER, FK to booking.id)
+   - invoice_number (STRING 30, UNIQUE) -- "INV-25-0001"
+   - invoice_date (DATETIME)
+   - total_amount (FLOAT) -- Positive for invoices, negative for credit memos
+   - notes (TEXT)
+   - is_credit_memo (BOOLEAN) -- False = Invoice, True = Credit Memo
+   - referenced_invoice (STRING 30) -- Original invoice number for credit memos
+
+EXPENSE TABLES
+--------------
+
+9. expense_category (Operational Expense Categories)
+   - id (INTEGER, PRIMARY KEY)
+   - name (STRING 100) -- "Office Rent", "Utilities", "Staff Salaries"
+   - code (STRING 50, UNIQUE) -- RENT, UTILITIES, SALARIES, MARKETING
+   - description (STRING 255)
+   - is_active (BOOLEAN)
+   - created_at (DATETIME)
+   - updated_at (DATETIME)
+
+10. expense (Operational Expenses)
+    - id (INTEGER, PRIMARY KEY)
+    - title (STRING 100) -- "Office rent for January 2025"
+    - description (TEXT)
+    - amount (FLOAT) -- Expense amount
+    - category_id (INTEGER, FK to expense_category.id)
+    - date_incurred (DATE) -- When expense was incurred
+    - payment_date (DATE) -- When expense was paid
+    - payment_method (STRING 50) -- CASH, CREDIT_CARD, BANK_TRANSFER
+    - reference_number (STRING 100) -- Invoice/receipt number
+    - vendor_name (STRING 100) -- Who we paid
+    - is_paid (BOOLEAN)
+    - is_recurring (BOOLEAN)
+    - recurrence_type (STRING 20) -- NONE, DAILY, WEEKLY, MONTHLY, QUARTERLY, YEARLY
+    - recurrence_ends (DATE)
+    - parent_expense_id (INTEGER, FK to expense.id) -- For recurring expenses
+    - created_at (DATETIME)
+    - updated_at (DATETIME)
+
+11. expense_attachment (Expense Documents)
+    - id (INTEGER, PRIMARY KEY)
+    - expense_id (INTEGER, FK to expense.id)
+    - file_name (STRING 255)
+    - file_path (STRING 255)
+    - file_type (STRING 50) -- PDF, JPG, PNG
+    - file_size (INTEGER) -- Size in bytes
+    - upload_date (DATETIME)
+
+FINANCIAL METRICS TABLE
+-----------------------
+
+12. financial_metric (Pre-calculated Metrics)
+    - id (INTEGER, PRIMARY KEY)
+    - metric_name (STRING 50) -- REVENUE, PROFIT, MARGIN, EXPENSES
+    - metric_value (FLOAT)
+    - period_start (DATE)
+    - period_end (DATE)
+    - created_at (DATETIME)
+
+=======================================================================
+
+FLASK REPORTING LOGIC GUIDE
+===========================
+
+BASIC FLASK IMPORTS AND SETUP
+------------------------------
+
+from flask import Blueprint, render_template, request, jsonify, send_file
+from app import db
+from app.models.booking import Booking, Payment
+from app.models.supplier import Supplier, SupplierPayment, SupplierPrepaymentLine
+from app.models.service import ServiceItem, ServiceConfirmation
+from app.models.finance import Expense, ExpenseCategory
+from app.models.invoice import Invoice
+from sqlalchemy import func, and_, or_, extract, case
+from datetime import datetime, date, timedelta
+from dateutil.relativedelta import relativedelta
+import csv
+import io
+
+# Create blueprint
+reports = Blueprint('reports', __name__, url_prefix='/reports')
+
+DATE RANGE HELPER FUNCTIONS
+---------------------------
+
+def get_date_range(period='current_month'):
+    """Get start and end dates for different periods"""
+    today = date.today()
+    
+    if period == 'current_month':
+        start = date(today.year, today.month, 1)
+        end = date(today.year, today.month, monthrange(today.year, today.month)[1])
+    elif period == 'last_month':
+        last_month = today - relativedelta(months=1)
+        start = date(last_month.year, last_month.month, 1)
+        end = date(last_month.year, last_month.month, monthrange(last_month.year, last_month.month)[1])
+    elif period == 'current_year':
+        start = date(today.year, 1, 1)
+        end = date(today.year, 12, 31)
+    elif period == 'last_year':
+        start = date(today.year - 1, 1, 1)
+        end = date(today.year - 1, 12, 31)
+    else:
+        # Default to current month
+        start = date(today.year, today.month, 1)
+        end = date(today.year, today.month, monthrange(today.year, today.month)[1])
+    
+    return start, end
+
+REVENUE REPORTING FUNCTIONS
+---------------------------
+
+def get_revenue_summary(start_date, end_date):
+    """Get revenue summary for date range"""
+    
+    # Total revenue from invoiced bookings
+    total_revenue = db.session.query(func.sum(Booking.total_amount)).filter(
+        Booking.invoice_date >= start_date,
+        Booking.invoice_date <= end_date,
+        Booking.invoice_number.isnot(None)
+    ).scalar() or 0
+    
+    # Total payments received
+    total_payments = db.session.query(func.sum(Payment.amount)).join(Booking).filter(
+        Payment.payment_date >= start_date,
+        Payment.payment_date <= end_date
+    ).scalar() or 0
+    
+    # Outstanding invoices (invoiced but not fully paid)
+    outstanding_invoices = db.session.query(func.sum(Booking.total_amount)).filter(
+        Booking.invoice_date >= start_date,
+        Booking.invoice_date <= end_date,
+        Booking.payment_status != 'FULL'
+    ).scalar() or 0
+    
+    # Revenue by service type
+    revenue_by_service = db.session.query(
+        ServiceItem.service_type,
+        func.sum(ServiceItem.amount).label('revenue')
+    ).join(Booking).filter(
+        Booking.invoice_date >= start_date,
+        Booking.invoice_date <= end_date,
+        Booking.invoice_number.isnot(None)
+    ).group_by(ServiceItem.service_type).all()
+    
+    return {
+        'total_revenue': total_revenue,
+        'total_payments': total_payments,
+        'outstanding_invoices': outstanding_invoices,
+        'revenue_by_service': revenue_by_service
+    }
+
+def get_monthly_revenue_trend(months=12):
+    """Get revenue trend for last N months"""
+    
+    today = date.today()
+    start_date = today - relativedelta(months=months)
+    
+    monthly_revenue = db.session.query(
+        extract('year', Booking.invoice_date).label('year'),
+        extract('month', Booking.invoice_date).label('month'),
+        func.sum(Booking.total_amount).label('revenue')
+    ).filter(
+        Booking.invoice_date >= start_date,
+        Booking.invoice_number.isnot(None)
+    ).group_by(
+        extract('year', Booking.invoice_date),
+        extract('month', Booking.invoice_date)
+    ).order_by('year', 'month').all()
+    
+    return monthly_revenue
+
+SUPPLIER COST REPORTING FUNCTIONS
+----------------------------------
+
+def get_supplier_cost_summary(start_date, end_date):
+    """Get supplier costs summary for date range"""
+    
+    # Total supplier costs
+    total_costs = db.session.query(func.sum(ServiceConfirmation.cost_amount)).filter(
+        ServiceConfirmation.confirmation_date >= start_date,
+        ServiceConfirmation.confirmation_date <= end_date
+    ).scalar() or 0
+    
+    # Total payments made to suppliers
+    total_payments = db.session.query(func.sum(SupplierPayment.amount)).filter(
+        SupplierPayment.payment_date >= start_date,
+        SupplierPayment.payment_date <= end_date,
+        SupplierPayment.status == 'PAID'
+    ).scalar() or 0
+    
+    # Outstanding supplier payments
+    outstanding_payments = db.session.query(func.sum(ServiceConfirmation.cost_amount)).filter(
+        ServiceConfirmation.confirmation_date >= start_date,
+        ServiceConfirmation.confirmation_date <= end_date,
+        ServiceConfirmation.is_paid == False
+    ).scalar() or 0
+    
+    # Costs by supplier
+    costs_by_supplier = db.session.query(
+        Supplier.name,
+        Supplier.code,
+        func.sum(ServiceConfirmation.cost_amount).label('total_cost'),
+        func.sum(case([(ServiceConfirmation.is_paid == False, ServiceConfirmation.cost_amount)], else_=0)).label('outstanding')
+    ).join(ServiceConfirmation).filter(
+        ServiceConfirmation.confirmation_date >= start_date,
+        ServiceConfirmation.confirmation_date <= end_date
+    ).group_by(Supplier.id, Supplier.name, Supplier.code).all()
+    
+    return {
+        'total_costs': total_costs,
+        'total_payments': total_payments,
+        'outstanding_payments': outstanding_payments,
+        'costs_by_supplier': costs_by_supplier
+    }
+
+def get_supplier_outstanding_balances():
+    """Get current outstanding balances for all suppliers"""
+    
+    outstanding = db.session.query(
+        Supplier.name,
+        Supplier.code,
+        func.sum(ServiceConfirmation.cost_amount).label('total_outstanding')
+    ).join(ServiceConfirmation).filter(
+        ServiceConfirmation.is_paid == False
+    ).group_by(Supplier.id, Supplier.name, Supplier.code).all()
+    
+    return outstanding
+
+EXPENSE REPORTING FUNCTIONS
+---------------------------
+
+def get_expense_summary(start_date, end_date):
+    """Get expense summary for date range"""
+    
+    # Total expenses
+    total_expenses = db.session.query(func.sum(Expense.amount)).filter(
+        Expense.date_incurred >= start_date,
+        Expense.date_incurred <= end_date
+    ).scalar() or 0
+    
+    # Paid vs unpaid expenses
+    paid_expenses = db.session.query(func.sum(Expense.amount)).filter(
+        Expense.date_incurred >= start_date,
+        Expense.date_incurred <= end_date,
+        Expense.is_paid == True
+    ).scalar() or 0
+    
+    unpaid_expenses = total_expenses - paid_expenses
+    
+    # Expenses by category
+    expenses_by_category = db.session.query(
+        ExpenseCategory.name,
+        ExpenseCategory.code,
+        func.sum(Expense.amount).label('total_amount'),
+        func.count(Expense.id).label('expense_count')
+    ).join(Expense).filter(
+        Expense.date_incurred >= start_date,
+        Expense.date_incurred <= end_date
+    ).group_by(ExpenseCategory.id, ExpenseCategory.name, ExpenseCategory.code).all()
+    
+    return {
+        'total_expenses': total_expenses,
+        'paid_expenses': paid_expenses,
+        'unpaid_expenses': unpaid_expenses,
+        'expenses_by_category': expenses_by_category
+    }
+
+PROFIT & LOSS REPORTING
+-----------------------
+
+def generate_profit_loss_report(start_date, end_date):
+    """Generate comprehensive profit & loss report"""
+    
+    # REVENUE
+    revenue_data = get_revenue_summary(start_date, end_date)
+    total_revenue = revenue_data['total_revenue']
+    
+    # SUPPLIER COSTS (Cost of Goods Sold)
+    supplier_data = get_supplier_cost_summary(start_date, end_date)
+    total_supplier_costs = supplier_data['total_costs']
+    
+    # OPERATIONAL EXPENSES
+    expense_data = get_expense_summary(start_date, end_date)
+    total_expenses = expense_data['total_expenses']
+    
+    # CALCULATIONS
+    gross_profit = total_revenue - total_supplier_costs
+    net_profit = gross_profit - total_expenses
+    
+    # MARGINS
+    gross_margin = (gross_profit / total_revenue * 100) if total_revenue > 0 else 0
+    net_margin = (net_profit / total_revenue * 100) if total_revenue > 0 else 0
+    
+    return {
+        'period': {'start': start_date, 'end': end_date},
+        'revenue': {
+            'total_revenue': total_revenue,
+            'revenue_by_service': revenue_data['revenue_by_service']
+        },
+        'costs': {
+            'supplier_costs': total_supplier_costs,
+            'operational_expenses': total_expenses,
+            'total_costs': total_supplier_costs + total_expenses
+        },
+        'profit': {
+            'gross_profit': gross_profit,
+            'net_profit': net_profit,
+            'gross_margin': gross_margin,
+            'net_margin': net_margin
+        },
+        'details': {
+            'supplier_breakdown': supplier_data['costs_by_supplier'],
+            'expense_breakdown': expense_data['expenses_by_category']
+        }
+    }
+
+FLASK ROUTE EXAMPLES
+--------------------
+
+@reports.route('/profit-loss')
+def profit_loss_report():
+    """Profit & Loss report route"""
+    
+    # Get date range from query params
+    period = request.args.get('period', 'current_month')
+    start_date, end_date = get_date_range(period)
+    
+    # Custom date range
+    if request.args.get('start_date'):
+        start_date = datetime.strptime(request.args.get('start_date'), '%Y-%m-%d').date()
+    if request.args.get('end_date'):
+        end_date = datetime.strptime(request.args.get('end_date'), '%Y-%m-%d').date()
+    
+    # Generate report
+    report_data = generate_profit_loss_report(start_date, end_date)
+    
+    # Return JSON for API or render template for web
+    if request.args.get('format') == 'json':
+        return jsonify(report_data)
+    
+    return render_template('reports/profit_loss.html', 
+                         report=report_data, 
+                         start_date=start_date, 
+                         end_date=end_date)
+
+@reports.route('/revenue-summary')
+def revenue_summary():
+    """Revenue summary report"""
+    
+    period = request.args.get('period', 'current_month')
+    start_date, end_date = get_date_range(period)
+    
+    revenue_data = get_revenue_summary(start_date, end_date)
+    monthly_trend = get_monthly_revenue_trend(12)
+    
+    if request.args.get('format') == 'json':
+        return jsonify({
+            'revenue_summary': revenue_data,
+            'monthly_trend': monthly_trend
+        })
+    
+    return render_template('reports/revenue_summary.html',
+                         revenue=revenue_data,
+                         trend=monthly_trend,
+                         start_date=start_date,
+                         end_date=end_date)
+
+@reports.route('/supplier-costs')
+def supplier_costs_report():
+    """Supplier costs and outstanding payments"""
+    
+    period = request.args.get('period', 'current_month')
+    start_date, end_date = get_date_range(period)
+    
+    cost_data = get_supplier_cost_summary(start_date, end_date)
+    outstanding = get_supplier_outstanding_balances()
+    
+    if request.args.get('format') == 'json':
+        return jsonify({
+            'cost_summary': cost_data,
+            'outstanding_balances': outstanding
+        })
+    
+    return render_template('reports/supplier_costs.html',
+                         costs=cost_data,
+                         outstanding=outstanding,
+                         start_date=start_date,
+                         end_date=end_date)
+
+@reports.route('/expenses')
+def expense_report():
+    """Operational expenses report"""
+    
+    period = request.args.get('period', 'current_month')
+    start_date, end_date = get_date_range(period)
+    
+    expense_data = get_expense_summary(start_date, end_date)
+    
+    if request.args.get('format') == 'json':
+        return jsonify(expense_data)
+    
+    return render_template('reports/expenses.html',
+                         expenses=expense_data,
+                         start_date=start_date,
+                         end_date=end_date)
+
+CSV EXPORT FUNCTIONALITY
+-------------------------
+
+@reports.route('/export/profit-loss')
+def export_profit_loss_csv():
+    """Export profit & loss report to CSV"""
+    
+    period = request.args.get('period', 'current_month')
+    start_date, end_date = get_date_range(period)
+    
+    report_data = generate_profit_loss_report(start_date, end_date)
+    
+    output = io.StringIO()
+    writer = csv.writer(output)
+    
+    # Header
+    writer.writerow(['PROFIT & LOSS REPORT'])
+    writer.writerow([f"Period: {start_date} to {end_date}"])
+    writer.writerow([])
+    
+    # Revenue section
+    writer.writerow(['REVENUE'])
+    writer.writerow(['Total Revenue', f"${report_data['revenue']['total_revenue']:,.2f}"])
+    writer.writerow([])
+    
+    # Service breakdown
+    writer.writerow(['Revenue by Service Type'])
+    writer.writerow(['Service Type', 'Amount'])
+    for service in report_data['revenue']['revenue_by_service']:
+        writer.writerow([service.service_type, f"${service.revenue:,.2f}"])
+    writer.writerow([])
+    
+    # Costs section
+    writer.writerow(['COSTS'])
+    writer.writerow(['Supplier Costs', f"${report_data['costs']['supplier_costs']:,.2f}"])
+    writer.writerow(['Operational Expenses', f"${report_data['costs']['operational_expenses']:,.2f}"])
+    writer.writerow(['Total Costs', f"${report_data['costs']['total_costs']:,.2f}"])
+    writer.writerow([])
+    
+    # Profit section
+    writer.writerow(['PROFIT'])
+    writer.writerow(['Gross Profit', f"${report_data['profit']['gross_profit']:,.2f}"])
+    writer.writerow(['Net Profit', f"${report_data['profit']['net_profit']:,.2f}"])
+    writer.writerow(['Gross Margin %', f"{report_data['profit']['gross_margin']:.2f}%"])
+    writer.writerow(['Net Margin %', f"{report_data['profit']['net_margin']:.2f}%"])
+    
+    output.seek(0)
+    
+    return send_file(
+        io.BytesIO(output.getvalue().encode()),
+        mimetype='text/csv',
+        as_attachment=True,
+        download_name=f'profit_loss_{start_date}_{end_date}.csv'
+    )
+
+DASHBOARD KPI FUNCTIONS
+-----------------------
+
+def get_dashboard_kpis(period='current_month'):
+    """Get key performance indicators for dashboard"""
+    
+    start_date, end_date = get_date_range(period)
+    
+    # Current period data
+    current_revenue = get_revenue_summary(start_date, end_date)['total_revenue']
+    current_costs = get_supplier_cost_summary(start_date, end_date)['total_costs']
+    current_expenses = get_expense_summary(start_date, end_date)['total_expenses']
+    current_profit = current_revenue - current_costs - current_expenses
+    
+    # Previous period for comparison
+    if period == 'current_month':
+        prev_start, prev_end = get_date_range('last_month')
+    else:
+        # Calculate previous year for year comparison
+        prev_start = start_date - relativedelta(years=1)
+        prev_end = end_date - relativedelta(years=1)
+    
+    prev_revenue = get_revenue_summary(prev_start, prev_end)['total_revenue']
+    prev_profit = prev_revenue - get_supplier_cost_summary(prev_start, prev_end)['total_costs'] - get_expense_summary(prev_start, prev_end)['total_expenses']
+    
+    # Calculate growth percentages
+    revenue_growth = ((current_revenue - prev_revenue) / prev_revenue * 100) if prev_revenue > 0 else 0
+    profit_growth = ((current_profit - prev_profit) / prev_profit * 100) if prev_profit != 0 else 0
+    
+    return {
+        'revenue': {
+            'current': current_revenue,
+            'previous': prev_revenue,
+            'growth': revenue_growth
+        },
+        'costs': {
+            'supplier_costs': current_costs,
+            'operational_expenses': current_expenses,
+            'total': current_costs + current_expenses
+        },
+        'profit': {
+            'current': current_profit,
+            'previous': prev_profit,
+            'growth': profit_growth,
+            'margin': (current_profit / current_revenue * 100) if current_revenue > 0 else 0
+        }
+    }
+
+ERROR HANDLING AND VALIDATION
+------------------------------
+
+def validate_date_range(start_date_str, end_date_str):
+    """Validate and parse date range parameters"""
+    try:
+        start_date = datetime.strptime(start_date_str, '%Y-%m-%d').date()
+        end_date = datetime.strptime(end_date_str, '%Y-%m-%d').date()
+        
+        if start_date > end_date:
+            raise ValueError("Start date cannot be after end date")
+        
+        return start_date, end_date
+    except ValueError as e:
+        raise ValueError(f"Invalid date format or range: {str(e)}")
+
+def safe_division(numerator, denominator):
+    """Safely divide two numbers, return 0 if denominator is 0"""
+    return (numerator / denominator) if denominator != 0 else 0
+
+def format_currency(amount):
+    """Format amount as currency"""
+    return f"${amount:,.2f}" if amount is not None else "$0.00"
+
+EXAMPLE TEMPLATE CONTEXT
+------------------------
+
+# In your route function:
+context = {
+    'report_data': report_data,
+    'period': {
+        'start': start_date,
+        'end': end_date,
+        'name': period
+    },
+    'totals': {
+        'revenue': format_currency(total_revenue),
+        'costs': format_currency(total_costs),
+        'profit': format_currency(profit)
+    },
+    'charts': {
+        'revenue_trend': monthly_trend,
+        'service_breakdown': service_data,
+        'expense_categories': category_data
+    }
+}
+
+return render_template('reports/dashboard.html', **context)
+
+COMMON QUERY PATTERNS
+---------------------
+
+# Get data with date filtering
+query = Model.query.filter(
+    Model.date_field >= start_date,
+    Model.date_field <= end_date
+)
+
+# Group by month/year
+monthly_data = db.session.query(
+    extract('year', Model.date_field).label('year'),
+    extract('month', Model.date_field).label('month'),
+    func.sum(Model.amount_field).label('total')
+).group_by('year', 'month').all()
+
+# Join multiple tables
+complex_query = db.session.query(
+    Table1.field1,
+    Table2.field2,
+    func.sum(Table3.amount).label('total')
+).join(Table2, Table1.id == Table2.table1_id)\
+ .join(Table3, Table2.id == Table3.table2_id)\
+ .filter(conditions)\
+ .group_by(Table1.field1, Table2.field2)
+
+# Conditional aggregation
+conditional_sum = db.session.query(
+    func.sum(case([(Model.status == 'PAID', Model.amount)], else_=0)).label('paid_amount'),
+    func.sum(case([(Model.status == 'PENDING', Model.amount)], else_=0)).label('pending_amount')
+).first()
+
+TIPS FOR AI TOOLS
+------------------
+
+1. Use the table structures above to understand relationships
+2. Always filter by date ranges for period reports
+3. Use JOIN statements to connect related data
+4. Group by relevant fields for breakdowns
+5. Calculate margins: (Revenue - Costs) / Revenue * 100
+6. Handle NULL values with func.coalesce() or "or 0"
+7. Use extract() for month/year grouping
+8. Implement pagination for large datasets
+9. Add error handling for database operations
+10. Cache expensive queries when possible
+
+This guide provides the foundation for building comprehensive financial reports in your Flask travel booking application.

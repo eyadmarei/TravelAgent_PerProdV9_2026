@@ -1309,12 +1309,12 @@ def generate_revenue_summary_report(start_date, end_date, group_by='month'):
             percentage = (revenue / total_revenue * 100) if total_revenue > 0 else 0
             by_service_type.append({
                 'service_type': service_type,
-                'revenue': revenue,
+                'total_revenue': revenue,
                 'percentage': percentage
             })
     
     # Sort by revenue descending
-    by_service_type.sort(key=lambda x: x['revenue'], reverse=True)
+    by_service_type.sort(key=lambda x: x['total_revenue'], reverse=True)
     
     # Group by periods
     periods = []
