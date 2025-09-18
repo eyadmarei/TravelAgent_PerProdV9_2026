@@ -81,35 +81,39 @@ def dashboard():
     # Revenue computation - use consistent invoice-based source for all periods
     from app.models.invoice import Invoice
     
-    # Current month invoiced revenue - NET of invoices minus credit memos
-    current_month_revenue = db.session.query(
-        func.coalesce(
-            func.sum(
-                case(
-                    (Invoice.is_credit_memo == True, -func.abs(Invoice.total_amount)),
-                    else_=Invoice.total_amount
-                )
-            ), 0.0
-        )
-    ).filter(
+    # Current month invoiced revenue - INVOICES minus CREDIT MEMOS
+    # Sum all invoices (non-credit memos)
+    current_month_invoices = db.session.query(func.sum(Invoice.total_amount)).filter(
         Invoice.invoice_date >= first_day,
-        Invoice.invoice_date <= last_day
+        Invoice.invoice_date <= last_day,
+        Invoice.is_credit_memo == False
     ).scalar() or 0
     
-    # Previous month invoiced revenue - NET of invoices minus credit memos
-    prev_month_revenue = db.session.query(
-        func.coalesce(
-            func.sum(
-                case(
-                    (Invoice.is_credit_memo == True, -func.abs(Invoice.total_amount)),
-                    else_=Invoice.total_amount
-                )
-            ), 0.0
-        )
-    ).filter(
-        Invoice.invoice_date >= prev_first,
-        Invoice.invoice_date <= prev_last
+    # Sum all credit memos 
+    current_month_credits = db.session.query(func.sum(func.abs(Invoice.total_amount))).filter(
+        Invoice.invoice_date >= first_day,
+        Invoice.invoice_date <= last_day,
+        Invoice.is_credit_memo == True
     ).scalar() or 0
+    
+    current_month_revenue = current_month_invoices - current_month_credits
+    
+    # Previous month invoiced revenue - INVOICES minus CREDIT MEMOS
+    # Sum all invoices (non-credit memos)
+    prev_month_invoices = db.session.query(func.sum(Invoice.total_amount)).filter(
+        Invoice.invoice_date >= prev_first,
+        Invoice.invoice_date <= prev_last,
+        Invoice.is_credit_memo == False
+    ).scalar() or 0
+    
+    # Sum all credit memos
+    prev_month_credits = db.session.query(func.sum(func.abs(Invoice.total_amount))).filter(
+        Invoice.invoice_date >= prev_first,
+        Invoice.invoice_date <= prev_last,
+        Invoice.is_credit_memo == True
+    ).scalar() or 0
+    
+    prev_month_revenue = prev_month_invoices - prev_month_credits
     
     # 2. Expenses - with error handling to prevent SSL connection issues
     try:
@@ -744,20 +748,22 @@ def generate_profit_loss_report(start_date, end_date, group_by='month'):
     from app.models.finance import Expense
     from app.models.supplier import SupplierPayment
     
-    # Calculate total revenue (NET of invoices minus credit memos)
-    total_revenue = db.session.query(
-        func.coalesce(
-            func.sum(
-                case(
-                    (Invoice.is_credit_memo == True, -func.abs(Invoice.total_amount)),
-                    else_=Invoice.total_amount
-                )
-            ), 0.0
-        )
-    ).filter(
+    # Calculate total revenue - INVOICES minus CREDIT MEMOS
+    # Sum all invoices (non-credit memos)
+    total_invoices = db.session.query(func.sum(Invoice.total_amount)).filter(
         Invoice.invoice_date >= start_date,
-        Invoice.invoice_date <= end_date
+        Invoice.invoice_date <= end_date,
+        Invoice.is_credit_memo == False
     ).scalar() or 0.0
+    
+    # Sum all credit memos
+    total_credits = db.session.query(func.sum(func.abs(Invoice.total_amount))).filter(
+        Invoice.invoice_date >= start_date,
+        Invoice.invoice_date <= end_date,
+        Invoice.is_credit_memo == True
+    ).scalar() or 0.0
+    
+    total_revenue = total_invoices - total_credits
     
     # Calculate total expenses
     total_expenses = db.session.query(func.sum(Expense.amount)).filter(
@@ -792,20 +798,20 @@ def generate_profit_loss_report(start_date, end_date, group_by='month'):
             month_end = (next_month - timedelta(days=1))
             period_end = min(month_end, end_date)
             
-            # Revenue for this month (NET of invoices minus credit memos)
-            month_revenue = db.session.query(
-                func.coalesce(
-                    func.sum(
-                        case(
-                            (Invoice.is_credit_memo == True, -func.abs(Invoice.total_amount)),
-                            else_=Invoice.total_amount
-                        )
-                    ), 0.0
-                )
-            ).filter(
+            # Revenue for this month - INVOICES minus CREDIT MEMOS
+            month_invoices = db.session.query(func.sum(Invoice.total_amount)).filter(
                 Invoice.invoice_date >= current_date,
-                Invoice.invoice_date <= period_end
+                Invoice.invoice_date <= period_end,
+                Invoice.is_credit_memo == False
             ).scalar() or 0.0
+            
+            month_credits = db.session.query(func.sum(func.abs(Invoice.total_amount))).filter(
+                Invoice.invoice_date >= current_date,
+                Invoice.invoice_date <= period_end,
+                Invoice.is_credit_memo == True
+            ).scalar() or 0.0
+            
+            month_revenue = month_invoices - month_credits
             
             # Expenses for this month
             month_expenses = db.session.query(func.sum(Expense.amount)).filter(
@@ -860,20 +866,20 @@ def generate_profit_loss_report(start_date, end_date, group_by='month'):
             if period_start > end_date:
                 break
                 
-            # Calculate quarter metrics (NET of invoices minus credit memos)
-            quarter_revenue = db.session.query(
-                func.coalesce(
-                    func.sum(
-                        case(
-                            (Invoice.is_credit_memo == True, -func.abs(Invoice.total_amount)),
-                            else_=Invoice.total_amount
-                        )
-                    ), 0.0
-                )
-            ).filter(
+            # Calculate quarter metrics - INVOICES minus CREDIT MEMOS
+            quarter_invoices = db.session.query(func.sum(Invoice.total_amount)).filter(
                 Invoice.invoice_date >= period_start,
-                Invoice.invoice_date <= period_end
+                Invoice.invoice_date <= period_end,
+                Invoice.is_credit_memo == False
             ).scalar() or 0.0
+            
+            quarter_credits = db.session.query(func.sum(func.abs(Invoice.total_amount))).filter(
+                Invoice.invoice_date >= period_start,
+                Invoice.invoice_date <= period_end,
+                Invoice.is_credit_memo == True
+            ).scalar() or 0.0
+            
+            quarter_revenue = quarter_invoices - quarter_credits
             
             quarter_expenses = db.session.query(func.sum(Expense.amount)).filter(
                 Expense.date_incurred >= period_start,
@@ -914,20 +920,20 @@ def generate_profit_loss_report(start_date, end_date, group_by='month'):
             year_start = max(date(current_year, 1, 1), start_date)
             year_end = min(date(current_year, 12, 31), end_date)
             
-            # Calculate year metrics (NET of invoices minus credit memos)
-            year_revenue = db.session.query(
-                func.coalesce(
-                    func.sum(
-                        case(
-                            (Invoice.is_credit_memo == True, -func.abs(Invoice.total_amount)),
-                            else_=Invoice.total_amount
-                        )
-                    ), 0.0
-                )
-            ).filter(
+            # Calculate year metrics - INVOICES minus CREDIT MEMOS
+            year_invoices = db.session.query(func.sum(Invoice.total_amount)).filter(
                 Invoice.invoice_date >= year_start,
-                Invoice.invoice_date <= year_end
+                Invoice.invoice_date <= year_end,
+                Invoice.is_credit_memo == False
             ).scalar() or 0.0
+            
+            year_credits = db.session.query(func.sum(func.abs(Invoice.total_amount))).filter(
+                Invoice.invoice_date >= year_start,
+                Invoice.invoice_date <= year_end,
+                Invoice.is_credit_memo == True
+            ).scalar() or 0.0
+            
+            year_revenue = year_invoices - year_credits
             
             year_expenses = db.session.query(func.sum(Expense.amount)).filter(
                 Expense.date_incurred >= year_start,
@@ -1218,19 +1224,29 @@ def generate_revenue_summary_report(start_date, end_date, group_by='month'):
         SERVICE_VISA, SERVICE_INSURANCE
     )
     
-    # Get all invoices (including credit memos) in the date range
-    revenue_query = db.session.query(Invoice).filter(
+    # Get separate invoice and credit memo totals
+    # Sum all invoices (non-credit memos)
+    total_invoices = db.session.query(func.sum(Invoice.total_amount)).filter(
+        Invoice.invoice_date >= start_date,
+        Invoice.invoice_date <= end_date,
+        Invoice.is_credit_memo == False
+    ).scalar() or 0.0
+    
+    # Sum all credit memos
+    total_credits = db.session.query(func.sum(func.abs(Invoice.total_amount))).filter(
+        Invoice.invoice_date >= start_date,
+        Invoice.invoice_date <= end_date,
+        Invoice.is_credit_memo == True
+    ).scalar() or 0.0
+    
+    # Calculate NET revenue
+    total_revenue = total_invoices - total_credits
+    
+    # Get all invoices for service type distribution
+    all_invoices = db.session.query(Invoice).filter(
         Invoice.invoice_date >= start_date,
         Invoice.invoice_date <= end_date
-    )
-    
-    invoices = revenue_query.all()
-    
-    # Calculate total revenue (NET of invoices minus credit memos)
-    total_revenue = sum(
-        -abs(invoice.total_amount) if invoice.is_credit_memo else invoice.total_amount 
-        for invoice in invoices
-    )
+    ).all()
     
     # Group revenue by service type by examining service items for each booking
     service_type_revenue = {}
@@ -1241,7 +1257,7 @@ def generate_revenue_summary_report(start_date, end_date, group_by='month'):
         service_type_revenue[service_type] = 0.0
     
     # For each invoice, get the booking's service items and distribute revenue proportionally
-    for invoice in invoices:
+    for invoice in all_invoices:
         booking_service_items = ServiceItem.query.filter_by(booking_id=invoice.booking_id).all()
         
         if booking_service_items:
@@ -1290,7 +1306,7 @@ def generate_revenue_summary_report(start_date, end_date, group_by='month'):
     if group_by == 'month':
         # Group by month
         monthly_revenue = {}
-        for invoice in invoices:
+        for invoice in all_invoices:
             month_key = invoice.invoice_date.strftime('%Y-%m')
             if month_key not in monthly_revenue:
                 monthly_revenue[month_key] = 0.0
@@ -1311,7 +1327,7 @@ def generate_revenue_summary_report(start_date, end_date, group_by='month'):
     elif group_by == 'quarter':
         # Group by quarter
         quarterly_revenue = {}
-        for invoice in invoices:
+        for invoice in all_invoices:
             quarter = (invoice.invoice_date.month - 1) // 3 + 1
             quarter_key = f"{invoice.invoice_date.year}-Q{quarter}"
             if quarter_key not in quarterly_revenue:
@@ -1332,7 +1348,7 @@ def generate_revenue_summary_report(start_date, end_date, group_by='month'):
     elif group_by == 'year':
         # Group by year
         yearly_revenue = {}
-        for invoice in invoices:
+        for invoice in all_invoices:
             year_key = str(invoice.invoice_date.year)
             if year_key not in yearly_revenue:
                 yearly_revenue[year_key] = 0.0
