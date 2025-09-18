@@ -295,7 +295,7 @@ def dashboard():
     
     # Get supplier payments for the selected period for the breakdown modal
     from app.models.service import ServiceConfirmation
-    from app.models.supplier import Supplier, SupplierPrepaymentLine
+    # Supplier and SupplierPrepaymentLine already imported at top of file
     # Booking already imported at top of file
     
     # Use joinedload to preload all related data in a single query
