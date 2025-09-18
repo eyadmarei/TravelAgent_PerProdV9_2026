@@ -737,6 +737,7 @@ def generate_report():
         return render_template(
             template,
             form=form,
+            data=report_data,
             report_data=report_data,
             start_date=start_date,
             end_date=end_date
