@@ -134,6 +134,10 @@
                                                 </span>
                                                 {% endif %}
                                                 <span class="text-muted ml-1">vs {{ prev_month }}</span>
+                                                <br>
+                                                <button class="btn btn-sm mt-2" style="background-color: #FFBF00; color: #333333; border: none; padding: 4px 8px; border-radius: 3px; font-size: 0.75rem; font-weight: 500;" type="button" data-bs-toggle="collapse" data-bs-target="#expenseDetailsCollapse" aria-expanded="false" onmouseover="this.style.backgroundColor='#e6ac00'" onmouseout="this.style.backgroundColor='#FFBF00'">
+                                                    <i class="fas fa-eye me-1 collapse-icon"></i> <span class="collapse-text">View Details</span>
+                                                </button>
                                             </div>
                                         </div>
                                         <div class="col-auto">
@@ -163,7 +167,9 @@
                                                     <i class="fas fa-truck trend-icon"></i> {{ supplier_payments_count|default(0) }} payments
                                                 </span>
                                                 <br>
-                                                <small class="text-muted">Click to view breakdown</small>
+                                                <button class="btn btn-sm mt-1" style="background-color: #FFBF00; color: #333333; border: none; padding: 4px 8px; border-radius: 3px; font-size: 0.75rem; font-weight: 500;" type="button" data-bs-toggle="collapse" data-bs-target="#supplierDetailsCollapse" aria-expanded="false" onmouseover="this.style.backgroundColor='#e6ac00'" onmouseout="this.style.backgroundColor='#FFBF00'">
+                                                    <i class="fas fa-eye me-1 collapse-icon"></i> <span class="collapse-text">View Details</span>
+                                                </button>
                                             </div>
                                         </div>
                                         <div class="col-auto">
@@ -336,16 +342,13 @@
     <div class="row mb-4">
         <div class="col-12">
             <div class="card shadow-sm">
-                <div class="card-header py-3 d-flex flex-row align-items-center justify-content-between" style="background-color: #f8d7da; border-bottom: 1px solid #f5c6cb;">
+                <div class="card-header py-3 d-flex flex-row align-items-center justify-content-between" style="background-color: #fff3cd; border-bottom: 1px solid #ffeaa7;">
                     <h6 class="m-0 font-weight-bold text-dark d-flex align-items-center">
-                        <i class="fas fa-receipt me-2" style="color: #dc3545;"></i>
+                        <i class="fas fa-receipt me-2" style="color: #FFBF00;"></i>
                         Expense Details - {{ current_month }}
                     </h6>
                     <div class="d-flex align-items-center gap-2">
-                        <span class="badge" style="background-color: #dc3545; color: white; padding: 6px 12px; border-radius: 4px; font-weight: 500;">Total: ${{ "%.2f"|format(current_month_expenses) }}</span>
-                        <button class="btn btn-sm" style="background-color: transparent; border: 1px solid #dc3545; color: #dc3545; padding: 8px 16px; border-radius: 4px; font-weight: 500;" type="button" data-bs-toggle="collapse" data-bs-target="#expenseDetailsCollapse" aria-expanded="false" onmouseover="this.style.backgroundColor='#dc3545'; this.style.color='white'" onmouseout="this.style.backgroundColor='transparent'; this.style.color='#dc3545'">
-                            <i class="fas fa-eye me-1 collapse-icon"></i> <span class="collapse-text">Show Details</span>
-                        </button>
+                        <span class="badge" style="background-color: #FFBF00; color: #333333; padding: 6px 12px; border-radius: 4px; font-weight: 500;">Total: ${{ "%.2f"|format(current_month_expenses) }}</span>
                     </div>
                 </div>
                 <div class="collapse" id="expenseDetailsCollapse">
@@ -409,14 +412,11 @@
             <div class="card shadow-sm">
                 <div class="card-header py-3 d-flex flex-row align-items-center justify-content-between" style="background-color: #fff3cd; border-bottom: 1px solid #ffeaa7;">
                     <h6 class="m-0 font-weight-bold text-dark d-flex align-items-center">
-                        <i class="fas fa-truck me-2" style="color: #FFA500;"></i>
+                        <i class="fas fa-truck me-2" style="color: #FFBF00;"></i>
                         Supplier Costs - {{ current_month }}
                     </h6>
                     <div class="d-flex align-items-center gap-2">
-                        <span class="badge" style="background-color: #FFA500; color: #333333; padding: 6px 12px; border-radius: 4px; font-weight: 500;">Total: ${{ "%.2f"|format(current_month_supplier_costs) }}</span>
-                        <button class="btn btn-sm" style="background-color: transparent; border: 1px solid #FFA500; color: #FFA500; padding: 8px 16px; border-radius: 4px; font-weight: 500;" type="button" data-bs-toggle="collapse" data-bs-target="#supplierDetailsCollapse" aria-expanded="false" onmouseover="this.style.backgroundColor='#FFA500'; this.style.color='#333333'" onmouseout="this.style.backgroundColor='transparent'; this.style.color='#FFA500'">
-                            <i class="fas fa-eye me-1 collapse-icon"></i> <span class="collapse-text">Show Details</span>
-                        </button>
+                        <span class="badge" style="background-color: #FFBF00; color: #333333; padding: 6px 12px; border-radius: 4px; font-weight: 500;">Total: ${{ "%.2f"|format(current_month_supplier_costs) }}</span>
                     </div>
                 </div>
                 <div class="collapse" id="supplierDetailsCollapse">
