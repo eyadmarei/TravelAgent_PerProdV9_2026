@@ -162,9 +162,9 @@
       border: 1px solid #1e3d73;
     }
     .toolbar-btn {
-      background: #e9ecef;
-      color: #495057;
-      border: 1px solid #ced4da;
+      background: linear-gradient(135deg, #ffd700, #ffed4a);
+      color: black;
+      border: 1px solid #e6c200;
       padding: 12px 16px;
       cursor: pointer;
       font-weight: 500;
@@ -178,33 +178,33 @@
       white-space: nowrap;
     }
     .toolbar-btn:hover { 
-      background: #dee2e6;
-      color: #495057;
+      background: linear-gradient(135deg, #ffed4a, #ffd700);
+      color: black;
       text-decoration: none;
     }
     .toolbar-btn.success { 
-      background: #d4edda; 
-      color: #155724;
+      background: linear-gradient(135deg, #28a745, #20c997); 
+      color: white;
     }
     .toolbar-btn.success:hover { 
-      background: #c3e6cb; 
-      color: #155724;
+      background: linear-gradient(135deg, #20c997, #28a745); 
+      color: white;
     }
     .toolbar-btn.primary { 
-      background: #cce5ff; 
-      color: #0056b3;
+      background: linear-gradient(135deg, #007bff, #17a2b8); 
+      color: white;
     }
     .toolbar-btn.primary:hover { 
-      background: #b3d9ff; 
-      color: #0056b3;
+      background: linear-gradient(135deg, #17a2b8, #007bff); 
+      color: white;
     }
     .toolbar-btn.secondary { 
-      background: #e2e3e5; 
-      color: #495057;
+      background: linear-gradient(135deg, #6c757d, #495057); 
+      color: white;
     }
     .toolbar-btn.secondary:hover { 
-      background: #d6d8db; 
-      color: #495057;
+      background: linear-gradient(135deg, #495057, #6c757d); 
+      color: white;
     }
 
     .preview-panel { overflow: hidden; }
@@ -976,7 +976,7 @@
                     <td style="border:1px solid #ddd; padding:8px;" class="display-hotel-checkout editable-table-cell" contenteditable="true" data-field="hotelCheckout{{ loop.index0 }}" data-type="date">{{ hotel.checkout_date or 'Check-out' }}</td>
                     <td style="border:1px solid #ddd; padding:8px;" class="display-hotel-nights editable-table-cell" contenteditable="true" data-field="hotelNights{{ loop.index0 }}" data-auto-calc="true">{{ hotel.nights or 'Nights' }} nights</td>
                     <td style="border:1px solid #ddd; padding:8px;" class="display-hotel-roomtype editable-table-cell" contenteditable="true" data-field="hotelRoomType{{ loop.index0 }}">{{ hotel.room_type or 'Room Type' }}</td>
-                    <td style="border:1px solid #ddd; padding:8px;" class="display-hotel-mealplan editable-table-cell" contenteditable="true" data-field="hotelMealPlan{{ loop.index0 }}">{{ hotel.meal_plan or 'Room Only' }}</td>
+                    <td style="border:1px solid #ddd; padding:8px;" class="display-hotel-mealplan editable-table-cell" contenteditable="true" data-field="hotelMealPlan{{ loop.index0 }}">{% if hotel.meal_plan == 'Free Text' %}{{ hotel.custom_meal_text or 'Room Only' }}{% else %}{{ hotel.meal_plan or 'Room Only' }}{% endif %}</td>
                   </tr>
                 </tbody>
               </table>
@@ -1700,7 +1700,7 @@
             }
             if (hotelMealPlan) {
               const displayElement = hotelCard.querySelector('.display-hotel-mealplan');
-              if (displayElement) displayElement.textContent = hotelMealPlan.value || 'Room Only';
+              if (displayElement) displayElement.textContent = getMealPlanValue(i);
             }
             if (hotelConfirmation) {
               const displayElement = hotelCard.querySelector('.display-hotel-confirmation');
