@@ -1371,7 +1371,7 @@ def generate_revenue_summary_report(start_date, end_date, group_by='month'):
         'summary': {
             'total_revenue': total_revenue,
             'by_service_type': by_service_type,
-            'invoice_count': len(invoices)
+            'invoice_count': len(all_invoices)
         },
         'periods': periods
     }
