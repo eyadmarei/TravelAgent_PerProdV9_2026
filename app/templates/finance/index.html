@@ -285,7 +285,11 @@
                                     {% if revenue_invoices %}
                                         {% for invoice in revenue_invoices %}
                                             <tr style="border-bottom: 1px solid #f1f3f4;">
-                                                <td style="padding: 15px; vertical-align: middle; font-weight: 500;">{{ invoice.booking.reference_number }}</td>
+                                                <td style="padding: 15px; vertical-align: middle; font-weight: 500;">
+                                                    <a href="{{ url_for('booking.details', booking_id=invoice.booking.id) }}" style="color: #0066cc; text-decoration: none; font-weight: 600;" onmouseover="this.style.textDecoration='underline'" onmouseout="this.style.textDecoration='none'">
+                                                        {{ invoice.booking.reference_number }}
+                                                    </a>
+                                                </td>
                                                 <td style="padding: 15px; vertical-align: middle;">{{ invoice.booking.requester.username }}</td>
                                                 <td style="padding: 15px; vertical-align: middle;">{{ invoice.invoice_date.strftime('%d %b, %Y') }}</td>
                                                 <td style="padding: 15px; vertical-align: middle;">
