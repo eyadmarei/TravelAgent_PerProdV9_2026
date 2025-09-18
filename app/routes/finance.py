@@ -207,44 +207,45 @@ def dashboard():
     ).order_by(SupplierPayment.payment_date.desc())
     detailed_supplier_payments = supplier_payments_query.all()
     
-    # Get revenue bookings for the selected period with additional filters
-    # Booking already imported at top of file
+    # Get revenue invoices for the selected period with additional filters - Invoice-based approach
     from datetime import datetime
     
-    # Base query - only invoiced bookings for revenue
-    booking_query = Booking.query.filter(
-        Booking.total_amount > 0,
-        Booking.invoice_number.isnot(None)  # Only invoiced bookings count as revenue
+    # Base query - get invoices (not bookings) for accurate revenue display
+    invoice_query = db.session.query(Invoice).join(
+        Booking, Invoice.booking_id == Booking.id
+    ).filter(
+        Invoice.total_amount > 0,
+        Invoice.is_credit_memo == False  # Only actual invoices, not credit memos
     )
     
     # Apply date range filters from the main date selector (using invoice_date for revenue)
-    booking_query = booking_query.filter(
-        Booking.invoice_date >= first_day,
-        Booking.invoice_date <= last_day
+    invoice_query = invoice_query.filter(
+        Invoice.invoice_date >= first_day,
+        Invoice.invoice_date <= last_day
     )
     
-    # Apply reference number filter if provided
+    # Apply reference number filter if provided (search in booking reference)
     if request.args.get('booking_reference'):
         ref_filter = request.args.get('booking_reference')
-        booking_query = booking_query.filter(Booking.reference_number.ilike(f'%{ref_filter}%'))
+        invoice_query = invoice_query.filter(Booking.reference_number.ilike(f'%{ref_filter}%'))
     
     # Apply custom date range filters if provided (use invoice_date for consistency)
     if request.args.get('date_from'):
         try:
             date_from = datetime.strptime(request.args.get('date_from'), '%Y-%m-%d').date()
-            booking_query = booking_query.filter(Booking.invoice_date >= date_from)
+            invoice_query = invoice_query.filter(Invoice.invoice_date >= date_from)
         except (ValueError, TypeError):
             pass  # Invalid date format, ignore filter
     
     if request.args.get('date_to'):
         try:
             date_to = datetime.strptime(request.args.get('date_to'), '%Y-%m-%d').date()
-            booking_query = booking_query.filter(Booking.invoice_date <= date_to)
+            invoice_query = invoice_query.filter(Invoice.invoice_date <= date_to)
         except (ValueError, TypeError):
             pass  # Invalid date format, ignore filter
     
-    # Get the filtered results
-    revenue_bookings = booking_query.order_by(Booking.total_amount.desc()).all()
+    # Get the filtered results - these are now actual invoices
+    revenue_invoices = invoice_query.order_by(Invoice.total_amount.desc()).all()
     last_12_months = []
     for i in range(11, -1, -1):
         month_date = date.today() - relativedelta(months=i)
@@ -354,7 +355,7 @@ def dashboard():
         recent_supplier_payments=recent_supplier_payments,
         supplier_payments=supplier_payments,
         selected_month=selected_month,
-        revenue_bookings=revenue_bookings,
+        revenue_invoices=revenue_invoices,
         detailed_expenses=detailed_expenses,
         detailed_supplier_payments=detailed_supplier_payments
     )
