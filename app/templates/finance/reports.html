@@ -231,6 +231,14 @@
                 
                 // Update hidden input value
                 reportTypeInput.value = this.dataset.reportType;
+                
+                // Directly navigate to the report with this month's data
+                const reportType = this.dataset.reportType;
+                const today = new Date();
+                const thisMonth = today.getFullYear() + '-' + String(today.getMonth() + 1).padStart(2, '0');
+                
+                // Navigate directly to the report
+                window.location.href = `{{ url_for('finance.generate_report') }}?report_type=${reportType}&date_range=this_month`;
             });
         });
         
