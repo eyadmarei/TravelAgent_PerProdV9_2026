@@ -94,7 +94,7 @@ def dashboard():
         Invoice.is_credit_memo == True
     ).scalar() or 0
     
-    current_month_revenue = current_month_invoices - abs(current_month_credits)
+    current_month_revenue = current_month_invoices + current_month_credits
     
     # Previous month invoiced revenue - same consistent approach
     prev_month_invoices = db.session.query(func.sum(Invoice.total_amount)).filter(
@@ -109,7 +109,7 @@ def dashboard():
         Invoice.is_credit_memo == True
     ).scalar() or 0
     
-    prev_month_revenue = prev_month_invoices - abs(prev_month_credits)
+    prev_month_revenue = prev_month_invoices + prev_month_credits
     
     # 2. Expenses - with error handling to prevent SSL connection issues
     try:
