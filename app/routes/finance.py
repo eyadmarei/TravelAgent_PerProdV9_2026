@@ -138,20 +138,22 @@ def dashboard():
         prev_month_expenses = 0
     
     # 3. Supplier Costs
-    current_month_supplier_costs = db.session.query(func.sum(SupplierPayment.amount)).filter(
-        SupplierPayment.payment_date >= first_day,
-        SupplierPayment.payment_date <= last_day
+    # Import ServiceConfirmation for supplier cost calculations
+    from app.models.service import ServiceConfirmation
+    current_month_supplier_costs = db.session.query(func.sum(ServiceConfirmation.cost_amount)).filter(
+        ServiceConfirmation.confirmation_date >= first_day,
+        ServiceConfirmation.confirmation_date <= last_day
     ).scalar() or 0
     
-    # Count of supplier payments for the current month
-    supplier_payments_count = db.session.query(func.count(SupplierPayment.id)).filter(
-        SupplierPayment.payment_date >= first_day,
-        SupplierPayment.payment_date <= last_day
+    # Count of service confirmations for the current month
+    supplier_confirmations_count = db.session.query(func.count(ServiceConfirmation.id)).filter(
+        ServiceConfirmation.confirmation_date >= first_day,
+        ServiceConfirmation.confirmation_date <= last_day
     ).scalar() or 0
     
-    prev_month_supplier_costs = db.session.query(func.sum(SupplierPayment.amount)).filter(
-        SupplierPayment.payment_date >= prev_first,
-        SupplierPayment.payment_date <= prev_last
+    prev_month_supplier_costs = db.session.query(func.sum(ServiceConfirmation.cost_amount)).filter(
+        ServiceConfirmation.confirmation_date >= prev_first,
+        ServiceConfirmation.confirmation_date <= prev_last
     ).scalar() or 0
     
     # 4. Cash Flow - Customer payments received minus supplier payments processed
@@ -276,9 +278,9 @@ def dashboard():
             Expense.date_incurred <= month_last
         ).scalar() or 0
         
-        month_supplier_costs = db.session.query(func.sum(SupplierPayment.amount)).filter(
-            SupplierPayment.payment_date >= month_first,
-            SupplierPayment.payment_date <= month_last
+        month_supplier_costs = db.session.query(func.sum(ServiceConfirmation.cost_amount)).filter(
+            ServiceConfirmation.confirmation_date >= month_first,
+            ServiceConfirmation.confirmation_date <= month_last
         ).scalar() or 0
         
         month_profit = month_revenue - month_expenses - month_supplier_costs
@@ -346,7 +348,7 @@ def dashboard():
         expenses_change_pct=expenses_change_pct,
         current_month_supplier_costs=current_month_supplier_costs,
         prev_month_supplier_costs=prev_month_supplier_costs,
-        supplier_payments_count=supplier_payments_count,
+        supplier_confirmations_count=supplier_confirmations_count,
         current_month_cash_flow=current_month_cash_flow,
         prev_month_cash_flow=prev_month_cash_flow,
         cash_flow_change_pct=cash_flow_change_pct,
@@ -771,10 +773,11 @@ def generate_profit_loss_report(start_date, end_date, group_by='month'):
         Expense.date_incurred <= end_date
     ).scalar() or 0.0
     
-    # Calculate total supplier costs (payments to suppliers)
-    total_supplier_costs = db.session.query(func.sum(SupplierPayment.amount)).filter(
-        SupplierPayment.payment_date >= start_date,
-        SupplierPayment.payment_date <= end_date
+    # Calculate total supplier costs from service confirmations
+    from app.models.service import ServiceConfirmation
+    total_supplier_costs = db.session.query(func.sum(ServiceConfirmation.cost_amount)).filter(
+        ServiceConfirmation.confirmation_date >= start_date,
+        ServiceConfirmation.confirmation_date <= end_date
     ).scalar() or 0.0
     
     # Calculate profit metrics
@@ -819,10 +822,10 @@ def generate_profit_loss_report(start_date, end_date, group_by='month'):
                 Expense.date_incurred <= period_end
             ).scalar() or 0.0
             
-            # Supplier costs for this month
-            month_supplier_costs = db.session.query(func.sum(SupplierPayment.amount)).filter(
-                SupplierPayment.payment_date >= current_date,
-                SupplierPayment.payment_date <= period_end
+            # Supplier costs for this month from service confirmations
+            month_supplier_costs = db.session.query(func.sum(ServiceConfirmation.cost_amount)).filter(
+                ServiceConfirmation.confirmation_date >= current_date,
+                ServiceConfirmation.confirmation_date <= period_end
             ).scalar() or 0.0
             
             # Calculate period profits
@@ -886,9 +889,9 @@ def generate_profit_loss_report(start_date, end_date, group_by='month'):
                 Expense.date_incurred <= period_end
             ).scalar() or 0.0
             
-            quarter_supplier_costs = db.session.query(func.sum(SupplierPayment.amount)).filter(
-                SupplierPayment.payment_date >= period_start,
-                SupplierPayment.payment_date <= period_end
+            quarter_supplier_costs = db.session.query(func.sum(ServiceConfirmation.cost_amount)).filter(
+                ServiceConfirmation.confirmation_date >= period_start,
+                ServiceConfirmation.confirmation_date <= period_end
             ).scalar() or 0.0
             
             quarter_gross_profit = quarter_revenue - quarter_supplier_costs
@@ -940,9 +943,9 @@ def generate_profit_loss_report(start_date, end_date, group_by='month'):
                 Expense.date_incurred <= year_end
             ).scalar() or 0.0
             
-            year_supplier_costs = db.session.query(func.sum(SupplierPayment.amount)).filter(
-                SupplierPayment.payment_date >= year_start,
-                SupplierPayment.payment_date <= year_end
+            year_supplier_costs = db.session.query(func.sum(ServiceConfirmation.cost_amount)).filter(
+                ServiceConfirmation.confirmation_date >= year_start,
+                ServiceConfirmation.confirmation_date <= year_end
             ).scalar() or 0.0
             
             year_gross_profit = year_revenue - year_supplier_costs
