@@ -81,35 +81,19 @@ def dashboard():
     # Revenue computation - use consistent invoice-based source for all periods
     from app.models.invoice import Invoice
     
-    # Current month invoiced revenue - use Invoice table for consistency
-    current_month_invoices = db.session.query(func.sum(Invoice.total_amount)).filter(
+    # Current month invoiced revenue - ONLY count positive invoice amounts
+    current_month_revenue = db.session.query(func.sum(Invoice.total_amount)).filter(
         Invoice.invoice_date >= first_day,
         Invoice.invoice_date <= last_day,
-        Invoice.is_credit_memo == False
+        Invoice.total_amount > 0  # Only positive amounts count as revenue
     ).scalar() or 0
     
-    current_month_credits = db.session.query(func.sum(Invoice.total_amount)).filter(
-        Invoice.invoice_date >= first_day,
-        Invoice.invoice_date <= last_day,
-        Invoice.is_credit_memo == True
-    ).scalar() or 0
-    
-    current_month_revenue = current_month_invoices + current_month_credits
-    
-    # Previous month invoiced revenue - same consistent approach
-    prev_month_invoices = db.session.query(func.sum(Invoice.total_amount)).filter(
+    # Previous month invoiced revenue - ONLY count positive invoice amounts
+    prev_month_revenue = db.session.query(func.sum(Invoice.total_amount)).filter(
         Invoice.invoice_date >= prev_first,
         Invoice.invoice_date <= prev_last,
-        Invoice.is_credit_memo == False
+        Invoice.total_amount > 0  # Only positive amounts count as revenue
     ).scalar() or 0
-    
-    prev_month_credits = db.session.query(func.sum(Invoice.total_amount)).filter(
-        Invoice.invoice_date >= prev_first,
-        Invoice.invoice_date <= prev_last,
-        Invoice.is_credit_memo == True
-    ).scalar() or 0
-    
-    prev_month_revenue = prev_month_invoices + prev_month_credits
     
     # 2. Expenses - with error handling to prevent SSL connection issues
     try:
