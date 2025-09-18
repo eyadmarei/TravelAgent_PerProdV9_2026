@@ -34,7 +34,7 @@ class Booking(db.Model):
     
     def calculate_total(self):
         """Calculate the total amount for this booking"""
-        total = sum(item.amount for item in self.service_items)
+        total = sum(item.amount for item in self.service_items if self.service_items)
         self.total_amount = total
         return total
     
@@ -43,11 +43,11 @@ class Booking(db.Model):
         if not self.service_items:
             return False
         
-        return all(item.status == STATUS_CONFIRMED for item in self.service_items)
+        return all(item.status == STATUS_CONFIRMED for item in self.service_items if self.service_items)
     
     def update_payment_status(self):
         """Update payment status based on payments received"""
-        total_paid = sum(payment.amount for payment in self.payments)
+        total_paid = sum(payment.amount for payment in self.payments if self.payments) if self.payments else 0
         
         if total_paid <= 0:
             self.payment_status = PAYMENT_NONE

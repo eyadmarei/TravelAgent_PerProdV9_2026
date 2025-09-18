@@ -6,6 +6,7 @@ from dateutil.relativedelta import relativedelta
 from io import StringIO
 from calendar import monthrange
 from sqlalchemy import extract, func, case, and_, or_
+from sqlalchemy.orm import joinedload
 from flask import (
     Blueprint, render_template, request, redirect, url_for, 
     flash, jsonify, current_app, send_file, Response
@@ -304,8 +305,8 @@ def dashboard():
     # SQLAlchemy in newer versions doesn't accept string relationship names
     supplier_payments = SupplierPayment.query.options(
         # Use basic queries without joinedloads to avoid errors
-        db.joinedload(SupplierPayment.prepayment_lines),
-        db.joinedload(SupplierPayment.service_confirmation)
+        joinedload(SupplierPayment.prepayment_lines),
+        joinedload(SupplierPayment.service_confirmation)
     ).filter(
         SupplierPayment.payment_date >= first_day,
         SupplierPayment.payment_date <= last_day
