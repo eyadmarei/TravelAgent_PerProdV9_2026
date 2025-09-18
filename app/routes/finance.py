@@ -188,17 +188,38 @@ def dashboard():
     
     # Get monthly data for last 12 months for trend chart
     
+    # Get detailed expenses for the selected period
+    expenses_query = Expense.query.filter(
+        Expense.date_incurred >= first_day,
+        Expense.date_incurred <= last_day
+    ).order_by(Expense.date_incurred.desc())
+    detailed_expenses = expenses_query.all()
+    
+    # Get detailed supplier payments for the selected period
+    supplier_payments_query = db.session.query(
+        SupplierPayment, Supplier
+    ).join(
+        Supplier, SupplierPayment.supplier_id == Supplier.id
+    ).filter(
+        SupplierPayment.payment_date >= first_day,
+        SupplierPayment.payment_date <= last_day
+    ).order_by(SupplierPayment.payment_date.desc())
+    detailed_supplier_payments = supplier_payments_query.all()
+    
     # Get revenue bookings for the selected period with additional filters
     # Booking already imported at top of file
     from datetime import datetime
     
-    # Base query
-    booking_query = Booking.query.filter(Booking.total_amount > 0)
+    # Base query - only invoiced bookings for revenue
+    booking_query = Booking.query.filter(
+        Booking.total_amount > 0,
+        Booking.invoice_number.isnot(None)  # Only invoiced bookings count as revenue
+    )
     
-    # Apply date range filters from the main date selector
+    # Apply date range filters from the main date selector (using invoice_date for revenue)
     booking_query = booking_query.filter(
-        Booking.created_at >= first_day,
-        Booking.created_at <= last_day
+        Booking.invoice_date >= first_day,
+        Booking.invoice_date <= last_day
     )
     
     # Apply reference number filter if provided
@@ -340,7 +361,9 @@ def dashboard():
         upcoming_payments=upcoming_payments,
         supplier_payments=supplier_payments,
         selected_month=selected_month,
-        revenue_bookings=revenue_bookings
+        revenue_bookings=revenue_bookings,
+        detailed_expenses=detailed_expenses,
+        detailed_supplier_payments=detailed_supplier_payments
     )
 
 @finance.route('/expenses')
