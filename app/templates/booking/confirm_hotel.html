@@ -37,6 +37,12 @@
                        value="{{ confirmation_data.hotel_name or '' }}" placeholder="Enter hotel name">
             </div>
             
+            <div class="mb-3">
+                <label for="hotel_address" class="form-label">Hotel Address</label>
+                <input type="text" class="form-control" id="hotel_address" name="hotel_address"
+                       value="{{ confirmation_data.hotel_address or confirmation_data.address or '' }}" placeholder="Enter full hotel address">
+            </div>
+            
             <div class="row g-3">
                 <div class="col-md-6">
                     <label for="from_date" class="form-label">Check-in Date</label>
@@ -47,6 +53,25 @@
                     <label for="to_date" class="form-label">Check-out Date</label>
                     <input type="date" class="form-control" id="to_date" name="to_date" required
                            value="{{ confirmation_data.to_date or '' }}">
+                </div>
+            </div>
+            
+            <div class="row g-3 mt-2">
+                <div class="col-md-6">
+                    <label for="meal_plan" class="form-label">Meal Plan</label>
+                    <select class="form-select" id="meal_plan" name="meal_plan">
+                        <option value="Room Only" {% if confirmation_data.meal_plan == 'Room Only' %}selected{% endif %}>Room Only</option>
+                        <option value="Bed & Breakfast" {% if confirmation_data.meal_plan == 'Bed & Breakfast' %}selected{% endif %}>Bed & Breakfast</option>
+                        <option value="Half Board" {% if confirmation_data.meal_plan == 'Half Board' %}selected{% endif %}>Half Board</option>
+                        <option value="Full Board" {% if confirmation_data.meal_plan == 'Full Board' %}selected{% endif %}>Full Board</option>
+                        <option value="All Inclusive" {% if confirmation_data.meal_plan == 'All Inclusive' %}selected{% endif %}>All Inclusive</option>
+                        <option value="Ultra All Inclusive" {% if confirmation_data.meal_plan == 'Ultra All Inclusive' %}selected{% endif %}>Ultra All Inclusive</option>
+                    </select>
+                </div>
+                <div class="col-md-6">
+                    <label for="hotel_phone" class="form-label">Hotel Phone</label>
+                    <input type="text" class="form-control" id="hotel_phone" name="hotel_phone"
+                           value="{{ confirmation_data.hotel_phone or confirmation_data.phone or '' }}" placeholder="e.g., +90 212 555 0000">
                 </div>
             </div>
         </div>
