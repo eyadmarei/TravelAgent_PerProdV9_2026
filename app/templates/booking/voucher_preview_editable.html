@@ -6,6 +6,9 @@
   <meta name="csrf-token" content="{{ csrf_token() }}">
   <title>Travel Voucher Designer - {{ booking.reference_number }}</title>
 
+  <!-- FontAwesome for icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  
   <!-- html2pdf library for PDF generation -->
   <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
 
@@ -51,8 +54,8 @@
 
     .container {
       max-width: 1200px; 
-      margin: 60px auto 0;
-      padding-top: 20px;
+      margin: 20px auto 0;
+      padding-top: 0px;
     }
     
     /* Modal Overlay for Editor */
@@ -149,30 +152,40 @@
       overflow: hidden;
     }
     
-    /* Fixed Toolbar */
+    /* Standard Toolbar */
     .fixed-toolbar {
-      position: fixed;
-      top: 20px;
-      right: 20px;
+      position: static;
+      margin: 20px auto;
+      max-width: 1200px;
       z-index: 1000;
       display: flex;
-      flex-direction: column;
+      flex-wrap: wrap;
+      justify-content: center;
       gap: 10px;
+      padding: 20px;
+      background: #fff;
+      border-radius: 10px;
+      box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+      border: 1px solid #e9ecef;
     }
     .toolbar-btn {
       background: linear-gradient(135deg, #ffd700, #ffed4a);
       color: black;
       border: none;
-      padding: 10px 15px;
-      border-radius: 20px;
+      padding: 12px 16px;
+      border-radius: 10px;
       cursor: pointer;
-      font-weight: 700;
-      box-shadow: 0 4px 15px rgba(0,0,0,0.2);
+      font-weight: 500;
+      font-size: 14px;
+      box-shadow: 0 4px 15px rgba(0,0,0,0.15);
       transition: transform 0.2s ease;
       text-decoration: none;
-      display: inline-block;
+      display: flex;
+      align-items: center;
+      justify-content: center;
       text-align: center;
-      min-width: 140px;
+      min-width: 160px;
+      white-space: nowrap;
     }
     .toolbar-btn:hover { 
       transform: translateY(-2px); 
@@ -499,8 +512,8 @@
     <button class="toolbar-btn" onclick="toggleAccessibilityMode()" id="accessibilityToggle">🔲 B&W Mode</button>
     <button class="toolbar-btn success" onclick="saveVoucherChanges()">💾 Save Changes</button>
     <button class="toolbar-btn primary" onclick="updatePreview()">🔄 Update Preview</button>
-    <button class="toolbar-btn" onclick="printVoucher()">🖨️ Print Voucher</button>
-    <button class="toolbar-btn" onclick="exportToWord()">📄 Export to Word</button>
+    <button class="toolbar-btn" onclick="printVoucher()"><i class="fas fa-file-pdf" style="color: #dc3545; margin-right: 8px;"></i>Print as PDF</button>
+    <button class="toolbar-btn" onclick="exportToWord()"><i class="fas fa-file-word" style="color: #2b579a; margin-right: 8px;"></i>Export to Word</button>
     <a href="{{ url_for('booking.details', booking_id=booking.id) }}" class="toolbar-btn secondary">🔙 Back to Booking</a>
   </div>
 
@@ -1107,7 +1120,7 @@
             <strong>Banking:</strong> {{ company_config.banking_info }}
           </div>
           <div>
-            <strong>Contact:</strong> {{ company_config.email }} | {{ company_config.website }} | {{ company_config.phone }} | {{ company_config.address }}
+            <strong>Contact:</strong> {{ company_config.email }} • {{ company_config.website }} • {{ company_config.phone }} • {{ company_config.address }}
           </div>
         </div>
       </div>
