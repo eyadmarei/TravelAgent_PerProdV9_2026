@@ -192,10 +192,39 @@
                 <div class="card-header golden-header py-3">
                     <h6 class="m-0 font-weight-bold">
                         Invoice Breakdown 
-                        <small class="text-muted ml-2">({{ data.invoices|length }} total)</small>
+                        <small class="text-muted ml-2">(<span id="invoice-count">{{ data.invoices|length }}</span> total)</small>
                     </h6>
                 </div>
                 <div class="card-body">
+                    <!-- Filter Controls -->
+                    <div class="row mb-3">
+                        <div class="col-md-4">
+                            <label class="form-label text-sm">Search:</label>
+                            <input type="text" id="invoice-search" class="form-control form-control-sm" placeholder="Search invoices, customers, booking refs...">
+                        </div>
+                        <div class="col-md-3">
+                            <label class="form-label text-sm">Type:</label>
+                            <select id="invoice-type-filter" class="form-select form-select-sm">
+                                <option value="">All Types</option>
+                                <option value="Invoice">Invoices</option>
+                                <option value="Credit Memo">Credit Memos</option>
+                            </select>
+                        </div>
+                        <div class="col-md-3">
+                            <label class="form-label text-sm">Payment Status:</label>
+                            <select id="payment-status-filter" class="form-select form-select-sm">
+                                <option value="">All Status</option>
+                                <option value="FULL">Paid</option>
+                                <option value="PARTIAL">Partial</option>
+                                <option value="NONE">Unpaid</option>
+                                <option value="REFUNDED">Refunded</option>
+                            </select>
+                        </div>
+                        <div class="col-md-2">
+                            <label class="form-label text-sm">&nbsp;</label>
+                            <button type="button" id="clear-filters" class="btn btn-outline-secondary btn-sm w-100">Clear Filters</button>
+                        </div>
+                    </div>
                     <div class="table-responsive">
                         <table class="table table-hover">
                             <thead class="golden-header">
@@ -209,9 +238,13 @@
                                     <th>Status</th>
                                 </tr>
                             </thead>
-                            <tbody>
+                            <tbody id="invoice-table-body">
                                 {% for invoice in data.invoices %}
-                                <tr class="{{ 'table-warning' if invoice.type == 'Credit Memo' else '' }}">
+                                <tr class="{{ 'table-warning' if invoice.type == 'Credit Memo' else '' }}" 
+                                    data-invoice-search="{{ invoice.invoice_number }} {{ invoice.customer_name }} {{ invoice.booking_reference }}"
+                                    data-invoice-type="{{ invoice.type }}"
+                                    data-payment-status="{{ invoice.payment_status }}"
+                                    data-invoice-date="{{ invoice.invoice_date.strftime('%Y-%m-%d') if invoice.invoice_date else '' }}">
                                     <td class="font-weight-bold">{{ invoice.invoice_number }}</td>
                                     <td>{{ invoice.invoice_date.strftime('%Y-%m-%d') if invoice.invoice_date else 'N/A' }}</td>
                                     <td>
@@ -219,7 +252,13 @@
                                             {{ invoice.type }}
                                         </span>
                                     </td>
-                                    <td>{{ invoice.booking_reference }}</td>
+                                    <td>
+                                        <a href="{{ url_for('bookings.booking_details', booking_id=invoice.booking_reference.split('-')[2] if invoice.booking_reference and '-' in invoice.booking_reference else '#') }}" 
+                                           class="text-primary font-weight-bold text-decoration-none" 
+                                           title="View booking details">
+                                            {{ invoice.booking_reference }}
+                                        </a>
+                                    </td>
                                     <td>{{ invoice.customer_name }}</td>
                                     <td class="text-end font-weight-bold {{ 'text-danger' if invoice.amount < 0 else 'text-success' }}">
                                         ${{ "%.2f"|format(invoice.amount) }}
@@ -251,4 +290,63 @@
         <small>Report generated on {{ now().strftime('%B %d, %Y at %I:%M:%S %p') }}</small>
     </div>
 </div>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    // Invoice table filtering
+    const searchInput = document.getElementById('invoice-search');
+    const typeFilter = document.getElementById('invoice-type-filter');
+    const statusFilter = document.getElementById('payment-status-filter');
+    const clearButton = document.getElementById('clear-filters');
+    const invoiceCount = document.getElementById('invoice-count');
+    const tableBody = document.getElementById('invoice-table-body');
+    
+    if (!tableBody) return; // Exit if table doesn't exist
+    
+    const allRows = Array.from(tableBody.querySelectorAll('tr'));
+    const totalInvoices = allRows.length;
+    
+    function filterTable() {
+        const searchTerm = searchInput.value.toLowerCase().trim();
+        const typeValue = typeFilter.value;
+        const statusValue = statusFilter.value;
+        
+        let visibleCount = 0;
+        
+        allRows.forEach(row => {
+            const searchData = row.getAttribute('data-invoice-search').toLowerCase();
+            const invoiceType = row.getAttribute('data-invoice-type');
+            const paymentStatus = row.getAttribute('data-payment-status');
+            
+            const matchesSearch = searchTerm === '' || searchData.includes(searchTerm);
+            const matchesType = typeValue === '' || invoiceType === typeValue;
+            const matchesStatus = statusValue === '' || paymentStatus === statusValue;
+            
+            if (matchesSearch && matchesType && matchesStatus) {
+                row.style.display = '';
+                visibleCount++;
+            } else {
+                row.style.display = 'none';
+            }
+        });
+        
+        // Update count
+        invoiceCount.textContent = visibleCount;
+    }
+    
+    function clearFilters() {
+        searchInput.value = '';
+        typeFilter.value = '';
+        statusFilter.value = '';
+        filterTable();
+    }
+    
+    // Add event listeners
+    searchInput.addEventListener('input', filterTable);
+    typeFilter.addEventListener('change', filterTable);
+    statusFilter.addEventListener('change', filterTable);
+    clearButton.addEventListener('click', clearFilters);
+});
+</script>
+
 {% endblock %}
