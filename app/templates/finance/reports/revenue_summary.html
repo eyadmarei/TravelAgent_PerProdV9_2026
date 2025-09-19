@@ -185,7 +185,7 @@
     {% endif %}
 
     <div class="text-muted mt-3 text-center">
-        <small>Report generated on {{ moment().format('MMMM Do YYYY, h:mm:ss a') }}</small>
+        <small>Report generated on {{ now().strftime('%B %d, %Y at %I:%M:%S %p') }}</small>
     </div>
 </div>
 {% endblock %}

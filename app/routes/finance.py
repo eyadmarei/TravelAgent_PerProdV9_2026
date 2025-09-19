@@ -740,7 +740,8 @@ def generate_report():
             data=report_data,
             report_data=report_data,
             start_date=start_date,
-            end_date=end_date
+            end_date=end_date,
+            now=datetime.now
         )
     
     return render_template('finance/reports.html', form=form)
