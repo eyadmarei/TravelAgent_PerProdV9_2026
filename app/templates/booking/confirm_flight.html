@@ -246,7 +246,8 @@
                             <button type="submit" name="action" value="save_request" class="btn btn-outline-secondary">
                                 <i class="fas fa-save me-2"></i>Save as Request
                             </button>
-                            <button type="submit" name="action" value="confirm" class="btn btn-success">
+                            <button type="submit" name="action" value="confirm" class="btn btn-success" 
+                                    {% if service_item.booking.status != 'IN_PROGRESS' %}disabled{% endif %}>
                                 <i class="fas fa-check me-2"></i>Confirm Flight
                             </button>
                         </div>
