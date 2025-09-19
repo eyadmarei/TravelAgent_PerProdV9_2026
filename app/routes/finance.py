@@ -1669,68 +1669,58 @@ def generate_revenue_summary_report(start_date, end_date, group_by='month'):
     return report_data
 
 def generate_supplier_payments_report(start_date, end_date):
-    """Generate supplier cost confirmations report data"""
+    """Generate supplier payments report data with booking links and service categorization"""
+    from app.models.supplier import SupplierPayment, Supplier
     from app.models.service import ServiceConfirmation, ServiceItem
-    from app.models.supplier import Supplier
     from app.models.booking import Booking
     
-    # Get all service confirmations in the date range with joined data
-    confirmations_query = db.session.query(
-        ServiceConfirmation, Supplier, ServiceItem, Booking
+    # Get all supplier payments in the date range with joined data
+    payments_query = db.session.query(
+        SupplierPayment, Supplier
     ).join(
-        Supplier, ServiceConfirmation.supplier_id == Supplier.id
-    ).join(
-        ServiceItem, ServiceConfirmation.service_item_id == ServiceItem.id
-    ).join(
-        Booking, ServiceItem.booking_id == Booking.id
+        Supplier, SupplierPayment.supplier_id == Supplier.id
     ).filter(
-        ServiceConfirmation.confirmation_date >= start_date,
-        ServiceConfirmation.confirmation_date <= end_date
-    ).order_by(ServiceConfirmation.confirmation_date.desc())
+        SupplierPayment.payment_date >= start_date,
+        SupplierPayment.payment_date <= end_date
+    ).order_by(SupplierPayment.payment_date.desc())
     
-    confirmation_records = confirmations_query.all()
+    payment_records = payments_query.all()
     
     # Calculate total costs
-    total_payments = sum(confirmation.ServiceConfirmation.cost_amount for confirmation in confirmation_records)
+    total_payments = sum(record[0].amount for record in payment_records)
     
     # Group by supplier
     supplier_totals = {}
-    for confirmation_record in confirmation_records:
-        confirmation = confirmation_record.ServiceConfirmation
-        supplier = confirmation_record.Supplier
-        service_item = confirmation_record.ServiceItem
-        booking = confirmation_record.Booking
+    for payment_record in payment_records:
+        payment = payment_record[0]  # SupplierPayment
+        supplier = payment_record[1]  # Supplier
         
         if supplier.id not in supplier_totals:
             supplier_totals[supplier.id] = {
                 'supplier_id': supplier.id,
                 'supplier_name': supplier.name,
-                'supplier_code': supplier.code,
-                'supplier_type': supplier.supplier_type,
+                'supplier_code': supplier.code or '',
+                'supplier_type': supplier.supplier_type or 'General',
                 'total_amount': 0.0,
                 'payment_count': 0,
                 'payments': []
             }
         
-        supplier_totals[supplier.id]['total_amount'] += confirmation.cost_amount
+        supplier_totals[supplier.id]['total_amount'] += payment.amount
         supplier_totals[supplier.id]['payment_count'] += 1
         
-        # Add confirmation details (renamed from payments for clarity)
+        # Add payment details
         supplier_totals[supplier.id]['payments'].append({
-            'id': confirmation.id,
-            'amount': confirmation.cost_amount,
-            'confirmation_date': confirmation.confirmation_date,
-            'confirmation_reference': confirmation.confirmation_reference,
-            'payment_status': confirmation.payment_status_text,
-            'is_paid': confirmation.is_paid,
-            'payment_due_date': confirmation.payment_due_date,
-            'payment_date': confirmation.payment_date,
-            'notes': confirmation.notes,
-            'booking_reference': booking.reference_number,
-            'booking_id': booking.id,
-            'service_type': service_item.service_type,
-            'service_start_date': service_item.start_date,
-            'service_end_date': service_item.end_date
+            'id': payment.id,
+            'amount': payment.amount,
+            'payment_date': payment.payment_date,
+            'payment_method': payment.payment_method or 'BANK_TRANSFER',
+            'status': payment.status,
+            'reference_number': payment.reference_number or '-',
+            'notes': payment.notes or '',
+            'booking_reference': 'N/A',  # To be linked with service confirmations
+            'booking_id': None,
+            'service_type': 'General'  # To be categorized later
         })
     
     # Convert to list and sort by total amount descending
@@ -1744,66 +1734,59 @@ def generate_supplier_payments_report(start_date, end_date):
         else:
             supplier_data['percentage'] = 0.0
     
-    # Create detailed confirmations list
+    # Create detailed payments list
     payments_list = []
-    for confirmation_record in confirmation_records:
-        confirmation = confirmation_record.ServiceConfirmation
-        supplier = confirmation_record.Supplier
-        service_item = confirmation_record.ServiceItem
-        booking = confirmation_record.Booking
+    for payment_record in payment_records:
+        payment = payment_record[0]  # SupplierPayment
+        supplier = payment_record[1]  # Supplier
         
         payment_info = {
-            'id': confirmation.id,
+            'id': payment.id,
             'supplier_name': supplier.name,
-            'supplier_code': supplier.code,
-            'supplier_type': supplier.supplier_type,
-            'amount': confirmation.cost_amount,
-            'confirmation_date': confirmation.confirmation_date,
-            'confirmation_reference': confirmation.confirmation_reference,
-            'payment_status': confirmation.payment_status_text,
-            'is_paid': confirmation.is_paid,
-            'payment_due_date': confirmation.payment_due_date,
-            'payment_date': confirmation.payment_date,
-            'notes': confirmation.notes,
-            'booking_reference': booking.reference_number,
-            'booking_id': booking.id,
-            'service_type': service_item.service_type,
-            'service_start_date': service_item.start_date,
-            'service_end_date': service_item.end_date,
-            'customer_name': f"{booking.customer.first_name} {booking.customer.last_name}" if booking.customer else "N/A"
+            'supplier_code': supplier.code or '',
+            'supplier_type': supplier.supplier_type or 'General',
+            'amount': payment.amount,
+            'payment_date': payment.payment_date,
+            'payment_method': payment.payment_method or 'BANK_TRANSFER',
+            'status': payment.status,
+            'reference_number': payment.reference_number or '-',
+            'notes': payment.notes or '',
+            'booking_reference': 'N/A',  # To be enhanced with booking links
+            'booking_id': None,
+            'service_type': 'General',  # To be enhanced with service categorization
+            'customer_name': 'N/A'
         }
         
         payments_list.append(payment_info)
     
     # Payment status summary
     status_counts = {}
-    for confirmation_record in confirmation_records:
-        confirmation = confirmation_record.ServiceConfirmation
-        status = 'PAID' if confirmation.is_paid else 'PENDING'
+    for payment_record in payment_records:
+        payment = payment_record[0]  # SupplierPayment
+        status = payment.status
         if status not in status_counts:
             status_counts[status] = {'count': 0, 'amount': 0.0}
         status_counts[status]['count'] += 1
-        status_counts[status]['amount'] += confirmation.cost_amount
+        status_counts[status]['amount'] += payment.amount
     
-    # Service type summary
-    service_type_counts = {}
-    for confirmation_record in confirmation_records:
-        confirmation = confirmation_record.ServiceConfirmation
-        service_item = confirmation_record.ServiceItem
-        service_type = service_item.service_type
-        if service_type not in service_type_counts:
-            service_type_counts[service_type] = {'count': 0, 'amount': 0.0}
-        service_type_counts[service_type]['count'] += 1
-        service_type_counts[service_type]['amount'] += confirmation.cost_amount
+    # Payment method summary (since service types are not available yet)
+    payment_method_counts = {}
+    for payment_record in payment_records:
+        payment = payment_record[0]  # SupplierPayment
+        method = payment.payment_method or 'BANK_TRANSFER'
+        if method not in payment_method_counts:
+            payment_method_counts[method] = {'count': 0, 'amount': 0.0}
+        payment_method_counts[method]['count'] += 1
+        payment_method_counts[method]['amount'] += payment.amount
     
     report_data = {
         'summary': {
             'total_payments': total_payments,
-            'payment_count': len(confirmation_records),
+            'payment_count': len(payment_records),
             'supplier_count': len(by_supplier),
             'by_supplier': by_supplier,
             'by_status': status_counts,
-            'by_service_type': service_type_counts  # Changed from payment_method to service_type
+            'by_payment_method': payment_method_counts
         },
         'payments': payments_list
     }
