@@ -184,6 +184,69 @@
     </div>
     {% endif %}
 
+    <!-- Detailed Invoice Breakdown -->
+    {% if data.invoices %}
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="card report-card">
+                <div class="card-header golden-header py-3">
+                    <h6 class="m-0 font-weight-bold">
+                        Invoice Breakdown 
+                        <small class="text-muted ml-2">({{ data.invoices|length }} total)</small>
+                    </h6>
+                </div>
+                <div class="card-body">
+                    <div class="table-responsive">
+                        <table class="table table-hover">
+                            <thead class="golden-header">
+                                <tr>
+                                    <th>Invoice #</th>
+                                    <th>Date</th>
+                                    <th>Type</th>
+                                    <th>Booking Ref</th>
+                                    <th>Customer</th>
+                                    <th class="text-end">Amount</th>
+                                    <th>Status</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for invoice in data.invoices %}
+                                <tr class="{{ 'table-warning' if invoice.type == 'Credit Memo' else '' }}">
+                                    <td class="font-weight-bold">{{ invoice.invoice_number }}</td>
+                                    <td>{{ invoice.invoice_date.strftime('%Y-%m-%d') if invoice.invoice_date else 'N/A' }}</td>
+                                    <td>
+                                        <span class="badge {{ 'badge-warning' if invoice.type == 'Credit Memo' else 'badge-success' }}">
+                                            {{ invoice.type }}
+                                        </span>
+                                    </td>
+                                    <td>{{ invoice.booking_reference }}</td>
+                                    <td>{{ invoice.customer_name }}</td>
+                                    <td class="text-end font-weight-bold {{ 'text-danger' if invoice.amount < 0 else 'text-success' }}">
+                                        ${{ "%.2f"|format(invoice.amount) }}
+                                    </td>
+                                    <td>
+                                        <span class="badge {{ 'badge-info' if invoice.payment_status == 'FULL' else 'badge-warning' if invoice.payment_status == 'PARTIAL' else 'badge-secondary' }}">
+                                            {{ invoice.payment_status }}
+                                        </span>
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                            <tfoot class="golden-header">
+                                <tr>
+                                    <th colspan="5" class="text-right">Net Revenue Total:</th>
+                                    <th class="text-end font-weight-bold">${{ "%.2f"|format(data.summary.total_revenue) }}</th>
+                                    <th></th>
+                                </tr>
+                            </tfoot>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    {% endif %}
+
     <div class="text-muted mt-3 text-center">
         <small>Report generated on {{ now().strftime('%B %d, %Y at %I:%M:%S %p') }}</small>
     </div>

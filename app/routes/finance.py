@@ -1409,13 +1409,55 @@ def generate_revenue_summary_report(start_date, end_date, group_by='month'):
                 'year': int(year_key)
             })
     
+    # Create detailed invoice list
+    invoice_list = []
+    
+    # Add regular invoices from bookings
+    for booking in invoiced_bookings:
+        from app.models.customer import Customer
+        customer = db.session.query(Customer).filter(Customer.id == booking.customer_id).first()
+        
+        invoice_list.append({
+            'invoice_number': booking.invoice_number,
+            'invoice_date': booking.invoice_date,
+            'booking_reference': booking.reference_number,
+            'customer_name': f"{customer.first_name} {customer.last_name}" if customer else "N/A",
+            'amount': booking.total_amount,
+            'payment_status': booking.payment_status,
+            'type': 'Invoice'
+        })
+    
+    # Add credit memos from Invoice table
+    for credit_memo in credit_memos:
+        booking = db.session.query(Booking).filter(Booking.id == credit_memo.booking_id).first()
+        customer = None
+        if booking:
+            customer = db.session.query(Customer).filter(Customer.id == booking.customer_id).first()
+        
+        invoice_list.append({
+            'invoice_number': credit_memo.invoice_number,
+            'invoice_date': credit_memo.invoice_date,
+            'booking_reference': booking.reference_number if booking else "N/A",
+            'customer_name': f"{customer.first_name} {customer.last_name}" if customer else "N/A",
+            'amount': credit_memo.total_amount,  # This will be negative
+            'payment_status': 'REFUNDED',
+            'type': 'Credit Memo'
+        })
+    
+    # Sort by invoice date (newest first)
+    invoice_list.sort(key=lambda x: x['invoice_date'], reverse=True)
+    
     report_data = {
         'summary': {
             'total_revenue': total_revenue,
             'by_service_type': by_service_type,
-            'invoice_count': len(invoiced_bookings)
+            'invoice_count': len(invoiced_bookings),
+            'credit_memo_count': len(credit_memos),
+            'total_invoices': total_invoices,
+            'total_credits': total_credits
         },
-        'periods': periods
+        'periods': periods,
+        'invoices': invoice_list
     }
     
     return report_data
