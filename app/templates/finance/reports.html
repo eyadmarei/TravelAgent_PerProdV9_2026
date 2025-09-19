@@ -190,6 +190,31 @@
     .report-card.selected .report-icon {
         color: white;
     }
+    
+    /* Oval Radio-style Indicators */
+    .card-indicator {
+        position: absolute;
+        top: 12px;
+        right: 12px;
+        width: 20px;
+        height: 20px;
+        border-radius: 50%;
+        border: 3px solid #FFB000;
+        background: transparent;
+        transition: all 0.3s ease;
+        z-index: 10;
+    }
+    
+    .report-card {
+        position: relative;
+        border-radius: 12px;
+    }
+    
+    .report-card.selected .card-indicator {
+        background: #FFB000;
+        box-shadow: inset 0 0 0 4px white;
+        border-color: #FFB000;
+    }
 </style>
 {% endblock %}
 
@@ -265,6 +290,7 @@
                 <div class="row">
                     <div class="col-md-3 mb-3">
                         <div class="card report-card shadow-sm h-100 py-3 selected" data-report-type="profit_loss">
+                            <span class="card-indicator" aria-hidden="true"></span>
                             <div class="card-body text-center">
                                 <i class="fas fa-chart-line report-icon mb-3"></i>
                                 <h5 class="text-dark mb-1">Profit & Loss</h5>
@@ -283,6 +309,7 @@
                     </div>
                     <div class="col-md-3 mb-3">
                         <div class="card report-card shadow-sm h-100 py-3" data-report-type="expense_summary">
+                            <span class="card-indicator" aria-hidden="true"></span>
                             <div class="card-body text-center">
                                 <i class="fas fa-receipt report-icon mb-3"></i>
                                 <h5 class="text-dark mb-1">Expense Summary</h5>
@@ -301,6 +328,7 @@
                     </div>
                     <div class="col-md-3 mb-3">
                         <div class="card report-card shadow-sm h-100 py-3" data-report-type="revenue_summary">
+                            <span class="card-indicator" aria-hidden="true"></span>
                             <div class="card-body text-center">
                                 <i class="fas fa-dollar-sign report-icon mb-3"></i>
                                 <h5 class="text-dark mb-1">Revenue Summary</h5>
@@ -319,6 +347,7 @@
                     </div>
                     <div class="col-md-3 mb-3">
                         <div class="card report-card shadow-sm h-100 py-3" data-report-type="supplier_payments">
+                            <span class="card-indicator" aria-hidden="true"></span>
                             <div class="card-body text-center">
                                 <i class="fas fa-handshake report-icon mb-3"></i>
                                 <h5 class="text-dark mb-1">Supplier Payments</h5>

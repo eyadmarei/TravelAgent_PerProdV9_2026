@@ -280,6 +280,16 @@ p, span, div, label, td, th {
     color: white;
 }
 
+/* Service Type Badge - high contrast for visibility */
+.service-type-badge {
+    background-color: #343a40 !important;
+    color: #fff !important;
+    border-radius: 999px;
+    padding: 4px 10px;
+    font-weight: 600;
+    font-size: 0.8rem;
+}
+
 /* Custom Colors */
 .bg-orange {
     background-color: var(--secondary-color);

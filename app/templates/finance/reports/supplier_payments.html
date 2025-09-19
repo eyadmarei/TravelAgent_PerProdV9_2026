@@ -200,7 +200,7 @@
                                         {% endif %}
                                     </td>
                                     <td>
-                                        <span class="badge badge-secondary">{{ confirmation.service_type }}</span>
+                                        <span class="service-type-badge">{{ confirmation.service_type }}</span>
                                     </td>
                                     <td class="text-end font-weight-bold">${{ "%.2f"|format(confirmation.amount) }}</td>
                                     <td>{{ confirmation.confirmation_reference or '-' }}</td>

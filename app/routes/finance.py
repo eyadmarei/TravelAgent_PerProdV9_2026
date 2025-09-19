@@ -21,6 +21,7 @@ from app.models import (
 )
 from app.models.booking import Booking
 from app.models.supplier import SupplierPayment, Supplier, SupplierPrepaymentLine
+from app.utils.date_filters import dt_between_inclusive_days, date_between_inclusive, month_bounds
 from app.forms.expense import (
     ExpenseCategoryForm, ExpenseForm, ExpenseFilterForm,
     ExpenseAttachmentForm, FinancialReportFilterForm
@@ -78,39 +79,43 @@ def dashboard():
     # Calculate KPIs
     # 1. Revenue - based on invoiced bookings (single source of truth: booking table)
     
-    # Revenue computation - use consistent invoice-based source for all periods
+    # Revenue computation - use Invoice table as the authoritative source
     from app.models.invoice import Invoice
-    
-    # Current month invoiced revenue - from BOOKING table (where actual invoices are stored)
     from app.models.booking import Booking
-    current_month_invoices = db.session.query(func.sum(Booking.total_amount)).filter(
-        Booking.invoice_date >= first_day,
-        Booking.invoice_date <= last_day,
-        Booking.invoice_number.isnot(None),
-        Booking.total_amount > 0
+    
+    # Current month invoiced revenue - from INVOICE table (authoritative source)
+    # Fix date filtering: use exclusive upper bound to include full last day
+    next_day = last_day + timedelta(days=1)
+    current_month_invoices = db.session.query(func.sum(Invoice.total_amount)).filter(
+        Invoice.invoice_date >= first_day,
+        Invoice.invoice_date < next_day,
+        Invoice.is_credit_memo == False,
+        Invoice.total_amount > 0
     ).scalar() or 0
     
     # Sum credit memos from Invoice table
     current_month_credits = db.session.query(func.sum(func.abs(Invoice.total_amount))).filter(
         Invoice.invoice_date >= first_day,
-        Invoice.invoice_date <= last_day,
+        Invoice.invoice_date < next_day,
         Invoice.is_credit_memo == True
     ).scalar() or 0
     
     current_month_revenue = current_month_invoices - current_month_credits
     
-    # Previous month invoiced revenue - from BOOKING table (where actual invoices are stored)
-    prev_month_invoices = db.session.query(func.sum(Booking.total_amount)).filter(
-        Booking.invoice_date >= prev_first,
-        Booking.invoice_date <= prev_last,
-        Booking.invoice_number.isnot(None),
-        Booking.total_amount > 0
+    # Previous month invoiced revenue - from INVOICE table (authoritative source)
+    # Fix date filtering: use exclusive upper bound to include full last day
+    prev_next_day = prev_last + timedelta(days=1)
+    prev_month_invoices = db.session.query(func.sum(Invoice.total_amount)).filter(
+        Invoice.invoice_date >= prev_first,
+        Invoice.invoice_date < prev_next_day,
+        Invoice.is_credit_memo == False,
+        Invoice.total_amount > 0
     ).scalar() or 0
     
     # Sum credit memos from Invoice table
     prev_month_credits = db.session.query(func.sum(func.abs(Invoice.total_amount))).filter(
         Invoice.invoice_date >= prev_first,
-        Invoice.invoice_date <= prev_last,
+        Invoice.invoice_date < prev_next_day,
         Invoice.is_credit_memo == True
     ).scalar() or 0
     
@@ -138,23 +143,24 @@ def dashboard():
         current_app.logger.error(f"Error fetching previous month expenses: {str(e)}")
         prev_month_expenses = 0
     
-    # 3. Supplier Costs
-    # Import ServiceConfirmation for supplier cost calculations
-    from app.models.service import ServiceConfirmation
-    current_month_supplier_costs = db.session.query(func.sum(ServiceConfirmation.cost_amount)).filter(
-        ServiceConfirmation.confirmation_date >= first_day,
-        ServiceConfirmation.confirmation_date <= last_day
+    # 3. Supplier Costs - use SupplierPrepaymentLine as the authoritative source
+    # Import SupplierPrepaymentLine for supplier cost calculations
+    from app.models.supplier import SupplierPrepaymentLine
+    # Fix date filtering: use exclusive upper bound to include full last day
+    current_month_supplier_costs = db.session.query(func.sum(SupplierPrepaymentLine.amount)).filter(
+        SupplierPrepaymentLine.created_at >= first_day,
+        SupplierPrepaymentLine.created_at < next_day
     ).scalar() or 0
     
-    # Count of service confirmations for the current month
-    supplier_confirmations_count = db.session.query(func.count(ServiceConfirmation.id)).filter(
-        ServiceConfirmation.confirmation_date >= first_day,
-        ServiceConfirmation.confirmation_date <= last_day
+    # Count of supplier prepayment lines for the current month
+    supplier_confirmations_count = db.session.query(func.count(SupplierPrepaymentLine.id)).filter(
+        SupplierPrepaymentLine.created_at >= first_day,
+        SupplierPrepaymentLine.created_at < next_day
     ).scalar() or 0
     
-    prev_month_supplier_costs = db.session.query(func.sum(ServiceConfirmation.cost_amount)).filter(
-        ServiceConfirmation.confirmation_date >= prev_first,
-        ServiceConfirmation.confirmation_date <= prev_last
+    prev_month_supplier_costs = db.session.query(func.sum(SupplierPrepaymentLine.amount)).filter(
+        SupplierPrepaymentLine.created_at >= prev_first,
+        SupplierPrepaymentLine.created_at < prev_next_day
     ).scalar() or 0
     
     # 4. Cash Flow - Customer payments received minus supplier payments processed
@@ -260,15 +266,17 @@ def dashboard():
         month_last = date(month_date.year, month_date.month, monthrange(month_date.year, month_date.month)[1])
         
         # Use invoice-based revenue for consistency 
+        # Fix date filtering: use exclusive upper bound to include full last day
+        month_next_day = month_last + timedelta(days=1)
         month_invoices = db.session.query(func.sum(Invoice.total_amount)).filter(
             Invoice.invoice_date >= month_first,
-            Invoice.invoice_date <= month_last,
+            Invoice.invoice_date < month_next_day,
             Invoice.is_credit_memo == False
         ).scalar() or 0
         
         month_credits = db.session.query(func.sum(Invoice.total_amount)).filter(
             Invoice.invoice_date >= month_first,
-            Invoice.invoice_date <= month_last,
+            Invoice.invoice_date < month_next_day,
             Invoice.is_credit_memo == True
         ).scalar() or 0
         
@@ -279,9 +287,9 @@ def dashboard():
             Expense.date_incurred <= month_last
         ).scalar() or 0
         
-        month_supplier_costs = db.session.query(func.sum(ServiceConfirmation.cost_amount)).filter(
-            ServiceConfirmation.confirmation_date >= month_first,
-            ServiceConfirmation.confirmation_date <= month_last
+        month_supplier_costs = db.session.query(func.sum(SupplierPrepaymentLine.amount)).filter(
+            SupplierPrepaymentLine.created_at >= month_first,
+            SupplierPrepaymentLine.created_at < month_next_day
         ).scalar() or 0
         
         month_profit = month_revenue - month_expenses - month_supplier_costs
@@ -699,17 +707,18 @@ def get_expense_card_summary(start_date, end_date):
     }
 
 def get_supplier_card_summary(start_date, end_date):
-    """Get supplier cost summary for card display using service confirmations"""
-    from app.models.service import ServiceConfirmation
+    """Get supplier cost summary for card display using prepayment lines"""
+    from app.models.supplier import SupplierPrepaymentLine
     
-    total_costs = db.session.query(func.sum(ServiceConfirmation.cost_amount)).filter(
-        ServiceConfirmation.confirmation_date >= start_date,
-        ServiceConfirmation.confirmation_date <= end_date
+    # Use proper DateTime filtering for created_at field
+    dt_filters = dt_between_inclusive_days(SupplierPrepaymentLine.created_at, start_date, end_date)
+    
+    total_costs = db.session.query(func.sum(SupplierPrepaymentLine.amount)).filter(
+        *dt_filters
     ).scalar() or 0.0
     
-    confirmation_count = db.session.query(func.count(ServiceConfirmation.id)).filter(
-        ServiceConfirmation.confirmation_date >= start_date,
-        ServiceConfirmation.confirmation_date <= end_date
+    confirmation_count = db.session.query(func.count(SupplierPrepaymentLine.id)).filter(
+        *dt_filters
     ).scalar() or 0
     
     return {
@@ -811,11 +820,10 @@ def reports():
         Payment.payment_date <= last_day
     ).scalar() or 0
     
-    # Supplier costs from service confirmations in the period
-    from app.models.service import ServiceConfirmation
-    current_month_supplier_costs = db.session.query(func.sum(ServiceConfirmation.cost_amount)).filter(
-        ServiceConfirmation.confirmation_date >= first_day,
-        ServiceConfirmation.confirmation_date <= last_day
+    # Supplier costs from prepayment lines in the period
+    current_month_supplier_costs = db.session.query(func.sum(SupplierPrepaymentLine.amount)).filter(
+        SupplierPrepaymentLine.created_at >= first_day,
+        SupplierPrepaymentLine.created_at <= last_day
     ).scalar() or 0
     
     # Net cash flow (payments in minus payments out)
@@ -981,11 +989,10 @@ def generate_profit_loss_report(start_date, end_date, group_by='month'):
         Expense.date_incurred <= end_date
     ).scalar() or 0.0
     
-    # Calculate total supplier costs from service confirmations
-    from app.models.service import ServiceConfirmation
-    total_supplier_costs = db.session.query(func.sum(ServiceConfirmation.cost_amount)).filter(
-        ServiceConfirmation.confirmation_date >= start_date,
-        ServiceConfirmation.confirmation_date <= end_date
+    # Calculate total supplier costs from prepayment lines
+    total_supplier_costs = db.session.query(func.sum(SupplierPrepaymentLine.amount)).filter(
+        SupplierPrepaymentLine.created_at >= start_date,
+        SupplierPrepaymentLine.created_at <= end_date
     ).scalar() or 0.0
     
     # Calculate profit metrics
@@ -1031,10 +1038,10 @@ def generate_profit_loss_report(start_date, end_date, group_by='month'):
                 Expense.date_incurred <= period_end
             ).scalar() or 0.0
             
-            # Supplier costs for this month from service confirmations
-            month_supplier_costs = db.session.query(func.sum(ServiceConfirmation.cost_amount)).filter(
-                ServiceConfirmation.confirmation_date >= current_date,
-                ServiceConfirmation.confirmation_date <= period_end
+            # Supplier costs for this month from prepayment lines
+            month_supplier_costs = db.session.query(func.sum(SupplierPrepaymentLine.amount)).filter(
+                SupplierPrepaymentLine.created_at >= current_date,
+                SupplierPrepaymentLine.created_at <= period_end
             ).scalar() or 0.0
             
             # Calculate period profits
@@ -1099,9 +1106,9 @@ def generate_profit_loss_report(start_date, end_date, group_by='month'):
                 Expense.date_incurred <= period_end
             ).scalar() or 0.0
             
-            quarter_supplier_costs = db.session.query(func.sum(ServiceConfirmation.cost_amount)).filter(
-                ServiceConfirmation.confirmation_date >= period_start,
-                ServiceConfirmation.confirmation_date <= period_end
+            quarter_supplier_costs = db.session.query(func.sum(SupplierPrepaymentLine.amount)).filter(
+                SupplierPrepaymentLine.created_at >= period_start,
+                SupplierPrepaymentLine.created_at <= period_end
             ).scalar() or 0.0
             
             quarter_gross_profit = quarter_revenue - quarter_supplier_costs
@@ -1154,9 +1161,9 @@ def generate_profit_loss_report(start_date, end_date, group_by='month'):
                 Expense.date_incurred <= year_end
             ).scalar() or 0.0
             
-            year_supplier_costs = db.session.query(func.sum(ServiceConfirmation.cost_amount)).filter(
-                ServiceConfirmation.confirmation_date >= year_start,
-                ServiceConfirmation.confirmation_date <= year_end
+            year_supplier_costs = db.session.query(func.sum(SupplierPrepaymentLine.amount)).filter(
+                SupplierPrepaymentLine.created_at >= year_start,
+                SupplierPrepaymentLine.created_at <= year_end
             ).scalar() or 0.0
             
             year_gross_profit = year_revenue - year_supplier_costs
