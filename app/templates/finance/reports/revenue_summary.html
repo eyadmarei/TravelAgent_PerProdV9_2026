@@ -253,9 +253,19 @@
                                         </span>
                                     </td>
                                     <td>
-                                        <span class="font-weight-bold text-primary">
+                                        {% if invoice.booking_id %}
+                                        <a href="{{ url_for('booking.details', booking_id=invoice.booking_id) }}" 
+                                           class="font-weight-bold text-primary text-decoration-none" 
+                                           style="color: #FFB000 !important;" 
+                                           onmouseover="this.style.color='#E6A000'" 
+                                           onmouseout="this.style.color='#FFB000'">
+                                            {{ invoice.booking_reference }}
+                                        </a>
+                                        {% else %}
+                                        <span class="font-weight-bold text-muted">
                                             {{ invoice.booking_reference }}
                                         </span>
+                                        {% endif %}
                                     </td>
                                     <td>{{ invoice.customer_name }}</td>
                                     <td class="text-end font-weight-bold {{ 'text-danger' if invoice.amount < 0 else 'text-success' }}">

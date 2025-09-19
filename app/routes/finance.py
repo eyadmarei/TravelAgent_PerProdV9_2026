@@ -1574,6 +1574,7 @@ def generate_revenue_summary_report(start_date, end_date, group_by='month'):
             'invoice_number': booking.invoice_number,
             'invoice_date': booking.invoice_date,
             'booking_reference': booking.reference_number,
+            'booking_id': booking.id,
             'customer_name': f"{customer.first_name} {customer.last_name}" if customer else "N/A",
             'amount': booking.total_amount,
             'payment_status': booking.payment_status,
@@ -1591,6 +1592,7 @@ def generate_revenue_summary_report(start_date, end_date, group_by='month'):
             'invoice_number': credit_memo.invoice_number,
             'invoice_date': credit_memo.invoice_date,
             'booking_reference': booking.reference_number if booking else "N/A",
+            'booking_id': booking.id if booking else None,
             'customer_name': f"{customer.first_name} {customer.last_name}" if customer else "N/A",
             'amount': credit_memo.total_amount,  # This will be negative
             'payment_status': 'REFUNDED',
