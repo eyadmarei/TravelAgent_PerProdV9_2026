@@ -64,7 +64,16 @@
                                             <div class="card-body text-center">
                                                 <i class="fas fa-chart-line report-icon mb-3"></i>
                                                 <h5 class="text-dark mb-1">Profit & Loss</h5>
+                                                {% if card_summaries and card_summaries.profit_loss %}
+                                                <div class="text-sm">
+                                                    <div class="font-weight-bold {{ 'text-success' if card_summaries.profit_loss.net_profit >= 0 else 'text-danger' }}">
+                                                        ${{ "%.0f"|format(card_summaries.profit_loss.net_profit) }}
+                                                    </div>
+                                                    <p class="text-muted mb-0 small">{{ "%.1f"|format(card_summaries.profit_loss.profit_margin) }}% margin</p>
+                                                </div>
+                                                {% else %}
                                                 <p class="text-muted mb-0 small">Income, expenses, and profit</p>
+                                                {% endif %}
                                             </div>
                                         </div>
                                     </div>
@@ -73,7 +82,16 @@
                                             <div class="card-body text-center">
                                                 <i class="fas fa-receipt report-icon mb-3"></i>
                                                 <h5 class="text-dark mb-1">Expense Summary</h5>
+                                                {% if card_summaries and card_summaries.expense_summary %}
+                                                <div class="text-sm">
+                                                    <div class="font-weight-bold text-danger">
+                                                        ${{ "%.0f"|format(card_summaries.expense_summary.total_expenses) }}
+                                                    </div>
+                                                    <p class="text-muted mb-0 small">{{ card_summaries.expense_summary.expense_count }} expenses</p>
+                                                </div>
+                                                {% else %}
                                                 <p class="text-muted mb-0 small">Expense breakdown by category</p>
+                                                {% endif %}
                                             </div>
                                         </div>
                                     </div>
@@ -82,7 +100,16 @@
                                             <div class="card-body text-center">
                                                 <i class="fas fa-dollar-sign report-icon mb-3"></i>
                                                 <h5 class="text-dark mb-1">Revenue Summary</h5>
+                                                {% if card_summaries and card_summaries.revenue_summary %}
+                                                <div class="text-sm">
+                                                    <div class="font-weight-bold text-success">
+                                                        ${{ "%.0f"|format(card_summaries.revenue_summary.total_revenue) }}
+                                                    </div>
+                                                    <p class="text-muted mb-0 small">{{ card_summaries.revenue_summary.invoice_count }} invoices</p>
+                                                </div>
+                                                {% else %}
                                                 <p class="text-muted mb-0 small">Revenue analysis by service type</p>
+                                                {% endif %}
                                             </div>
                                         </div>
                                     </div>
@@ -91,7 +118,16 @@
                                             <div class="card-body text-center">
                                                 <i class="fas fa-handshake report-icon mb-3"></i>
                                                 <h5 class="text-dark mb-1">Supplier Payments</h5>
+                                                {% if card_summaries and card_summaries.supplier_payments %}
+                                                <div class="text-sm">
+                                                    <div class="font-weight-bold text-primary">
+                                                        ${{ "%.0f"|format(card_summaries.supplier_payments.total_payments) }}
+                                                    </div>
+                                                    <p class="text-muted mb-0 small">{{ card_summaries.supplier_payments.payment_count }} payments</p>
+                                                </div>
+                                                {% else %}
                                                 <p class="text-muted mb-0 small">Payments to suppliers</p>
+                                                {% endif %}
                                             </div>
                                         </div>
                                     </div>

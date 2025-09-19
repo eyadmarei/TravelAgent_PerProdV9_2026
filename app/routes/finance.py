@@ -643,6 +643,95 @@ def edit_category(category_id):
     
     return render_template('finance/category_form.html', form=form, category=category)
 
+# Helper functions for card summaries
+def get_revenue_card_summary(start_date, end_date):
+    """Get revenue summary for card display"""
+    from app.models.invoice import Invoice
+    
+    # Calculate revenue (booking invoices minus credit memos)
+    total_invoices = db.session.query(func.sum(Booking.total_amount)).filter(
+        Booking.invoice_date >= start_date,
+        Booking.invoice_date <= end_date,
+        Booking.invoice_number.isnot(None),
+        Booking.total_amount > 0
+    ).scalar() or 0.0
+    
+    total_credits = db.session.query(func.sum(func.abs(Invoice.total_amount))).filter(
+        Invoice.invoice_date >= start_date,
+        Invoice.invoice_date <= end_date,
+        Invoice.is_credit_memo == True
+    ).scalar() or 0.0
+    
+    net_revenue = total_invoices - total_credits
+    invoice_count = db.session.query(func.count(Booking.id)).filter(
+        Booking.invoice_date >= start_date,
+        Booking.invoice_date <= end_date,
+        Booking.invoice_number.isnot(None)
+    ).scalar() or 0
+    
+    return {
+        'total_revenue': net_revenue,
+        'invoice_count': invoice_count,
+        'credit_count': db.session.query(func.count(Invoice.id)).filter(
+            Invoice.invoice_date >= start_date,
+            Invoice.invoice_date <= end_date,
+            Invoice.is_credit_memo == True
+        ).scalar() or 0
+    }
+
+def get_expense_card_summary(start_date, end_date):
+    """Get expense summary for card display"""
+    from app.models.finance import Expense
+    
+    total_expenses = db.session.query(func.sum(Expense.amount)).filter(
+        Expense.date_incurred >= start_date,
+        Expense.date_incurred <= end_date
+    ).scalar() or 0.0
+    
+    expense_count = db.session.query(func.count(Expense.id)).filter(
+        Expense.date_incurred >= start_date,
+        Expense.date_incurred <= end_date
+    ).scalar() or 0
+    
+    return {
+        'total_expenses': total_expenses,
+        'expense_count': expense_count
+    }
+
+def get_supplier_card_summary(start_date, end_date):
+    """Get supplier payment summary for card display"""
+    from app.models.supplier import SupplierPayment
+    
+    total_payments = db.session.query(func.sum(SupplierPayment.amount)).filter(
+        SupplierPayment.payment_date >= start_date,
+        SupplierPayment.payment_date <= end_date
+    ).scalar() or 0.0
+    
+    payment_count = db.session.query(func.count(SupplierPayment.id)).filter(
+        SupplierPayment.payment_date >= start_date,
+        SupplierPayment.payment_date <= end_date
+    ).scalar() or 0
+    
+    return {
+        'total_payments': total_payments,
+        'payment_count': payment_count
+    }
+
+def get_profit_loss_card_summary(start_date, end_date):
+    """Get profit & loss summary for card display"""
+    revenue_summary = get_revenue_card_summary(start_date, end_date)
+    expense_summary = get_expense_card_summary(start_date, end_date) 
+    supplier_summary = get_supplier_card_summary(start_date, end_date)
+    
+    net_profit = revenue_summary['total_revenue'] - expense_summary['total_expenses'] - supplier_summary['total_payments']
+    
+    return {
+        'net_profit': net_profit,
+        'total_revenue': revenue_summary['total_revenue'],
+        'total_expenses': expense_summary['total_expenses'] + supplier_summary['total_payments'],
+        'profit_margin': (net_profit / revenue_summary['total_revenue'] * 100) if revenue_summary['total_revenue'] > 0 else 0
+    }
+
 @finance.route('/reports')
 @login_required
 def reports():
@@ -657,7 +746,15 @@ def reports():
     form.date_from.data = first_day
     form.date_to.data = last_day
     
-    return render_template('finance/reports.html', form=form)
+    # Get summary data for each report card
+    card_summaries = {
+        'profit_loss': get_profit_loss_card_summary(first_day, last_day),
+        'expense_summary': get_expense_card_summary(first_day, last_day), 
+        'revenue_summary': get_revenue_card_summary(first_day, last_day),
+        'supplier_payments': get_supplier_card_summary(first_day, last_day)
+    }
+    
+    return render_template('finance/reports.html', form=form, card_summaries=card_summaries)
 
 @finance.route('/reports/generate', methods=['GET', 'POST'])
 @login_required
