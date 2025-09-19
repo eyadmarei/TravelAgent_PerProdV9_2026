@@ -1716,11 +1716,11 @@ def generate_supplier_payments_report(start_date, end_date):
             'payment_date': payment.payment_date,
             'payment_method': payment.payment_method or 'BANK_TRANSFER',
             'status': payment.status,
-            'reference_number': payment.reference_number or '-',
+            'reference_number': payment.payment_reference or '-',
             'notes': payment.notes or '',
-            'booking_reference': 'N/A',  # To be linked with service confirmations
-            'booking_id': None,
-            'service_type': 'General'  # To be categorized later
+            'booking_reference': payment.booking_reference or 'N/A',
+            'booking_id': payment.booking.id if payment.booking else None,
+            'service_type': payment.service_type or 'General'
         })
     
     # Convert to list and sort by total amount descending
@@ -1749,12 +1749,12 @@ def generate_supplier_payments_report(start_date, end_date):
             'payment_date': payment.payment_date,
             'payment_method': payment.payment_method or 'BANK_TRANSFER',
             'status': payment.status,
-            'reference_number': payment.reference_number or '-',
+            'reference_number': payment.payment_reference or '-',
             'notes': payment.notes or '',
-            'booking_reference': 'N/A',  # To be enhanced with booking links
-            'booking_id': None,
-            'service_type': 'General',  # To be enhanced with service categorization
-            'customer_name': 'N/A'
+            'booking_reference': payment.booking_reference or 'N/A',
+            'booking_id': payment.booking.id if payment.booking else None,
+            'service_type': payment.service_type or 'General',
+            'customer_name': f"{payment.booking.customer.first_name} {payment.booking.customer.last_name}" if payment.booking and payment.booking.customer else 'N/A'
         }
         
         payments_list.append(payment_info)
