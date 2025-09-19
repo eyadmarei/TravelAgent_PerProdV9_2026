@@ -148,7 +148,7 @@
                                 {% for supplier in data.summary.by_supplier %}
                                 <tr>
                                     <td>{{ supplier.supplier_name }}</td>
-                                    <td class="text-end font-weight-bold">${{ "%.2f"|format(supplier.total_payments) }}</td>
+                                    <td class="text-end font-weight-bold">${{ "%.2f"|format(supplier.total_amount) }}</td>
                                     <td class="text-end">{{ supplier.payment_count }}</td>
                                     <td class="text-end">{{ "%.1f"|format(supplier.percentage) }}%</td>
                                 </tr>
@@ -212,7 +212,7 @@
     {% endif %}
 
     <div class="text-muted mt-3 text-center">
-        <small>Report generated on {{ moment().format('MMMM Do YYYY, h:mm:ss a') }}</small>
+        <small>Report generated on {{ now().strftime('%B %d, %Y at %I:%M:%S %p') }}</small>
     </div>
 </div>
 {% endblock %}
