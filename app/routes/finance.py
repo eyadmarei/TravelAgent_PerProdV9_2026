@@ -804,9 +804,60 @@ def reports():
         'supplier_payments': get_supplier_card_summary(first_day, last_day)
     }
     
+    # Calculate cash flow data for dashboard section
+    # Customer payments received in the period
+    current_month_customer_payments = db.session.query(func.sum(Payment.amount)).filter(
+        Payment.payment_date >= first_day,
+        Payment.payment_date <= last_day
+    ).scalar() or 0
+    
+    # Supplier costs from service confirmations in the period
+    from app.models.service import ServiceConfirmation
+    current_month_supplier_costs = db.session.query(func.sum(ServiceConfirmation.cost_amount)).filter(
+        ServiceConfirmation.confirmation_date >= first_day,
+        ServiceConfirmation.confirmation_date <= last_day
+    ).scalar() or 0
+    
+    # Net cash flow (payments in minus payments out)
+    cash_flow_amount = current_month_customer_payments - current_month_supplier_costs
+    
+    # Get expense breakdown by category for the period
+    expense_by_category = db.session.query(
+        ExpenseCategory.name, 
+        func.sum(Expense.amount).label('total')
+    ).join(
+        Expense, Expense.category_id == ExpenseCategory.id
+    ).filter(
+        Expense.date_incurred >= first_day,
+        Expense.date_incurred <= last_day
+    ).group_by(
+        ExpenseCategory.name
+    ).all()
+    
+    # Count of expenses in the period
+    expense_count = db.session.query(func.count(Expense.id)).filter(
+        Expense.date_incurred >= first_day,
+        Expense.date_incurred <= last_day
+    ).scalar() or 0
+    
+    # Dashboard data for new sections
+    dashboard_data = {
+        'cash_flow': {
+            'amount': cash_flow_amount,
+            'payments_in': current_month_customer_payments,
+            'payments_out': current_month_supplier_costs
+        },
+        'expenses': {
+            'total_amount': card_summaries['expense_summary']['total_expenses'],
+            'count': expense_count,
+            'categories': [{'name': cat.name, 'amount': cat.total} for cat in expense_by_category]
+        }
+    }
+    
     return render_template('finance/reports.html', 
                          form=form, 
                          card_summaries=card_summaries,
+                         dashboard_data=dashboard_data,
                          selected_period=selected_period,
                          period_display=period_display,
                          start_date=first_day,
