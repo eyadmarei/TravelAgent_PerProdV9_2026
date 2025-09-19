@@ -1,6 +1,6 @@
 {% extends 'base.html' %}
 
-{% block title %}Supplier Payments Report - TravelBookPro{% endblock %}
+{% block title %}Supplier Cost Confirmations Report - TravelBookPro{% endblock %}
 
 {% block extra_css %}
 <style>
@@ -38,7 +38,7 @@
     <div class="d-sm-flex align-items-center justify-content-between mb-4">
         <h1 class="h3 mb-0 text-gray-800">
             <i class="fas fa-truck text-warning me-2"></i>
-            Supplier Payments Report
+            Supplier Cost Confirmations Report
         </h1>
         <div>
             <a href="{{ url_for('finance.reports') }}" class="btn btn-secondary me-2">
@@ -59,7 +59,7 @@
                 <div class="card-body">
                     <div class="row no-gutters align-items-center">
                         <div class="col mr-2">
-                            <div class="text-xs font-weight-bold text-success text-uppercase mb-1">Total Payments</div>
+                            <div class="text-xs font-weight-bold text-success text-uppercase mb-1">Total Supplier Costs</div>
                             <div class="metric-value">${{ "%.2f"|format(data.summary.total_payments) }}</div>
                         </div>
                         <div class="col-auto">
@@ -91,7 +91,7 @@
                 <div class="card-body">
                     <div class="row no-gutters align-items-center">
                         <div class="col mr-2">
-                            <div class="text-xs font-weight-bold text-warning text-uppercase mb-1">Total Payments</div>
+                            <div class="text-xs font-weight-bold text-warning text-uppercase mb-1">Confirmations</div>
                             <div class="h5 mb-0 font-weight-bold text-gray-800">{{ data.payments|length }}</div>
                         </div>
                         <div class="col-auto">
@@ -107,7 +107,7 @@
                 <div class="card-body">
                     <div class="row no-gutters align-items-center">
                         <div class="col mr-2">
-                            <div class="text-xs font-weight-bold text-primary text-uppercase mb-1">Avg Payment</div>
+                            <div class="text-xs font-weight-bold text-primary text-uppercase mb-1">Avg Cost</div>
                             <div class="h5 mb-0 font-weight-bold text-gray-800">
                                 {% if data.payments|length > 0 %}
                                     ${{ "%.2f"|format(data.summary.total_payments / data.payments|length) }}
@@ -131,7 +131,7 @@
         <div class="col-12">
             <div class="card report-card">
                 <div class="card-header golden-header py-3">
-                    <h6 class="m-0 font-weight-bold">Payments by Supplier</h6>
+                    <h6 class="m-0 font-weight-bold">Costs by Supplier</h6>
                 </div>
                 <div class="card-body">
                     <div class="table-responsive">
@@ -139,8 +139,8 @@
                             <thead class="golden-header">
                                 <tr>
                                     <th>Supplier</th>
-                                    <th class="text-end">Total Payments</th>
-                                    <th class="text-end">Payment Count</th>
+                                    <th class="text-end">Total Costs</th>
+                                    <th class="text-end">Confirmation Count</th>
                                     <th class="text-end">Percentage</th>
                                 </tr>
                             </thead>
@@ -168,37 +168,49 @@
         <div class="col-12">
             <div class="card report-card">
                 <div class="card-header golden-header py-3">
-                    <h6 class="m-0 font-weight-bold">Payment Details</h6>
+                    <h6 class="m-0 font-weight-bold">Supplier Cost Confirmation Details</h6>
                 </div>
                 <div class="card-body">
                     <div class="table-responsive">
                         <table class="table table-hover">
                             <thead class="golden-header">
                                 <tr>
-                                    <th>Date</th>
+                                    <th>Confirmation Date</th>
                                     <th>Supplier</th>
-                                    <th>Invoice #</th>
-                                    <th class="text-end">Amount</th>
-                                    <th>Method</th>
-                                    <th>Status</th>
+                                    <th>Booking Reference</th>
+                                    <th>Service Type</th>
+                                    <th class="text-end">Cost Amount</th>
+                                    <th>Confirmation Ref</th>
+                                    <th>Payment Status</th>
+                                    <th>Action</th>
                                 </tr>
                             </thead>
                             <tbody>
-                                {% for payment in data.payments %}
+                                {% for confirmation in data.payments %}
                                 <tr class="payment-row">
-                                    <td>{{ payment.payment_date.strftime('%d %b, %Y') }}</td>
-                                    <td>{{ payment.supplier_name }}</td>
-                                    <td>{{ payment.invoice_number or '-' }}</td>
-                                    <td class="text-end font-weight-bold">${{ "%.2f"|format(payment.amount) }}</td>
-                                    <td>{{ payment.payment_method or 'N/A' }}</td>
+                                    <td>{{ confirmation.confirmation_date.strftime('%d %b, %Y') if confirmation.confirmation_date else 'N/A' }}</td>
+                                    <td>{{ confirmation.supplier_name }}</td>
                                     <td>
-                                        {% if payment.status == 'PAID' %}
+                                        <a href="{{ url_for('booking.view_booking', booking_id=confirmation.booking_id) }}" class="text-primary text-decoration-none">
+                                            {{ confirmation.booking_reference }}
+                                        </a>
+                                    </td>
+                                    <td>
+                                        <span class="badge badge-secondary">{{ confirmation.service_type }}</span>
+                                    </td>
+                                    <td class="text-end font-weight-bold">${{ "%.2f"|format(confirmation.amount) }}</td>
+                                    <td>{{ confirmation.confirmation_reference or '-' }}</td>
+                                    <td>
+                                        {% if confirmation.is_paid %}
                                             <span class="status-badge" style="background-color: #28a745; color: white;">PAID</span>
-                                        {% elif payment.status == 'PENDING' %}
-                                            <span class="status-badge" style="background-color: #ffc107; color: black;">PENDING</span>
                                         {% else %}
-                                            <span class="status-badge" style="background-color: #6c757d; color: white;">{{ payment.status }}</span>
+                                            <span class="status-badge" style="background-color: #ffc107; color: black;">PENDING</span>
                                         {% endif %}
+                                    </td>
+                                    <td>
+                                        <a href="{{ url_for('booking.view_booking', booking_id=confirmation.booking_id) }}" class="btn btn-sm btn-outline-primary">
+                                            <i class="fas fa-eye me-1"></i>View Booking
+                                        </a>
                                     </td>
                                 </tr>
                                 {% endfor %}
