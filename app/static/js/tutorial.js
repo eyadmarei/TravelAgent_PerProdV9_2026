@@ -531,17 +531,24 @@ class TourManager {
     }
 }
 
-// Initialize tour manager when DOM is ready
+// Initialize tour manager when DOM is ready and Driver.js is available
 let tourManager;
 
-if (document.readyState === 'loading') {
-    document.addEventListener('DOMContentLoaded', () => {
+function initTourManager() {
+    if (typeof Driver !== 'undefined') {
         tourManager = new TourManager();
-    });
+        window.tourManager = tourManager;
+    } else {
+        // Wait for Driver.js to be available
+        setTimeout(initTourManager, 100);
+    }
+}
+
+if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', initTourManager);
 } else {
-    tourManager = new TourManager();
+    initTourManager();
 }
 
 // Make tour manager globally available for debugging
 window.TourManager = TourManager;
-window.tourManager = tourManager;
