@@ -191,9 +191,13 @@
                                     <td>{{ confirmation.confirmation_date.strftime('%d %b, %Y') if confirmation.confirmation_date else 'N/A' }}</td>
                                     <td>{{ confirmation.supplier_name }}</td>
                                     <td>
-                                        <a href="{{ url_for('booking.view_booking', booking_id=confirmation.booking_id) }}" class="text-primary text-decoration-none">
+                                        {% if confirmation.booking_id %}
+                                        <a href="{{ url_for('booking.details', booking_id=confirmation.booking_id) }}" class="text-primary text-decoration-none">
                                             {{ confirmation.booking_reference }}
                                         </a>
+                                        {% else %}
+                                        {{ confirmation.booking_reference }}
+                                        {% endif %}
                                     </td>
                                     <td>
                                         <span class="badge badge-secondary">{{ confirmation.service_type }}</span>
@@ -208,9 +212,13 @@
                                         {% endif %}
                                     </td>
                                     <td>
-                                        <a href="{{ url_for('booking.view_booking', booking_id=confirmation.booking_id) }}" class="btn btn-sm btn-outline-primary">
+                                        {% if confirmation.booking_id %}
+                                        <a href="{{ url_for('booking.details', booking_id=confirmation.booking_id) }}" class="btn btn-sm btn-outline-primary">
                                             <i class="fas fa-eye me-1"></i>View Booking
                                         </a>
+                                        {% else %}
+                                        <span class="text-muted">No booking linked</span>
+                                        {% endif %}
                                     </td>
                                 </tr>
                                 {% endfor %}
