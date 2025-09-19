@@ -21,6 +21,13 @@
         background-color: #f8f9fc;
     }
     
+    .report-card.clicked-active {
+        border-left: 4px solid #4e73df;
+        background-color: #eef2ff;
+        box-shadow: 0 12px 24px rgba(78,115,223,0.2);
+        transform: translateY(-3px);
+    }
+    
     .report-icon {
         font-size: 2.5rem;
         color: #4e73df;
@@ -265,6 +272,10 @@
             card.addEventListener('click', function(e) {
                 e.preventDefault();
                 console.log('Card clicked:', this.dataset.reportType);
+                
+                // Remove clicked-active from all cards and add to current card for immediate feedback
+                reportCards.forEach(c => c.classList.remove('clicked-active'));
+                this.classList.add('clicked-active');
                 
                 // Remove selected class from all cards
                 reportCards.forEach(c => c.classList.remove('selected'));
