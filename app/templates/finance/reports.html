@@ -158,6 +158,38 @@
         margin-bottom: 0.5rem;
         display: block;
     }
+    
+    /* Report card selection highlighting */
+    .report-card {
+        cursor: pointer;
+        transition: all 0.3s ease;
+        border: 2px solid transparent;
+    }
+    
+    .report-card:hover {
+        transform: translateY(-3px);
+        box-shadow: 0 8px 25px rgba(0, 0, 0, 0.15);
+    }
+    
+    .report-card.selected {
+        background: linear-gradient(135deg, #FFB000 0%, #FF8C00 100%);
+        border-color: #FF8C00;
+        color: white;
+        transform: translateY(-3px);
+        box-shadow: 0 8px 25px rgba(255, 176, 0, 0.3);
+    }
+    
+    .report-card.selected .text-dark {
+        color: white !important;
+    }
+    
+    .report-card.selected .text-muted {
+        color: rgba(255, 255, 255, 0.8) !important;
+    }
+    
+    .report-card.selected .report-icon {
+        color: white;
+    }
 </style>
 {% endblock %}
 
@@ -218,6 +250,91 @@
                 <div class="text-white-50 small">
                     <i class="fas fa-info-circle me-1"></i>
                     Data from {{ start_date.strftime('%b %d, %Y') }} to {{ end_date.strftime('%b %d, %Y') }}
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Report Type Selection Section -->
+    <div class="dashboard-section p-4 shadow mb-4">
+        <div class="row">
+            <div class="col-lg-12 mb-4">
+                <h4 class="section-title mb-4">
+                    <i class="fas fa-chart-bar me-2"></i>Select Report Type
+                </h4>
+                <div class="row">
+                    <div class="col-md-3 mb-3">
+                        <div class="card report-card shadow-sm h-100 py-3 selected" data-report-type="profit_loss">
+                            <div class="card-body text-center">
+                                <i class="fas fa-chart-line report-icon mb-3"></i>
+                                <h5 class="text-dark mb-1">Profit & Loss</h5>
+                                {% if card_summaries and card_summaries.profit_loss %}
+                                <div class="text-sm">
+                                    <div class="font-weight-bold {{ 'text-success' if card_summaries.profit_loss.net_profit >= 0 else 'text-danger' }}">
+                                        ${{ "%.0f"|format(card_summaries.profit_loss.net_profit) }}
+                                    </div>
+                                    <p class="text-muted mb-0 small">{{ "%.1f"|format(card_summaries.profit_loss.profit_margin) }}% margin</p>
+                                </div>
+                                {% else %}
+                                <p class="text-muted mb-0 small">Income, expenses, and profit</p>
+                                {% endif %}
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-3 mb-3">
+                        <div class="card report-card shadow-sm h-100 py-3" data-report-type="expense_summary">
+                            <div class="card-body text-center">
+                                <i class="fas fa-receipt report-icon mb-3"></i>
+                                <h5 class="text-dark mb-1">Expense Summary</h5>
+                                {% if card_summaries and card_summaries.expense_summary %}
+                                <div class="text-sm">
+                                    <div class="font-weight-bold text-danger">
+                                        ${{ "%.0f"|format(card_summaries.expense_summary.total_expenses) }}
+                                    </div>
+                                    <p class="text-muted mb-0 small">{{ card_summaries.expense_summary.expense_count }} expenses</p>
+                                </div>
+                                {% else %}
+                                <p class="text-muted mb-0 small">Expense breakdown by category</p>
+                                {% endif %}
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-3 mb-3">
+                        <div class="card report-card shadow-sm h-100 py-3" data-report-type="revenue_summary">
+                            <div class="card-body text-center">
+                                <i class="fas fa-dollar-sign report-icon mb-3"></i>
+                                <h5 class="text-dark mb-1">Revenue Summary</h5>
+                                {% if card_summaries and card_summaries.revenue_summary %}
+                                <div class="text-sm">
+                                    <div class="font-weight-bold text-success">
+                                        ${{ "%.0f"|format(card_summaries.revenue_summary.total_revenue) }}
+                                    </div>
+                                    <p class="text-muted mb-0 small">{{ card_summaries.revenue_summary.invoice_count }} invoices</p>
+                                </div>
+                                {% else %}
+                                <p class="text-muted mb-0 small">Revenue analysis by service type</p>
+                                {% endif %}
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-3 mb-3">
+                        <div class="card report-card shadow-sm h-100 py-3" data-report-type="supplier_payments">
+                            <div class="card-body text-center">
+                                <i class="fas fa-handshake report-icon mb-3"></i>
+                                <h5 class="text-dark mb-1">Supplier Payments</h5>
+                                {% if card_summaries and card_summaries.supplier_payments %}
+                                <div class="text-sm">
+                                    <div class="font-weight-bold text-primary">
+                                        ${{ "%.0f"|format(card_summaries.supplier_payments.total_payments) }}
+                                    </div>
+                                    <p class="text-muted mb-0 small">{{ card_summaries.supplier_payments.payment_count }} payments</p>
+                                </div>
+                                {% else %}
+                                <p class="text-muted mb-0 small">Payments to suppliers</p>
+                                {% endif %}
+                            </div>
+                        </div>
+                    </div>
                 </div>
             </div>
         </div>
@@ -363,85 +480,8 @@
                         {{ form.csrf_token }}
                         
                         <div class="row mb-4">
-                            <!-- Report Type Selection -->
-                            <div class="col-lg-12 mb-4">
-                                <h5 class="text-dark">Select Report Type</h5>
-                                <div class="row">
-                                    <div class="col-md-3 mb-3">
-                                        <div class="card report-card shadow-sm h-100 py-3 selected" data-report-type="profit_loss">
-                                            <div class="card-body text-center">
-                                                <i class="fas fa-chart-line report-icon mb-3"></i>
-                                                <h5 class="text-dark mb-1">Profit & Loss</h5>
-                                                {% if card_summaries and card_summaries.profit_loss %}
-                                                <div class="text-sm">
-                                                    <div class="font-weight-bold {{ 'text-success' if card_summaries.profit_loss.net_profit >= 0 else 'text-danger' }}">
-                                                        ${{ "%.0f"|format(card_summaries.profit_loss.net_profit) }}
-                                                    </div>
-                                                    <p class="text-muted mb-0 small">{{ "%.1f"|format(card_summaries.profit_loss.profit_margin) }}% margin</p>
-                                                </div>
-                                                {% else %}
-                                                <p class="text-muted mb-0 small">Income, expenses, and profit</p>
-                                                {% endif %}
-                                            </div>
-                                        </div>
-                                    </div>
-                                    <div class="col-md-3 mb-3">
-                                        <div class="card report-card shadow-sm h-100 py-3" data-report-type="expense_summary">
-                                            <div class="card-body text-center">
-                                                <i class="fas fa-receipt report-icon mb-3"></i>
-                                                <h5 class="text-dark mb-1">Expense Summary</h5>
-                                                {% if card_summaries and card_summaries.expense_summary %}
-                                                <div class="text-sm">
-                                                    <div class="font-weight-bold text-danger">
-                                                        ${{ "%.0f"|format(card_summaries.expense_summary.total_expenses) }}
-                                                    </div>
-                                                    <p class="text-muted mb-0 small">{{ card_summaries.expense_summary.expense_count }} expenses</p>
-                                                </div>
-                                                {% else %}
-                                                <p class="text-muted mb-0 small">Expense breakdown by category</p>
-                                                {% endif %}
-                                            </div>
-                                        </div>
-                                    </div>
-                                    <div class="col-md-3 mb-3">
-                                        <div class="card report-card shadow-sm h-100 py-3" data-report-type="revenue_summary">
-                                            <div class="card-body text-center">
-                                                <i class="fas fa-dollar-sign report-icon mb-3"></i>
-                                                <h5 class="text-dark mb-1">Revenue Summary</h5>
-                                                {% if card_summaries and card_summaries.revenue_summary %}
-                                                <div class="text-sm">
-                                                    <div class="font-weight-bold text-success">
-                                                        ${{ "%.0f"|format(card_summaries.revenue_summary.total_revenue) }}
-                                                    </div>
-                                                    <p class="text-muted mb-0 small">{{ card_summaries.revenue_summary.invoice_count }} invoices</p>
-                                                </div>
-                                                {% else %}
-                                                <p class="text-muted mb-0 small">Revenue analysis by service type</p>
-                                                {% endif %}
-                                            </div>
-                                        </div>
-                                    </div>
-                                    <div class="col-md-3 mb-3">
-                                        <div class="card report-card shadow-sm h-100 py-3" data-report-type="supplier_payments">
-                                            <div class="card-body text-center">
-                                                <i class="fas fa-handshake report-icon mb-3"></i>
-                                                <h5 class="text-dark mb-1">Supplier Payments</h5>
-                                                {% if card_summaries and card_summaries.supplier_payments %}
-                                                <div class="text-sm">
-                                                    <div class="font-weight-bold text-primary">
-                                                        ${{ "%.0f"|format(card_summaries.supplier_payments.total_payments) }}
-                                                    </div>
-                                                    <p class="text-muted mb-0 small">{{ card_summaries.supplier_payments.payment_count }} payments</p>
-                                                </div>
-                                                {% else %}
-                                                <p class="text-muted mb-0 small">Payments to suppliers</p>
-                                                {% endif %}
-                                            </div>
-                                        </div>
-                                    </div>
-                                </div>
-                                {{ form.report_type(class="d-none") }}
-                            </div>
+                            <!-- Hidden form field for report type -->
+                            {{ form.report_type(class="d-none") }}
                             
                             <!-- Date Range Selection -->
                             <div class="col-lg-12 mb-3">
