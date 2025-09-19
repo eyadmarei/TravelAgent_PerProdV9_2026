@@ -36,6 +36,49 @@
     .date-range-custom {
         display: none;
     }
+    
+    .period-filter {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        border-radius: 15px;
+        margin-bottom: 2rem;
+    }
+    
+    .period-btn {
+        border: 2px solid rgba(255,255,255,0.3);
+        color: white;
+        background: transparent;
+        transition: all 0.3s ease;
+        border-radius: 8px;
+        font-weight: 500;
+    }
+    
+    .period-btn:hover {
+        background: rgba(255,255,255,0.2);
+        border-color: rgba(255,255,255,0.6);
+        color: white;
+        transform: translateY(-2px);
+    }
+    
+    .period-btn.active {
+        background: white;
+        color: #4e73df;
+        border-color: white;
+        font-weight: 600;
+    }
+    
+    .custom-range-inputs {
+        display: none;
+        background: rgba(255,255,255,0.1);
+        border-radius: 8px;
+        padding: 1rem;
+        margin-top: 1rem;
+    }
+    
+    .custom-range-inputs input {
+        background: rgba(255,255,255,0.9);
+        border: none;
+        border-radius: 6px;
+    }
 </style>
 {% endblock %}
 
@@ -48,6 +91,56 @@
             <a href="{{ url_for('finance.index') }}" class="btn btn-outline-secondary btn-sm">
                 <i class="fas fa-arrow-left me-1"></i> Back to Dashboard
             </a>
+        </div>
+    </div>
+
+    <!-- Period Filter Section -->
+    <div class="period-filter text-white p-4 shadow">
+        <div class="row align-items-center">
+            <div class="col-md-8">
+                <h4 class="mb-3"><i class="fas fa-calendar-alt me-2"></i>Report Period: {{ period_display }}</h4>
+                <div class="d-flex flex-wrap gap-2">
+                    <button class="btn period-btn {{ 'active' if selected_period == 'this_month' else '' }}" 
+                            data-period="this_month">This Month</button>
+                    <button class="btn period-btn {{ 'active' if selected_period == 'last_month' else '' }}" 
+                            data-period="last_month">Last Month</button>
+                    <button class="btn period-btn {{ 'active' if selected_period == 'this_quarter' else '' }}" 
+                            data-period="this_quarter">This Quarter</button>
+                    <button class="btn period-btn {{ 'active' if selected_period == 'last_quarter' else '' }}" 
+                            data-period="last_quarter">Last Quarter</button>
+                    <button class="btn period-btn {{ 'active' if selected_period == 'this_year' else '' }}" 
+                            data-period="this_year">This Year</button>
+                    <button class="btn period-btn {{ 'active' if selected_period == 'custom' else '' }}" 
+                            data-period="custom">Custom Range</button>
+                </div>
+                
+                <!-- Custom Range Inputs -->
+                <div class="custom-range-inputs" id="custom-range-inputs">
+                    <div class="row">
+                        <div class="col-md-6 mb-2">
+                            <label class="form-label text-white">From Date</label>
+                            <input type="date" class="form-control" id="custom-date-from" 
+                                   value="{{ start_date.strftime('%Y-%m-%d') }}">
+                        </div>
+                        <div class="col-md-6 mb-2">
+                            <label class="form-label text-white">To Date</label>
+                            <input type="date" class="form-control" id="custom-date-to" 
+                                   value="{{ end_date.strftime('%Y-%m-%d') }}">
+                        </div>
+                        <div class="col-12">
+                            <button class="btn btn-light btn-sm" id="apply-custom-range">
+                                <i class="fas fa-check me-1"></i>Apply Custom Range
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-4 text-end">
+                <div class="text-white-50 small">
+                    <i class="fas fa-info-circle me-1"></i>
+                    Data from {{ start_date.strftime('%b %d, %Y') }} to {{ end_date.strftime('%b %d, %Y') }}
+                </div>
+            </div>
         </div>
     </div>
 
@@ -283,18 +376,90 @@
                 // Add selected class to clicked card
                 this.classList.add('selected');
                 
-                // Directly navigate to the report with this month's data
-                const reportType = this.dataset.reportType;
-                console.log('Navigating to report:', reportType);
+                // Get current period from URL or default to this_month
+                const urlParams = new URLSearchParams(window.location.search);
+                const currentPeriod = urlParams.get('period') || 'this_month';
                 
-                // Navigate directly to the report
-                const url = `{{ url_for('finance.generate_report') }}?report_type=${reportType}&date_range=this_month`;
+                // Navigate to the report with current period
+                const reportType = this.dataset.reportType;
+                console.log('Navigating to report:', reportType, 'with period:', currentPeriod);
+                
+                let url = `{{ url_for('finance.generate_report') }}?report_type=${reportType}&date_range=${currentPeriod}`;
+                
+                // If custom period, include custom dates
+                if (currentPeriod === 'custom') {
+                    const dateFrom = document.getElementById('custom-date-from').value;
+                    const dateTo = document.getElementById('custom-date-to').value;
+                    url += `&date_from=${dateFrom}&date_to=${dateTo}`;
+                }
+                
                 console.log('URL:', url);
                 window.location.href = url;
             });
         });
         
-        // Handle date range selection
+        // Handle period filter buttons
+        const periodButtons = document.querySelectorAll('.period-btn');
+        const customRangeInputs = document.getElementById('custom-range-inputs');
+        
+        periodButtons.forEach(button => {
+            button.addEventListener('click', function(e) {
+                e.preventDefault();
+                const selectedPeriod = this.dataset.period;
+                
+                // Update active button
+                periodButtons.forEach(btn => btn.classList.remove('active'));
+                this.classList.add('active');
+                
+                // Show/hide custom range inputs
+                if (selectedPeriod === 'custom') {
+                    customRangeInputs.style.display = 'block';
+                } else {
+                    customRangeInputs.style.display = 'none';
+                    // Immediately update page for non-custom periods
+                    updateReportsPage(selectedPeriod);
+                }
+            });
+        });
+        
+        // Handle custom range application
+        const applyCustomRange = document.getElementById('apply-custom-range');
+        if (applyCustomRange) {
+            applyCustomRange.addEventListener('click', function(e) {
+                e.preventDefault();
+                const dateFrom = document.getElementById('custom-date-from').value;
+                const dateTo = document.getElementById('custom-date-to').value;
+                
+                if (dateFrom && dateTo) {
+                    updateReportsPage('custom', dateFrom, dateTo);
+                } else {
+                    alert('Please select both start and end dates for the custom range.');
+                }
+            });
+        }
+        
+        // Function to update the reports page with new period
+        function updateReportsPage(period, dateFrom = null, dateTo = null) {
+            let url = `{{ url_for('finance.reports') }}?period=${period}`;
+            
+            if (period === 'custom' && dateFrom && dateTo) {
+                url += `&date_from=${dateFrom}&date_to=${dateTo}`;
+            }
+            
+            // Show loading state
+            document.body.style.cursor = 'wait';
+            
+            // Navigate to updated reports page
+            window.location.href = url;
+        }
+        
+        // Initialize custom range visibility based on current selection
+        const currentPeriod = '{{ selected_period }}';
+        if (currentPeriod === 'custom') {
+            customRangeInputs.style.display = 'block';
+        }
+        
+        // Handle date range selection (for existing form)
         const dateRangeSelect = document.getElementById('date_range');
         const customDateRange = document.querySelector('.date-range-custom');
         

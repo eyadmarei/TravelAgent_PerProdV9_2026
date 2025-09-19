@@ -738,10 +738,60 @@ def reports():
     """Financial reports landing page"""
     form = FinancialReportFilterForm()
     
-    # Default to this month if no date range provided
+    # Get selected period from query parameter or default to current month
     today = date.today()
-    first_day = date(today.year, today.month, 1)
-    last_day = date(today.year, today.month, monthrange(today.year, today.month)[1])
+    selected_period = request.args.get('period', 'this_month')
+    
+    # Determine date range based on selected period
+    if selected_period == 'this_month':
+        first_day = date(today.year, today.month, 1)
+        last_day = date(today.year, today.month, monthrange(today.year, today.month)[1])
+        period_display = today.strftime('%B %Y')
+    elif selected_period == 'last_month':
+        last_month = today - relativedelta(months=1)
+        first_day = date(last_month.year, last_month.month, 1)
+        last_day = date(last_month.year, last_month.month, monthrange(last_month.year, last_month.month)[1])
+        period_display = last_month.strftime('%B %Y')
+    elif selected_period == 'this_quarter':
+        quarter = (today.month - 1) // 3 + 1
+        first_day = date(today.year, (quarter - 1) * 3 + 1, 1)
+        end_month = quarter * 3
+        last_day = date(today.year, end_month, monthrange(today.year, end_month)[1])
+        period_display = f'Q{quarter} {today.year}'
+    elif selected_period == 'last_quarter':
+        current_quarter = (today.month - 1) // 3 + 1
+        if current_quarter == 1:
+            last_quarter = 4
+            last_quarter_year = today.year - 1
+        else:
+            last_quarter = current_quarter - 1
+            last_quarter_year = today.year
+        first_day = date(last_quarter_year, (last_quarter - 1) * 3 + 1, 1)
+        end_month = last_quarter * 3
+        last_day = date(last_quarter_year, end_month, monthrange(last_quarter_year, end_month)[1])
+        period_display = f'Q{last_quarter} {last_quarter_year}'
+    elif selected_period == 'this_year':
+        first_day = date(today.year, 1, 1)
+        last_day = date(today.year, 12, 31)
+        period_display = str(today.year)
+    elif selected_period == 'custom':
+        # Handle custom date range from query parameters
+        try:
+            first_day = datetime.strptime(request.args.get('date_from'), '%Y-%m-%d').date()
+            last_day = datetime.strptime(request.args.get('date_to'), '%Y-%m-%d').date()
+            period_display = f"{first_day.strftime('%b %d')} - {last_day.strftime('%b %d, %Y')}"
+        except (ValueError, TypeError):
+            # Default to this month if custom dates are invalid
+            first_day = date(today.year, today.month, 1)
+            last_day = date(today.year, today.month, monthrange(today.year, today.month)[1])
+            period_display = today.strftime('%B %Y')
+            selected_period = 'this_month'
+    else:
+        # Default to this month for any invalid period
+        first_day = date(today.year, today.month, 1)
+        last_day = date(today.year, today.month, monthrange(today.year, today.month)[1])
+        period_display = today.strftime('%B %Y')
+        selected_period = 'this_month'
     
     form.date_from.data = first_day
     form.date_to.data = last_day
@@ -754,7 +804,13 @@ def reports():
         'supplier_payments': get_supplier_card_summary(first_day, last_day)
     }
     
-    return render_template('finance/reports.html', form=form, card_summaries=card_summaries)
+    return render_template('finance/reports.html', 
+                         form=form, 
+                         card_summaries=card_summaries,
+                         selected_period=selected_period,
+                         period_display=period_display,
+                         start_date=first_day,
+                         end_date=last_day)
 
 @finance.route('/reports/generate', methods=['GET', 'POST'])
 @login_required
