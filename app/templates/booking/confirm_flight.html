@@ -186,37 +186,6 @@
                             </div>
                         </div>
 
-                        <!-- Common Flight Information -->
-                        <div class="mb-4">
-                            <h5 class="card-title text-primary">Additional Details</h5>
-                            <div class="row mb-3">
-                                <div class="col-md-6">
-                                    <label class="form-label">Ticket Number</label>
-                                    <input type="text" name="ticket_number" id="ticket_number" class="form-control" value="{{ confirmation_data.ticket_number|default('') }}">
-                                </div>
-                                <div class="col-md-6">
-                                    <label class="form-label">PNR (Booking Reference)</label>
-                                    <input type="text" name="pnr" id="booking_reference" class="form-control" value="{{ confirmation_data.pnr|default('') }}">
-                                    <small class="text-muted">Airline's 6-character reference code</small>
-                                </div>
-                            </div>
-                            
-                            <div class="row mb-3">
-                                <div class="col-md-6">
-                                    <label class="form-label">Travel Class</label>
-                                    <select name="travel_class" class="form-select">
-                                        <option value="Economy" {% if confirmation_data.travel_class == 'Economy' %}selected{% endif %}>Economy</option>
-                                        <option value="Premium Economy" {% if confirmation_data.travel_class == 'Premium Economy' %}selected{% endif %}>Premium Economy</option>
-                                        <option value="Business" {% if confirmation_data.travel_class == 'Business' %}selected{% endif %}>Business</option>
-                                        <option value="First" {% if confirmation_data.travel_class == 'First' %}selected{% endif %}>First</option>
-                                    </select>
-                                </div>
-                                <div class="col-md-6">
-                                    <label class="form-label">Terminal</label>
-                                    <input type="text" name="terminal" class="form-control" value="{{ confirmation_data.terminal|default('') }}" placeholder="e.g., T3">
-                                </div>
-                            </div>
-                        </div>
 
                         <!-- Passenger Count Section (Optional - for statistics) -->
                         <div class="mb-4">
@@ -736,34 +705,8 @@ function populateCommonFields(flightData) {
     console.log('📋 Populating common fields with:', flightData);
     
     try {
-        // Map common flight data to form fields
-        const commonMappings = [
-            { data: 'ticket_numbers', field: 'ticket_number' }, // Note: AI returns ticket_numbers array
-            { data: 'booking_reference', field: 'pnr' }, // Note: AI returns booking_reference
-            { data: 'travel_class', field: 'travel_class' },
-            { data: 'terminal', field: 'terminal' }
-        ];
-        
-        commonMappings.forEach(mapping => {
-            try {
-                const field = document.getElementsByName(mapping.field)[0];
-                let value = flightData[mapping.data];
-                
-                // Handle arrays (like ticket_numbers)
-                if (Array.isArray(value) && value.length > 0) {
-                    value = value[0]; // Use first ticket number
-                }
-                
-                if (field && value) {
-                    field.value = value;
-                    console.log(`✅ Set ${mapping.field} = ${value}`);
-                } else {
-                    console.warn(`❌ Field not found or no data: ${mapping.field}`, value);
-                }
-            } catch (e) {
-                console.error(`Error setting field ${mapping.field}:`, e);
-            }
-        });
+        // Note: Ticket numbers, PNR, travel class, and terminal are now handled per-segment
+        // instead of having top-level common fields
         
         // Handle passenger count
         if (flightData.passenger_count) {
