@@ -1669,58 +1669,64 @@ def generate_revenue_summary_report(start_date, end_date, group_by='month'):
     return report_data
 
 def generate_supplier_payments_report(start_date, end_date):
-    """Generate supplier payments report data with booking links and service categorization"""
-    from app.models.supplier import SupplierPayment, Supplier
-    from app.models.service import ServiceConfirmation, ServiceItem
+    """Generate supplier payments report data using the same logic as supplier detail page but for all suppliers"""
+    from app.models.supplier import SupplierPrepaymentLine, Supplier
     from app.models.booking import Booking
     
-    # Get all supplier payments in the date range with joined data
-    payments_query = db.session.query(
-        SupplierPayment, Supplier
-    ).join(
-        Supplier, SupplierPayment.supplier_id == Supplier.id
-    ).filter(
-        SupplierPayment.payment_date >= start_date,
-        SupplierPayment.payment_date <= end_date
-    ).order_by(SupplierPayment.payment_date.desc())
-    
-    payment_records = payments_query.all()
+    # Get all prepayment lines in the date range - this is the same logic as the working supplier detail page
+    prepayment_lines = SupplierPrepaymentLine.query.filter(
+        SupplierPrepaymentLine.created_at >= start_date,
+        SupplierPrepaymentLine.created_at <= end_date
+    ).options(
+        db.joinedload(SupplierPrepaymentLine.service_item)
+    ).order_by(
+        SupplierPrepaymentLine.created_at.desc()
+    ).all()
     
     # Calculate total costs
-    total_payments = sum(record[0].amount for record in payment_records)
+    total_payments = sum(line.amount for line in prepayment_lines)
     
-    # Group by supplier
+    # Group by supplier - using the same logic as supplier detail page
     supplier_totals = {}
-    for payment_record in payment_records:
-        payment = payment_record[0]  # SupplierPayment
-        supplier = payment_record[1]  # Supplier
+    for line in prepayment_lines:
+        supplier_name = line.supplier_name or 'Unknown'
         
-        if supplier.id not in supplier_totals:
-            supplier_totals[supplier.id] = {
-                'supplier_id': supplier.id,
-                'supplier_name': supplier.name,
-                'supplier_code': supplier.code or '',
-                'supplier_type': supplier.supplier_type or 'General',
+        if supplier_name not in supplier_totals:
+            supplier_totals[supplier_name] = {
+                'supplier_name': supplier_name,
+                'supplier_code': '',  # Will be filled if we find the supplier
+                'supplier_type': 'General',
                 'total_amount': 0.0,
                 'payment_count': 0,
                 'payments': []
             }
         
-        supplier_totals[supplier.id]['total_amount'] += payment.amount
-        supplier_totals[supplier.id]['payment_count'] += 1
+        supplier_totals[supplier_name]['total_amount'] += line.amount
+        supplier_totals[supplier_name]['payment_count'] += 1
         
-        # Add payment details
-        supplier_totals[supplier.id]['payments'].append({
-            'id': payment.id,
-            'amount': payment.amount,
-            'payment_date': payment.payment_date,
-            'payment_method': payment.payment_method or 'BANK_TRANSFER',
-            'status': payment.status,
-            'reference_number': payment.payment_reference or '-',
-            'notes': payment.notes or '',
-            'booking_reference': payment.booking_reference or 'N/A',
-            'booking_id': payment.booking.id if payment.booking else None,
-            'service_type': payment.service_type or 'General'
+        # Get booking reference - same as working supplier detail page
+        booking_ref = "Unknown"
+        booking_id = None
+        try:
+            booking = Booking.query.get(line.booking_id)
+            if booking:
+                booking_ref = booking.reference_number
+                booking_id = booking.id
+        except Exception:
+            pass
+        
+        # Add prepayment line details
+        supplier_totals[supplier_name]['payments'].append({
+            'id': line.id,
+            'amount': line.amount,
+            'payment_date': line.created_at.date(),  # Using created_at as date
+            'payment_method': 'BANK_TRANSFER',  # Default method
+            'status': line.payment_status or 'PENDING',
+            'reference_number': line.confirmation_reference or '-',
+            'notes': '',
+            'booking_reference': booking_ref,
+            'booking_id': booking_id,
+            'service_type': line.service_type or 'General'
         })
     
     # Convert to list and sort by total amount descending
@@ -1734,59 +1740,68 @@ def generate_supplier_payments_report(start_date, end_date):
         else:
             supplier_data['percentage'] = 0.0
     
-    # Create detailed payments list
+    # Create detailed payments list - using prepayment lines
     payments_list = []
-    for payment_record in payment_records:
-        payment = payment_record[0]  # SupplierPayment
-        supplier = payment_record[1]  # Supplier
+    for line in prepayment_lines:
+        # Get booking info - same as working supplier detail page
+        booking_ref = "Unknown"
+        booking_id = None
+        customer_name = 'N/A'
+        try:
+            booking = Booking.query.get(line.booking_id)
+            if booking:
+                booking_ref = booking.reference_number
+                booking_id = booking.id
+                if booking.customer:
+                    customer_name = f"{booking.customer.first_name} {booking.customer.last_name}"
+        except Exception:
+            pass
         
         payment_info = {
-            'id': payment.id,
-            'supplier_name': supplier.name,
-            'supplier_code': supplier.code or '',
-            'supplier_type': supplier.supplier_type or 'General',
-            'amount': payment.amount,
-            'payment_date': payment.payment_date,
-            'payment_method': payment.payment_method or 'BANK_TRANSFER',
-            'status': payment.status,
-            'reference_number': payment.payment_reference or '-',
-            'notes': payment.notes or '',
-            'booking_reference': payment.booking_reference or 'N/A',
-            'booking_id': payment.booking.id if payment.booking else None,
-            'service_type': payment.service_type or 'General',
-            'customer_name': f"{payment.booking.customer.first_name} {payment.booking.customer.last_name}" if payment.booking and payment.booking.customer else 'N/A'
+            'id': line.id,
+            'supplier_name': line.supplier_name or 'Unknown',
+            'supplier_code': '',  # Could be filled from supplier lookup
+            'supplier_type': 'General',
+            'amount': line.amount,
+            'payment_date': line.created_at.date(),
+            'payment_method': 'BANK_TRANSFER',  # Default
+            'status': line.payment_status or 'PENDING',
+            'reference_number': line.confirmation_reference or '-',
+            'notes': '',
+            'booking_reference': booking_ref,
+            'booking_id': booking_id,
+            'service_type': line.service_type or 'General',
+            'customer_name': customer_name
         }
         
         payments_list.append(payment_info)
     
-    # Payment status summary
+    # Payment status summary using prepayment lines
     status_counts = {}
-    for payment_record in payment_records:
-        payment = payment_record[0]  # SupplierPayment
-        status = payment.status
+    for line in prepayment_lines:
+        status = line.payment_status or 'PENDING'
         if status not in status_counts:
             status_counts[status] = {'count': 0, 'amount': 0.0}
         status_counts[status]['count'] += 1
-        status_counts[status]['amount'] += payment.amount
+        status_counts[status]['amount'] += line.amount
     
-    # Payment method summary (since service types are not available yet)
-    payment_method_counts = {}
-    for payment_record in payment_records:
-        payment = payment_record[0]  # SupplierPayment
-        method = payment.payment_method or 'BANK_TRANSFER'
-        if method not in payment_method_counts:
-            payment_method_counts[method] = {'count': 0, 'amount': 0.0}
-        payment_method_counts[method]['count'] += 1
-        payment_method_counts[method]['amount'] += payment.amount
+    # Service type summary - this is available in prepayment lines
+    service_type_counts = {}
+    for line in prepayment_lines:
+        service_type = line.service_type or 'General'
+        if service_type not in service_type_counts:
+            service_type_counts[service_type] = {'count': 0, 'amount': 0.0}
+        service_type_counts[service_type]['count'] += 1
+        service_type_counts[service_type]['amount'] += line.amount
     
     report_data = {
         'summary': {
             'total_payments': total_payments,
-            'payment_count': len(payment_records),
+            'payment_count': len(prepayment_lines),
             'supplier_count': len(by_supplier),
             'by_supplier': by_supplier,
             'by_status': status_counts,
-            'by_payment_method': payment_method_counts
+            'by_service_type': service_type_counts  # Now we have service types
         },
         'payments': payments_list
     }
