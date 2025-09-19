@@ -253,11 +253,9 @@
                                         </span>
                                     </td>
                                     <td>
-                                        <a href="{{ url_for('bookings.booking_details', booking_id=invoice.booking_reference.split('-')[2] if invoice.booking_reference and '-' in invoice.booking_reference else '#') }}" 
-                                           class="text-primary font-weight-bold text-decoration-none" 
-                                           title="View booking details">
+                                        <span class="font-weight-bold text-primary">
                                             {{ invoice.booking_reference }}
-                                        </a>
+                                        </span>
                                     </td>
                                     <td>{{ invoice.customer_name }}</td>
                                     <td class="text-end font-weight-bold {{ 'text-danger' if invoice.amount < 0 else 'text-success' }}">
