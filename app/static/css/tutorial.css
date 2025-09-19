@@ -1,0 +1,202 @@
+/* Tutorial System Styles */
+
+/* Help/Tour trigger button */
+.tour-trigger-btn {
+    background: linear-gradient(135deg, #FFB000, #FF8800);
+    border: none;
+    color: white;
+    padding: 8px 16px;
+    border-radius: 20px;
+    font-weight: 500;
+    transition: all 0.3s ease;
+    box-shadow: 0 2px 8px rgba(255, 176, 0, 0.3);
+}
+
+.tour-trigger-btn:hover {
+    background: linear-gradient(135deg, #FF8800, #FFB000);
+    transform: translateY(-2px);
+    box-shadow: 0 4px 12px rgba(255, 176, 0, 0.4);
+    color: white;
+}
+
+/* Mobile floating action button for tutorial */
+.tour-fab {
+    position: fixed;
+    bottom: 80px;
+    right: 20px;
+    width: 56px;
+    height: 56px;
+    background: linear-gradient(135deg, #FFB000, #FF8800);
+    border: none;
+    border-radius: 50%;
+    color: white;
+    font-size: 20px;
+    box-shadow: 0 4px 16px rgba(255, 176, 0, 0.4);
+    transition: all 0.3s ease;
+    z-index: 1000;
+    display: none; /* Hidden by default, shown on mobile */
+}
+
+.tour-fab:hover {
+    transform: scale(1.1);
+    box-shadow: 0 6px 20px rgba(255, 176, 0, 0.5);
+    color: white;
+}
+
+/* Show FAB on mobile devices */
+@media (max-width: 768px) {
+    .tour-fab {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+    }
+}
+
+/* Custom Driver.js styling */
+.driver-popover {
+    border-radius: 8px;
+    box-shadow: 0 8px 32px rgba(0, 0, 0, 0.2);
+}
+
+.driver-popover .driver-popover-title {
+    font-weight: 600;
+    color: #2E5A87;
+    border-bottom: 1px solid #e9ecef;
+    padding-bottom: 8px;
+    margin-bottom: 12px;
+}
+
+.driver-popover .driver-popover-description {
+    color: #495057;
+    line-height: 1.6;
+}
+
+.driver-popover .driver-popover-footer {
+    border-top: 1px solid #e9ecef;
+    padding-top: 12px;
+    margin-top: 16px;
+}
+
+/* Custom button styling for Driver.js */
+.driver-popover .driver-popover-next-btn {
+    background: linear-gradient(135deg, #FFB000, #FF8800);
+    border: none;
+    color: white;
+    padding: 8px 16px;
+    border-radius: 6px;
+    font-weight: 500;
+    transition: all 0.3s ease;
+}
+
+.driver-popover .driver-popover-next-btn:hover {
+    background: linear-gradient(135deg, #FF8800, #FFB000);
+    transform: translateY(-1px);
+}
+
+.driver-popover .driver-popover-prev-btn {
+    background: #6c757d;
+    border: none;
+    color: white;
+    padding: 8px 16px;
+    border-radius: 6px;
+    margin-right: 8px;
+    transition: all 0.3s ease;
+}
+
+.driver-popover .driver-popover-prev-btn:hover {
+    background: #5a6268;
+    transform: translateY(-1px);
+}
+
+.driver-popover .driver-popover-close-btn {
+    background: transparent;
+    border: none;
+    color: #6c757d;
+    padding: 4px 8px;
+    border-radius: 4px;
+    margin-left: 8px;
+    transition: all 0.3s ease;
+}
+
+.driver-popover .driver-popover-close-btn:hover {
+    background: #f8f9fa;
+    color: #495057;
+}
+
+/* Progress indicator */
+.tour-progress {
+    font-size: 12px;
+    color: #6c757d;
+    margin-top: 8px;
+    text-align: center;
+}
+
+/* Highlight pulse animation for key elements */
+@keyframes pulse-highlight {
+    0% { box-shadow: 0 0 0 0 rgba(255, 176, 0, 0.7); }
+    70% { box-shadow: 0 0 0 10px rgba(255, 176, 0, 0); }
+    100% { box-shadow: 0 0 0 0 rgba(255, 176, 0, 0); }
+}
+
+.tour-highlight {
+    animation: pulse-highlight 2s infinite;
+}
+
+/* Data tour attributes for easier targeting */
+[data-tour] {
+    position: relative;
+}
+
+/* Tutorial completion badge */
+.tour-completion-badge {
+    position: fixed;
+    top: 20px;
+    right: 20px;
+    background: linear-gradient(135deg, #28a745, #20c997);
+    color: white;
+    padding: 12px 20px;
+    border-radius: 8px;
+    box-shadow: 0 4px 16px rgba(40, 167, 69, 0.3);
+    z-index: 1050;
+    font-weight: 500;
+    transform: translateY(-100px);
+    transition: transform 0.5s ease;
+}
+
+.tour-completion-badge.show {
+    transform: translateY(0);
+}
+
+/* Skip tour link styling */
+.tour-skip-link {
+    color: #6c757d;
+    text-decoration: none;
+    font-size: 14px;
+    margin-left: 12px;
+    transition: color 0.3s ease;
+}
+
+.tour-skip-link:hover {
+    color: #495057;
+    text-decoration: underline;
+}
+
+/* Responsive adjustments */
+@media (max-width: 576px) {
+    .driver-popover {
+        max-width: 90vw;
+    }
+    
+    .driver-popover .driver-popover-title {
+        font-size: 16px;
+    }
+    
+    .driver-popover .driver-popover-description {
+        font-size: 14px;
+    }
+    
+    .tour-trigger-btn {
+        padding: 6px 12px;
+        font-size: 14px;
+    }
+}
