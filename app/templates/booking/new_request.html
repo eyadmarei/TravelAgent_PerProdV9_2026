@@ -185,7 +185,7 @@
                 <p class="text-muted mb-0">Create a new booking request quickly and efficiently</p>
             </div>
             <div>
-                <a href="#" class="btn btn-warning btn-lg" data-bs-toggle="modal" data-bs-target="#customerSelectionModal">
+                <a href="#" class="btn btn-warning btn-lg" data-bs-toggle="modal" data-bs-target="#customerSelectionModal" data-tour="quick-start-section">
                     <i class="fas fa-rocket me-2"></i>Quick Start
                 </a>
             </div>
@@ -210,7 +210,7 @@
                                         <span class="input-group-text" style="background-color: #FFBF00; border-color: #FFBF00; color: black;">
                                             <i class="fas fa-user"></i>
                                         </span>
-                                        <select id="customer-select" name="customer" class="form-select">
+                                        <select id="customer-select" name="customer" class="form-select" data-tour="customer-selection">
                                             <option value="">Choose a customer...</option>
                                             {% for choice in form.customer.choices %}
                                             <option value="{{ choice[0] }}">{{ choice[1] }}</option>

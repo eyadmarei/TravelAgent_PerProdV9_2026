@@ -6,10 +6,10 @@
 <div class="container-fluid mt-4">
     <div class="row">
         <div class="col-12">
-            <h1 class="mb-4"><i class="fas fa-tachometer-alt me-2" style="color: #FFC107;"></i>NEW TRAVEL OPERATIONS DASHBOARD</h1>
+            <h1 class="mb-4" data-tour="dashboard-welcome"><i class="fas fa-tachometer-alt me-2" style="color: #FFC107;"></i>NEW TRAVEL OPERATIONS DASHBOARD</h1>
             
             <!-- Status Cards -->
-            <div class="row mb-4">
+            <div class="row mb-4" data-tour="status-cards">
                 <div class="col-lg-3 col-md-6 mb-3">
                     <a href="/dashboard?status=REQUEST" class="text-decoration-none">
                         <div class="card h-100" style="cursor: pointer; border-left: 4px solid #6c757d;">
@@ -98,7 +98,7 @@
             <!-- Simple Search Form -->
             <div class="card mb-4">
                 <div class="card-header bg-light">
-                    <h5 class="mb-0"><i class="fas fa-search me-2"></i>Quick Search</h5>
+                    <h5 class="mb-0" data-tour="search-box"><i class="fas fa-search me-2"></i>Quick Search</h5>
                 </div>
                 <div class="card-body">
                     <form method="GET" action="/dashboard" class="row g-3">
@@ -133,7 +133,7 @@
             <!-- Bookings Grid -->
             <div class="card">
                 <div class="card-header bg-light d-flex justify-content-between align-items-center">
-                    <h5 class="mb-0">
+                    <h5 class="mb-0" data-tour="booking-table">
                         <i class="fas fa-list me-2"></i>
                         Bookings
                         <span class="badge bg-primary ms-2">{{ bookings|length }}</span>
