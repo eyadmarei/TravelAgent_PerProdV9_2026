@@ -12,7 +12,7 @@ from reportlab.lib.units import inch
 from docx import Document
 from docx.shared import Inches, Pt, RGBColor
 from docx.enum.text import WD_ALIGN_PARAGRAPH
-from docx.oxml.shared import OxmlElement
+from docx.oxml.parser import OxmlElement
 from docx.oxml.ns import qn
 import io
 import os
@@ -268,7 +268,6 @@ def generate_invoice_word(booking_id):
             try:
                 header_table = doc.add_table(rows=1, cols=2)
                 header_table.autofit = False
-                header_table.allow_autofit = False
                 
                 # Logo cell
                 logo_cell = header_table.rows[0].cells[0]
