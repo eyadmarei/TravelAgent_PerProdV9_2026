@@ -9,6 +9,11 @@ from reportlab.lib import colors
 from reportlab.platypus import SimpleDocTemplate, Table, TableStyle, Paragraph, Spacer, Image
 from reportlab.lib.styles import getSampleStyleSheet, ParagraphStyle
 from reportlab.lib.units import inch
+from docx import Document
+from docx.shared import Inches, Pt, RGBColor
+from docx.enum.text import WD_ALIGN_PARAGRAPH
+from docx.oxml.shared import OxmlElement
+from docx.oxml.ns import qn
 import io
 import os
 from datetime import datetime
@@ -164,23 +169,45 @@ def generate_invoice_pdf(booking_id):
         story.append(service_table)
         story.append(Spacer(1, 0.3*inch))
         
-        # Total
-        total_data = [['TOTAL AMOUNT:', f"${total_amount:.2f}"]]
-        total_table = Table(total_data, colWidths=[5*inch, 1.5*inch])
-        total_table.setStyle(TableStyle([
+        # Total and Net Amount Due
+        # Calculate payments and credits
+        from app.models.invoice import Invoice
+        
+        total_paid = sum(payment.amount for payment in booking.payments) if booking.payments else 0
+        credit_memos = Invoice.query.filter_by(booking_id=booking.id, is_credit_memo=True).all()
+        total_credited = sum(memo.total_amount for memo in credit_memos)
+        net_amount_due = total_amount - total_paid - abs(total_credited)
+        
+        # Total summary table
+        summary_data = [
+            ['TOTAL AMOUNT:', f"${total_amount:.2f}"],
+            ['Less: Payments:', f"-${total_paid:.2f}"],
+            ['Less: Credits:', f"-${abs(total_credited):.2f}"],
+            ['NET AMOUNT DUE:', f"${net_amount_due:.2f}"]
+        ]
+        
+        summary_table = Table(summary_data, colWidths=[5*inch, 1.5*inch])
+        summary_table.setStyle(TableStyle([
             ('FONTNAME', (0, 0), (-1, -1), 'Helvetica-Bold'),
-            ('FONTSIZE', (0, 0), (-1, -1), 12),
+            ('FONTSIZE', (0, 0), (-1, -1), 11),
             ('ALIGN', (0, 0), (-1, -1), 'RIGHT'),
-            ('BACKGROUND', (0, 0), (-1, -1), colors.lightgrey),
+            ('BACKGROUND', (0, 0), (1, 2), colors.lightgrey),
+            ('BACKGROUND', (0, 3), (1, 3), colors.HexColor('#FFB347')),  # Yellow-orange for net due
+            ('TEXTCOLOR', (0, 3), (1, 3), colors.HexColor('#2c5aa0')),   # Dark blue text
+            ('FONTSIZE', (0, 3), (1, 3), 14),
             ('BOX', (0, 0), (-1, -1), 2, colors.black),
+            ('LINEABOVE', (0, 3), (-1, 3), 2, colors.black),
+            ('TOPPADDING', (0, 0), (-1, -1), 8),
+            ('BOTTOMPADDING', (0, 0), (-1, -1), 8),
         ]))
-        story.append(total_table)
+        story.append(summary_table)
         story.append(Spacer(1, 0.4*inch))
         
-        # Professional Footer
+        # Professional Footer with bilingual company information
         footer_data = [
-            ['Customer Service: +971 4 123 4567 | support@arabtravelgroup.com'],
-            ['Thank you for choosing Arab Travel Group. Have a pleasant journey!']
+            ['The Arab Office for Travel and Tourism | العربي للسياحة والسفر'],
+            ['Address: Al Zakkah Building, Opposite Al Nijmeh Mall, Al Irsal Street, Ramallah'],
+            ['Thank you for choosing us. Have a pleasant journey!']
         ]
         
         footer_table = Table(footer_data, colWidths=[page_width])
@@ -214,3 +241,197 @@ def generate_invoice_pdf(booking_id):
 def download_invoice(booking_id):
     """Quick download link for invoice"""
     return generate_invoice_pdf(booking_id)
+
+@invoice_api.route('/api/invoice/<int:booking_id>/word', methods=['GET'])
+@login_required
+def generate_invoice_word(booking_id):
+    """Generate Word document invoice for a booking"""
+    try:
+        booking = Booking.query.get(booking_id)
+        if not booking:
+            return jsonify({'error': 'Booking not found'}), 404
+        
+        # Create Word document
+        doc = Document()
+        
+        # Set document margins
+        sections = doc.sections
+        for section in sections:
+            section.top_margin = Inches(0.5)
+            section.bottom_margin = Inches(0.5)
+            section.left_margin = Inches(0.5)
+            section.right_margin = Inches(0.5)
+        
+        # Add logo and header
+        logo_path = os.path.join(os.path.dirname(__file__), '../../static/arabilogo.jpg')
+        if os.path.exists(logo_path):
+            try:
+                header_table = doc.add_table(rows=1, cols=2)
+                header_table.autofit = False
+                header_table.allow_autofit = False
+                
+                # Logo cell
+                logo_cell = header_table.rows[0].cells[0]
+                logo_para = logo_cell.paragraphs[0]
+                logo_run = logo_para.add_run()
+                logo_run.add_picture(logo_path, width=Inches(1.2))
+                
+                # Company name cell
+                company_cell = header_table.rows[0].cells[1]
+                company_para = company_cell.paragraphs[0]
+                company_para.alignment = WD_ALIGN_PARAGRAPH.CENTER
+                
+                company_run = company_para.add_run('Arab Travel Group\n')
+                company_run.font.size = Pt(20)
+                company_run.font.bold = True
+                company_run.font.color.rgb = RGBColor(255, 255, 255)
+                
+                invoice_run = company_para.add_run('INVOICE')
+                invoice_run.font.size = Pt(16)
+                invoice_run.font.color.rgb = RGBColor(255, 255, 255)
+                
+                # Apply blue background to table
+                for cell in header_table.rows[0].cells:
+                    shading_elm = OxmlElement('w:shd')
+                    shading_elm.set(qn('w:fill'), '2c5aa0')
+                    cell._element.get_or_add_tcPr().append(shading_elm)
+                
+            except Exception as e:
+                # Fallback to text header if logo fails
+                header = doc.add_heading('Arab Travel Group', 0)
+                header.alignment = WD_ALIGN_PARAGRAPH.CENTER
+                subheader = doc.add_heading('INVOICE', level=2)
+                subheader.alignment = WD_ALIGN_PARAGRAPH.CENTER
+        else:
+            header = doc.add_heading('Arab Travel Group', 0)
+            header.alignment = WD_ALIGN_PARAGRAPH.CENTER
+            subheader = doc.add_heading('INVOICE', level=2)
+            subheader.alignment = WD_ALIGN_PARAGRAPH.CENTER
+        
+        doc.add_paragraph()
+        
+        # Invoice reference with yellow background
+        ref_para = doc.add_paragraph()
+        ref_para.alignment = WD_ALIGN_PARAGRAPH.CENTER
+        ref_run = ref_para.add_run(f'Invoice #: {booking.invoice_number or booking.reference_number}')
+        ref_run.font.size = Pt(14)
+        ref_run.font.bold = True
+        ref_run.font.color.rgb = RGBColor(44, 90, 160)  # Dark blue
+        
+        doc.add_paragraph()
+        
+        # Customer and booking info
+        info_table = doc.add_table(rows=6, cols=2)
+        info_table.style = 'Light Grid Accent 1'
+        
+        info_data = [
+            ['Customer:', booking.requester.first_name + ' ' + booking.requester.last_name if booking.requester else 'Unknown'],
+            ['Email:', booking.requester.email if booking.requester else 'N/A'],
+            ['Booking Reference:', booking.reference_number],
+            ['Booking Date:', booking.created_at.strftime('%Y-%m-%d') if booking.created_at else 'N/A'],
+            ['Status:', booking.status],
+            ['Invoice Date:', datetime.now().strftime('%Y-%m-%d')]
+        ]
+        
+        for i, (label, value) in enumerate(info_data):
+            info_table.rows[i].cells[0].text = label
+            info_table.rows[i].cells[0].paragraphs[0].runs[0].font.bold = True
+            info_table.rows[i].cells[1].text = value
+        
+        doc.add_paragraph()
+        
+        # Services heading
+        doc.add_heading('Services:', level=3)
+        
+        # Services table
+        service_table = doc.add_table(rows=1 + len(booking.service_items), cols=4)
+        service_table.style = 'Light Grid Accent 1'
+        
+        # Header row
+        header_cells = service_table.rows[0].cells
+        headers = ['Service Type', 'Description', 'Dates', 'Amount']
+        for i, header in enumerate(headers):
+            header_cells[i].text = header
+            header_cells[i].paragraphs[0].runs[0].font.bold = True
+        
+        # Data rows
+        total_amount = 0
+        for i, item in enumerate(booking.service_items, start=1):
+            row_cells = service_table.rows[i].cells
+            date_range = ''
+            if item.start_date and item.end_date:
+                date_range = f"{item.start_date} to {item.end_date}"
+            
+            row_cells[0].text = item.service_type
+            row_cells[1].text = item.description or 'N/A'
+            row_cells[2].text = date_range
+            row_cells[3].text = f"${item.amount:.2f}" if item.amount else "$0.00"
+            total_amount += item.amount or 0
+        
+        doc.add_paragraph()
+        
+        # Total summary
+        from app.models.invoice import Invoice
+        
+        total_paid = sum(payment.amount for payment in booking.payments) if booking.payments else 0
+        credit_memos = Invoice.query.filter_by(booking_id=booking.id, is_credit_memo=True).all()
+        total_credited = sum(memo.total_amount for memo in credit_memos)
+        net_amount_due = total_amount - total_paid - abs(total_credited)
+        
+        summary_table = doc.add_table(rows=4, cols=2)
+        summary_table.style = 'Light Grid Accent 1'
+        
+        summary_data = [
+            ['TOTAL AMOUNT:', f"${total_amount:.2f}"],
+            ['Less: Payments:', f"-${total_paid:.2f}"],
+            ['Less: Credits:', f"-${abs(total_credited):.2f}"],
+            ['NET AMOUNT DUE:', f"${net_amount_due:.2f}"]
+        ]
+        
+        for i, (label, value) in enumerate(summary_data):
+            summary_table.rows[i].cells[0].text = label
+            summary_table.rows[i].cells[0].paragraphs[0].runs[0].font.bold = True
+            summary_table.rows[i].cells[0].paragraphs[0].alignment = WD_ALIGN_PARAGRAPH.RIGHT
+            summary_table.rows[i].cells[1].text = value
+            summary_table.rows[i].cells[1].paragraphs[0].runs[0].font.bold = True
+            summary_table.rows[i].cells[1].paragraphs[0].alignment = WD_ALIGN_PARAGRAPH.RIGHT
+            
+            # Highlight NET AMOUNT DUE row
+            if i == 3:
+                summary_table.rows[i].cells[0].paragraphs[0].runs[0].font.size = Pt(14)
+                summary_table.rows[i].cells[1].paragraphs[0].runs[0].font.size = Pt(14)
+                summary_table.rows[i].cells[0].paragraphs[0].runs[0].font.color.rgb = RGBColor(44, 90, 160)
+                summary_table.rows[i].cells[1].paragraphs[0].runs[0].font.color.rgb = RGBColor(44, 90, 160)
+        
+        doc.add_paragraph()
+        doc.add_paragraph()
+        
+        # Footer
+        footer_para = doc.add_paragraph()
+        footer_para.alignment = WD_ALIGN_PARAGRAPH.CENTER
+        footer_run1 = footer_para.add_run('The Arab Office for Travel and Tourism | العربي للسياحة والسفر\n')
+        footer_run1.font.size = Pt(10)
+        footer_run1.font.color.rgb = RGBColor(102, 102, 102)
+        
+        footer_run2 = footer_para.add_run('Address: Al Zakkah Building, Opposite Al Nijmeh Mall, Al Irsal Street, Ramallah\n')
+        footer_run2.font.size = Pt(9)
+        footer_run2.font.color.rgb = RGBColor(102, 102, 102)
+        
+        footer_run3 = footer_para.add_run('Thank you for choosing us. Have a pleasant journey!')
+        footer_run3.font.size = Pt(10)
+        footer_run3.font.color.rgb = RGBColor(102, 102, 102)
+        
+        # Save to buffer
+        buffer = io.BytesIO()
+        doc.save(buffer)
+        buffer.seek(0)
+        
+        return send_file(
+            buffer,
+            as_attachment=True,
+            download_name=f"invoice_{booking.reference_number}.docx",
+            mimetype='application/vnd.openxmlformats-officedocument.wordprocessingml.document'
+        )
+        
+    except Exception as e:
+        return jsonify({'error': f'Failed to generate Word invoice: {str(e)}'}), 500
