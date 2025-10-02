@@ -6,7 +6,7 @@ from app.models.customer import Customer
 from reportlab.pdfgen import canvas
 from reportlab.lib.pagesizes import letter
 from reportlab.lib import colors
-from reportlab.platypus import SimpleDocTemplate, Table, TableStyle, Paragraph, Spacer
+from reportlab.platypus import SimpleDocTemplate, Table, TableStyle, Paragraph, Spacer, Image
 from reportlab.lib.styles import getSampleStyleSheet, ParagraphStyle
 from reportlab.lib.units import inch
 import io
@@ -35,25 +35,59 @@ def generate_invoice_pdf(booking_id):
         # Full page width (letter size with 0.5" margins on each side = 7.5")
         page_width = 7.5*inch
         
-        # Professional Company Header with dark blue background
-        header_data = [
-            ['Arab Travel Group'],
-            ['INVOICE']
-        ]
+        # Professional Company Header with logo and dark blue background
+        logo_path = os.path.join(os.path.dirname(__file__), '../../static/arabilogo.jpg')
         
-        header_table = Table(header_data, colWidths=[page_width])
-        header_table.setStyle(TableStyle([
-            ('BACKGROUND', (0, 0), (-1, -1), colors.HexColor('#2c5aa0')),  # Dark blue background
-            ('TEXTCOLOR', (0, 0), (-1, -1), colors.white),                # White text
-            ('ALIGN', (0, 0), (-1, -1), 'CENTER'),
-            ('FONTNAME', (0, 0), (0, 0), 'Helvetica-Bold'),
-            ('FONTSIZE', (0, 0), (0, 0), 18),
-            ('FONTNAME', (0, 1), (0, 1), 'Helvetica'),
-            ('FONTSIZE', (0, 1), (0, 1), 14),
-            ('VALIGN', (0, 0), (-1, -1), 'MIDDLE'),
-            ('TOPPADDING', (0, 0), (-1, -1), 15),
-            ('BOTTOMPADDING', (0, 0), (-1, -1), 15),
-        ]))
+        # Try to load logo, fallback to text-only if not found
+        try:
+            if os.path.exists(logo_path):
+                logo = Image(logo_path, width=1.2*inch, height=1.2*inch)
+                # Create a table with logo and company name side by side
+                company_para = Paragraph('<para align="center"><b><font size="18" color="white">Arab Travel Group</font></b><br/><font size="14" color="white">INVOICE</font></para>', styles['Normal'])
+                header_data = [[logo, company_para]]
+                header_table = Table(header_data, colWidths=[1.5*inch, 6*inch])
+                header_table.setStyle(TableStyle([
+                    ('BACKGROUND', (0, 0), (-1, -1), colors.HexColor('#2c5aa0')),  # Dark blue background
+                    ('ALIGN', (0, 0), (0, 0), 'CENTER'),
+                    ('ALIGN', (1, 0), (1, 0), 'CENTER'),
+                    ('VALIGN', (0, 0), (-1, -1), 'MIDDLE'),
+                    ('TOPPADDING', (0, 0), (-1, -1), 15),
+                    ('BOTTOMPADDING', (0, 0), (-1, -1), 15),
+                    ('LEFTPADDING', (0, 0), (-1, -1), 15),
+                    ('RIGHTPADDING', (0, 0), (-1, -1), 15),
+                ]))
+            else:
+                # Fallback to text-only header
+                header_data = [['Arab Travel Group'], ['INVOICE']]
+                header_table = Table(header_data, colWidths=[page_width])
+                header_table.setStyle(TableStyle([
+                    ('BACKGROUND', (0, 0), (-1, -1), colors.HexColor('#2c5aa0')),
+                    ('TEXTCOLOR', (0, 0), (-1, -1), colors.white),
+                    ('ALIGN', (0, 0), (-1, -1), 'CENTER'),
+                    ('FONTNAME', (0, 0), (0, 0), 'Helvetica-Bold'),
+                    ('FONTSIZE', (0, 0), (0, 0), 18),
+                    ('FONTNAME', (0, 1), (0, 1), 'Helvetica'),
+                    ('FONTSIZE', (0, 1), (0, 1), 14),
+                    ('VALIGN', (0, 0), (-1, -1), 'MIDDLE'),
+                    ('TOPPADDING', (0, 0), (-1, -1), 15),
+                    ('BOTTOMPADDING', (0, 0), (-1, -1), 15),
+                ]))
+        except Exception as e:
+            # If logo loading fails, use text-only header
+            header_data = [['Arab Travel Group'], ['INVOICE']]
+            header_table = Table(header_data, colWidths=[page_width])
+            header_table.setStyle(TableStyle([
+                ('BACKGROUND', (0, 0), (-1, -1), colors.HexColor('#2c5aa0')),
+                ('TEXTCOLOR', (0, 0), (-1, -1), colors.white),
+                ('ALIGN', (0, 0), (-1, -1), 'CENTER'),
+                ('FONTNAME', (0, 0), (0, 0), 'Helvetica-Bold'),
+                ('FONTSIZE', (0, 0), (0, 0), 18),
+                ('FONTNAME', (0, 1), (0, 1), 'Helvetica'),
+                ('FONTSIZE', (0, 1), (0, 1), 14),
+                ('VALIGN', (0, 0), (-1, -1), 'MIDDLE'),
+                ('TOPPADDING', (0, 0), (-1, -1), 15),
+                ('BOTTOMPADDING', (0, 0), (-1, -1), 15),
+            ]))
         
         story.append(header_table)
         story.append(Spacer(1, 0.3*inch))
