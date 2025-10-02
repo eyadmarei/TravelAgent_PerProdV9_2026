@@ -12,15 +12,15 @@
     </div>
     <div class="col-md-3 text-end">
         <div class="btn-group">
-            <button type="button" class="btn btn-primary">
+            <a href="{{ url_for('invoice_api.download_invoice', booking_id=booking.id) }}" class="btn btn-primary" target="_blank">
                 <i class="fas fa-print me-2"></i>Print Invoice
-            </button>
+            </a>
             <button type="button" class="btn btn-primary dropdown-toggle dropdown-toggle-split" data-bs-toggle="dropdown">
                 <span class="visually-hidden">Toggle Dropdown</span>
             </button>
             <ul class="dropdown-menu dropdown-menu-end">
-                <li><a class="dropdown-item" href="#"><i class="fas fa-file-pdf me-2"></i>Download PDF</a></li>
-                <li><a class="dropdown-item" href="#"><i class="fas fa-envelope me-2"></i>Email to Customer</a></li>
+                <li><a class="dropdown-item" href="{{ url_for('invoice_api.download_invoice', booking_id=booking.id) }}" target="_blank"><i class="fas fa-file-pdf me-2"></i>Download PDF</a></li>
+                <li><a class="dropdown-item" href="#" onclick="alert('Email functionality coming soon!'); return false;"><i class="fas fa-envelope me-2"></i>Email to Customer</a></li>
             </ul>
         </div>
     </div>
