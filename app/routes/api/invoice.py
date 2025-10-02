@@ -26,29 +26,51 @@ def generate_invoice_pdf(booking_id):
         
         # Create PDF in memory
         buffer = io.BytesIO()
-        doc = SimpleDocTemplate(buffer, pagesize=letter)
+        doc = SimpleDocTemplate(buffer, pagesize=letter, 
+                               topMargin=0.5*inch, bottomMargin=0.5*inch,
+                               leftMargin=0.5*inch, rightMargin=0.5*inch)
         styles = getSampleStyleSheet()
         story = []
         
-        # Company header
-        company_style = ParagraphStyle(
-            'CompanyHeader',
-            parent=styles['Heading1'],
-            fontSize=18,
-            textColor=colors.blue,
-            alignment=1  # Center
-        )
-        story.append(Paragraph("Travel Booking System", company_style))
-        story.append(Spacer(1, 0.5*inch))
+        # Full page width (letter size with 0.5" margins on each side = 7.5")
+        page_width = 7.5*inch
         
-        # Invoice title
-        invoice_style = ParagraphStyle(
-            'InvoiceTitle',
-            parent=styles['Heading2'],
-            fontSize=16,
-            textColor=colors.black
-        )
-        story.append(Paragraph(f"INVOICE - {booking.reference_number}", invoice_style))
+        # Professional Company Header with dark blue background
+        header_data = [
+            ['Arab Travel Group'],
+            ['INVOICE']
+        ]
+        
+        header_table = Table(header_data, colWidths=[page_width])
+        header_table.setStyle(TableStyle([
+            ('BACKGROUND', (0, 0), (-1, -1), colors.HexColor('#2c5aa0')),  # Dark blue background
+            ('TEXTCOLOR', (0, 0), (-1, -1), colors.white),                # White text
+            ('ALIGN', (0, 0), (-1, -1), 'CENTER'),
+            ('FONTNAME', (0, 0), (0, 0), 'Helvetica-Bold'),
+            ('FONTSIZE', (0, 0), (0, 0), 18),
+            ('FONTNAME', (0, 1), (0, 1), 'Helvetica'),
+            ('FONTSIZE', (0, 1), (0, 1), 14),
+            ('VALIGN', (0, 0), (-1, -1), 'MIDDLE'),
+            ('TOPPADDING', (0, 0), (-1, -1), 15),
+            ('BOTTOMPADDING', (0, 0), (-1, -1), 15),
+        ]))
+        
+        story.append(header_table)
+        story.append(Spacer(1, 0.3*inch))
+        
+        # Invoice reference with yellow-orange highlight
+        ref_data = [[f'Invoice #: {booking.invoice_number or booking.reference_number}']]
+        ref_table = Table(ref_data, colWidths=[page_width])
+        ref_table.setStyle(TableStyle([
+            ('BACKGROUND', (0, 0), (-1, -1), colors.HexColor('#FFB347')),  # Yellow-orange
+            ('TEXTCOLOR', (0, 0), (-1, -1), colors.HexColor('#2c5aa0')),   # Dark blue font
+            ('ALIGN', (0, 0), (-1, -1), 'CENTER'),
+            ('FONTNAME', (0, 0), (-1, -1), 'Helvetica-Bold'),
+            ('FONTSIZE', (0, 0), (-1, -1), 14),
+            ('TOPPADDING', (0, 0), (-1, -1), 10),
+            ('BOTTOMPADDING', (0, 0), (-1, -1), 10),
+        ]))
+        story.append(ref_table)
         story.append(Spacer(1, 0.3*inch))
         
         # Customer and booking info
@@ -119,6 +141,25 @@ def generate_invoice_pdf(booking_id):
             ('BOX', (0, 0), (-1, -1), 2, colors.black),
         ]))
         story.append(total_table)
+        story.append(Spacer(1, 0.4*inch))
+        
+        # Professional Footer
+        footer_data = [
+            ['Customer Service: +971 4 123 4567 | support@arabtravelgroup.com'],
+            ['Thank you for choosing Arab Travel Group. Have a pleasant journey!']
+        ]
+        
+        footer_table = Table(footer_data, colWidths=[page_width])
+        footer_table.setStyle(TableStyle([
+            ('BACKGROUND', (0, 0), (-1, -1), colors.HexColor('#f5f5f5')),  # Light grey background
+            ('ALIGN', (0, 0), (-1, -1), 'CENTER'),
+            ('FONTNAME', (0, 0), (-1, -1), 'Helvetica'),
+            ('FONTSIZE', (0, 0), (-1, -1), 10),
+            ('TEXTCOLOR', (0, 0), (-1, -1), colors.HexColor('#666666')),
+            ('TOPPADDING', (0, 0), (-1, -1), 10),
+            ('BOTTOMPADDING', (0, 0), (-1, -1), 10),
+        ]))
+        story.append(footer_table)
         
         # Build PDF
         doc.build(story)
