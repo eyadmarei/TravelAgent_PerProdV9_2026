@@ -153,9 +153,9 @@ def generate_invoice_pdf(booking_id):
             ])
             total_amount += item.amount or 0
         
-        service_table = Table(service_data, colWidths=[1.5*inch, 2.5*inch, 1.5*inch, 1*inch])
+        service_table = Table(service_data, colWidths=[1.3*inch, 2.8*inch, 1.8*inch, 1.1*inch])
         service_table.setStyle(TableStyle([
-            ('BACKGROUND', (0, 0), (-1, 0), colors.grey),
+            ('BACKGROUND', (0, 0), (-1, 0), colors.HexColor('#223A5E')),  # Dark blue header
             ('TEXTCOLOR', (0, 0), (-1, 0), colors.whitesmoke),
             ('FONTNAME', (0, 0), (-1, 0), 'Helvetica-Bold'),
             ('FONTSIZE', (0, 0), (-1, 0), 10),
@@ -163,8 +163,13 @@ def generate_invoice_pdf(booking_id):
             ('FONTSIZE', (0, 1), (-1, -1), 9),
             ('ALIGN', (0, 0), (-1, -1), 'LEFT'),
             ('ALIGN', (-1, 0), (-1, -1), 'RIGHT'),
-            ('VALIGN', (0, 0), (-1, -1), 'MIDDLE'),
+            ('VALIGN', (0, 0), (-1, -1), 'TOP'),
             ('GRID', (0, 0), (-1, -1), 1, colors.black),
+            ('TOPPADDING', (0, 0), (-1, -1), 8),
+            ('BOTTOMPADDING', (0, 0), (-1, -1), 8),
+            ('LEFTPADDING', (0, 0), (-1, -1), 6),
+            ('RIGHTPADDING', (0, 0), (-1, -1), 6),
+            ('WORDWRAP', (0, 0), (-1, -1), True),
         ]))
         story.append(service_table)
         story.append(Spacer(1, 0.3*inch))
@@ -186,19 +191,20 @@ def generate_invoice_pdf(booking_id):
             ['NET AMOUNT DUE:', f"${net_amount_due:.2f}"]
         ]
         
-        summary_table = Table(summary_data, colWidths=[5*inch, 1.5*inch])
+        summary_table = Table(summary_data, colWidths=[5.5*inch, 1.5*inch])
         summary_table.setStyle(TableStyle([
             ('FONTNAME', (0, 0), (-1, -1), 'Helvetica-Bold'),
             ('FONTSIZE', (0, 0), (-1, -1), 11),
             ('ALIGN', (0, 0), (-1, -1), 'RIGHT'),
-            ('BACKGROUND', (0, 0), (1, 2), colors.lightgrey),
-            ('BACKGROUND', (0, 3), (1, 3), colors.HexColor('#FFB347')),  # Yellow-orange for net due
-            ('TEXTCOLOR', (0, 3), (1, 3), colors.HexColor('#2c5aa0')),   # Dark blue text
+            ('BACKGROUND', (0, 3), (1, 3), colors.HexColor('#FFBF00')),  # Dark yellow for net due
+            ('TEXTCOLOR', (0, 3), (1, 3), colors.HexColor('#223A5E')),   # Dark blue text
             ('FONTSIZE', (0, 3), (1, 3), 14),
-            ('BOX', (0, 0), (-1, -1), 2, colors.black),
-            ('LINEABOVE', (0, 3), (-1, 3), 2, colors.black),
-            ('TOPPADDING', (0, 0), (-1, -1), 8),
-            ('BOTTOMPADDING', (0, 0), (-1, -1), 8),
+            ('BOX', (0, 0), (-1, -1), 1, colors.black),
+            ('LINEABOVE', (0, 3), (-1, 3), 2, colors.HexColor('#223A5E')),
+            ('TOPPADDING', (0, 0), (-1, -1), 10),
+            ('BOTTOMPADDING', (0, 0), (-1, -1), 10),
+            ('LEFTPADDING', (0, 0), (-1, -1), 10),
+            ('RIGHTPADDING', (0, 0), (-1, -1), 10),
         ]))
         story.append(summary_table)
         story.append(Spacer(1, 0.4*inch))
