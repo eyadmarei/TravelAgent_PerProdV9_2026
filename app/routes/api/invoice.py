@@ -210,8 +210,9 @@ def generate_invoice_pdf(booking_id):
         story.append(Spacer(1, 0.4*inch))
         
         # Professional Footer with bilingual company information
+        # Note: Using Latin transliteration of Arabic to avoid ReportLab encoding issues
         footer_data = [
-            ['The Arab Office for Travel and Tourism | العربي للسياحة والسفر'],
+            ['The Arab Office for Travel and Tourism | Al Arabi Lil Siyaha Wal Safar'],
             ['Address: Al Zakkah Building, Opposite Al Nijmeh Mall, Al Irsal Street, Ramallah'],
             ['Thank you for choosing us. Have a pleasant journey!']
         ]
