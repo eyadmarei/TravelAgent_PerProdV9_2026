@@ -442,15 +442,7 @@
                 <a href="#" class="btn action-arrow-button" data-bs-toggle="modal" data-bs-target="#addServiceModal">
                     <i class="fas fa-plus me-1"></i> Add Service
                 </a>
-                {% endif %}
 
-                {% if booking and not booking.invoice_number %}
-                <a href="{{ url_for('booking.generate_invoice', booking_id=booking.id) }}" class="btn action-arrow-button">
-                    <i class="fas fa-file-invoice-dollar me-1"></i> Add Payment
-                </a>
-                {% endif %}
-
-                {% if booking %}
                 <a href="{{ url_for('booking.add_payment', booking_id=booking.id) }}" class="btn action-arrow-button">
                     <i class="fas fa-money-bill-wave me-1"></i> Add Payment
                 </a>
@@ -784,11 +776,7 @@
                         </div>
                         <div class="btn-group">
                             {% if booking %}
-                                {% if not booking.invoice_number %}
-                                    <a href="{{ url_for('booking.generate_invoice', booking_id=booking.id) }}" class="btn btn-yellow btn-sm">
-                                        <i class="fas fa-file-invoice-dollar me-1"></i> Generate Invoice
-                                    </a>
-                                {% else %}
+                                {% if booking.invoice_number %}
                                     <a href="{{ url_for('booking.invoice_details', booking_id=booking.id) }}" class="btn btn-yellow btn-sm">
                                         <i class="fas fa-file-invoice me-1"></i> View Invoice
                                     </a>
