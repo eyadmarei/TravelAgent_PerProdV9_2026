@@ -252,7 +252,19 @@
         </thead>
         <tbody>
             {% if bookings %}
-                {% set ns = namespace(running_balance=0) %}
+                {% set ns = namespace(running_balance=opening_balance) %}
+                
+                <!-- Opening Balance Row (if filtered) -->
+                {% if opening_balance != 0 %}
+                <tr style="background-color: #e7f3ff; font-weight: bold;">
+                    <td colspan="4"><strong>Opening Balance (Prior to {{ start_date }})</strong></td>
+                    <td class="text-right">-</td>
+                    <td class="text-right">-</td>
+                    <td class="text-right">-</td>
+                    <td class="text-right">${{ "%.2f"|format(opening_balance) }}</td>
+                </tr>
+                {% endif %}
+                
                 {% for booking in bookings %}
                     {% set booking_total = booking.total_amount or 0 %}
                     
@@ -262,7 +274,8 @@
                         {% set _ = credit_memos.append(inv) %}
                     {% endfor %}
                     
-                    <!-- Booking charge line -->
+                    <!-- Booking charge line (skip for cross-period bookings) -->
+                    {% if booking.id not in cross_period_booking_ids %}
                     {% set ns.running_balance = ns.running_balance + booking_total %}
                     <tr>
                         <td>{{ booking.created_at.strftime('%b %d, %Y') }}</td>
@@ -291,9 +304,19 @@
                         <td class="text-right">-</td>
                         <td class="text-right">${{ "%.2f"|format(ns.running_balance) }}</td>
                     </tr>
+                    {% endif %}
                     
-                    <!-- Payment lines -->
+                    <!-- Payment lines (filtered by period dates) -->
                     {% for payment in booking.payments %}
+                        {% if payment.payment_date %}
+                            {% set show_payment = true %}
+                            {% if start_date_obj and payment.payment_date < start_date_obj %}
+                                {% set show_payment = false %}
+                            {% endif %}
+                            {% if end_date_obj and payment.payment_date > end_date_obj %}
+                                {% set show_payment = false %}
+                            {% endif %}
+                            {% if show_payment %}
                     {% set ns.running_balance = ns.running_balance - payment.amount %}
                     <tr class="payment-row">
                         <td>{{ payment.payment_date.strftime('%b %d, %Y') }}</td>
@@ -306,13 +329,24 @@
                         <td class="text-right">-</td>
                         <td class="text-right" style="font-weight: bold;">${{ "%.2f"|format(ns.running_balance) }}</td>
                     </tr>
+                            {% endif %}
+                        {% endif %}
                     {% endfor %}
                     
-                    <!-- Credit memo lines -->
+                    <!-- Credit memo lines (filtered by period dates) -->
                     {% for memo in credit_memos %}
+                        {% if memo.invoice_date %}
+                            {% set show_memo = true %}
+                            {% if start_date_obj and memo.invoice_date < start_date_obj %}
+                                {% set show_memo = false %}
+                            {% endif %}
+                            {% if end_date_obj and memo.invoice_date > end_date_obj %}
+                                {% set show_memo = false %}
+                            {% endif %}
+                            {% if show_memo %}
                     {% set ns.running_balance = ns.running_balance - (memo.total_amount|abs) %}
                     <tr class="credit-row">
-                        <td>{{ memo.invoice_date.strftime('%b %d, %Y') if memo.invoice_date else '-' }}</td>
+                        <td>{{ memo.invoice_date.strftime('%b %d, %Y') }}</td>
                         <td colspan="3">
                             Credit Memo {{ memo.invoice_number }}
                             {% if memo.notes %}<br><small>{{ memo.notes }}</small>{% else %}<br><small>Credit issued</small>{% endif %}
@@ -322,6 +356,8 @@
                         <td class="text-right" style="font-weight: bold;">${{ "%.2f"|format(memo.total_amount|abs) }}</td>
                         <td class="text-right" style="font-weight: bold;">${{ "%.2f"|format(ns.running_balance) }}</td>
                     </tr>
+                            {% endif %}
+                        {% endif %}
                     {% endfor %}
                 {% endfor %}
             {% else %}
@@ -334,16 +370,22 @@
 
     <!-- Summary Totals -->
     <table class="summary-table">
+        {% if opening_balance != 0 %}
         <tr>
-            <th>Total Charges:</th>
+            <th>Opening Balance:</th>
+            <td class="text-right">${{ "%.2f"|format(opening_balance) }}</td>
+        </tr>
+        {% endif %}
+        <tr>
+            <th>{% if opening_balance != 0 %}Period {% endif %}Charges:</th>
             <td class="text-right">${{ "%.2f"|format(total_invoiced) }}</td>
         </tr>
         <tr>
-            <th>Total Payments:</th>
+            <th>{% if opening_balance != 0 %}Period {% endif %}Payments:</th>
             <td class="text-right payment-row">(${{ "%.2f"|format(total_paid) }})</td>
         </tr>
         <tr>
-            <th>Total Credits:</th>
+            <th>{% if opening_balance != 0 %}Period {% endif %}Credits:</th>
             <td class="text-right credit-row">(${{ "%.2f"|format(total_credits) }})</td>
         </tr>
         <tr class="balance-row">
