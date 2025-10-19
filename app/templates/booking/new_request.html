@@ -948,7 +948,8 @@ document.addEventListener('DOMContentLoaded', function() {
     }
     
     if (fromDateInput) {
-        fromDateInput.setAttribute('min', today);
+        // Date restriction removed to allow back-dated bookings
+        // fromDateInput.setAttribute('min', today);
         
         // Set default values for dates if empty
         if (!fromDateInput.value) {
@@ -963,10 +964,11 @@ document.addEventListener('DOMContentLoaded', function() {
         }
     }
     
-    // Validate date ranges
+    // Validate date ranges - allow past dates but ensure to_date is after from_date
     if (fromDateInput && toDateInput) {
         fromDateInput.addEventListener('change', function() {
-            toDateInput.setAttribute('min', this.value);
+            // Removed min date restriction to allow back-dating
+            // toDateInput.setAttribute('min', this.value);
             if (toDateInput.value && new Date(toDateInput.value) < new Date(this.value)) {
                 toDateInput.value = this.value;
             }
