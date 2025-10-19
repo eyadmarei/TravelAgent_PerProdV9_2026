@@ -293,7 +293,7 @@ def create_booking_from_detail():
     
     if not customer_id:
         flash('Please select a customer', 'danger')
-        return redirect(url_for('new_booking_detail'))
+        return redirect(url_for('booking.new_booking_detail'))
     
     # Get the selected user
     user = User.query.get(customer_id)
