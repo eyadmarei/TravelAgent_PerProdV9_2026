@@ -6,9 +6,13 @@ from flask import (
     url_for, flash, jsonify, current_app, send_file
 )
 from werkzeug.utils import secure_filename
+from weasyprint import HTML
+import io
 from app import db
 from app.forms.customer import CustomerForm, CustomerDocumentForm, CustomerSearchForm
 from app.models.customer import Customer, CustomerDocument
+from app.models.booking import Booking, Payment
+from app.models.invoice import Invoice
 from app.services.passport_scanner import PassportScanner
 
 # Create blueprint
@@ -413,3 +417,86 @@ def api_create_customer():
             'success': False,
             'message': f'Error creating customer: {str(e)}'
         }), 500
+
+@customer_bp.route('/<int:customer_id>/statement')
+def statement(customer_id):
+    """Generate customer statement of account"""
+    customer = Customer.query.get_or_404(customer_id)
+    
+    # Get all bookings for this customer, ordered by date
+    bookings = Booking.query.filter_by(customer_id=customer_id).order_by(Booking.created_at).all()
+    
+    # Calculate totals
+    total_invoiced = sum(booking.total_amount or 0 for booking in bookings)
+    total_paid = 0
+    total_credits = 0
+    
+    # Get all payments and credit memos
+    for booking in bookings:
+        total_paid += sum(payment.amount for payment in booking.payments)
+        # Get credit memos for this booking (invoices with is_credit_memo=True)
+        credit_memos = Invoice.query.filter_by(booking_id=booking.id, is_credit_memo=True).all()
+        total_credits += sum(abs(memo.total_amount) for memo in credit_memos)
+    
+    balance_due = total_invoiced - total_paid - total_credits
+    
+    return render_template(
+        'customer/statement.html',
+        customer=customer,
+        bookings=bookings,
+        total_invoiced=total_invoiced,
+        total_paid=total_paid,
+        total_credits=total_credits,
+        balance_due=balance_due,
+        statement_date=datetime.utcnow()
+    )
+
+@customer_bp.route('/<int:customer_id>/statement/pdf')
+def statement_pdf(customer_id):
+    """Generate and download customer statement as PDF"""
+    customer = Customer.query.get_or_404(customer_id)
+    
+    # Get all bookings for this customer, ordered by date
+    bookings = Booking.query.filter_by(customer_id=customer_id).order_by(Booking.created_at).all()
+    
+    # Calculate totals
+    total_invoiced = sum(booking.total_amount or 0 for booking in bookings)
+    total_paid = 0
+    total_credits = 0
+    
+    # Get all payments and credit memos
+    for booking in bookings:
+        total_paid += sum(payment.amount for payment in booking.payments)
+        # Get credit memos for this booking (invoices with is_credit_memo=True)
+        credit_memos = Invoice.query.filter_by(booking_id=booking.id, is_credit_memo=True).all()
+        total_credits += sum(abs(memo.total_amount) for memo in credit_memos)
+    
+    balance_due = total_invoiced - total_paid - total_credits
+    
+    # Render template with PDF styling
+    html_content = render_template(
+        'customer/statement_pdf.html',
+        customer=customer,
+        bookings=bookings,
+        total_invoiced=total_invoiced,
+        total_paid=total_paid,
+        total_credits=total_credits,
+        balance_due=balance_due,
+        statement_date=datetime.utcnow()
+    )
+    
+    # Generate PDF
+    pdf = HTML(string=html_content).write_pdf()
+    
+    # Create response
+    pdf_buffer = io.BytesIO(pdf)
+    pdf_buffer.seek(0)
+    
+    filename = f"Statement_{customer.name.replace(' ', '_')}_{datetime.utcnow().strftime('%Y%m%d')}.pdf"
+    
+    return send_file(
+        pdf_buffer,
+        as_attachment=True,
+        download_name=filename,
+        mimetype='application/pdf'
+    )

@@ -1,0 +1,209 @@
+{% extends 'base.html' %}
+
+{% block title %}Statement of Account - {{ customer.name }}{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+    <div class="row">
+        <div class="col-lg-12">
+            <!-- Action buttons -->
+            <div class="mb-3 d-flex justify-content-between align-items-center">
+                <a href="{{ url_for('customer.view_customer', customer_id=customer.id) }}" class="btn btn-secondary">
+                    <i class="fas fa-arrow-left"></i> Back to Customer
+                </a>
+                <div>
+                    <a href="{{ url_for('customer.statement_pdf', customer_id=customer.id) }}" class="btn btn-danger">
+                        <i class="fas fa-file-pdf"></i> Download PDF
+                    </a>
+                    <button onclick="window.print()" class="btn btn-primary">
+                        <i class="fas fa-print"></i> Print
+                    </button>
+                </div>
+            </div>
+
+            <!-- Statement Content -->
+            <div class="card shadow">
+                <div class="card-body p-5">
+                    <!-- Header with Logo and Company Info -->
+                    <div class="row mb-4">
+                        <div class="col-md-6">
+                            <img src="{{ url_for('static', filename='images/logo.png') }}" alt="Arab Travel Group" style="max-width: 200px;" class="mb-3">
+                            <h2 style="color: #223A5E; font-weight: bold;">STATEMENT OF ACCOUNT</h2>
+                        </div>
+                        <div class="col-md-6 text-end">
+                            <p class="mb-1"><strong>The Arab Office for Travel and Tourism</strong></p>
+                            <p class="mb-1">Al Arabi Lil Siyaha Wal Safar</p>
+                            <p class="mb-1">Ramallah, Palestine</p>
+                            <p class="mb-1">Phone: +970-123-456789</p>
+                            <p class="mb-1">Email: info@arabtravel.ps</p>
+                        </div>
+                    </div>
+
+                    <hr style="border-top: 2px solid #223A5E;">
+
+                    <!-- Customer Information and Statement Date -->
+                    <div class="row mb-4">
+                        <div class="col-md-6">
+                            <h5 style="color: #223A5E;"><strong>Customer Information</strong></h5>
+                            <p class="mb-1"><strong>{{ customer.name }}</strong></p>
+                            {% if customer.company_name %}
+                            <p class="mb-1">{{ customer.company_name }}</p>
+                            {% endif %}
+                            <p class="mb-1">{{ customer.email }}</p>
+                            <p class="mb-1">{{ customer.phone }}</p>
+                            {% if customer.address %}
+                            <p class="mb-1">{{ customer.get_full_address() }}</p>
+                            {% endif %}
+                        </div>
+                        <div class="col-md-6 text-end">
+                            <p class="mb-1"><strong>Statement Date:</strong> {{ statement_date.strftime('%B %d, %Y') }}</p>
+                            <p class="mb-1"><strong>Customer ID:</strong> {{ customer.id }}</p>
+                        </div>
+                    </div>
+
+                    <!-- Transaction History -->
+                    <h5 style="color: #223A5E;" class="mb-3"><strong>Transaction History</strong></h5>
+                    <div class="table-responsive mb-4">
+                        <table class="table table-bordered">
+                            <thead style="background-color: #223A5E; color: white;">
+                                <tr>
+                                    <th>Date</th>
+                                    <th>Booking Ref</th>
+                                    <th>Invoice No.</th>
+                                    <th>Description</th>
+                                    <th class="text-end">Charges</th>
+                                    <th class="text-end">Payments</th>
+                                    <th class="text-end">Credits</th>
+                                    <th class="text-end">Balance</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% if bookings %}
+                                    {% set ns = namespace(running_balance=0) %}
+                                    {% for booking in bookings %}
+                                        {% set booking_total = booking.total_amount or 0 %}
+                                        
+                                        <!-- Get credit memos for this booking (invoices with is_credit_memo=True) -->
+                                        {% set credit_memos = [] %}
+                                        {% for inv in booking.invoices if inv.is_credit_memo %}
+                                            {% set _ = credit_memos.append(inv) %}
+                                        {% endfor %}
+                                        
+                                        <!-- Booking charge line -->
+                                        {% set ns.running_balance = ns.running_balance + booking_total %}
+                                        <tr>
+                                            <td>{{ booking.created_at.strftime('%b %d, %Y') }}</td>
+                                            <td>{{ booking.reference_number }}</td>
+                                            <td>{{ booking.invoice_number or '-' }}</td>
+                                            <td>
+                                                {% if booking.service_items %}
+                                                    {{ booking.service_items|length }} service(s)
+                                                    {% if booking.service_items|length <= 2 %}
+                                                        <br><small class="text-muted">
+                                                        {% for item in booking.service_items %}
+                                                            {{ item.service_type }}{% if not loop.last %}, {% endif %}
+                                                        {% endfor %}
+                                                        </small>
+                                                    {% endif %}
+                                                {% else %}
+                                                    Travel booking
+                                                {% endif %}
+                                            </td>
+                                            <td class="text-end">${{ "%.2f"|format(booking_total) }}</td>
+                                            <td class="text-end">-</td>
+                                            <td class="text-end">-</td>
+                                            <td class="text-end">${{ "%.2f"|format(ns.running_balance) }}</td>
+                                        </tr>
+                                        
+                                        <!-- Payment lines -->
+                                        {% for payment in booking.payments %}
+                                        {% set ns.running_balance = ns.running_balance - payment.amount %}
+                                        <tr>
+                                            <td>{{ payment.payment_date.strftime('%b %d, %Y') }}</td>
+                                            <td colspan="3"><em>Payment received - {{ payment.payment_method }}</em></td>
+                                            <td class="text-end">-</td>
+                                            <td class="text-end" style="color: green;">${{ "%.2f"|format(payment.amount) }}</td>
+                                            <td class="text-end">-</td>
+                                            <td class="text-end">${{ "%.2f"|format(ns.running_balance) }}</td>
+                                        </tr>
+                                        {% endfor %}
+                                        
+                                        <!-- Credit memo lines -->
+                                        {% for memo in credit_memos %}
+                                        {% set ns.running_balance = ns.running_balance - (memo.total_amount|abs) %}
+                                        <tr>
+                                            <td>{{ memo.invoice_date.strftime('%b %d, %Y') if memo.invoice_date else '-' }}</td>
+                                            <td colspan="3"><em>Credit Memo {{ memo.invoice_number }} - {{ memo.notes if memo.notes else 'Credit issued' }}</em></td>
+                                            <td class="text-end">-</td>
+                                            <td class="text-end">-</td>
+                                            <td class="text-end" style="color: green;">${{ "%.2f"|format(memo.total_amount|abs) }}</td>
+                                            <td class="text-end">${{ "%.2f"|format(ns.running_balance) }}</td>
+                                        </tr>
+                                        {% endfor %}
+                                    {% endfor %}
+                                {% else %}
+                                    <tr>
+                                        <td colspan="8" class="text-center">No transactions found for this customer</td>
+                                    </tr>
+                                {% endif %}
+                            </tbody>
+                        </table>
+                    </div>
+
+                    <!-- Summary Totals -->
+                    <div class="row">
+                        <div class="col-md-6 offset-md-6">
+                            <table class="table">
+                                <tr>
+                                    <th style="color: #223A5E;">Total Charges:</th>
+                                    <td class="text-end">${{ "%.2f"|format(total_invoiced) }}</td>
+                                </tr>
+                                <tr>
+                                    <th style="color: #223A5E;">Total Payments:</th>
+                                    <td class="text-end" style="color: green;">(${{ "%.2f"|format(total_paid) }})</td>
+                                </tr>
+                                <tr>
+                                    <th style="color: #223A5E;">Total Credits:</th>
+                                    <td class="text-end" style="color: green;">(${{ "%.2f"|format(total_credits) }})</td>
+                                </tr>
+                                <tr style="background-color: #FFE4B5; font-weight: bold; font-size: 1.2rem;">
+                                    <th style="color: #223A5E;">Balance Due:</th>
+                                    <td class="text-end" style="color: {% if balance_due > 0 %}#DC3545{% else %}#28A745{% endif %};">
+                                        ${{ "%.2f"|format(balance_due) }}
+                                    </td>
+                                </tr>
+                            </table>
+                        </div>
+                    </div>
+
+                    <!-- Footer -->
+                    <div class="mt-5 pt-4" style="border-top: 2px solid #223A5E;">
+                        <p class="text-center text-muted mb-0">
+                            <small>
+                                Thank you for your business | This is a computer-generated statement
+                            </small>
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+@media print {
+    .btn, .no-print {
+        display: none !important;
+    }
+    
+    body {
+        background: white;
+    }
+    
+    .card {
+        border: none;
+        box-shadow: none;
+    }
+}
+</style>
+{% endblock %}

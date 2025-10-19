@@ -1,0 +1,334 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <title>Statement of Account - {{ customer.name }}</title>
+    <style>
+        @page {
+            size: A4;
+            margin: 1cm;
+        }
+        
+        body {
+            font-family: Arial, Helvetica, sans-serif;
+            font-size: 10pt;
+            line-height: 1.4;
+            color: #333;
+        }
+        
+        .header {
+            margin-bottom: 20px;
+            border-bottom: 3px solid #223A5E;
+            padding-bottom: 15px;
+        }
+        
+        .header-left {
+            width: 50%;
+            float: left;
+        }
+        
+        .header-right {
+            width: 50%;
+            float: right;
+            text-align: right;
+        }
+        
+        .logo {
+            max-width: 180px;
+            margin-bottom: 10px;
+        }
+        
+        h1 {
+            color: #223A5E;
+            font-size: 20pt;
+            margin: 10px 0;
+        }
+        
+        h2 {
+            color: #223A5E;
+            font-size: 14pt;
+            margin: 15px 0 10px 0;
+        }
+        
+        .company-info {
+            font-size: 9pt;
+            line-height: 1.6;
+        }
+        
+        .clearfix::after {
+            content: "";
+            display: table;
+            clear: both;
+        }
+        
+        .customer-info {
+            margin: 20px 0;
+            padding: 15px;
+            background-color: #f8f9fa;
+            border-left: 4px solid #FFBF00;
+        }
+        
+        .info-row {
+            margin-bottom: 20px;
+        }
+        
+        .info-left {
+            width: 60%;
+            float: left;
+        }
+        
+        .info-right {
+            width: 40%;
+            float: right;
+            text-align: right;
+        }
+        
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 15px 0;
+        }
+        
+        th {
+            background-color: #223A5E;
+            color: white;
+            padding: 10px 8px;
+            text-align: left;
+            font-weight: bold;
+            font-size: 9pt;
+        }
+        
+        td {
+            padding: 8px;
+            border-bottom: 1px solid #ddd;
+            font-size: 9pt;
+        }
+        
+        tr:nth-child(even) {
+            background-color: #f9f9f9;
+        }
+        
+        .text-right {
+            text-align: right;
+        }
+        
+        .text-end {
+            text-align: right;
+        }
+        
+        .text-center {
+            text-align: center;
+        }
+        
+        .payment-row {
+            color: #28A745;
+            font-style: italic;
+        }
+        
+        .credit-row {
+            color: #17A2B8;
+            font-style: italic;
+        }
+        
+        .summary-table {
+            width: 50%;
+            margin-left: auto;
+            margin-top: 20px;
+            border: 1px solid #ddd;
+        }
+        
+        .summary-table th, .summary-table td {
+            padding: 8px;
+            border-bottom: 1px solid #ddd;
+        }
+        
+        .summary-table th {
+            background-color: #f8f9fa;
+            color: #223A5E;
+            text-align: left;
+            font-weight: bold;
+        }
+        
+        .balance-row {
+            background-color: #FFE4B5 !important;
+            font-weight: bold;
+            font-size: 11pt;
+        }
+        
+        .balance-positive {
+            color: #DC3545;
+        }
+        
+        .balance-zero {
+            color: #28A745;
+        }
+        
+        .footer {
+            margin-top: 30px;
+            padding-top: 15px;
+            border-top: 2px solid #223A5E;
+            text-align: center;
+            font-size: 8pt;
+            color: #666;
+        }
+        
+        .mb-1 {
+            margin-bottom: 5px;
+        }
+        
+        strong {
+            font-weight: bold;
+        }
+    </style>
+</head>
+<body>
+    <!-- Header -->
+    <div class="header clearfix">
+        <div class="header-left">
+            <img src="{{ url_for('static', filename='images/logo.png', _external=True) }}" alt="Arab Travel Group" class="logo">
+            <h1>STATEMENT OF ACCOUNT</h1>
+        </div>
+        <div class="header-right company-info">
+            <p class="mb-1"><strong>The Arab Office for Travel and Tourism</strong></p>
+            <p class="mb-1">Al Arabi Lil Siyaha Wal Safar</p>
+            <p class="mb-1">Ramallah, Palestine</p>
+            <p class="mb-1">Phone: +970-123-456789</p>
+            <p class="mb-1">Email: info@arabtravel.ps</p>
+        </div>
+    </div>
+
+    <!-- Customer Information -->
+    <div class="info-row clearfix">
+        <div class="info-left customer-info">
+            <h2>Customer Information</h2>
+            <p class="mb-1"><strong>{{ customer.name }}</strong></p>
+            {% if customer.company_name %}
+            <p class="mb-1">{{ customer.company_name }}</p>
+            {% endif %}
+            <p class="mb-1">{{ customer.email }}</p>
+            <p class="mb-1">{{ customer.phone }}</p>
+            {% if customer.address %}
+            <p class="mb-1">{{ customer.get_full_address() }}</p>
+            {% endif %}
+        </div>
+        <div class="info-right">
+            <p class="mb-1"><strong>Statement Date:</strong></p>
+            <p class="mb-1">{{ statement_date.strftime('%B %d, %Y') }}</p>
+            <p class="mb-1"><strong>Customer ID:</strong></p>
+            <p class="mb-1">{{ customer.id }}</p>
+        </div>
+    </div>
+
+    <!-- Transaction History -->
+    <h2>Transaction History</h2>
+    <table>
+        <thead>
+            <tr>
+                <th style="width: 10%;">Date</th>
+                <th style="width: 12%;">Booking Ref</th>
+                <th style="width: 12%;">Invoice No.</th>
+                <th style="width: 30%;">Description</th>
+                <th style="width: 10%;" class="text-right">Charges</th>
+                <th style="width: 10%;" class="text-right">Payments</th>
+                <th style="width: 8%;" class="text-right">Credits</th>
+                <th style="width: 10%;" class="text-right">Balance</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% if bookings %}
+                {% set ns = namespace(running_balance=0) %}
+                {% for booking in bookings %}
+                    {% set booking_total = booking.total_amount or 0 %}
+                    
+                    <!-- Get credit memos for this booking (invoices with is_credit_memo=True) -->
+                    {% set credit_memos = [] %}
+                    {% for inv in booking.invoices if inv.is_credit_memo %}
+                        {% set _ = credit_memos.append(inv) %}
+                    {% endfor %}
+                    
+                    <!-- Booking charge line -->
+                    {% set ns.running_balance = ns.running_balance + booking_total %}
+                    <tr>
+                        <td>{{ booking.created_at.strftime('%b %d, %Y') }}</td>
+                        <td>{{ booking.reference_number }}</td>
+                        <td>{{ booking.invoice_number or '-' }}</td>
+                        <td>
+                            {% if booking.service_items %}
+                                {{ booking.service_items|length }} service(s) - 
+                                {% for item in booking.service_items[:2] %}
+                                    {{ item.service_type }}{% if not loop.last %}, {% endif %}
+                                {% endfor %}
+                                {% if booking.service_items|length > 2 %}...{% endif %}
+                            {% else %}
+                                Travel booking
+                            {% endif %}
+                        </td>
+                        <td class="text-right">${{ "%.2f"|format(booking_total) }}</td>
+                        <td class="text-right">-</td>
+                        <td class="text-right">-</td>
+                        <td class="text-right">${{ "%.2f"|format(ns.running_balance) }}</td>
+                    </tr>
+                    
+                    <!-- Payment lines -->
+                    {% for payment in booking.payments %}
+                    {% set ns.running_balance = ns.running_balance - payment.amount %}
+                    <tr class="payment-row">
+                        <td>{{ payment.payment_date.strftime('%b %d, %Y') }}</td>
+                        <td colspan="3">Payment received - {{ payment.payment_method }}</td>
+                        <td class="text-right">-</td>
+                        <td class="text-right">${{ "%.2f"|format(payment.amount) }}</td>
+                        <td class="text-right">-</td>
+                        <td class="text-right">${{ "%.2f"|format(ns.running_balance) }}</td>
+                    </tr>
+                    {% endfor %}
+                    
+                    <!-- Credit memo lines -->
+                    {% for memo in credit_memos %}
+                    {% set ns.running_balance = ns.running_balance - (memo.total_amount|abs) %}
+                    <tr class="credit-row">
+                        <td>{{ memo.invoice_date.strftime('%b %d, %Y') if memo.invoice_date else '-' }}</td>
+                        <td colspan="3">Credit Memo {{ memo.invoice_number }} - {{ memo.notes if memo.notes else 'Credit issued' }}</td>
+                        <td class="text-right">-</td>
+                        <td class="text-right">-</td>
+                        <td class="text-right">${{ "%.2f"|format(memo.total_amount|abs) }}</td>
+                        <td class="text-right">${{ "%.2f"|format(ns.running_balance) }}</td>
+                    </tr>
+                    {% endfor %}
+                {% endfor %}
+            {% else %}
+                <tr>
+                    <td colspan="8" class="text-center">No transactions found for this customer</td>
+                </tr>
+            {% endif %}
+        </tbody>
+    </table>
+
+    <!-- Summary Totals -->
+    <table class="summary-table">
+        <tr>
+            <th>Total Charges:</th>
+            <td class="text-right">${{ "%.2f"|format(total_invoiced) }}</td>
+        </tr>
+        <tr>
+            <th>Total Payments:</th>
+            <td class="text-right payment-row">(${{ "%.2f"|format(total_paid) }})</td>
+        </tr>
+        <tr>
+            <th>Total Credits:</th>
+            <td class="text-right credit-row">(${{ "%.2f"|format(total_credits) }})</td>
+        </tr>
+        <tr class="balance-row">
+            <th>Balance Due:</th>
+            <td class="text-right {% if balance_due > 0 %}balance-positive{% else %}balance-zero{% endif %}">
+                ${{ "%.2f"|format(balance_due) }}
+            </td>
+        </tr>
+    </table>
+
+    <!-- Footer -->
+    <div class="footer">
+        <p>Thank you for your business | This is a computer-generated statement</p>
+        <p>The Arab Office for Travel and Tourism | Al Arabi Lil Siyaha Wal Safar</p>
+    </div>
+</body>
+</html>
