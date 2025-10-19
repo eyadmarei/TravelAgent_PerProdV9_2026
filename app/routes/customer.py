@@ -420,11 +420,38 @@ def api_create_customer():
 
 @customer_bp.route('/<int:customer_id>/statement')
 def statement(customer_id):
-    """Generate customer statement of account"""
+    """Generate customer statement of account with filtering"""
     customer = Customer.query.get_or_404(customer_id)
     
-    # Get all bookings for this customer, ordered by date
-    bookings = Booking.query.filter_by(customer_id=customer_id).order_by(Booking.created_at).all()
+    # Get filter parameters
+    start_date = request.args.get('start_date')
+    end_date = request.args.get('end_date')
+    status = request.args.get('status', '')
+    
+    # Build query for bookings
+    bookings_query = Booking.query.filter_by(customer_id=customer_id)
+    
+    # Apply date filters
+    if start_date:
+        try:
+            start_dt = datetime.strptime(start_date, '%Y-%m-%d')
+            bookings_query = bookings_query.filter(Booking.created_at >= start_dt)
+        except ValueError:
+            pass
+    
+    if end_date:
+        try:
+            end_dt = datetime.strptime(end_date, '%Y-%m-%d')
+            bookings_query = bookings_query.filter(Booking.created_at <= end_dt)
+        except ValueError:
+            pass
+    
+    # Apply status filter
+    if status:
+        bookings_query = bookings_query.filter(Booking.status == status)
+    
+    # Get filtered bookings
+    bookings = bookings_query.order_by(Booking.created_at).all()
     
     # Calculate totals
     total_invoiced = sum(booking.total_amount or 0 for booking in bookings)
@@ -448,16 +475,46 @@ def statement(customer_id):
         total_paid=total_paid,
         total_credits=total_credits,
         balance_due=balance_due,
-        statement_date=datetime.utcnow()
+        statement_date=datetime.utcnow(),
+        start_date=start_date,
+        end_date=end_date,
+        status=status
     )
 
 @customer_bp.route('/<int:customer_id>/statement/pdf')
 def statement_pdf(customer_id):
-    """Generate and download customer statement as PDF"""
+    """Generate and download customer statement as PDF with filtering"""
     customer = Customer.query.get_or_404(customer_id)
     
-    # Get all bookings for this customer, ordered by date
-    bookings = Booking.query.filter_by(customer_id=customer_id).order_by(Booking.created_at).all()
+    # Get filter parameters
+    start_date = request.args.get('start_date')
+    end_date = request.args.get('end_date')
+    status = request.args.get('status', '')
+    
+    # Build query for bookings
+    bookings_query = Booking.query.filter_by(customer_id=customer_id)
+    
+    # Apply date filters
+    if start_date:
+        try:
+            start_dt = datetime.strptime(start_date, '%Y-%m-%d')
+            bookings_query = bookings_query.filter(Booking.created_at >= start_dt)
+        except ValueError:
+            pass
+    
+    if end_date:
+        try:
+            end_dt = datetime.strptime(end_date, '%Y-%m-%d')
+            bookings_query = bookings_query.filter(Booking.created_at <= end_dt)
+        except ValueError:
+            pass
+    
+    # Apply status filter
+    if status:
+        bookings_query = bookings_query.filter(Booking.status == status)
+    
+    # Get filtered bookings
+    bookings = bookings_query.order_by(Booking.created_at).all()
     
     # Calculate totals
     total_invoiced = sum(booking.total_amount or 0 for booking in bookings)
@@ -482,7 +539,10 @@ def statement_pdf(customer_id):
         total_paid=total_paid,
         total_credits=total_credits,
         balance_due=balance_due,
-        statement_date=datetime.utcnow()
+        statement_date=datetime.utcnow(),
+        start_date=start_date,
+        end_date=end_date,
+        status=status
     )
     
     # Generate PDF

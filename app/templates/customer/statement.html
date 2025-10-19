@@ -6,13 +6,47 @@
 <div class="container mt-4">
     <div class="row">
         <div class="col-lg-12">
+            <!-- Filter Form (hidden when printing) -->
+            <div class="filter-section mb-4 no-print" style="background-color: #f8f9fa; padding: 20px; border-radius: 8px;">
+                <h5 style="color: #223A5E;"><i class="fas fa-filter"></i> Filter Statement</h5>
+                <form method="GET" action="{{ url_for('customer.statement', customer_id=customer.id) }}" class="row g-3">
+                    <div class="col-md-3">
+                        <label for="start_date" class="form-label">Start Date</label>
+                        <input type="date" class="form-control" id="start_date" name="start_date" value="{{ start_date or '' }}">
+                    </div>
+                    <div class="col-md-3">
+                        <label for="end_date" class="form-label">End Date</label>
+                        <input type="date" class="form-control" id="end_date" name="end_date" value="{{ end_date or '' }}">
+                    </div>
+                    <div class="col-md-3">
+                        <label for="status" class="form-label">Booking Status</label>
+                        <select class="form-select" id="status" name="status">
+                            <option value="">All Statuses</option>
+                            <option value="REQUEST" {% if status == 'REQUEST' %}selected{% endif %}>Request</option>
+                            <option value="BOOKED" {% if status == 'BOOKED' %}selected{% endif %}>Booked</option>
+                            <option value="IN-PROGRESS" {% if status == 'IN-PROGRESS' %}selected{% endif %}>In Progress</option>
+                            <option value="CONFIRMED" {% if status == 'CONFIRMED' %}selected{% endif %}>Confirmed</option>
+                            <option value="CANCELLED" {% if status == 'CANCELLED' %}selected{% endif %}>Cancelled</option>
+                        </select>
+                    </div>
+                    <div class="col-md-3 d-flex align-items-end">
+                        <button type="submit" class="btn btn-primary me-2">
+                            <i class="fas fa-search"></i> Apply Filters
+                        </button>
+                        <a href="{{ url_for('customer.statement', customer_id=customer.id) }}" class="btn btn-secondary">
+                            <i class="fas fa-times"></i> Clear
+                        </a>
+                    </div>
+                </form>
+            </div>
+
             <!-- Action buttons -->
-            <div class="mb-3 d-flex justify-content-between align-items-center">
+            <div class="mb-3 d-flex justify-content-between align-items-center no-print">
                 <a href="{{ url_for('customer.view_customer', customer_id=customer.id) }}" class="btn btn-secondary">
                     <i class="fas fa-arrow-left"></i> Back to Customer
                 </a>
                 <div>
-                    <a href="{{ url_for('customer.statement_pdf', customer_id=customer.id) }}" class="btn btn-danger">
+                    <a href="{{ url_for('customer.statement_pdf', customer_id=customer.id, start_date=start_date, end_date=end_date, status=status) }}" class="btn btn-danger">
                         <i class="fas fa-file-pdf"></i> Download PDF
                     </a>
                     <button onclick="window.print()" class="btn btn-primary">
@@ -61,6 +95,22 @@
                         </div>
                     </div>
 
+                    <!-- Filter Information -->
+                    {% if start_date or end_date or status %}
+                    <div class="alert alert-info mb-3">
+                        <strong><i class="fas fa-info-circle"></i> Filtered View:</strong>
+                        {% if start_date %}
+                            From {{ start_date }}
+                        {% endif %}
+                        {% if end_date %}
+                            To {{ end_date }}
+                        {% endif %}
+                        {% if status %}
+                            | Status: {{ status }}
+                        {% endif %}
+                    </div>
+                    {% endif %}
+
                     <!-- Transaction History -->
                     <h5 style="color: #223A5E;" class="mb-3"><strong>Transaction History</strong></h5>
                     <div class="table-responsive mb-4">
@@ -93,20 +143,39 @@
                                         {% set ns.running_balance = ns.running_balance + booking_total %}
                                         <tr>
                                             <td>{{ booking.created_at.strftime('%b %d, %Y') }}</td>
-                                            <td>{{ booking.reference_number }}</td>
-                                            <td>{{ booking.invoice_number or '-' }}</td>
                                             <td>
-                                                {% if booking.service_items %}
-                                                    {{ booking.service_items|length }} service(s)
-                                                    {% if booking.service_items|length <= 2 %}
-                                                        <br><small class="text-muted">
-                                                        {% for item in booking.service_items %}
-                                                            {{ item.service_type }}{% if not loop.last %}, {% endif %}
+                                                {{ booking.reference_number }}
+                                                <br><span class="badge bg-{% if booking.status == 'CONFIRMED' %}success{% elif booking.status == 'BOOKED' %}info{% elif booking.status == 'IN-PROGRESS' %}warning{% elif booking.status == 'CANCELLED' %}danger{% else %}secondary{% endif %}">
+                                                    {{ booking.status }}
+                                                </span>
+                                            </td>
+                                            <td>
+                                                {% if booking.invoice_number %}
+                                                    {{ booking.invoice_number }}
+                                                    {% if booking.invoices %}
+                                                        {% for inv in booking.invoices if not inv.is_credit_memo %}
+                                                            <br><small class="text-muted">
+                                                                {{ inv.invoice_date.strftime('%b %d') if inv.invoice_date else '-' }}
+                                                            </small>
                                                         {% endfor %}
-                                                        </small>
                                                     {% endif %}
                                                 {% else %}
+                                                    -
+                                                {% endif %}
+                                            </td>
+                                            <td>
+                                                {% if booking.service_items %}
+                                                    <strong>{{ booking.service_items|length }} service(s):</strong>
+                                                    <br><small class="text-muted">
+                                                    {% for item in booking.service_items %}
+                                                        {{ item.service_type }}{% if item.supplier %} ({{ item.supplier.name }}){% endif %}{% if not loop.last %}, {% endif %}
+                                                    {% endfor %}
+                                                    </small>
+                                                {% else %}
                                                     Travel booking
+                                                {% endif %}
+                                                {% if booking.notes %}
+                                                    <br><small class="text-muted"><em>{{ booking.notes[:50] }}{% if booking.notes|length > 50 %}...{% endif %}</em></small>
                                                 {% endif %}
                                             </td>
                                             <td class="text-end">${{ "%.2f"|format(booking_total) }}</td>
@@ -118,26 +187,38 @@
                                         <!-- Payment lines -->
                                         {% for payment in booking.payments %}
                                         {% set ns.running_balance = ns.running_balance - payment.amount %}
-                                        <tr>
+                                        <tr style="background-color: #f0f9f0;">
                                             <td>{{ payment.payment_date.strftime('%b %d, %Y') }}</td>
-                                            <td colspan="3"><em>Payment received - {{ payment.payment_method }}</em></td>
+                                            <td colspan="3">
+                                                <em><i class="fas fa-money-bill-wave text-success"></i> Payment received - {{ payment.payment_method }}</em>
+                                                {% if payment.notes %}
+                                                    <br><small class="text-muted">{{ payment.notes }}</small>
+                                                {% endif %}
+                                            </td>
                                             <td class="text-end">-</td>
-                                            <td class="text-end" style="color: green;">${{ "%.2f"|format(payment.amount) }}</td>
+                                            <td class="text-end" style="color: green; font-weight: bold;">${{ "%.2f"|format(payment.amount) }}</td>
                                             <td class="text-end">-</td>
-                                            <td class="text-end">${{ "%.2f"|format(ns.running_balance) }}</td>
+                                            <td class="text-end" style="font-weight: bold;">${{ "%.2f"|format(ns.running_balance) }}</td>
                                         </tr>
                                         {% endfor %}
                                         
                                         <!-- Credit memo lines -->
                                         {% for memo in credit_memos %}
                                         {% set ns.running_balance = ns.running_balance - (memo.total_amount|abs) %}
-                                        <tr>
+                                        <tr style="background-color: #fff8e6;">
                                             <td>{{ memo.invoice_date.strftime('%b %d, %Y') if memo.invoice_date else '-' }}</td>
-                                            <td colspan="3"><em>Credit Memo {{ memo.invoice_number }} - {{ memo.notes if memo.notes else 'Credit issued' }}</em></td>
+                                            <td colspan="3">
+                                                <em><i class="fas fa-receipt text-warning"></i> Credit Memo {{ memo.invoice_number }}</em>
+                                                {% if memo.notes %}
+                                                    <br><small class="text-muted">{{ memo.notes }}</small>
+                                                {% else %}
+                                                    <br><small class="text-muted">Credit issued</small>
+                                                {% endif %}
+                                            </td>
                                             <td class="text-end">-</td>
                                             <td class="text-end">-</td>
-                                            <td class="text-end" style="color: green;">${{ "%.2f"|format(memo.total_amount|abs) }}</td>
-                                            <td class="text-end">${{ "%.2f"|format(ns.running_balance) }}</td>
+                                            <td class="text-end" style="color: #d97706; font-weight: bold;">${{ "%.2f"|format(memo.total_amount|abs) }}</td>
+                                            <td class="text-end" style="font-weight: bold;">${{ "%.2f"|format(ns.running_balance) }}</td>
                                         </tr>
                                         {% endfor %}
                                     {% endfor %}

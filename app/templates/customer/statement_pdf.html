@@ -219,6 +219,22 @@
         </div>
     </div>
 
+    <!-- Filter Information -->
+    {% if start_date or end_date or status %}
+    <div style="background-color: #e7f3ff; padding: 10px; margin-bottom: 15px; border-left: 4px solid #223A5E;">
+        <strong>Filtered View:</strong>
+        {% if start_date %}
+            From {{ start_date }}
+        {% endif %}
+        {% if end_date %}
+            To {{ end_date }}
+        {% endif %}
+        {% if status %}
+            | Status: {{ status }}
+        {% endif %}
+    </div>
+    {% endif %}
+
     <!-- Transaction History -->
     <h2>Transaction History</h2>
     <table>
@@ -250,13 +266,20 @@
                     {% set ns.running_balance = ns.running_balance + booking_total %}
                     <tr>
                         <td>{{ booking.created_at.strftime('%b %d, %Y') }}</td>
-                        <td>{{ booking.reference_number }}</td>
-                        <td>{{ booking.invoice_number or '-' }}</td>
+                        <td>{{ booking.reference_number }}<br><small>{{ booking.status }}</small></td>
+                        <td>
+                            {{ booking.invoice_number or '-' }}
+                            {% if booking.invoices %}
+                                {% for inv in booking.invoices if not inv.is_credit_memo %}
+                                    <br><small>{{ inv.invoice_date.strftime('%b %d') if inv.invoice_date else '' }}</small>
+                                {% endfor %}
+                            {% endif %}
+                        </td>
                         <td>
                             {% if booking.service_items %}
-                                {{ booking.service_items|length }} service(s) - 
+                                <strong>{{ booking.service_items|length }} service(s):</strong><br>
                                 {% for item in booking.service_items[:2] %}
-                                    {{ item.service_type }}{% if not loop.last %}, {% endif %}
+                                    {{ item.service_type }}{% if item.supplier %} ({{ item.supplier.name }}){% endif %}{% if not loop.last %}, {% endif %}
                                 {% endfor %}
                                 {% if booking.service_items|length > 2 %}...{% endif %}
                             {% else %}
@@ -274,11 +297,14 @@
                     {% set ns.running_balance = ns.running_balance - payment.amount %}
                     <tr class="payment-row">
                         <td>{{ payment.payment_date.strftime('%b %d, %Y') }}</td>
-                        <td colspan="3">Payment received - {{ payment.payment_method }}</td>
+                        <td colspan="3">
+                            Payment received - {{ payment.payment_method }}
+                            {% if payment.notes %}<br><small>{{ payment.notes }}</small>{% endif %}
+                        </td>
                         <td class="text-right">-</td>
-                        <td class="text-right">${{ "%.2f"|format(payment.amount) }}</td>
+                        <td class="text-right" style="font-weight: bold;">${{ "%.2f"|format(payment.amount) }}</td>
                         <td class="text-right">-</td>
-                        <td class="text-right">${{ "%.2f"|format(ns.running_balance) }}</td>
+                        <td class="text-right" style="font-weight: bold;">${{ "%.2f"|format(ns.running_balance) }}</td>
                     </tr>
                     {% endfor %}
                     
@@ -287,11 +313,14 @@
                     {% set ns.running_balance = ns.running_balance - (memo.total_amount|abs) %}
                     <tr class="credit-row">
                         <td>{{ memo.invoice_date.strftime('%b %d, %Y') if memo.invoice_date else '-' }}</td>
-                        <td colspan="3">Credit Memo {{ memo.invoice_number }} - {{ memo.notes if memo.notes else 'Credit issued' }}</td>
+                        <td colspan="3">
+                            Credit Memo {{ memo.invoice_number }}
+                            {% if memo.notes %}<br><small>{{ memo.notes }}</small>{% else %}<br><small>Credit issued</small>{% endif %}
+                        </td>
                         <td class="text-right">-</td>
                         <td class="text-right">-</td>
-                        <td class="text-right">${{ "%.2f"|format(memo.total_amount|abs) }}</td>
-                        <td class="text-right">${{ "%.2f"|format(ns.running_balance) }}</td>
+                        <td class="text-right" style="font-weight: bold;">${{ "%.2f"|format(memo.total_amount|abs) }}</td>
+                        <td class="text-right" style="font-weight: bold;">${{ "%.2f"|format(ns.running_balance) }}</td>
                     </tr>
                     {% endfor %}
                 {% endfor %}
