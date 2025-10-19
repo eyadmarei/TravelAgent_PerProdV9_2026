@@ -35,12 +35,23 @@ def quick_search():
         # Format results
         booking_results = []
         for booking in bookings:
+            # Get customer name - check both customer and requester relationships
+            customer_name = 'Unknown'
+            if booking.customer:
+                first = booking.customer.first_name or ''
+                last = booking.customer.last_name or ''
+                customer_name = f"{first} {last}".strip() or 'Unknown'
+            elif hasattr(booking, 'requester') and booking.requester:
+                first = booking.requester.first_name or ''
+                last = booking.requester.last_name or ''
+                customer_name = f"{first} {last}".strip() or 'Unknown'
+            
             booking_results.append({
                 'id': booking.id,
                 'reference_number': booking.reference_number,
                 'status': booking.status,
                 'total_amount': float(booking.total_amount) if booking.total_amount else 0,
-                'customer_name': f"{booking.requester.first_name} {booking.requester.last_name}" if booking.requester else 'Unknown'
+                'customer_name': customer_name
             })
         
         customer_results = []
@@ -48,8 +59,8 @@ def quick_search():
             customer_results.append({
                 'id': customer.id,
                 'name': f"{customer.first_name} {customer.last_name}",
-                'email': customer.email,
-                'phone': customer.phone
+                'email': customer.email if customer.email else '',
+                'phone': customer.phone if customer.phone else ''
             })
         
         return jsonify({
