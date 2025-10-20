@@ -151,51 +151,89 @@
                                             {% set _ = credit_memos.append(inv) %}
                                         {% endfor %}
                                         
-                                        <!-- Booking charge line (skip for cross-period bookings) -->
+                                        <!-- Booking charge lines - detailed service breakdown (skip for cross-period bookings) -->
                                         {% if booking.id not in cross_period_booking_ids %}
-                                        {% set ns.running_balance = ns.running_balance + booking_total %}
-                                        <tr>
-                                            <td>{{ booking.created_at.strftime('%b %d, %Y') }}</td>
-                                            <td>
-                                                {{ booking.reference_number }}
-                                                <br><span class="badge bg-{% if booking.status == 'CONFIRMED' %}success{% elif booking.status == 'BOOKED' %}info{% elif booking.status == 'IN-PROGRESS' %}warning{% elif booking.status == 'CANCELLED' %}danger{% else %}secondary{% endif %}">
-                                                    {{ booking.status }}
-                                                </span>
-                                            </td>
-                                            <td>
-                                                {% if booking.invoice_number %}
-                                                    {{ booking.invoice_number }}
-                                                    {% if booking.invoices %}
-                                                        {% for inv in booking.invoices if not inv.is_credit_memo %}
+                                            {% if booking.service_items %}
+                                                {% for service_item in booking.service_items %}
+                                                {% set ns.running_balance = ns.running_balance + (service_item.amount or 0) %}
+                                                <tr>
+                                                    <td>{{ service_item.start_date.strftime('%b %d, %Y') if service_item.start_date else (booking.created_at.strftime('%b %d, %Y') if booking.created_at else '-') }}</td>
+                                                    <td>
+                                                        {% if loop.first %}
+                                                            {{ booking.reference_number }}
+                                                            <br><span class="badge bg-{% if booking.status == 'CONFIRMED' %}success{% elif booking.status == 'BOOKED' %}info{% elif booking.status == 'IN-PROGRESS' %}warning{% elif booking.status == 'CANCELLED' %}danger{% else %}secondary{% endif %}">
+                                                                {{ booking.status }}
+                                                            </span>
+                                                        {% endif %}
+                                                    </td>
+                                                    <td>
+                                                        {% if loop.first and booking.invoice_number %}
+                                                            {{ booking.invoice_number }}
+                                                            {% if booking.invoices %}
+                                                                {% for inv in booking.invoices if not inv.is_credit_memo %}
+                                                                    <br><small class="text-muted">
+                                                                        {{ inv.invoice_date.strftime('%b %d') if inv.invoice_date else '-' }}
+                                                                    </small>
+                                                                {% endfor %}
+                                                            {% endif %}
+                                                        {% endif %}
+                                                    </td>
+                                                    <td>
+                                                        <strong>{{ service_item.service_type }}</strong>
+                                                        {% if service_item.confirmation and service_item.confirmation.supplier %}
+                                                            <br><small class="text-muted">Supplier: {{ service_item.confirmation.supplier.name }}</small>
+                                                        {% endif %}
+                                                        {% if service_item.description %}
+                                                            <br><small class="text-muted">{{ service_item.description }}</small>
+                                                        {% endif %}
+                                                        {% if service_item.start_date and service_item.end_date %}
                                                             <br><small class="text-muted">
-                                                                {{ inv.invoice_date.strftime('%b %d') if inv.invoice_date else '-' }}
+                                                                <i class="fas fa-calendar"></i> {{ service_item.start_date.strftime('%b %d') }} - {{ service_item.end_date.strftime('%b %d, %Y') }}
                                                             </small>
-                                                        {% endfor %}
-                                                    {% endif %}
-                                                {% else %}
-                                                    -
-                                                {% endif %}
-                                            </td>
-                                            <td>
-                                                {% if booking.service_items %}
-                                                    <strong>{{ booking.service_items|length }} service(s):</strong>
-                                                    <br><small class="text-muted">
-                                                    {% for item in booking.service_items %}
-                                                        {{ item.service_type }}{% if item.supplier %} ({{ item.supplier.name }}){% endif %}{% if not loop.last %}, {% endif %}
-                                                    {% endfor %}
-                                                    </small>
-                                                {% else %}
-                                                    Travel booking
-                                                {% endif %}
-                                                {% if booking.notes %}
-                                                    <br><small class="text-muted"><em>{{ booking.notes[:50] }}{% if booking.notes|length > 50 %}...{% endif %}</em></small>
-                                                {% endif %}
-                                            </td>
-                                            <td class="text-end">${{ "%.2f"|format(booking_total) }}</td>
-                                            <td class="text-end">-</td>
-                                            <td class="text-end">-</td>
-                                            <td class="text-end">${{ "%.2f"|format(ns.running_balance) }}</td>
-                                        </tr>
+                                                        {% endif %}
+                                                    </td>
+                                                    <td class="text-end">${{ "%.2f"|format(service_item.amount or 0) }}</td>
+                                                    <td class="text-end">-</td>
+                                                    <td class="text-end">-</td>
+                                                    <td class="text-end">${{ "%.2f"|format(ns.running_balance) }}</td>
+                                                </tr>
+                                                {% endfor %}
+                                            {% else %}
+                                                {% set ns.running_balance = ns.running_balance + booking_total %}
+                                                <tr>
+                                                    <td>{{ booking.created_at.strftime('%b %d, %Y') if booking.created_at else '-' }}</td>
+                                                    <td>
+                                                        {{ booking.reference_number }}
+                                                        <br><span class="badge bg-{% if booking.status == 'CONFIRMED' %}success{% elif booking.status == 'BOOKED' %}info{% elif booking.status == 'IN-PROGRESS' %}warning{% elif booking.status == 'CANCELLED' %}danger{% else %}secondary{% endif %}">
+                                                            {{ booking.status }}
+                                                        </span>
+                                                    </td>
+                                                    <td>
+                                                        {% if booking.invoice_number %}
+                                                            {{ booking.invoice_number }}
+                                                            {% if booking.invoices %}
+                                                                {% for inv in booking.invoices if not inv.is_credit_memo %}
+                                                                    <br><small class="text-muted">
+                                                                        {{ inv.invoice_date.strftime('%b %d') if inv.invoice_date else '-' }}
+                                                                    </small>
+                                                                {% endfor %}
+                                                            {% endif %}
+                                                        {% else %}
+                                                            -
+                                                        {% endif %}
+                                                    </td>
+                                                    <td>
+                                                        Travel booking
+                                                        {% if booking.notes %}
+                                                            <br><small class="text-muted"><em>{{ booking.notes[:50] }}{% if booking.notes|length > 50 %}...{% endif %}</em></small>
+                                                        {% endif %}
+                                                    </td>
+                                                    <td class="text-end">${{ "%.2f"|format(booking_total) }}</td>
+                                                    <td class="text-end">-</td>
+                                                    <td class="text-end">-</td>
+                                                    <td class="text-end">${{ "%.2f"|format(ns.running_balance) }}</td>
+                                                </tr>
+                                            {% endif %}
                                         {% endif %}
                                         
                                         <!-- Payment lines (filtered by period dates) -->
