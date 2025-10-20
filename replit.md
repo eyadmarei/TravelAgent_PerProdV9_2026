@@ -35,6 +35,7 @@ Preferred communication style: Simple, everyday language.
 - **Customer Management**: Includes customer and document management.
 - **Supplier Management**: Tracks suppliers, their services, payments, and prepayments, supporting multi-service suppliers.
 - **Financial Tracking**: Handles invoice generation, payment tracking, expense management, and financial metrics.
+- **Customer Statements**: Advanced queryable statement of account with date range and booking status filtering, accurate opening balance calculation, cross-period transaction handling, and professional PDF export (October 2025).
 - **Document Management**: Supports file uploads, AI-powered data extraction from tickets and passports, and document categorization.
 - **Voucher Generation**: Professional, customizable travel vouchers for flights and hotels with dynamic content, consistent branding, and PDF generation capabilities.
 - **AI Integration**: Utilizes OpenAI for advanced document scanning (tickets, passports, hotel confirmations) for automated data extraction and form population.
