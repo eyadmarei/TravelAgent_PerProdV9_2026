@@ -114,7 +114,7 @@
                     <!-- Transaction History -->
                     <h5 style="color: #223A5E;" class="mb-3"><strong>Transaction History</strong></h5>
                     <div class="table-responsive mb-4">
-                        <table class="table table-bordered">
+                        <table class="table table-bordered" style="background-color: white;">
                             <thead style="background-color: #223A5E; color: white;">
                                 <tr>
                                     <th>Date</th>
@@ -127,7 +127,7 @@
                                     <th class="text-end">Balance</th>
                                 </tr>
                             </thead>
-                            <tbody>
+                            <tbody style="color: #212529; background-color: white;">
                                 {% if bookings %}
                                     {% set ns = namespace(running_balance=opening_balance) %}
                                     
