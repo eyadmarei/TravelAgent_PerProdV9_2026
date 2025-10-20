@@ -164,7 +164,7 @@
                                             </td>
                                             <td>
                                                 {% if booking.invoice_number %}
-                                                    {{ booking.invoice_number %}
+                                                    {{ booking.invoice_number }}
                                                     {% if booking.invoices %}
                                                         {% for inv in booking.invoices if not inv.is_credit_memo %}
                                                             <br><small class="text-muted">
@@ -181,7 +181,7 @@
                                                     <strong>{{ booking.service_items|length }} service(s):</strong>
                                                     <br><small class="text-muted">
                                                     {% for item in booking.service_items %}
-                                                        {{ item.service_type %}{% if item.supplier %} ({{ item.supplier.name }}){% endif %}{% if not loop.last %}, {% endif %}
+                                                        {{ item.service_type }}{% if item.supplier %} ({{ item.supplier.name }}){% endif %}{% if not loop.last %}, {% endif %}
                                                     {% endfor %}
                                                     </small>
                                                 {% else %}
