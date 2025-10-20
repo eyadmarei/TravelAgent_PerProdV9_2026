@@ -647,7 +647,7 @@
                                             
                                             <!-- CANCEL button: Only for invoiced items -->
                                             {% if item.is_invoiced and not item.is_cancelled %}
-                                                <button type="button" class="btn btn-warning btn-sm me-1" style="font-size: 0.75rem; padding: 6px 12px; font-weight: 600;" data-bs-toggle="modal" data-bs-target="#cancelServiceModal{{ item.id }}" data-bs-toggle2="tooltip" title="Cancel this invoiced service">
+                                                <button type="button" class="btn btn-warning btn-sm me-1" style="font-size: 0.75rem; padding: 6px 12px; font-weight: 600;" data-bs-toggle="modal" data-bs-target="#cancelServiceModal{{ item.id }}" title="Cancel this invoiced service">
                                                     <i class="fas fa-times-circle me-1"></i>Cancel
                                                 </button>
                                             {% endif %}
