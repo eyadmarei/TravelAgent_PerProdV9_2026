@@ -848,3 +848,441 @@ def statement_pdf(customer_id):
         download_name=filename,
         mimetype='application/pdf'
     )
+
+@customer_bp.route('/<int:customer_id>/statement/excel')
+def statement_excel(customer_id):
+    """Generate and download customer statement as Excel with filtering"""
+    from openpyxl import Workbook
+    from openpyxl.styles import Font, PatternFill, Alignment, Border, Side
+    
+    customer = Customer.query.get_or_404(customer_id)
+    
+    # Get filter parameters
+    start_date = request.args.get('start_date')
+    end_date = request.args.get('end_date')
+    status = request.args.get('status', '')
+    
+    # Build query for bookings (same logic as statement route)
+    bookings_query = Booking.query.filter_by(customer_id=customer_id)
+    
+    # Apply date filters
+    if start_date:
+        try:
+            start_dt = datetime.strptime(start_date, '%Y-%m-%d')
+            bookings_query = bookings_query.filter(Booking.created_at >= start_dt)
+        except ValueError:
+            pass
+    
+    if end_date:
+        try:
+            end_dt = datetime.strptime(end_date, '%Y-%m-%d')
+            bookings_query = bookings_query.filter(Booking.created_at <= end_dt)
+        except ValueError:
+            pass
+    
+    # Apply status filter
+    if status:
+        bookings_query = bookings_query.filter(Booking.status == status)
+    
+    # Get filtered bookings
+    filtered_bookings = bookings_query.order_by(Booking.created_at).all()
+    
+    # Also include bookings with payments/credits in the period
+    additional_bookings = []
+    if start_date or end_date:
+        all_bookings_for_customer = Booking.query.filter_by(customer_id=customer_id).all()
+        filtered_ids = {b.id for b in filtered_bookings}
+        
+        for booking in all_bookings_for_customer:
+            if booking.id in filtered_ids:
+                continue
+            has_period_activity = False
+            # Check payments in period
+            for payment in booking.payments:
+                if payment.payment_date:
+                    include_payment = True
+                    if start_date:
+                        try:
+                            start_dt = datetime.strptime(start_date, '%Y-%m-%d').date()
+                            if payment.payment_date < start_dt:
+                                include_payment = False
+                        except ValueError:
+                            pass
+                    if end_date and include_payment:
+                        try:
+                            end_dt = datetime.strptime(end_date, '%Y-%m-%d').date()
+                            if payment.payment_date > end_dt:
+                                include_payment = False
+                        except ValueError:
+                            pass
+                    if include_payment:
+                        has_period_activity = True
+                        break
+            
+            # Check credit memos in period
+            if not has_period_activity:
+                credit_memos = Invoice.query.filter_by(booking_id=booking.id, is_credit_memo=True).all()
+                for memo in credit_memos:
+                    if memo.invoice_date:
+                        include_memo = True
+                        if start_date:
+                            try:
+                                start_dt = datetime.strptime(start_date, '%Y-%m-%d').date()
+                                if memo.invoice_date < start_dt:
+                                    include_memo = False
+                            except ValueError:
+                                pass
+                        if end_date and include_memo:
+                            try:
+                                end_dt = datetime.strptime(end_date, '%Y-%m-%d').date()
+                                if memo.invoice_date > end_dt:
+                                    include_memo = False
+                            except ValueError:
+                                pass
+                        if include_memo:
+                            has_period_activity = True
+                            break
+            if has_period_activity:
+                additional_bookings.append(booking)
+    
+    # Combine and sort all bookings
+    bookings = sorted(filtered_bookings + additional_bookings, key=lambda b: b.created_at or datetime.min)
+    cross_period_booking_ids = {b.id for b in additional_bookings}
+    
+    # Calculate opening balance
+    opening_balance = 0
+    if start_date:
+        try:
+            start_dt = datetime.strptime(start_date, '%Y-%m-%d')
+            all_bookings = Booking.query.filter_by(customer_id=customer_id).all()
+            
+            for booking in all_bookings:
+                # Add charges from bookings created before start_date
+                if booking.created_at and booking.created_at < start_dt:
+                    opening_balance += (booking.total_amount or 0)
+                
+                # Subtract payments dated before start_date
+                for payment in booking.payments:
+                    if payment.payment_date and payment.payment_date < start_dt.date():
+                        opening_balance -= payment.amount
+                
+                # Subtract credit memos dated before start_date
+                credit_memos = Invoice.query.filter_by(booking_id=booking.id, is_credit_memo=True).all()
+                for memo in credit_memos:
+                    if memo.invoice_date and memo.invoice_date < start_dt.date():
+                        opening_balance -= abs(memo.total_amount)
+        except ValueError:
+            pass
+    
+    # Calculate totals
+    total_invoiced = sum((b.total_amount or 0) for b in filtered_bookings)
+    total_paid = 0
+    total_credits = 0
+    
+    for booking in bookings:
+        for payment in booking.payments:
+            if payment.payment_date:
+                include_payment = True
+                if start_date:
+                    try:
+                        start_dt = datetime.strptime(start_date, '%Y-%m-%d').date()
+                        if payment.payment_date < start_dt:
+                            include_payment = False
+                    except ValueError:
+                        pass
+                if end_date and include_payment:
+                    try:
+                        end_dt = datetime.strptime(end_date, '%Y-%m-%d').date()
+                        if payment.payment_date > end_dt:
+                            include_payment = False
+                    except ValueError:
+                        pass
+                if include_payment:
+                    total_paid += payment.amount
+        
+        credit_memos = Invoice.query.filter_by(booking_id=booking.id, is_credit_memo=True).all()
+        for memo in credit_memos:
+            if memo.invoice_date:
+                include_memo = True
+                if start_date:
+                    try:
+                        start_dt = datetime.strptime(start_date, '%Y-%m-%d').date()
+                        if memo.invoice_date < start_dt:
+                            include_memo = False
+                    except ValueError:
+                        pass
+                if end_date and include_memo:
+                    try:
+                        end_dt = datetime.strptime(end_date, '%Y-%m-%d').date()
+                        if memo.invoice_date > end_dt:
+                            include_memo = False
+                    except ValueError:
+                        pass
+                if include_memo:
+                    total_credits += abs(memo.total_amount)
+    
+    balance_due = opening_balance + total_invoiced - total_paid - total_credits
+    
+    # Create Excel workbook
+    wb = Workbook()
+    ws = wb.active
+    ws.title = "Statement of Account"
+    
+    # Styles
+    header_fill = PatternFill(start_color="223A5E", end_color="223A5E", fill_type="solid")
+    header_font = Font(color="FFFFFF", bold=True, size=11)
+    title_font = Font(bold=True, size=14, color="223A5E")
+    bold_font = Font(bold=True)
+    center_align = Alignment(horizontal="center", vertical="center")
+    right_align = Alignment(horizontal="right", vertical="center")
+    border = Border(
+        left=Side(style='thin'),
+        right=Side(style='thin'),
+        top=Side(style='thin'),
+        bottom=Side(style='thin')
+    )
+    
+    # Header
+    ws.merge_cells('A1:H1')
+    ws['A1'] = "STATEMENT OF ACCOUNT"
+    ws['A1'].font = title_font
+    ws['A1'].alignment = center_align
+    
+    ws.merge_cells('A2:H2')
+    ws['A2'] = "The Arab Office for Travel and Tourism"
+    ws['A2'].alignment = center_align
+    
+    # Customer Info
+    row = 4
+    ws[f'A{row}'] = "Customer:"
+    ws[f'A{row}'].font = bold_font
+    ws[f'B{row}'] = customer.name
+    ws[f'F{row}'] = "Statement Date:"
+    ws[f'F{row}'].font = bold_font
+    ws[f'G{row}'] = datetime.utcnow().strftime('%B %d, %Y')
+    
+    row += 1
+    ws[f'A{row}'] = "Email:"
+    ws[f'A{row}'].font = bold_font
+    ws[f'B{row}'] = customer.email or ''
+    ws[f'F{row}'] = "Customer ID:"
+    ws[f'F{row}'].font = bold_font
+    ws[f'G{row}'] = str(customer.id)
+    
+    # Filter info
+    if start_date or end_date or status:
+        row += 2
+        filter_text = "Filtered: "
+        if start_date:
+            filter_text += f"From {start_date} "
+        if end_date:
+            filter_text += f"To {end_date} "
+        if status:
+            filter_text += f"| Status: {status}"
+        ws.merge_cells(f'A{row}:H{row}')
+        ws[f'A{row}'] = filter_text
+        ws[f'A{row}'].font = Font(italic=True)
+    
+    # Table headers
+    row += 2
+    headers = ['Date', 'Booking Ref', 'Invoice No.', 'Description', 'Charges', 'Payments', 'Credits', 'Balance']
+    for col_num, header in enumerate(headers, 1):
+        cell = ws.cell(row=row, column=col_num)
+        cell.value = header
+        cell.font = header_font
+        cell.fill = header_fill
+        cell.alignment = center_align
+        cell.border = border
+    
+    # Opening balance
+    running_balance = opening_balance
+    row += 1
+    if opening_balance != 0:
+        ws.merge_cells(f'A{row}:D{row}')
+        ws[f'A{row}'] = f"Opening Balance (Prior to {start_date or 'start'})"
+        ws[f'A{row}'].font = bold_font
+        ws[f'H{row}'] = opening_balance
+        ws[f'H{row}'].number_format = '$#,##0.00'
+        ws[f'H{row}'].alignment = right_align
+        row += 1
+    
+    # Convert date strings to date objects for filtering
+    start_date_obj = None
+    end_date_obj = None
+    if start_date:
+        try:
+            start_date_obj = datetime.strptime(start_date, '%Y-%m-%d').date()
+        except ValueError:
+            pass
+    if end_date:
+        try:
+            end_date_obj = datetime.strptime(end_date, '%Y-%m-%d').date()
+        except ValueError:
+            pass
+    
+    # Transaction rows
+    for booking in bookings:
+        # Service items breakdown
+        if booking.id not in cross_period_booking_ids:
+            if booking.service_items:
+                for idx, service_item in enumerate(booking.service_items):
+                    running_balance += (service_item.amount or 0)
+                    
+                    # Date
+                    ws[f'A{row}'] = service_item.start_date.strftime('%b %d, %Y') if service_item.start_date else (booking.created_at.strftime('%b %d, %Y') if booking.created_at else '-')
+                    
+                    # Booking ref (only first row)
+                    if idx == 0:
+                        ws[f'B{row}'] = f"{booking.reference_number}\n{booking.status}"
+                    
+                    # Invoice (only first row)
+                    if idx == 0 and booking.invoice_number:
+                        ws[f'C{row}'] = booking.invoice_number
+                    
+                    # Description
+                    desc = service_item.service_type
+                    if service_item.confirmation and service_item.confirmation.supplier:
+                        desc += f"\nSupplier: {service_item.confirmation.supplier.name}"
+                    if service_item.description:
+                        desc += f"\n{service_item.description}"
+                    if service_item.start_date and service_item.end_date:
+                        desc += f"\n{service_item.start_date.strftime('%b %d')} - {service_item.end_date.strftime('%b %d, %Y')}"
+                    ws[f'D{row}'] = desc
+                    
+                    # Charges
+                    ws[f'E{row}'] = service_item.amount or 0
+                    ws[f'E{row}'].number_format = '$#,##0.00'
+                    ws[f'E{row}'].alignment = right_align
+                    
+                    # Balance
+                    ws[f'H{row}'] = running_balance
+                    ws[f'H{row}'].number_format = '$#,##0.00'
+                    ws[f'H{row}'].alignment = right_align
+                    
+                    row += 1
+            else:
+                # No service items
+                running_balance += (booking.total_amount or 0)
+                ws[f'A{row}'] = booking.created_at.strftime('%b %d, %Y') if booking.created_at else '-'
+                ws[f'B{row}'] = f"{booking.reference_number}\n{booking.status}"
+                if booking.invoice_number:
+                    ws[f'C{row}'] = booking.invoice_number
+                ws[f'D{row}'] = "Travel booking"
+                ws[f'E{row}'] = booking.total_amount or 0
+                ws[f'E{row}'].number_format = '$#,##0.00'
+                ws[f'E{row}'].alignment = right_align
+                ws[f'H{row}'] = running_balance
+                ws[f'H{row}'].number_format = '$#,##0.00'
+                ws[f'H{row}'].alignment = right_align
+                row += 1
+        
+        # Payments
+        for payment in booking.payments:
+            if payment.payment_date:
+                show_payment = True
+                if start_date_obj and payment.payment_date < start_date_obj:
+                    show_payment = False
+                if end_date_obj and payment.payment_date > end_date_obj:
+                    show_payment = False
+                if show_payment:
+                    running_balance -= payment.amount
+                    ws[f'A{row}'] = payment.payment_date.strftime('%b %d, %Y')
+                    ws.merge_cells(f'B{row}:D{row}')
+                    ws[f'B{row}'] = f"Payment received - {payment.payment_method}"
+                    if payment.notes:
+                        ws[f'B{row}'].value += f"\n{payment.notes}"
+                    ws[f'F{row}'] = payment.amount
+                    ws[f'F{row}'].number_format = '$#,##0.00'
+                    ws[f'F{row}'].alignment = right_align
+                    ws[f'F{row}'].font = Font(bold=True, color="008000")
+                    ws[f'H{row}'] = running_balance
+                    ws[f'H{row}'].number_format = '$#,##0.00'
+                    ws[f'H{row}'].alignment = right_align
+                    row += 1
+        
+        # Credit memos
+        credit_memos = Invoice.query.filter_by(booking_id=booking.id, is_credit_memo=True).all()
+        for memo in credit_memos:
+            if memo.invoice_date:
+                show_memo = True
+                if start_date_obj and memo.invoice_date < start_date_obj:
+                    show_memo = False
+                if end_date_obj and memo.invoice_date > end_date_obj:
+                    show_memo = False
+                if show_memo:
+                    running_balance -= abs(memo.total_amount)
+                    ws[f'A{row}'] = memo.invoice_date.strftime('%b %d, %Y')
+                    ws.merge_cells(f'B{row}:D{row}')
+                    ws[f'B{row}'] = f"Credit Memo {memo.invoice_number}"
+                    if memo.notes:
+                        ws[f'B{row}'].value += f"\n{memo.notes}"
+                    ws[f'G{row}'] = abs(memo.total_amount)
+                    ws[f'G{row}'].number_format = '$#,##0.00'
+                    ws[f'G{row}'].alignment = right_align
+                    ws[f'G{row}'].font = Font(bold=True, color="FF8C00")
+                    ws[f'H{row}'] = running_balance
+                    ws[f'H{row}'].number_format = '$#,##0.00'
+                    ws[f'H{row}'].alignment = right_align
+                    row += 1
+    
+    # Summary section
+    row += 1
+    if opening_balance != 0:
+        ws[f'F{row}'] = "Opening Balance:"
+        ws[f'F{row}'].font = bold_font
+        ws[f'H{row}'] = opening_balance
+        ws[f'H{row}'].number_format = '$#,##0.00'
+        ws[f'H{row}'].alignment = right_align
+        row += 1
+    
+    ws[f'F{row}'] = "Total Charges:"
+    ws[f'F{row}'].font = bold_font
+    ws[f'H{row}'] = total_invoiced
+    ws[f'H{row}'].number_format = '$#,##0.00'
+    ws[f'H{row}'].alignment = right_align
+    row += 1
+    
+    ws[f'F{row}'] = "Total Payments:"
+    ws[f'F{row}'].font = bold_font
+    ws[f'H{row}'] = total_paid
+    ws[f'H{row}'].number_format = '$#,##0.00'
+    ws[f'H{row}'].alignment = right_align
+    row += 1
+    
+    ws[f'F{row}'] = "Total Credits:"
+    ws[f'F{row}'].font = bold_font
+    ws[f'H{row}'] = total_credits
+    ws[f'H{row}'].number_format = '$#,##0.00'
+    ws[f'H{row}'].alignment = right_align
+    row += 1
+    
+    ws[f'F{row}'] = "BALANCE DUE:"
+    ws[f'F{row}'].font = Font(bold=True, size=12)
+    ws[f'H{row}'] = balance_due
+    ws[f'H{row}'].number_format = '$#,##0.00'
+    ws[f'H{row}'].alignment = right_align
+    ws[f'H{row}'].font = Font(bold=True, size=12)
+    
+    # Adjust column widths
+    ws.column_dimensions['A'].width = 15
+    ws.column_dimensions['B'].width = 15
+    ws.column_dimensions['C'].width = 15
+    ws.column_dimensions['D'].width = 40
+    ws.column_dimensions['E'].width = 12
+    ws.column_dimensions['F'].width = 12
+    ws.column_dimensions['G'].width = 12
+    ws.column_dimensions['H'].width = 12
+    
+    # Save to BytesIO
+    excel_buffer = io.BytesIO()
+    wb.save(excel_buffer)
+    excel_buffer.seek(0)
+    
+    filename = f"Statement_{customer.name.replace(' ', '_')}_{datetime.utcnow().strftime('%Y%m%d')}.xlsx"
+    
+    return send_file(
+        excel_buffer,
+        as_attachment=True,
+        download_name=filename,
+        mimetype='application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'
+    )
