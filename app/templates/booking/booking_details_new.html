@@ -2337,4 +2337,51 @@ function toggleCreditForm() {
 {% endif %}
 {% endfor %}
 
+<!-- Invoice Generation Modal -->
+<div class="modal fade" id="invoiceModal" tabindex="-1" aria-labelledby="invoiceModalLabel" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header bg-warning text-dark">
+                <h5 class="modal-title" id="invoiceModalLabel">
+                    <i class="fas fa-file-invoice-dollar me-2"></i>Generate Invoice
+                </h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <form method="POST" action="{{ url_for('booking.generate_invoice', booking_id=booking.id) if booking else '#' }}">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <div class="modal-body">
+                    <div class="alert alert-info">
+                        <i class="fas fa-info-circle me-2"></i>
+                        <strong>Review the total amount</strong> before generating the invoice. The amount will be calculated from all service items.
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label for="invoice_total" class="form-label"><strong>Total Amount</strong></label>
+                        <div class="input-group">
+                            <span class="input-group-text">$</span>
+                            <input type="number" class="form-control" id="invoice_total" name="total_amount" 
+                                   value="{{ booking.total_amount if booking else 0 }}" step="0.01" min="0" required>
+                        </div>
+                        <div class="form-text">
+                            This will be the total invoiced amount
+                        </div>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label for="invoice_modal_notes" class="form-label">Invoice Notes</label>
+                        <textarea class="form-control" id="invoice_modal_notes" name="notes" rows="3" 
+                                  placeholder="Enter any special instructions or notes for this invoice"></textarea>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                    <button type="submit" class="btn btn-warning">
+                        <i class="fas fa-file-invoice-dollar me-1"></i>Generate Invoice
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
 {% endblock %}

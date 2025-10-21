@@ -162,10 +162,11 @@ def new_booking_detail():
 @booking_bp.route('/new', methods=['GET', 'POST'])
 def new_booking():
     """Create a new booking request with itinerary items"""
+    from app.models.customer import Customer
+    
     form = BookingRequestForm()
     
     # Get all customers for customer selection dropdown
-    from app.models.customer import Customer
     customers = Customer.query.all()
     form.customer.choices = [(str(customer.id), f"{customer.name} ({customer.email})") for customer in customers]
     
@@ -345,7 +346,7 @@ def new_booking():
                     if session_items:
                         for item_data in session_items:
                             # Convert string dates back to Python date objects
-                            from datetime import datetime
+                            # (datetime is already imported at the top of the file)
                             
                             # Debug output for the item data
                             print(f"Processing item: {item_data}", file=sys.stderr)
@@ -493,7 +494,7 @@ def new_booking():
                 payment_notes = request.form.get('payment_notes')
                 if payment_method and booking and (action == 'process_payment' or action == 'payment'):
                     # Make sure we have a valid booking and the action is explicitly for payment
-                    from datetime import datetime  # Import datetime here to fix the undefined issue
+                    # (datetime is already imported at the top of the file)
                     
                     # Create a payment record
                     payment = Payment(
