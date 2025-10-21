@@ -16,6 +16,7 @@ class Booking(db.Model):
     created_at = db.Column(db.DateTime, default=datetime.utcnow)
     updated_at = db.Column(db.DateTime, default=datetime.utcnow, onupdate=datetime.utcnow)
     total_amount = db.Column(db.Float, default=0.0)
+    is_package_pricing = db.Column(db.Boolean, default=False)  # Flag for package pricing vs itemized
     
     # Payment tracking
     deposit_amount = db.Column(db.Float, default=0.0)

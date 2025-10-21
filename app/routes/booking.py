@@ -284,8 +284,9 @@ def new_booking():
                 try:
                     invoice_total = float(invoice_total) if invoice_total else None
                     if invoice_total and invoice_total > 0:
-                        print(f"Setting booking total to {invoice_total}", file=sys.stderr)
+                        print(f"Setting booking total to {invoice_total} (Package Pricing)", file=sys.stderr)
                         booking.total_amount = invoice_total
+                        booking.is_package_pricing = True  # Mark as package pricing when manually set
                 except (ValueError, TypeError):
                     print(f"Invalid invoice_total: {invoice_total}", file=sys.stderr)
                 
@@ -471,15 +472,17 @@ def new_booking():
                         try:
                             invoice_total = float(invoice_total)
                             if invoice_total > 0:
-                                print(f"Setting booking total to {invoice_total}", file=sys.stderr)
+                                print(f"Setting booking total to {invoice_total} (Package Pricing)", file=sys.stderr)
                                 booking.total_amount = invoice_total
+                                booking.is_package_pricing = True  # Mark as package pricing when manually set
                         except (ValueError, TypeError):
                             print(f"Invalid invoice_total: {invoice_total}", file=sys.stderr)
                     
                     # If no invoice_total was provided, calculate from service items
                     if not invoice_total and booking.service_items:
                         booking.calculate_total()
-                        print(f"Calculated total from service items: {booking.total_amount}", file=sys.stderr)
+                        booking.is_package_pricing = False  # Mark as itemized when calculated
+                        print(f"Calculated total from service items: {booking.total_amount} (Itemized)", file=sys.stderr)
                     
                     # Generate invoice number if one doesn't exist
                     if not booking.invoice_number:
