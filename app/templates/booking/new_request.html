@@ -236,7 +236,7 @@
                                         <span class="input-group-text" style="background-color: #FFBF00; border-color: #FFBF00; color: black;">
                                             <i class="fas fa-calendar"></i>
                                         </span>
-                                        {{ form.booking_date(class="form-control", id="booking_date") }}
+                                        <input type="date" class="form-control" id="booking_date" name="booking_date" value="{{ form.booking_date.data or '' }}" required>
                                     </div>
                                 </div>
                             </div>
