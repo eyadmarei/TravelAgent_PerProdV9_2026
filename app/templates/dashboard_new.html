@@ -549,10 +549,13 @@ document.addEventListener('DOMContentLoaded', function() {
     }
     
     // Export functionality
-    document.getElementById('exportBtn').addEventListener('click', function() {
-        // Implement export functionality
-        alert('Export feature coming soon!');
-    });
+    const exportBtn = document.getElementById('exportBtn');
+    if (exportBtn) {
+        exportBtn.addEventListener('click', function() {
+            // Implement export functionality
+            alert('Export feature coming soon!');
+        });
+    }
     
     // Initialize with all bookings visible
     filterBookings();
