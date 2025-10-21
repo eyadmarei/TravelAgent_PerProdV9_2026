@@ -35,6 +35,15 @@
                     <i class="fas fa-search fa-3x text-muted mb-3"></i>
                     <p>No customers found matching your search.</p>
                 </div>
+                
+                <!-- Booking Date -->
+                <div class="mt-3">
+                    <label for="modalBookingDate" class="form-label fw-bold">
+                        <i class="fas fa-calendar me-2" style="color: #FFBF00;"></i>Booking Date
+                    </label>
+                    <input type="date" class="form-control" id="modalBookingDate" name="booking_date">
+                    <small class="text-muted">Select any date to backdate the booking (optional)</small>
+                </div>
             </div>
             <div class="modal-footer">
                 <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancel</button>
@@ -130,6 +139,16 @@ document.addEventListener('DOMContentLoaded', function() {
             requestIdInput.value = document.getElementById('request_id_field') ? 
                                   document.getElementById('request_id_field').value : 
                                   `IR-${Math.random().toString(36).substring(2, 7).toUpperCase()}`;
+            
+            // Add booking date if specified
+            const bookingDateValue = document.getElementById('modalBookingDate').value;
+            if (bookingDateValue) {
+                const bookingDateInput = document.createElement('input');
+                bookingDateInput.type = 'hidden';
+                bookingDateInput.name = 'booking_date';
+                bookingDateInput.value = bookingDateValue;
+                form.appendChild(bookingDateInput);
+            }
             
             form.appendChild(customerIdInput);
             form.appendChild(requestIdInput);

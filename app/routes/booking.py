@@ -107,6 +107,7 @@ def create_booking_from_detail():
         # Get the customer ID from the form
         customer_id = request.form.get('customer')
         request_id = request.form.get('request_id')
+        booking_date_str = request.form.get('booking_date')
         
         if customer_id:
             customer = Customer.query.get(int(customer_id))
@@ -114,12 +115,26 @@ def create_booking_from_detail():
                 # Generate reference number (same format as request_id if provided)
                 reference = request_id or f"REQ-{str(uuid.uuid4())[:8].upper()}"
                 
-                # Create the booking
+                # Handle booking date for backdating
+                if booking_date_str:
+                    try:
+                        # Parse the date and convert to datetime
+                        booking_date = datetime.strptime(booking_date_str, '%Y-%m-%d').date()
+                        booking_datetime = datetime.combine(booking_date, datetime.min.time())
+                    except (ValueError, TypeError):
+                        # Fallback to current datetime if parsing fails
+                        booking_datetime = datetime.utcnow()
+                else:
+                    # Use current datetime if no date provided
+                    booking_datetime = datetime.utcnow()
+                
+                # Create the booking with custom created_at date
                 booking = Booking(
                     reference_number=reference,
                     user_id=1,  # Use a default user_id (first admin user)
                     customer_id=customer.id,
-                    status=STATUS_REQUEST
+                    status=STATUS_REQUEST,
+                    created_at=booking_datetime  # Use the booking date from form
                 )
                 
                 db.session.add(booking)
