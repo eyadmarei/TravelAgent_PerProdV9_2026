@@ -1301,4 +1301,15 @@ document.addEventListener('DOMContentLoaded', function() {
         font-size: 12px;
     }
 </style>
+
+<script>
+// Allow backdating for booking_date field
+document.addEventListener('DOMContentLoaded', function() {
+    const bookingDateInput = document.getElementById('booking_date');
+    if (bookingDateInput) {
+        // Remove any min attribute to allow backdating
+        bookingDateInput.removeAttribute('min');
+    }
+});
+</script>
 {% endblock %}
