@@ -2381,4 +2381,25 @@ function toggleCreditForm() {
     </div>
 </div>
 
+<script>
+// Allow backdating for all date fields (service items, etc.)
+document.addEventListener('DOMContentLoaded', function() {
+    // Remove min attribute from all date inputs to allow backdating
+    const dateInputs = document.querySelectorAll('input[type="date"]');
+    dateInputs.forEach(input => {
+        input.removeAttribute('min');
+    });
+    
+    // Specifically ensure service item dates allow backdating
+    const startDateInput = document.getElementById('start_date');
+    const endDateInput = document.getElementById('end_date');
+    if (startDateInput) {
+        startDateInput.removeAttribute('min');
+    }
+    if (endDateInput) {
+        endDateInput.removeAttribute('min');
+    }
+});
+</script>
+
 {% endblock %}
