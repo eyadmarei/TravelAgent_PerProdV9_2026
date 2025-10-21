@@ -313,22 +313,22 @@
                         <div class="col-md-6 offset-md-6">
                             <table class="table">
                                 {% if opening_balance != 0 %}
-                                <tr>
-                                    <th style="color: #223A5E;">Opening Balance:</th>
-                                    <td class="text-end">${{ "%.2f"|format(opening_balance) }}</td>
+                                <tr style="background-color: #223A5E;">
+                                    <th style="color: white;">Opening Balance:</th>
+                                    <td class="text-end" style="color: white;">${{ "%.2f"|format(opening_balance) }}</td>
                                 </tr>
                                 {% endif %}
-                                <tr>
-                                    <th style="color: #223A5E;">{% if opening_balance != 0 %}Period {% endif %}Charges:</th>
-                                    <td class="text-end">${{ "%.2f"|format(total_invoiced) }}</td>
+                                <tr style="background-color: #223A5E;">
+                                    <th style="color: white;">{% if opening_balance != 0 %}Period {% endif %}Charges:</th>
+                                    <td class="text-end" style="color: white;">${{ "%.2f"|format(total_invoiced) }}</td>
                                 </tr>
-                                <tr>
-                                    <th style="color: #223A5E;">{% if opening_balance != 0 %}Period {% endif %}Payments:</th>
-                                    <td class="text-end" style="color: green;">(${{ "%.2f"|format(total_paid) }})</td>
+                                <tr style="background-color: #223A5E;">
+                                    <th style="color: white;">{% if opening_balance != 0 %}Period {% endif %}Payments:</th>
+                                    <td class="text-end" style="color: white;">(${{ "%.2f"|format(total_paid) }})</td>
                                 </tr>
-                                <tr>
-                                    <th style="color: #223A5E;">{% if opening_balance != 0 %}Period {% endif %}Credits:</th>
-                                    <td class="text-end" style="color: green;">(${{ "%.2f"|format(total_credits) }})</td>
+                                <tr style="background-color: #223A5E;">
+                                    <th style="color: white;">{% if opening_balance != 0 %}Period {% endif %}Credits:</th>
+                                    <td class="text-end" style="color: white;">(${{ "%.2f"|format(total_credits) }})</td>
                                 </tr>
                                 <tr style="background-color: #FFE4B5; font-weight: bold; font-size: 1.2rem;">
                                     <th style="color: #223A5E;">Balance Due:</th>
