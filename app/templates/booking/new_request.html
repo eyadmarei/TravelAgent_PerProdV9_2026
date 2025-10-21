@@ -204,7 +204,7 @@
                             
                             <!-- Compact Customer & Request ID Row -->
                             <div class="row g-3 mb-4">
-                                <div class="col-md-8">
+                                <div class="col-md-6">
                                     <label class="form-label fw-bold">Customer</label>
                                     <div class="input-group">
                                         <span class="input-group-text" style="background-color: #FFBF00; border-color: #FFBF00; color: black;">
@@ -221,13 +221,22 @@
                                         </button>
                                     </div>
                                 </div>
-                                <div class="col-md-4">
+                                <div class="col-md-3">
                                     <label class="form-label fw-bold">Request ID</label>
                                     <div class="input-group">
                                         <span class="input-group-text" style="background-color: #FFBF00; border-color: #FFBF00; color: black;">
                                             <i class="fas fa-hashtag"></i>
                                         </span>
                                         {{ form.request_id(class="form-control") }}
+                                    </div>
+                                </div>
+                                <div class="col-md-3">
+                                    <label class="form-label fw-bold">Booking Date</label>
+                                    <div class="input-group">
+                                        <span class="input-group-text" style="background-color: #FFBF00; border-color: #FFBF00; color: black;">
+                                            <i class="fas fa-calendar"></i>
+                                        </span>
+                                        {{ form.booking_date(class="form-control", id="booking_date") }}
                                     </div>
                                 </div>
                             </div>

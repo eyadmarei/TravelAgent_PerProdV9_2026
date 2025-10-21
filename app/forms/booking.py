@@ -16,6 +16,9 @@ class BookingRequestForm(FlaskForm):
     # Reference/Request ID - system generated
     request_id = StringField('Request ID', render_kw={'readonly': True})
     
+    # Booking date - allows backdating
+    booking_date = DateField('Booking Date', validators=[DataRequired()])
+    
     # Service Item Fields
     service_type = SelectField('Service Type', choices=[
         (SERVICE_FLIGHT, 'Flight'),

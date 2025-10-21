@@ -175,6 +175,10 @@ def new_booking():
         # Start a new session for this booking
         session['service_items'] = []
     
+    # Set default booking date to today if not already set
+    if not form.booking_date.data:
+        form.booking_date.data = datetime.now().date()
+    
     # Initialize service items from session
     if 'service_items' not in session:
         session['service_items'] = []
@@ -304,12 +308,22 @@ def new_booking():
                     from app.models.customer import Customer
                     customer = Customer.query.get(int(form.customer.data))
                     
-                    # Create the booking with customer ID
+                    # Get booking date from form (allows backdating)
+                    booking_date = form.booking_date.data
+                    if booking_date:
+                        # Convert date to datetime for created_at field
+                        booking_datetime = datetime.combine(booking_date, datetime.min.time())
+                    else:
+                        # Fallback to current datetime if no date provided
+                        booking_datetime = datetime.utcnow()
+                    
+                    # Create the booking with customer ID and custom created_at date
                     booking = Booking(
                         reference_number=reference,
                         user_id=1,  # Use a default user_id (first admin user)
                         customer_id=customer.id,  # Store customer ID
-                        status=STATUS_REQUEST
+                        status=STATUS_REQUEST,
+                        created_at=booking_datetime  # Use the booking date from form
                     )
                     
                     db.session.add(booking)
