@@ -147,20 +147,28 @@ def generate_invoice_pdf(booking_id):
         story.append(Spacer(1, 0.2*inch))
         
         service_data = [['Service Type', 'Description', 'Dates', 'Amount']]
-        total_amount = 0
         
+        # Use the booking's total_amount (which may be manually overridden) instead of calculating
         for item in booking.service_items:
             date_range = ''
             if item.start_date and item.end_date:
                 date_range = f"{item.start_date} to {item.end_date}"
             
+            # For package pricing, don't show individual amounts
+            if booking.is_package_pricing:
+                amount_display = '-'
+            else:
+                amount_display = f"${item.amount:.2f}" if item.amount else "$0.00"
+            
             service_data.append([
                 item.service_type,
                 item.description or 'N/A',
                 date_range,
-                f"${item.amount:.2f}" if item.amount else "$0.00"
+                amount_display
             ])
-            total_amount += item.amount or 0
+        
+        # Use the booking's total_amount (handles both calculated and manually set amounts)
+        total_amount = booking.total_amount or 0
         
         service_table = Table(service_data, colWidths=[1.3*inch, 2.8*inch, 1.8*inch, 1.1*inch])
         service_table.setStyle(TableStyle([
@@ -379,18 +387,25 @@ def generate_invoice_word(booking_id):
             header_cells[i].paragraphs[0].runs[0].font.bold = True
         
         # Data rows
-        total_amount = 0
         for i, item in enumerate(booking.service_items, start=1):
             row_cells = service_table.rows[i].cells
             date_range = ''
             if item.start_date and item.end_date:
                 date_range = f"{item.start_date} to {item.end_date}"
             
+            # For package pricing, don't show individual amounts
+            if booking.is_package_pricing:
+                amount_display = '-'
+            else:
+                amount_display = f"${item.amount:.2f}" if item.amount else "$0.00"
+            
             row_cells[0].text = item.service_type
             row_cells[1].text = item.description or 'N/A'
             row_cells[2].text = date_range
-            row_cells[3].text = f"${item.amount:.2f}" if item.amount else "$0.00"
-            total_amount += item.amount or 0
+            row_cells[3].text = amount_display
+        
+        # Use the booking's total_amount (handles both calculated and manually set amounts)
+        total_amount = booking.total_amount or 0
         
         doc.add_paragraph()
         
