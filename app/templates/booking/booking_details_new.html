@@ -2362,6 +2362,18 @@ function toggleCreditForm() {
                     </div>
                     
                     <div class="mb-3">
+                        <div class="form-check mb-3">
+                            <input class="form-check-input" type="checkbox" id="is_package_pricing" name="is_package_pricing" value="1">
+                            <label class="form-check-label" for="is_package_pricing">
+                                <strong><i class="fas fa-box me-1"></i>Price as Package</strong>
+                            </label>
+                            <div class="form-text">
+                                When checked, individual item prices will be hidden and only the total package price will be shown on the invoice.
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="mb-3">
                         <label for="invoice_total" class="form-label"><strong>Total Amount</strong></label>
                         <div class="input-group">
                             <span class="input-group-text">$</span>
