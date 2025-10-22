@@ -113,9 +113,18 @@ def generate_invoice_pdf(booking_id):
         story.append(Spacer(1, 0.3*inch))
         
         # Customer and booking info
+        customer_name = 'Unknown'
+        customer_email = 'N/A'
+        if booking.customer:
+            customer_name = booking.customer.name
+            customer_email = booking.customer.email
+        elif booking.requester:
+            customer_name = booking.requester.first_name + ' ' + booking.requester.last_name
+            customer_email = booking.requester.email
+        
         info_data = [
-            ['Customer:', booking.requester.first_name + ' ' + booking.requester.last_name if booking.requester else 'Unknown'],
-            ['Email:', booking.requester.email if booking.requester else 'N/A'],
+            ['Customer:', customer_name],
+            ['Email:', customer_email],
             ['Booking Reference:', booking.reference_number],
             ['Booking Date:', booking.created_at.strftime('%Y-%m-%d') if booking.created_at else 'N/A'],
             ['Status:', booking.status],
@@ -330,9 +339,18 @@ def generate_invoice_word(booking_id):
         info_table = doc.add_table(rows=6, cols=2)
         info_table.style = 'Light Grid Accent 1'
         
+        customer_name = 'Unknown'
+        customer_email = 'N/A'
+        if booking.customer:
+            customer_name = booking.customer.name
+            customer_email = booking.customer.email
+        elif booking.requester:
+            customer_name = booking.requester.first_name + ' ' + booking.requester.last_name
+            customer_email = booking.requester.email
+        
         info_data = [
-            ['Customer:', booking.requester.first_name + ' ' + booking.requester.last_name if booking.requester else 'Unknown'],
-            ['Email:', booking.requester.email if booking.requester else 'N/A'],
+            ['Customer:', customer_name],
+            ['Email:', customer_email],
             ['Booking Reference:', booking.reference_number],
             ['Booking Date:', booking.created_at.strftime('%Y-%m-%d') if booking.created_at else 'N/A'],
             ['Status:', booking.status],
