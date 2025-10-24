@@ -123,6 +123,7 @@
                     <table class="table table-bordered">
                         <thead class="table-light">
                             <tr>
+                                <th>Type</th>
                                 <th>Service</th>
                                 <th>Description</th>
                                 <th>Dates</th>
@@ -131,8 +132,16 @@
                         </thead>
                         <tbody>
                             {% for item in booking.service_items %}
-                            {%  if item.invoice_number == booking.invoice_number %}
                             <tr>
+                                <td>
+                                    {% if item.invoice_number == booking.invoice_number %}
+                                        <span class="badge bg-primary">Invoice</span>
+                                    {% elif item.invoice_number and item.invoice_number.startswith('DM-') %}
+                                        <span class="badge bg-info">Debit Memo</span>
+                                    {% elif item.invoice_number and item.invoice_number.startswith('CM-') %}
+                                        <span class="badge bg-danger">Credit Memo</span>
+                                    {% endif %}
+                                </td>
                                 <td>
                                     <div class="d-flex align-items-center">
                                         {% if item.service_type == 'FLIGHT' %}
@@ -151,57 +160,52 @@
                                 </td>
                                 <td>{{ item.description }}</td>
                                 <td>{{ item.start_date.strftime('%d %b') }} - {{ item.end_date.strftime('%d %b %Y') }}</td>
-                                <td class="text-end">${{ "%.2f"|format(item.amount) }}</td>
+                                <td class="text-end">
+                                    {% if item.invoice_number and item.invoice_number.startswith('CM-') %}
+                                        <span class="text-danger">-${{ "%.2f"|format(item.amount|abs) }}</span>
+                                    {% else %}
+                                        ${{ "%.2f"|format(item.amount) }}
+                                    {% endif %}
+                                </td>
                             </tr>
-                            {% endif %}
                             {% endfor %}
                         </tbody>
                         <tfoot>
                             <tr>
-                                <td colspan="3" class="text-end"><strong>Subtotal:</strong></td>
+                                <td colspan="4" class="text-end"><strong>Subtotal:</strong></td>
                                 <td class="text-end">${{ "%.2f"|format(booking.total_amount) }}</td>
                             </tr>
                             <tr>
-                                <td colspan="3" class="text-end"><strong>Tax:</strong></td>
+                                <td colspan="4" class="text-end"><strong>Tax:</strong></td>
                                 <td class="text-end">$0.00</td>
                             </tr>
-                            <tr class="table-active">
-                                <td colspan="3" class="text-end"><strong>Invoice Total:</strong></td>
-                                <td class="text-end"><strong>${{ "%.2f"|format(booking.total_amount) }}</strong></td>
+                            
+                            {% set total_debits = booking.get_total_debits() %}
+                            {% if total_debits > 0 %}
+                            <tr>
+                                <td colspan="4" class="text-end text-info"><strong>Add: Debit Memos:</strong></td>
+                                <td class="text-end text-info">+${{ "%.2f"|format(total_debits) }}</td>
                             </tr>
-                            
-                            <!-- Debit Memos Section (Additional Charges) -->
-                            {% set debit_memos = booking.get_debit_memos() %}
-                            {% if debit_memos %}
-                                {% for memo in debit_memos %}
-                                <tr>
-                                    <td colspan="3" class="text-end text-info">
-                                        <strong>Debit Memo {{ memo.invoice_number }} ({{ memo.invoice_date.strftime('%d %b %Y') if memo.invoice_date else 'N/A' }}):</strong>
-                                        <br><small class="text-muted">{{ memo.notes }}</small>
-                                    </td>
-                                    <td class="text-end text-info">+${{ "%.2f"|format(memo.total_amount) }}</td>
-                                </tr>
-                                {% endfor %}
                             {% endif %}
                             
-                            <!-- Credit Memos Section -->
-                            {% set credit_memos = booking.get_credit_memos() %}
-                            {% if credit_memos %}
-                                {% for memo in credit_memos %}
-                                <tr>
-                                    <td colspan="3" class="text-end text-danger">
-                                        <strong>Credit Memo {{ memo.invoice_number }} ({{ memo.invoice_date.strftime('%d %b %Y') }}):</strong>
-                                    </td>
-                                    <td class="text-end text-danger">${{ "%.2f"|format(memo.total_amount) }}</td>
-                                </tr>
-                                {% endfor %}
+                            {% set total_credited = booking.get_total_credits() %}
+                            {% if total_credited > 0 %}
+                            <tr>
+                                <td colspan="4" class="text-end text-danger"><strong>Less: Credit Memos:</strong></td>
+                                <td class="text-end text-danger">-${{ "%.2f"|format(total_credited) }}</td>
+                            </tr>
                             {% endif %}
+                            
+                            <tr class="table-active">
+                                <td colspan="4" class="text-end"><strong>Invoice Total:</strong></td>
+                                <td class="text-end"><strong>${{ "%.2f"|format(booking.total_amount + total_debits - total_credited) }}</strong></td>
+                            </tr>
                             
                             <!-- Payments Section -->
                             {% if booking.payments %}
                                 {% for payment in booking.payments %}
                                 <tr>
-                                    <td colspan="3" class="text-end text-success">
+                                    <td colspan="4" class="text-end text-success">
                                         <strong>Payment ({{ payment.payment_date.strftime('%d %b %Y') }}):</strong>
                                     </td>
                                     <td class="text-end text-success">-${{ "%.2f"|format(payment.amount) }}</td>
@@ -210,11 +214,9 @@
                             {% endif %}
                             
                             {% set total_paid = booking.payments|sum(attribute='amount') if booking.payments else 0 %}
-                            {% set total_credited = booking.get_total_credits() %}
-                            {% set total_debits = booking.get_total_debits() %}
                             {% set balance = booking.total_amount + total_debits - total_credited - total_paid %}
                             <tr class="table-active">
-                                <td colspan="3" class="text-end"><strong>Net Amount Due:</strong></td>
+                                <td colspan="4" class="text-end"><strong>Net Amount Due:</strong></td>
                                 <td class="text-end"><strong>${{ "%.2f"|format(balance) }}</strong></td>
                             </tr>
                         </tfoot>

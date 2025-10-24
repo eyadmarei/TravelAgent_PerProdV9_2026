@@ -142,36 +142,50 @@ def generate_invoice_pdf(booking_id):
         story.append(info_table)
         story.append(Spacer(1, 0.5*inch))
         
-        # Services table
+        # Services table with Type flags
         story.append(Paragraph("Services:", styles['Heading3']))
         story.append(Spacer(1, 0.2*inch))
         
-        service_data = [['Service Type', 'Description', 'Dates', 'Amount']]
+        service_data = [['Type', 'Service', 'Description', 'Dates', 'Amount']]
         
-        # Only show items on the original invoice, not debit memos
+        # Show all service items with flags
         for item in booking.service_items:
+            # Determine the type flag
             if item.invoice_number == booking.invoice_number:
-                date_range = ''
-                if item.start_date and item.end_date:
-                    date_range = f"{item.start_date} to {item.end_date}"
+                type_flag = 'Invoice'
+            elif item.invoice_number and item.invoice_number.startswith('DM-'):
+                type_flag = 'Debit'
+            elif item.invoice_number and item.invoice_number.startswith('CM-'):
+                type_flag = 'Credit'
+            else:
+                continue  # Skip items without invoice numbers
                 
-                # For package pricing, don't show individual amounts
-                if booking.is_package_pricing:
-                    amount_display = '-'
+            date_range = ''
+            if item.start_date and item.end_date:
+                date_range = f"{item.start_date} to {item.end_date}"
+            
+            # For package pricing, don't show individual amounts for invoice items
+            if booking.is_package_pricing and type_flag == 'Invoice':
+                amount_display = '-'
+            else:
+                # Show negative for credit memos
+                if type_flag == 'Credit':
+                    amount_display = f"-${abs(item.amount):.2f}" if item.amount else "$0.00"
                 else:
                     amount_display = f"${item.amount:.2f}" if item.amount else "$0.00"
-                
-                service_data.append([
-                    item.service_type,
-                    item.description or 'N/A',
-                    date_range,
-                    amount_display
-                ])
+            
+            service_data.append([
+                type_flag,
+                item.service_type,
+                item.description or 'N/A',
+                date_range,
+                amount_display
+            ])
         
         # Use the booking's total_amount (handles both calculated and manually set amounts)
         total_amount = booking.total_amount or 0
         
-        service_table = Table(service_data, colWidths=[1.3*inch, 2.8*inch, 1.8*inch, 1.1*inch])
+        service_table = Table(service_data, colWidths=[0.8*inch, 1.1*inch, 2.4*inch, 1.6*inch, 1.1*inch])
         service_table.setStyle(TableStyle([
             ('BACKGROUND', (0, 0), (-1, 0), colors.HexColor('#223A5E')),  # Dark blue header
             ('TEXTCOLOR', (0, 0), (-1, 0), colors.whitesmoke),
@@ -204,21 +218,21 @@ def generate_invoice_pdf(booking_id):
         net_amount_due = total_amount + total_debits - total_credited - total_paid
         
         # Total summary table - build dynamically based on what exists
-        summary_data = [['INVOICE TOTAL:', f"${total_amount:.2f}"]]
+        summary_data = [
+            ['Subtotal:', f"${total_amount:.2f}"],
+            ['Tax:', '$0.00']
+        ]
         
-        # Add debit memos if any
-        if debit_memos:
-            for memo in debit_memos:
-                memo_date = memo.invoice_date.strftime('%d %b %Y') if memo.invoice_date else 'N/A'
-                memo_desc = memo.notes if memo.notes else 'Additional charges'
-                summary_data.append([f'Add: {memo.invoice_number} ({memo_date})\n{memo_desc}', f"+${memo.total_amount:.2f}"])
+        # Add debit memos total if any
+        if total_debits > 0:
+            summary_data.append(['Add: Debit Memos:', f"+${total_debits:.2f}"])
         
-        # Add credit memos if any
-        if credit_memos:
-            for memo in credit_memos:
-                memo_date = memo.invoice_date.strftime('%d %b %Y') if memo.invoice_date else 'N/A'
-                memo_desc = memo.notes if memo.notes else 'Refund/Credit'
-                summary_data.append([f'Less: {memo.invoice_number} ({memo_date})\n{memo_desc}', f"-${abs(memo.total_amount):.2f}"])
+        # Add credit memos total if any
+        if total_credited > 0:
+            summary_data.append(['Less: Credit Memos:', f"-${total_credited:.2f}"])
+        
+        # Invoice total
+        summary_data.append(['INVOICE TOTAL:', f"${total_amount + total_debits - total_credited:.2f}"])
         
         # Add payments
         if total_paid > 0:
@@ -395,35 +409,48 @@ def generate_invoice_word(booking_id):
         # Services heading
         doc.add_heading('Services:', level=3)
         
-        # Services table - only show items on original invoice
-        invoice_items = [item for item in booking.service_items if item.invoice_number == booking.invoice_number]
-        service_table = doc.add_table(rows=1 + len(invoice_items), cols=4)
+        # Services table - show all items with type flags
+        all_service_items = []
+        for item in booking.service_items:
+            if item.invoice_number == booking.invoice_number:
+                all_service_items.append((item, 'Invoice'))
+            elif item.invoice_number and item.invoice_number.startswith('DM-'):
+                all_service_items.append((item, 'Debit'))
+            elif item.invoice_number and item.invoice_number.startswith('CM-'):
+                all_service_items.append((item, 'Credit'))
+        
+        service_table = doc.add_table(rows=1 + len(all_service_items), cols=5)
         service_table.style = 'Light Grid Accent 1'
         
         # Header row
         header_cells = service_table.rows[0].cells
-        headers = ['Service Type', 'Description', 'Dates', 'Amount']
+        headers = ['Type', 'Service', 'Description', 'Dates', 'Amount']
         for i, header in enumerate(headers):
             header_cells[i].text = header
             header_cells[i].paragraphs[0].runs[0].font.bold = True
         
-        # Data rows - only original invoice items
-        for i, item in enumerate(invoice_items, start=1):
+        # Data rows - all items with type flags
+        for i, (item, type_flag) in enumerate(all_service_items, start=1):
             row_cells = service_table.rows[i].cells
             date_range = ''
             if item.start_date and item.end_date:
                 date_range = f"{item.start_date} to {item.end_date}"
             
-            # For package pricing, don't show individual amounts
-            if booking.is_package_pricing:
+            # For package pricing, don't show individual amounts for invoice items
+            if booking.is_package_pricing and type_flag == 'Invoice':
                 amount_display = '-'
             else:
-                amount_display = f"${item.amount:.2f}" if item.amount else "$0.00"
+                # Show negative for credit memos
+                if type_flag == 'Credit':
+                    amount_display = f"-${abs(item.amount):.2f}" if item.amount else "$0.00"
+                else:
+                    amount_display = f"${item.amount:.2f}" if item.amount else "$0.00"
             
-            row_cells[0].text = item.service_type
-            row_cells[1].text = item.description or 'N/A'
-            row_cells[2].text = date_range
-            row_cells[3].text = amount_display
+            row_cells[0].text = type_flag
+            row_cells[1].text = item.service_type
+            row_cells[2].text = item.description or 'N/A'
+            row_cells[3].text = date_range
+            row_cells[4].text = amount_display
         
         # Use the booking's total_amount (handles both calculated and manually set amounts)
         total_amount = booking.total_amount or 0
@@ -441,21 +468,21 @@ def generate_invoice_word(booking_id):
         net_amount_due = total_amount + total_debits - total_credited - total_paid
         
         # Build summary data dynamically
-        summary_data = [['INVOICE TOTAL:', f"${total_amount:.2f}"]]
+        summary_data = [
+            ['Subtotal:', f"${total_amount:.2f}"],
+            ['Tax:', '$0.00']
+        ]
         
-        # Add debit memos if any
-        if debit_memos:
-            for memo in debit_memos:
-                memo_date = memo.invoice_date.strftime('%d %b %Y') if memo.invoice_date else 'N/A'
-                memo_desc = memo.notes if memo.notes else 'Additional charges'
-                summary_data.append([f'Add: {memo.invoice_number} ({memo_date})\n{memo_desc}', f"+${memo.total_amount:.2f}"])
+        # Add debit memos total if any
+        if total_debits > 0:
+            summary_data.append(['Add: Debit Memos:', f"+${total_debits:.2f}"])
         
-        # Add credit memos if any
-        if credit_memos:
-            for memo in credit_memos:
-                memo_date = memo.invoice_date.strftime('%d %b %Y') if memo.invoice_date else 'N/A'
-                memo_desc = memo.notes if memo.notes else 'Refund/Credit'
-                summary_data.append([f'Less: {memo.invoice_number} ({memo_date})\n{memo_desc}', f"-${abs(memo.total_amount):.2f}"])
+        # Add credit memos total if any
+        if total_credited > 0:
+            summary_data.append(['Less: Credit Memos:', f"-${total_credited:.2f}"])
+        
+        # Invoice total
+        summary_data.append(['INVOICE TOTAL:', f"${total_amount + total_debits - total_credited:.2f}"])
         
         # Add payments
         if total_paid > 0:
