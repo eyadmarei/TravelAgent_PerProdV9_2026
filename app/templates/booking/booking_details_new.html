@@ -826,13 +826,15 @@
                     <h6 class="mb-3 border-bottom pb-2">Invoice Information</h6>
                     <div class="row mb-4">
                         <div class="col-md-6">
+                            {% set original_invoice = booking.get_original_invoice() %}
+                            {% set invoice_amount = original_invoice.total_amount if original_invoice else booking.total_amount %}
                             <div class="card border-warning">
                                 <div class="card-body">
                                     <h6 class="card-title text-warning">
                                         <i class="fas fa-file-invoice me-2"></i>Invoice {{ booking.invoice_number }}
                                     </h6>
                                     <p class="card-text mb-1">
-                                        <strong>Total Amount:</strong> ${{ "%.2f"|format(booking.total_amount) }}
+                                        <strong>Total Amount:</strong> ${{ "%.2f"|format(invoice_amount) }}
                                     </p>
                                     <p class="card-text mb-0">
                                         <strong>Date:</strong> {{ booking.invoice_date.strftime('%d %b %Y') if booking.invoice_date else 'N/A' }}
@@ -843,17 +845,22 @@
                         <div class="col-md-6">
                             {% set actual_payments = booking.payments|sum(attribute='amount') %}
                             {% set total_credits = booking.get_total_credits() %}
-                            {% set balance_due = booking.total_amount - actual_payments - total_credits %}
+                            {% set total_debits = booking.get_total_debits() %}
+                            {% set balance_due = invoice_amount + total_debits - total_credits - actual_payments %}
                             <div class="card border-secondary bg-light">
                                 <div class="card-body">
                                     <h6 class="card-title text-secondary">
                                         <i class="fas fa-calculator me-2"></i>Payment Summary
                                     </h6>
                                     <div class="d-flex flex-wrap gap-2 mb-2">
-                                        <span class="badge" style="background-color: #FFBF00; color: black;">Payments: ${{ "%.2f"|format(actual_payments) }}</span>
-                                        {% if total_credits > 0 %}
-                                        <span class="badge" style="background-color: #FFBF00; color: black;">Credits: ${{ "%.2f"|format(total_credits) }}</span>
+                                        <span class="badge" style="background-color: #FFBF00; color: black;">Invoice: ${{ "%.2f"|format(invoice_amount) }}</span>
+                                        {% if total_debits > 0 %}
+                                        <span class="badge bg-info text-dark">+ Debit Memos: ${{ "%.2f"|format(total_debits) }}</span>
                                         {% endif %}
+                                        {% if total_credits > 0 %}
+                                        <span class="badge bg-danger">- Credit Memos: ${{ "%.2f"|format(total_credits) }}</span>
+                                        {% endif %}
+                                        <span class="badge bg-success">- Payments: ${{ "%.2f"|format(actual_payments) }}</span>
                                     </div>
                                     <p class="card-text mb-0">
                                         {% if balance_due > 0 %}
@@ -873,7 +880,7 @@
                     {% if booking.payments %}
               
                     
-                    <!-- Payment & Credit Memo Tabs -->
+                    <!-- Payment & Memo Tabs -->
                     <div class="mt-4">
                         <ul class="nav nav-tabs" id="paymentTabs" role="tablist">
                             <li class="nav-item" role="presentation">
@@ -883,10 +890,19 @@
                             </li>
                             <li class="nav-item" role="presentation">
                                 <button class="nav-link" id="credit-memos-tab" data-bs-toggle="tab" data-bs-target="#credit-memos-content" type="button" role="tab">
-                                    <i class="fas fa-file-invoice me-2"></i>Credit Memos
+                                    <i class="fas fa-minus-circle me-2"></i>Credit Memos
                                     {% set credit_count = booking.get_credit_memos()|length %}
                                     {% if credit_count > 0 %}
                                     <span class="badge bg-danger ms-1">{{ credit_count }}</span>
+                                    {% endif %}
+                                </button>
+                            </li>
+                            <li class="nav-item" role="presentation">
+                                <button class="nav-link" id="debit-memos-tab" data-bs-toggle="tab" data-bs-target="#debit-memos-content" type="button" role="tab">
+                                    <i class="fas fa-plus-circle me-2"></i>Debit Memos
+                                    {% set debit_count = booking.get_debit_memos()|length %}
+                                    {% if debit_count > 0 %}
+                                    <span class="badge bg-info ms-1">{{ debit_count }}</span>
                                     {% endif %}
                                 </button>
                             </li>
@@ -1042,6 +1058,52 @@
                                         {% else %}
                                         <div class="alert alert-info">
                                             <i class="fas fa-info-circle me-2"></i>No credit memo lines have been created for this booking.
+                                        </div>
+                                        {% endif %}
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <!-- Debit Memos Tab Content -->
+                            <div class="tab-pane fade" id="debit-memos-content" role="tabpanel">
+                                <div class="card border-0">
+                                    <div class="card-body">
+                                        <h6 class="mb-3">Additional Charges (Debit Memos)</h6>
+                                        
+                                        <!-- Debit Memo Lines Table -->
+                                        {% set debit_memos = booking.get_debit_memos() %}
+                                        {% if debit_memos %}
+                                        <div class="table-responsive">
+                                            <table class="table table-striped">
+                                                <thead class="table-light">
+                                                    <tr>
+                                                        <th>Date</th>
+                                                        <th>Debit Memo #</th>
+                                                        <th>Amount</th>
+                                                        <th>Referenced Invoice</th>
+                                                        <th>Notes</th>
+                                                    </tr>
+                                                </thead>
+                                                <tbody>
+                                                    {% for memo in debit_memos %}
+                                                    <tr>
+                                                        <td>{{ memo.invoice_date.strftime('%d %b %Y') if memo.invoice_date else 'N/A' }}</td>
+                                                        <td><span class="badge bg-info text-dark">{{ memo.invoice_number }}</span></td>
+                                                        <td class="text-info"><strong>+${{ "%.2f"|format(memo.total_amount) }}</strong></td>
+                                                        <td>{{ memo.referenced_invoice or '-' }}</td>
+                                                        <td>{{ memo.notes or '-' }}</td>
+                                                    </tr>
+                                                    {% endfor %}
+                                                    <tr class="table-light">
+                                                        <td colspan="2"><strong>Total Additional Charges:</strong></td>
+                                                        <td colspan="3" class="text-info"><strong>+${{ "%.2f"|format(booking.get_total_debits()) }}</strong></td>
+                                                    </tr>
+                                                </tbody>
+                                            </table>
+                                        </div>
+                                        {% else %}
+                                        <div class="alert alert-info">
+                                            <i class="fas fa-info-circle me-2"></i>No additional charges (debit memos) have been created for this booking.
                                         </div>
                                         {% endif %}
                                     </div>

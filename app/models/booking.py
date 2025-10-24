@@ -111,6 +111,16 @@ class Booking(db.Model):
         from app.models.invoice import Invoice
         debit_memos = Invoice.query.filter_by(booking_id=self.id, is_debit_memo=True).all()
         return sum(memo.total_amount for memo in debit_memos)
+    
+    def get_original_invoice(self):
+        """Get the original invoice (not a credit/debit memo)"""
+        from app.models.invoice import Invoice
+        return Invoice.query.filter_by(
+            booking_id=self.id,
+            invoice_number=self.invoice_number,
+            is_credit_memo=False,
+            is_debit_memo=False
+        ).first()
 
 
 class Payment(db.Model):
