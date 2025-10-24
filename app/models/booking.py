@@ -92,6 +92,25 @@ class Booking(db.Model):
         booking_id = str(self.id).zfill(4)  # Pad booking ID to 4 digits
         random_suffix = str(hash(f"{self.id}-{datetime.now().isoformat()}"))[-6:]
         return f"CM-{year}-{booking_id}-{random_suffix}"
+    
+    def generate_debit_memo_number(self):
+        """Generate a unique debit memo number"""
+        from datetime import datetime
+        year = datetime.now().year % 100  # Last two digits of year
+        booking_id = str(self.id).zfill(4)  # Pad booking ID to 4 digits
+        random_suffix = str(hash(f"{self.id}-{datetime.now().isoformat()}"))[-6:]
+        return f"DM-{year}-{booking_id}-{random_suffix}"
+    
+    def get_debit_memos(self):
+        """Get all debit memos for this booking"""
+        from app.models.invoice import Invoice
+        return Invoice.query.filter_by(booking_id=self.id, is_debit_memo=True).all()
+    
+    def get_total_debits(self):
+        """Get total debit memo amount for this booking"""
+        from app.models.invoice import Invoice
+        debit_memos = Invoice.query.filter_by(booking_id=self.id, is_debit_memo=True).all()
+        return sum(memo.total_amount for memo in debit_memos)
 
 
 class Payment(db.Model):

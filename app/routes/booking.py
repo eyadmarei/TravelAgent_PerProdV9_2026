@@ -618,11 +618,6 @@ def add_service_item(booking_id):
     """Add a service item to an existing booking"""
     booking = Booking.query.get_or_404(booking_id)
     
-    # Check if booking is already invoiced - prevent adding new services
-    if booking.invoice_number:
-        flash('Cannot add new services to an invoiced booking. Please create a new booking or issue a credit memo for changes.', 'error')
-        return redirect(url_for('booking.details', booking_id=booking.id))
-    
     form = ServiceItemForm()
     
     if form.validate_on_submit():
@@ -645,35 +640,58 @@ def add_service_item(booking_id):
         import sys
         db.session.add(service_item)
         
-        # Update the booking's total amount (for display purposes only)
-        booking.calculate_total()
-        
         # Check if booking already has an invoice
         has_invoice = booking.invoice_number is not None
         print(f"Booking has invoice: {has_invoice} - Invoice #: {booking.invoice_number}", file=sys.stderr)
         
-        # Set service status based on booking status, but DO NOT auto-invoice
-        if booking.status == STATUS_IN_PROGRESS:
-            # Set the new service item to IN_PROGRESS as well
-            service_item.status = STATUS_IN_PROGRESS
-            print(f"Set new service item to IN_PROGRESS status", file=sys.stderr)
+        # If booking is already invoiced, create a debit memo for the new service
+        if has_invoice:
+            from app.models.invoice import Invoice
+            debit_memo_number = booking.generate_debit_memo_number()
+            
+            # Create debit memo entry
+            debit_memo = Invoice(
+                booking_id=booking.id,
+                invoice_number=debit_memo_number,
+                total_amount=service_item.amount,
+                is_debit_memo=True,
+                referenced_invoice=booking.invoice_number,
+                notes=f"Additional service: {service_item.service_type} - {service_item.description}"
+            )
+            db.session.add(debit_memo)
+            
+            # Mark the service item with the debit memo number
+            service_item.invoice_number = debit_memo_number
+            service_item.is_invoiced = True
+            service_item.invoice_date = datetime.utcnow()
+            
+            print(f"Created debit memo {debit_memo_number} for new service on invoiced booking", file=sys.stderr)
+        else:
+            # Set service status based on booking status, but DO NOT auto-invoice
+            if booking.status == STATUS_IN_PROGRESS:
+                # Set the new service item to IN_PROGRESS as well
+                service_item.status = STATUS_IN_PROGRESS
+                print(f"Set new service item to IN_PROGRESS status", file=sys.stderr)
+            
+            # Not invoiced yet
+            service_item.is_invoiced = False
+            print(f"Service item added without auto-invoicing", file=sys.stderr)
         
-        # NEVER automatically mark as invoiced - only when user explicitly generates invoice
-        service_item.is_invoiced = False
-        print(f"Service item added without auto-invoicing", file=sys.stderr)
-        
-        # Recalculate booking total
+        # Recalculate booking total (for display purposes)
         booking.calculate_total()
         
         db.session.commit()
         
+        # Flash appropriate message
+        if has_invoice:
+            flash(f'Service item added successfully. Debit memo {debit_memo_number} created for ${service_item.amount:.2f}', 'success')
+        else:
+            flash('Service item added successfully', 'success')
+        
         # Check if user wants to add additional details
         add_confirmation = request.form.get('add_confirmation')
         if add_confirmation:
-            flash('Service item added successfully. Please fill in additional details.', 'success')
             return redirect(url_for('booking.confirm_service', item_id=service_item.id))
-        else:
-            flash('Service item added successfully', 'success')
     else:
         for field, errors in form.errors.items():
             for error in errors:
