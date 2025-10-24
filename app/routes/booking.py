@@ -677,8 +677,9 @@ def add_service_item(booking_id):
             service_item.is_invoiced = False
             print(f"Service item added without auto-invoicing", file=sys.stderr)
         
-        # Recalculate booking total (for display purposes)
-        booking.calculate_total()
+        # Only recalculate booking total if NOT invoiced (to avoid changing frozen invoice amount)
+        if not has_invoice:
+            booking.calculate_total()
         
         db.session.commit()
         
