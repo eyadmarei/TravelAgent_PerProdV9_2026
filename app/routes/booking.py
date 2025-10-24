@@ -283,14 +283,20 @@ def new_booking():
                 invoice_total = request.form.get('invoice_total') or request.form.get('total_amount')
                 # Check if "Price as Package" checkbox is checked
                 is_package = request.form.get('is_package_pricing') == '1'
+                booking.is_package_pricing = is_package
                 
                 try:
                     invoice_total = float(invoice_total) if invoice_total else None
-                    if invoice_total and invoice_total > 0:
-                        pricing_type = "Package Pricing" if is_package else "Itemized Pricing"
-                        print(f"Setting booking total to {invoice_total} ({pricing_type})", file=sys.stderr)
+                    
+                    # If NOT package pricing, calculate from line items
+                    if not is_package:
+                        calculated_total = sum(item.amount for item in booking.service_items if item.amount)
+                        booking.total_amount = calculated_total
+                        print(f"Itemized pricing: Calculated total from line items: {calculated_total}", file=sys.stderr)
+                    elif invoice_total and invoice_total > 0:
+                        # Package pricing: use the manually entered total
                         booking.total_amount = invoice_total
-                        booking.is_package_pricing = is_package
+                        print(f"Package pricing: Using manual total: {invoice_total}", file=sys.stderr)
                 except (ValueError, TypeError):
                     print(f"Invalid invoice_total: {invoice_total}", file=sys.stderr)
                 
@@ -2104,13 +2110,19 @@ def generate_invoice(booking_id):
         
         # If we have a valid total, update and generate invoice
         if new_total is not None:
-            # Update the booking total
-            booking.total_amount = new_total
-            
             # Check if "Price as Package" checkbox is checked
             is_package = request.form.get('is_package_pricing') == '1'
             booking.is_package_pricing = is_package
-            print(f"Package pricing: {is_package}", file=sys.stderr)
+            
+            # If NOT package pricing, calculate total from line items
+            if not is_package:
+                calculated_total = sum(item.amount for item in booking.service_items if item.amount)
+                booking.total_amount = calculated_total
+                print(f"Itemized pricing: Calculated total from line items: {calculated_total}", file=sys.stderr)
+            else:
+                # Package pricing: use the manually entered total
+                booking.total_amount = new_total
+                print(f"Package pricing: Using manual total: {new_total}", file=sys.stderr)
             
             # Generate invoice number if not already set
             if not booking.invoice_number:
