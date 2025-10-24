@@ -148,24 +148,25 @@ def generate_invoice_pdf(booking_id):
         
         service_data = [['Service Type', 'Description', 'Dates', 'Amount']]
         
-        # Use the booking's total_amount (which may be manually overridden) instead of calculating
+        # Only show items on the original invoice, not debit memos
         for item in booking.service_items:
-            date_range = ''
-            if item.start_date and item.end_date:
-                date_range = f"{item.start_date} to {item.end_date}"
-            
-            # For package pricing, don't show individual amounts
-            if booking.is_package_pricing:
-                amount_display = '-'
-            else:
-                amount_display = f"${item.amount:.2f}" if item.amount else "$0.00"
-            
-            service_data.append([
-                item.service_type,
-                item.description or 'N/A',
-                date_range,
-                amount_display
-            ])
+            if item.invoice_number == booking.invoice_number:
+                date_range = ''
+                if item.start_date and item.end_date:
+                    date_range = f"{item.start_date} to {item.end_date}"
+                
+                # For package pricing, don't show individual amounts
+                if booking.is_package_pricing:
+                    amount_display = '-'
+                else:
+                    amount_display = f"${item.amount:.2f}" if item.amount else "$0.00"
+                
+                service_data.append([
+                    item.service_type,
+                    item.description or 'N/A',
+                    date_range,
+                    amount_display
+                ])
         
         # Use the booking's total_amount (handles both calculated and manually set amounts)
         total_amount = booking.total_amount or 0
@@ -197,27 +198,44 @@ def generate_invoice_pdf(booking_id):
         
         total_paid = sum(payment.amount for payment in booking.payments) if booking.payments else 0
         credit_memos = Invoice.query.filter_by(booking_id=booking.id, is_credit_memo=True).all()
-        total_credited = sum(memo.total_amount for memo in credit_memos)
-        net_amount_due = total_amount - total_paid - abs(total_credited)
+        debit_memos = Invoice.query.filter_by(booking_id=booking.id, is_debit_memo=True).all()
+        total_credited = sum(abs(memo.total_amount) for memo in credit_memos)
+        total_debits = sum(memo.total_amount for memo in debit_memos)
+        net_amount_due = total_amount + total_debits - total_credited - total_paid
         
-        # Total summary table
-        summary_data = [
-            ['TOTAL AMOUNT:', f"${total_amount:.2f}"],
-            ['Less: Payments:', f"-${total_paid:.2f}"],
-            ['Less: Credits:', f"-${abs(total_credited):.2f}"],
-            ['NET AMOUNT DUE:', f"${net_amount_due:.2f}"]
-        ]
+        # Total summary table - build dynamically based on what exists
+        summary_data = [['INVOICE TOTAL:', f"${total_amount:.2f}"]]
+        
+        # Add debit memos if any
+        if debit_memos:
+            for memo in debit_memos:
+                memo_date = memo.invoice_date.strftime('%d %b %Y') if memo.invoice_date else 'N/A'
+                summary_data.append([f'Add: {memo.invoice_number} ({memo_date}):', f"+${memo.total_amount:.2f}"])
+        
+        # Add credit memos if any
+        if credit_memos:
+            for memo in credit_memos:
+                memo_date = memo.invoice_date.strftime('%d %b %Y') if memo.invoice_date else 'N/A'
+                summary_data.append([f'Less: {memo.invoice_number} ({memo_date}):', f"-${abs(memo.total_amount):.2f}"])
+        
+        # Add payments
+        if total_paid > 0:
+            summary_data.append(['Less: Payments:', f"-${total_paid:.2f}"])
+        
+        # Net amount due
+        summary_data.append(['NET AMOUNT DUE:', f"${net_amount_due:.2f}"])
         
         summary_table = Table(summary_data, colWidths=[5.5*inch, 1.5*inch])
+        last_row = len(summary_data) - 1  # Index of the last row (NET AMOUNT DUE)
         summary_table.setStyle(TableStyle([
             ('FONTNAME', (0, 0), (-1, -1), 'Helvetica-Bold'),
             ('FONTSIZE', (0, 0), (-1, -1), 11),
             ('ALIGN', (0, 0), (-1, -1), 'RIGHT'),
-            ('BACKGROUND', (0, 3), (1, 3), colors.HexColor('#FFBF00')),  # Dark yellow for net due
-            ('TEXTCOLOR', (0, 3), (1, 3), colors.HexColor('#223A5E')),   # Dark blue text
-            ('FONTSIZE', (0, 3), (1, 3), 14),
+            ('BACKGROUND', (0, last_row), (1, last_row), colors.HexColor('#FFBF00')),  # Dark yellow for net due
+            ('TEXTCOLOR', (0, last_row), (1, last_row), colors.HexColor('#223A5E')),   # Dark blue text
+            ('FONTSIZE', (0, last_row), (1, last_row), 14),
             ('BOX', (0, 0), (-1, -1), 1, colors.black),
-            ('LINEABOVE', (0, 3), (-1, 3), 2, colors.HexColor('#223A5E')),
+            ('LINEABOVE', (0, last_row), (-1, last_row), 2, colors.HexColor('#223A5E')),
             ('TOPPADDING', (0, 0), (-1, -1), 10),
             ('BOTTOMPADDING', (0, 0), (-1, -1), 10),
             ('LEFTPADDING', (0, 0), (-1, -1), 10),
@@ -375,8 +393,9 @@ def generate_invoice_word(booking_id):
         # Services heading
         doc.add_heading('Services:', level=3)
         
-        # Services table
-        service_table = doc.add_table(rows=1 + len(booking.service_items), cols=4)
+        # Services table - only show items on original invoice
+        invoice_items = [item for item in booking.service_items if item.invoice_number == booking.invoice_number]
+        service_table = doc.add_table(rows=1 + len(invoice_items), cols=4)
         service_table.style = 'Light Grid Accent 1'
         
         # Header row
@@ -386,8 +405,8 @@ def generate_invoice_word(booking_id):
             header_cells[i].text = header
             header_cells[i].paragraphs[0].runs[0].font.bold = True
         
-        # Data rows
-        for i, item in enumerate(booking.service_items, start=1):
+        # Data rows - only original invoice items
+        for i, item in enumerate(invoice_items, start=1):
             row_cells = service_table.rows[i].cells
             date_range = ''
             if item.start_date and item.end_date:
@@ -414,18 +433,35 @@ def generate_invoice_word(booking_id):
         
         total_paid = sum(payment.amount for payment in booking.payments) if booking.payments else 0
         credit_memos = Invoice.query.filter_by(booking_id=booking.id, is_credit_memo=True).all()
-        total_credited = sum(memo.total_amount for memo in credit_memos)
-        net_amount_due = total_amount - total_paid - abs(total_credited)
+        debit_memos = Invoice.query.filter_by(booking_id=booking.id, is_debit_memo=True).all()
+        total_credited = sum(abs(memo.total_amount) for memo in credit_memos)
+        total_debits = sum(memo.total_amount for memo in debit_memos)
+        net_amount_due = total_amount + total_debits - total_credited - total_paid
         
-        summary_table = doc.add_table(rows=4, cols=2)
+        # Build summary data dynamically
+        summary_data = [['INVOICE TOTAL:', f"${total_amount:.2f}"]]
+        
+        # Add debit memos if any
+        if debit_memos:
+            for memo in debit_memos:
+                memo_date = memo.invoice_date.strftime('%d %b %Y') if memo.invoice_date else 'N/A'
+                summary_data.append([f'Add: {memo.invoice_number} ({memo_date}):', f"+${memo.total_amount:.2f}"])
+        
+        # Add credit memos if any
+        if credit_memos:
+            for memo in credit_memos:
+                memo_date = memo.invoice_date.strftime('%d %b %Y') if memo.invoice_date else 'N/A'
+                summary_data.append([f'Less: {memo.invoice_number} ({memo_date}):', f"-${abs(memo.total_amount):.2f}"])
+        
+        # Add payments
+        if total_paid > 0:
+            summary_data.append(['Less: Payments:', f"-${total_paid:.2f}"])
+        
+        # Net amount due
+        summary_data.append(['NET AMOUNT DUE:', f"${net_amount_due:.2f}"])
+        
+        summary_table = doc.add_table(rows=len(summary_data), cols=2)
         summary_table.style = 'Light Grid Accent 1'
-        
-        summary_data = [
-            ['TOTAL AMOUNT:', f"${total_amount:.2f}"],
-            ['Less: Payments:', f"-${total_paid:.2f}"],
-            ['Less: Credits:', f"-${abs(total_credited):.2f}"],
-            ['NET AMOUNT DUE:', f"${net_amount_due:.2f}"]
-        ]
         
         for i, (label, value) in enumerate(summary_data):
             summary_table.rows[i].cells[0].text = label
@@ -435,8 +471,8 @@ def generate_invoice_word(booking_id):
             summary_table.rows[i].cells[1].paragraphs[0].runs[0].font.bold = True
             summary_table.rows[i].cells[1].paragraphs[0].alignment = WD_ALIGN_PARAGRAPH.RIGHT
             
-            # Highlight NET AMOUNT DUE row
-            if i == 3:
+            # Highlight NET AMOUNT DUE row (last row)
+            if i == len(summary_data) - 1:
                 summary_table.rows[i].cells[0].paragraphs[0].runs[0].font.size = Pt(14)
                 summary_table.rows[i].cells[1].paragraphs[0].runs[0].font.size = Pt(14)
                 summary_table.rows[i].cells[0].paragraphs[0].runs[0].font.color.rgb = RGBColor(44, 90, 160)

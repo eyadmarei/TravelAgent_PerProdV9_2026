@@ -131,6 +131,7 @@
                         </thead>
                         <tbody>
                             {% for item in booking.service_items %}
+                            {%  if item.invoice_number == booking.invoice_number %}
                             <tr>
                                 <td>
                                     <div class="d-flex align-items-center">
@@ -152,6 +153,7 @@
                                 <td>{{ item.start_date.strftime('%d %b') }} - {{ item.end_date.strftime('%d %b %Y') }}</td>
                                 <td class="text-end">${{ "%.2f"|format(item.amount) }}</td>
                             </tr>
+                            {% endif %}
                             {% endfor %}
                         </tbody>
                         <tfoot>
@@ -164,9 +166,24 @@
                                 <td class="text-end">$0.00</td>
                             </tr>
                             <tr class="table-active">
-                                <td colspan="3" class="text-end"><strong>Total:</strong></td>
+                                <td colspan="3" class="text-end"><strong>Invoice Total:</strong></td>
                                 <td class="text-end"><strong>${{ "%.2f"|format(booking.total_amount) }}</strong></td>
                             </tr>
+                            
+                            <!-- Debit Memos Section (Additional Charges) -->
+                            {% set debit_memos = booking.get_debit_memos() %}
+                            {% if debit_memos %}
+                                {% for memo in debit_memos %}
+                                <tr>
+                                    <td colspan="3" class="text-end text-info">
+                                        <strong>Debit Memo {{ memo.invoice_number }} ({{ memo.invoice_date.strftime('%d %b %Y') if memo.invoice_date else 'N/A' }}):</strong>
+                                        <br><small class="text-muted">{{ memo.notes }}</small>
+                                    </td>
+                                    <td class="text-end text-info">+${{ "%.2f"|format(memo.total_amount) }}</td>
+                                </tr>
+                                {% endfor %}
+                            {% endif %}
+                            
                             <!-- Credit Memos Section -->
                             {% set credit_memos = booking.get_credit_memos() %}
                             {% if credit_memos %}
@@ -194,7 +211,8 @@
                             
                             {% set total_paid = booking.payments|sum(attribute='amount') if booking.payments else 0 %}
                             {% set total_credited = booking.get_total_credits() %}
-                            {% set balance = booking.total_amount - total_paid - total_credited %}
+                            {% set total_debits = booking.get_total_debits() %}
+                            {% set balance = booking.total_amount + total_debits - total_credited - total_paid %}
                             <tr class="table-active">
                                 <td colspan="3" class="text-end"><strong>Net Amount Due:</strong></td>
                                 <td class="text-end"><strong>${{ "%.2f"|format(balance) }}</strong></td>
