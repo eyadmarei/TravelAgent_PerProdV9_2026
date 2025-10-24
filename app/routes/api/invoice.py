@@ -210,13 +210,15 @@ def generate_invoice_pdf(booking_id):
         if debit_memos:
             for memo in debit_memos:
                 memo_date = memo.invoice_date.strftime('%d %b %Y') if memo.invoice_date else 'N/A'
-                summary_data.append([f'Add: {memo.invoice_number} ({memo_date}):', f"+${memo.total_amount:.2f}"])
+                memo_desc = memo.notes if memo.notes else 'Additional charges'
+                summary_data.append([f'Add: {memo.invoice_number} ({memo_date})\n{memo_desc}', f"+${memo.total_amount:.2f}"])
         
         # Add credit memos if any
         if credit_memos:
             for memo in credit_memos:
                 memo_date = memo.invoice_date.strftime('%d %b %Y') if memo.invoice_date else 'N/A'
-                summary_data.append([f'Less: {memo.invoice_number} ({memo_date}):', f"-${abs(memo.total_amount):.2f}"])
+                memo_desc = memo.notes if memo.notes else 'Refund/Credit'
+                summary_data.append([f'Less: {memo.invoice_number} ({memo_date})\n{memo_desc}', f"-${abs(memo.total_amount):.2f}"])
         
         # Add payments
         if total_paid > 0:
@@ -445,13 +447,15 @@ def generate_invoice_word(booking_id):
         if debit_memos:
             for memo in debit_memos:
                 memo_date = memo.invoice_date.strftime('%d %b %Y') if memo.invoice_date else 'N/A'
-                summary_data.append([f'Add: {memo.invoice_number} ({memo_date}):', f"+${memo.total_amount:.2f}"])
+                memo_desc = memo.notes if memo.notes else 'Additional charges'
+                summary_data.append([f'Add: {memo.invoice_number} ({memo_date})\n{memo_desc}', f"+${memo.total_amount:.2f}"])
         
         # Add credit memos if any
         if credit_memos:
             for memo in credit_memos:
                 memo_date = memo.invoice_date.strftime('%d %b %Y') if memo.invoice_date else 'N/A'
-                summary_data.append([f'Less: {memo.invoice_number} ({memo_date}):', f"-${abs(memo.total_amount):.2f}"])
+                memo_desc = memo.notes if memo.notes else 'Refund/Credit'
+                summary_data.append([f'Less: {memo.invoice_number} ({memo_date})\n{memo_desc}', f"-${abs(memo.total_amount):.2f}"])
         
         # Add payments
         if total_paid > 0:
