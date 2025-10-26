@@ -69,3 +69,45 @@ class AgencyInvoice(db.Model):
         bookings = self.get_bookings()
         self.total_amount = sum(booking.total_amount for booking in bookings)
         return self.total_amount
+    
+    def get_total_paid(self):
+        """Calculate total amount paid from all payment records"""
+        payments = AgencyInvoicePayment.query.filter_by(agency_invoice_id=self.id).all()
+        return sum(payment.amount for payment in payments)
+    
+    def get_outstanding_balance(self):
+        """Calculate outstanding balance"""
+        return self.total_amount - self.get_total_paid()
+    
+    def update_payment_status(self):
+        """Update payment status based on total payments"""
+        total_paid = self.get_total_paid()
+        
+        if total_paid <= 0:
+            self.payment_status = 'UNPAID'
+        elif total_paid >= self.total_amount:
+            self.payment_status = 'PAID'
+        else:
+            self.payment_status = 'PARTIAL'
+        
+        return self.payment_status
+
+
+class AgencyInvoicePayment(db.Model):
+    """Payment records for agency invoices"""
+    __tablename__ = 'agency_invoice_payment'
+    
+    id = db.Column(db.Integer, primary_key=True)
+    agency_invoice_id = db.Column(db.Integer, db.ForeignKey('agency_invoice.id'), nullable=False)
+    amount = db.Column(db.Float, nullable=False)
+    payment_date = db.Column(db.Date, nullable=False)
+    payment_method = db.Column(db.String(50), nullable=False)
+    notes = db.Column(db.Text, nullable=True)
+    created_at = db.Column(db.DateTime, default=datetime.utcnow)
+    created_by_id = db.Column(db.Integer, db.ForeignKey('user.id'), nullable=True)
+    
+    # Relationships
+    agency_invoice = db.relationship('AgencyInvoice', backref='payments', foreign_keys=[agency_invoice_id])
+    
+    def __repr__(self):
+        return f'<AgencyInvoicePayment {self.id} - ${self.amount} for Invoice {self.agency_invoice_id}>'

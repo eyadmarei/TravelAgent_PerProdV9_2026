@@ -4,7 +4,7 @@ from app import db
 from app.models.booking import Booking, STATUS_CONFIRMED
 from app.models.customer import Customer
 from app.models.service import ServiceItem
-from app.models.invoice import AgencyInvoice
+from app.models.invoice import AgencyInvoice, AgencyInvoicePayment
 from datetime import datetime, timedelta
 from dateutil.relativedelta import relativedelta
 
@@ -237,4 +237,50 @@ def invoice_details(invoice_id):
     
     return render_template('b2b/invoice_details.html',
                          invoice=invoice,
-                         service_items=service_items)
+                         service_items=service_items,
+                         today=datetime.now().strftime('%Y-%m-%d'))
+
+
+@b2b_bp.route('/invoice/<int:invoice_id>/payment', methods=['POST'])
+@login_required
+def record_payment(invoice_id):
+    """Record a payment for an agency invoice"""
+    try:
+        invoice = AgencyInvoice.query.get_or_404(invoice_id)
+        
+        amount = float(request.form.get('amount', 0))
+        payment_date_str = request.form.get('payment_date')
+        payment_method = request.form.get('payment_method')
+        notes = request.form.get('notes', '')
+        
+        if amount <= 0:
+            flash('Payment amount must be greater than 0', 'danger')
+            return redirect(url_for('b2b.invoice_details', invoice_id=invoice_id))
+        
+        # Parse payment date
+        payment_date = datetime.strptime(payment_date_str, '%Y-%m-%d').date()
+        
+        # Create payment record
+        payment = AgencyInvoicePayment(
+            agency_invoice_id=invoice.id,
+            amount=amount,
+            payment_date=payment_date,
+            payment_method=payment_method,
+            notes=notes,
+            created_by_id=current_user.id
+        )
+        
+        db.session.add(payment)
+        
+        # Update invoice payment status
+        invoice.update_payment_status()
+        
+        db.session.commit()
+        
+        flash(f'Payment of ${amount:.2f} recorded successfully!', 'success')
+        return redirect(url_for('b2b.invoice_details', invoice_id=invoice_id))
+        
+    except Exception as e:
+        db.session.rollback()
+        flash(f'Error recording payment: {str(e)}', 'danger')
+        return redirect(url_for('b2b.invoice_details', invoice_id=invoice_id))

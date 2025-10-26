@@ -91,6 +91,14 @@
                                     <td class="text-end"><strong>${{ "%.2f"|format(invoice.total_amount) }}</strong></td>
                                 </tr>
                                 <tr>
+                                    <td colspan="5" class="text-end">Total Paid:</td>
+                                    <td class="text-end">${{ "%.2f"|format(invoice.get_total_paid()) }}</td>
+                                </tr>
+                                <tr>
+                                    <td colspan="5" class="text-end"><strong>Outstanding Balance:</strong></td>
+                                    <td class="text-end"><strong>${{ "%.2f"|format(invoice.get_outstanding_balance()) }}</strong></td>
+                                </tr>
+                                <tr>
                                     <td colspan="5" class="text-end">Payment Status:</td>
                                     <td class="text-end">
                                         {% if invoice.payment_status == 'PAID' %}
@@ -106,6 +114,37 @@
                         </table>
                     </div>
 
+                    <!-- Payment History -->
+                    {% if invoice.payments %}
+                    <div class="row mt-4">
+                        <div class="col-12">
+                            <h5>Payment History</h5>
+                            <div class="table-responsive">
+                                <table class="table table-sm table-bordered">
+                                    <thead class="table-light">
+                                        <tr>
+                                            <th>Date</th>
+                                            <th>Amount</th>
+                                            <th>Method</th>
+                                            <th>Notes</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        {% for payment in invoice.payments %}
+                                        <tr>
+                                            <td>{{ payment.payment_date.strftime('%B %d, %Y') }}</td>
+                                            <td>${{ "%.2f"|format(payment.amount) }}</td>
+                                            <td>{{ payment.payment_method }}</td>
+                                            <td>{{ payment.notes or '-' }}</td>
+                                        </tr>
+                                        {% endfor %}
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                    {% endif %}
+
                     <div class="row mt-4">
                         <div class="col-md-6">
                             {% if invoice.notes %}
@@ -119,9 +158,12 @@
                         </div>
                         <div class="col-md-6">
                             <div class="d-grid gap-2">
+                                <!-- TODO: Add PDF download route -->
+                                <!--
                                 <a href="{{ url_for('api.download_agency_invoice_pdf', invoice_id=invoice.id) }}" class="btn btn-danger">
                                     <i class="fas fa-file-pdf me-2"></i>Download PDF
                                 </a>
+                                -->
                                 <button type="button" class="btn btn-success" data-bs-toggle="modal" data-bs-target="#paymentModal">
                                     <i class="fas fa-credit-card me-2"></i>Record Payment
                                 </button>
