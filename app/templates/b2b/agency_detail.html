@@ -154,7 +154,7 @@
                             </td>
                             <td>
                                 {% if booking.service_items %}
-                                <a href="{{ url_for('booking.confirm_service_b2b', booking_id=booking.id, service_type=booking.service_items[0].service_type) }}" class="btn btn-sm btn-outline-primary">
+                                <a href="{{ url_for('booking.confirm_service', item_id=booking.service_items[0].id) }}" class="btn btn-sm btn-outline-primary">
                                     <i class="fas fa-edit"></i>
                                 </a>
                                 {% endif %}

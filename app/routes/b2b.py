@@ -293,8 +293,8 @@ def add_quick_service():
         db.session.add(service_item)
         db.session.commit()
         
-        # Redirect to service confirmation page
-        return redirect(url_for('booking.confirm_service_b2b', booking_id=booking.id, service_type=service_type))
+        # Redirect to existing service confirmation page
+        return redirect(url_for('booking.confirm_service', item_id=service_item.id))
         
     except Exception as e:
         db.session.rollback()
