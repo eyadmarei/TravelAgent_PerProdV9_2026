@@ -97,8 +97,8 @@
                                     <td>{{ booking.customer.name if booking.customer else 'N/A' }}</td>
                                     <td>{{ booking.lead_guest_name or 'N/A' }}</td>
                                     <td>
-                                        {% if booking.services %}
-                                            {% set service = booking.services[0] %}
+                                        {% if booking.service_items %}
+                                            {% set service = booking.service_items[0] %}
                                             <span class="badge bg-secondary">{{ service.service_type }}</span>
                                         {% else %}
                                             <span class="text-muted">-</span>
@@ -114,8 +114,8 @@
                                         {% endif %}
                                     </td>
                                     <td>
-                                        {% if booking.services %}
-                                            {% set service = booking.services[0] %}
+                                        {% if booking.service_items %}
+                                            {% set service = booking.service_items[0] %}
                                             <a href="{{ url_for('booking.confirm_service', item_id=service.id) }}" class="btn btn-sm btn-dark me-1" title="Confirm Service">
                                                 <i class="fas fa-check-circle"></i> Confirm
                                             </a>

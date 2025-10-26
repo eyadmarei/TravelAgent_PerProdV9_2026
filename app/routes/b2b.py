@@ -23,7 +23,7 @@ def dashboard():
     from sqlalchemy.orm import joinedload
     recent_bookings = Booking.query.filter_by(
         booking_source='B2B'
-    ).options(joinedload(Booking.services)).order_by(Booking.created_at.desc()).limit(20).all()
+    ).options(joinedload(Booking.service_items)).order_by(Booking.created_at.desc()).limit(20).all()
     
     # Get pending invoices
     pending_invoices = AgencyInvoice.query.filter_by(
