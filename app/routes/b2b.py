@@ -256,6 +256,91 @@ def agency_detail(agency_id):
                          has_invoice=has_invoice)
 
 
+@b2b_bp.route('/add-service-inline', methods=['POST'])
+@login_required
+def add_service_inline():
+    """Add services inline from agency detail page"""
+    try:
+        agency_id = request.form.get('agency_id')
+        billing_period_id = request.form.get('billing_period_id')
+        
+        from app.models.billing_period import BillingPeriod
+        billing_period = BillingPeriod.query.get(billing_period_id)
+        agency = Customer.query.get(agency_id)
+        
+        # Get arrays from form
+        lead_guests = request.form.getlist('lead_guest[]')
+        service_types = request.form.getlist('service_type[]')
+        descriptions = request.form.getlist('description[]')
+        start_dates = request.form.getlist('start_date[]')
+        end_dates = request.form.getlist('end_date[]')
+        amounts = request.form.getlist('amount[]')
+        
+        created_count = 0
+        
+        # Process each service row
+        for i in range(len(lead_guests)):
+            if not lead_guests[i] or not service_types[i] or not descriptions[i]:
+                continue
+            
+            # Parse lead guest name
+            lead_guest_parts = lead_guests[i].strip().split(' ', 1)
+            lead_guest_first = lead_guest_parts[0] if len(lead_guest_parts) > 0 else ''
+            lead_guest_last = lead_guest_parts[1] if len(lead_guest_parts) > 1 else ''
+            
+            # Generate B2B reference number
+            reference_number = Booking.generate_b2b_reference_number()
+            
+            # Create booking
+            booking = Booking(
+                reference_number=reference_number,
+                user_id=current_user.id,
+                customer_id=agency_id,
+                billing_period_id=billing_period_id,
+                status=STATUS_CONFIRMED,
+                booking_source='B2B',
+                lead_guest_first_name=lead_guest_first,
+                lead_guest_last_name=lead_guest_last
+            )
+            
+            db.session.add(booking)
+            db.session.flush()
+            
+            # Parse dates
+            start_date = datetime.strptime(start_dates[i], '%Y-%m-%d').date() if start_dates[i] else None
+            end_date = datetime.strptime(end_dates[i], '%Y-%m-%d').date() if end_dates[i] else None
+            amount = float(amounts[i]) if amounts[i] else 0
+            
+            # Create service item
+            service_item = ServiceItem(
+                booking_id=booking.id,
+                service_type=service_types[i],
+                description=descriptions[i],
+                start_date=start_date,
+                end_date=end_date,
+                amount=amount,
+                status=STATUS_CONFIRMED
+            )
+            
+            db.session.add(service_item)
+            booking.total_amount = amount
+            created_count += 1
+        
+        db.session.commit()
+        
+        if created_count > 0:
+            flash(f'Successfully added {created_count} service(s) for {agency.name}', 'success')
+        else:
+            flash('No services were added', 'warning')
+        
+        return redirect(url_for('b2b.agency_detail', agency_id=agency_id, period_id=billing_period_id))
+        
+    except Exception as e:
+        db.session.rollback()
+        flash(f'Error adding services: {str(e)}', 'danger')
+        return redirect(url_for('b2b.agency_detail', agency_id=agency_id))
+
+
 @b2b_bp.route('/agencies')
 @login_required
 def agencies():

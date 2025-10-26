@@ -77,12 +77,12 @@
             {% for stat in agency_stats %}
             <div class="col-md-4 col-lg-3 mb-3">
                 <a href="{{ url_for('b2b.agency_detail', agency_id=stat.id) }}" class="text-decoration-none">
-                    <div class="card h-100 border-2 shadow-sm hover-card">
+                    <div class="card h-100 border-2 shadow-sm hover-card bg-white">
                         <div class="card-body text-center">
                             <div class="mb-3">
                                 <i class="fas fa-building fa-3x text-primary"></i>
                             </div>
-                            <h5 class="card-title">{{ stat.first_name }} {{ stat.last_name }}</h5>
+                            <h5 class="card-title text-dark">{{ stat.first_name }} {{ stat.last_name }}</h5>
                             {% if stat.company_name %}
                             <p class="text-muted small mb-3">{{ stat.company_name }}</p>
                             {% endif %}
