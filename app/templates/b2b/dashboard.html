@@ -6,61 +6,59 @@
 <div class="container-fluid mt-4">
     <div class="row mb-4">
         <div class="col-12">
-            <h2><i class="fas fa-building text-primary me-2"></i>B2B Dashboard</h2>
+            <h1 class="modern-title"><i class="fas fa-building me-3"></i>B2B Dashboard</h1>
         </div>
     </div>
 
     <!-- Quick Actions -->
-    <div class="row mb-4">
-        <div class="col-md-4 col-lg-3">
-            <a href="{{ url_for('b2b.quick_add') }}" class="btn btn-dark btn-lg w-100 mb-3">
+    <div class="row mb-5">
+        <div class="col-12">
+            <a href="{{ url_for('b2b.quick_add') }}" class="btn-modern btn-modern-primary me-3">
                 <i class="fas fa-bolt me-2"></i>Quick Add Booking
             </a>
-        </div>
-        <div class="col-md-4 col-lg-3">
-            <a href="{{ url_for('b2b.agencies') }}" class="btn btn-outline-dark btn-lg w-100 mb-3">
+            <a href="{{ url_for('b2b.agencies') }}" class="btn-modern btn-modern-secondary">
                 <i class="fas fa-building me-2"></i>View Agencies
             </a>
         </div>
     </div>
 
     <!-- Stats Cards -->
-    <div class="row mb-4">
+    <div class="row mb-5">
         <div class="col-md-4">
-            <div class="card border">
+            <div class="card modern-stats-card">
                 <div class="card-body">
                     <div class="d-flex justify-content-between align-items-center">
                         <div>
-                            <h6 class="text-muted mb-1">Total Agencies</h6>
+                            <h6 class="mb-1">Total Agencies</h6>
                             <h2 class="mb-0">{{ agencies|length }}</h2>
                         </div>
-                        <i class="fas fa-building fa-2x text-muted"></i>
+                        <i class="fas fa-building fa-3x stat-icon"></i>
                     </div>
                 </div>
             </div>
         </div>
         <div class="col-md-4">
-            <div class="card border">
+            <div class="card modern-stats-card" style="background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);">
                 <div class="card-body">
                     <div class="d-flex justify-content-between align-items-center">
                         <div>
-                            <h6 class="text-muted mb-1">Recent Bookings</h6>
+                            <h6 class="mb-1">Recent Bookings</h6>
                             <h2 class="mb-0">{{ recent_bookings|length }}</h2>
                         </div>
-                        <i class="fas fa-ticket-alt fa-2x text-muted"></i>
+                        <i class="fas fa-ticket-alt fa-3x stat-icon"></i>
                     </div>
                 </div>
             </div>
         </div>
         <div class="col-md-4">
-            <div class="card border">
+            <div class="card modern-stats-card" style="background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);">
                 <div class="card-body">
                     <div class="d-flex justify-content-between align-items-center">
                         <div>
-                            <h6 class="text-muted mb-1">Pending Invoices</h6>
+                            <h6 class="mb-1">Pending Invoices</h6>
                             <h2 class="mb-0">{{ pending_invoices|length }}</h2>
                         </div>
-                        <i class="fas fa-file-invoice-dollar fa-2x text-muted"></i>
+                        <i class="fas fa-file-invoice-dollar fa-3x stat-icon"></i>
                     </div>
                 </div>
             </div>
@@ -232,16 +230,169 @@
 </div>
 
 <style>
-.hover-card {
-    transition: all 0.3s ease;
-    cursor: pointer;
-    border: 2px solid #dee2e6;
+/* Modern Buttons */
+.btn-modern {
+    padding: 15px 35px;
+    font-size: 1.1rem;
+    font-weight: 600;
+    border-radius: 12px;
+    border: none;
+    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    text-decoration: none;
+    display: inline-block;
+    box-shadow: 0 4px 15px rgba(0,0,0,0.1);
 }
-.hover-card:hover {
+
+.btn-modern-primary {
+    background: linear-gradient(135deg, #FFB800 0%, #FFA000 100%);
+    color: #000 !important;
+}
+
+.btn-modern-primary:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 6px 25px rgba(255,184,0,0.4);
+}
+
+.btn-modern-secondary {
+    background: transparent;
+    color: #FFA000 !important;
+    border: 2px solid #FFA000;
+}
+
+.btn-modern-secondary:hover {
+    background: #FFA000;
+    color: #000 !important;
+    transform: translateY(-2px);
+    box-shadow: 0 6px 25px rgba(255,160,0,0.3);
+}
+
+/* Modern Stats Cards */
+.modern-stats-card {
+    border-radius: 16px;
+    border: none !important;
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    color: white !important;
+    box-shadow: 0 10px 30px rgba(102,126,234,0.3);
+    transition: all 0.3s ease;
+}
+
+.modern-stats-card:hover {
     transform: translateY(-5px);
-    box-shadow: 0 0.5rem 1rem rgba(0,0,0,0.15) !important;
-    border-color: #0d6efd;
+    box-shadow: 0 15px 40px rgba(102,126,234,0.4);
+}
+
+.modern-stats-card .stat-icon {
+    opacity: 0.3;
+}
+
+.modern-stats-card h6 {
+    color: rgba(255,255,255,0.8) !important;
+}
+
+.modern-stats-card h2 {
+    font-weight: 700;
+    color: white !important;
+}
+
+/* Agency Cards */
+.hover-card {
+    border-radius: 16px;
+    border: 2px solid #f0f0f0 !important;
+    background: white;
+    transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+    cursor: pointer;
+    overflow: hidden;
+    position: relative;
+}
+
+.hover-card::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 4px;
+    background: linear-gradient(90deg, #667eea 0%, #764ba2 50%, #FFB800 100%);
+    transform: scaleX(0);
+    transition: transform 0.3s ease;
+}
+
+.hover-card:hover::before {
+    transform: scaleX(1);
+}
+
+.hover-card:hover {
+    transform: translateY(-10px) scale(1.02);
+    box-shadow: 0 20px 40px rgba(0,0,0,0.15) !important;
+    border-color: #667eea !important;
+}
+
+.hover-card .card-body {
+    padding: 2rem 1.5rem;
+}
+
+.hover-card .fa-building {
+    transition: all 0.3s ease;
+}
+
+.hover-card:hover .fa-building {
+    transform: scale(1.1);
+    color: #667eea !important;
+}
+
+.hover-card .card-title {
+    font-weight: 700;
+    font-size: 1.25rem;
+}
+
+.hover-card .card-footer {
+    background: linear-gradient(180deg, transparent 0%, #f8f9fa 100%);
+    border-top: none;
+    padding: 1rem;
+}
+
+/* Modern Title */
+h1.modern-title {
+    font-weight: 700;
+    font-size: 2.5rem;
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+}
+
+h4 {
+    font-weight: 600;
+    color: #2d3748;
+}
+
+/* Revenue/Booking Numbers */
+.text-info {
+    color: #667eea !important;
+    font-weight: 700;
+}
+
+.text-success {
+    color: #48bb78 !important;
+    font-weight: 700;
+}
+
+/* Recent Bookings Table */
+.table-hover tbody tr:hover {
     background-color: #f8f9fa;
+    transform: scale(1.01);
+    box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+}
+
+.card {
+    border-radius: 12px;
+    border: none;
+    box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+}
+
+.card-header {
+    border-radius: 12px 12px 0 0 !important;
+    font-weight: 600;
 }
 </style>
 {% endblock %}
