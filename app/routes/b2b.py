@@ -173,14 +173,18 @@ def generate_invoice():
         
         agency = Customer.query.get_or_404(agency_id)
         
+        # Convert dates to datetime ranges to include entire days
+        period_start_dt = datetime.combine(period_start, datetime.min.time())
+        period_end_dt = datetime.combine(period_end, datetime.max.time())
+        
         # Get all confirmed B2B bookings for this agency in the period that aren't already invoiced
         bookings = Booking.query.filter(
             Booking.customer_id == agency_id,
             Booking.booking_source == 'B2B',
             Booking.status == STATUS_CONFIRMED,
             Booking.agency_invoice_id == None,
-            Booking.created_at >= period_start,
-            Booking.created_at <= period_end
+            Booking.created_at >= period_start_dt,
+            Booking.created_at <= period_end_dt
         ).all()
         
         if not bookings:
@@ -257,7 +261,7 @@ def record_payment(invoice_id):
             flash('Payment amount must be greater than 0', 'danger')
             return redirect(url_for('b2b.invoice_details', invoice_id=invoice_id))
         
-        # Parse payment date
+        # Parse payment date  
         payment_date = datetime.strptime(payment_date_str, '%Y-%m-%d').date()
         
         # Create payment record
