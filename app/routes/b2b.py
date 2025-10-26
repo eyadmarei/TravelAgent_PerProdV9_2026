@@ -208,11 +208,10 @@ def quick_add_submit():
 
 @b2b_bp.route('/agency/<int:agency_id>')
 @login_required
-def agency_detail():
+def agency_detail(agency_id):
     """Agency detail page showing bookings and quick add"""
     from app.models.billing_period import BillingPeriod
     
-    agency_id = request.args.get('agency_id') or request.view_args.get('agency_id')
     agency = Customer.query.get_or_404(agency_id)
     
     if agency.customer_type not in ['Agency', 'Corporate']:
