@@ -199,6 +199,57 @@ def quick_add_submit():
         return redirect(url_for('b2b.quick_add'))
 
 
+@b2b_bp.route('/agency/<int:agency_id>')
+@login_required
+def agency_detail(agency_id):
+    """Agency detail page with period selector and bookings"""
+    from app.models.billing_period import BillingPeriod
+    from sqlalchemy.orm import joinedload
+    
+    # Get agency
+    agency = Customer.query.get_or_404(agency_id)
+    if agency.customer_type not in ['Agency', 'Corporate']:
+        flash('Invalid agency', 'danger')
+        return redirect(url_for('b2b.dashboard'))
+    
+    # Get selected period (or default to current)
+    period_id = request.args.get('period_id')
+    if period_id:
+        selected_period = BillingPeriod.query.get_or_404(period_id)
+    else:
+        selected_period = BillingPeriod.get_or_create_current()
+    
+    # Get all billing periods for dropdown
+    billing_periods = BillingPeriod.query.order_by(
+        BillingPeriod.year.desc(),
+        BillingPeriod.month.desc()
+    ).all()
+    
+    # Get bookings for this agency in the selected period
+    period_bookings = Booking.query.filter_by(
+        customer_id=agency_id,
+        billing_period_id=selected_period.id,
+        booking_source='B2B'
+    ).options(joinedload(Booking.service_items)).order_by(Booking.created_at.desc()).all()
+    
+    # Calculate total revenue
+    total_revenue = sum(booking.total_amount for booking in period_bookings)
+    
+    # Check if invoice exists for this period
+    has_invoice = AgencyInvoice.query.filter_by(
+        agency_id=agency_id,
+        period_start=datetime(selected_period.year, selected_period.month, 1).date()
+    ).first() is not None
+    
+    return render_template('b2b/agency_detail.html',
+                         agency=agency,
+                         selected_period=selected_period,
+                         billing_periods=billing_periods,
+                         period_bookings=period_bookings,
+                         total_revenue=total_revenue,
+                         has_invoice=has_invoice)
+
+
 @b2b_bp.route('/agencies')
 @login_required
 def agencies():

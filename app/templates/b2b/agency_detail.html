@@ -1,0 +1,170 @@
+{% extends "base.html" %}
+
+{% block title %}{{ agency.name }} - B2B Management{% endblock %}
+
+{% block content %}
+<div class="container-fluid mt-4">
+    <div class="row mb-3">
+        <div class="col-12">
+            <div class="d-flex justify-content-between align-items-center">
+                <div>
+                    <h2><i class="fas fa-building text-primary me-2"></i>{{ agency.name }}</h2>
+                    {% if agency.company_name %}<p class="text-muted mb-0">{{ agency.company_name }}</p>{% endif %}
+                </div>
+                <a href="{{ url_for('b2b.dashboard') }}" class="btn btn-outline-secondary">
+                    <i class="fas fa-arrow-left me-2"></i>Back to Dashboard
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <!-- Period Selector -->
+    <div class="card mb-4 border-primary">
+        <div class="card-header bg-primary text-white">
+            <h5 class="mb-0"><i class="fas fa-calendar-alt me-2"></i>Billing Period</h5>
+        </div>
+        <div class="card-body">
+            <form method="GET" action="{{ url_for('b2b.agency_detail', agency_id=agency.id) }}" class="row align-items-end">
+                <div class="col-md-6">
+                    <label class="form-label"><strong>Select Period</strong></label>
+                    <select class="form-select" name="period_id" onchange="this.form.submit()">
+                        {% for period in billing_periods %}
+                        <option value="{{ period.id }}" {% if period.id == selected_period.id %}selected{% endif %}>
+                            {{ period.period_name }} - {{ period.status }}
+                        </option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="col-md-6">
+                    <div class="d-flex gap-2">
+                        {% if period_bookings %}
+                        <button type="button" class="btn btn-success" onclick="window.location.href='{{ url_for('b2b.generate_invoice', agency_id=agency.id, period_id=selected_period.id) }}'">
+                            <i class="fas fa-file-invoice-dollar me-2"></i>Generate Invoice
+                        </button>
+                        {% endif %}
+                    </div>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Summary Stats -->
+    <div class="row mb-4">
+        <div class="col-md-3">
+            <div class="card border">
+                <div class="card-body text-center">
+                    <h6 class="text-muted">Total Bookings</h6>
+                    <h2 class="mb-0 text-info">{{ period_bookings|length }}</h2>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card border">
+                <div class="card-body text-center">
+                    <h6 class="text-muted">Total Revenue</h6>
+                    <h2 class="mb-0 text-success">${{ "%.2f"|format(total_revenue) }}</h2>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card border">
+                <div class="card-body text-center">
+                    <h6 class="text-muted">Period Status</h6>
+                    <h3 class="mb-0">
+                        {% if selected_period.status == 'OPEN' %}
+                        <span class="badge bg-success">OPEN</span>
+                        {% else %}
+                        <span class="badge bg-secondary">CLOSED</span>
+                        {% endif %}
+                    </h3>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card border">
+                <div class="card-body text-center">
+                    <h6 class="text-muted">Invoiced</h6>
+                    <h3 class="mb-0">
+                        {% if has_invoice %}
+                        <span class="badge bg-warning">YES</span>
+                        {% else %}
+                        <span class="badge bg-secondary">NO</span>
+                        {% endif %}
+                    </h3>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Bookings Table -->
+    <div class="card">
+        <div class="card-header bg-dark text-white">
+            <h5 class="mb-0"><i class="fas fa-list me-2"></i>Bookings for {{ selected_period.period_name }}</h5>
+        </div>
+        <div class="card-body">
+            {% if period_bookings %}
+            <div class="table-responsive">
+                <table class="table table-hover">
+                    <thead>
+                        <tr>
+                            <th>Reference</th>
+                            <th>Lead Guest</th>
+                            <th>Service</th>
+                            <th>Date</th>
+                            <th>Amount</th>
+                            <th>Status</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for booking in period_bookings %}
+                        <tr>
+                            <td><strong>{{ booking.reference_number }}</strong></td>
+                            <td>{{ booking.lead_guest_name or 'N/A' }}</td>
+                            <td>
+                                {% if booking.service_items %}
+                                    {% set service = booking.service_items[0] %}
+                                    <span class="badge bg-secondary">{{ service.service_type }}</span>
+                                {% else %}
+                                    <span class="text-muted">-</span>
+                                {% endif %}
+                            </td>
+                            <td>{{ booking.created_at.strftime('%b %d, %Y') }}</td>
+                            <td>${{ "%.2f"|format(booking.total_amount) }}</td>
+                            <td>
+                                <span class="badge bg-success">{{ booking.status }}</span>
+                            </td>
+                            <td>
+                                <a href="{{ url_for('booking.details', booking_id=booking.id) }}" class="btn btn-sm btn-outline-primary">
+                                    <i class="fas fa-eye"></i>
+                                </a>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                    <tfoot class="table-light">
+                        <tr>
+                            <th colspan="4">Total</th>
+                            <th>${{ "%.2f"|format(total_revenue) }}</th>
+                            <th colspan="2"></th>
+                        </tr>
+                    </tfoot>
+                </table>
+            </div>
+            {% else %}
+            <p class="text-center text-muted mb-0">No bookings for this period yet.</p>
+            {% endif %}
+        </div>
+    </div>
+</div>
+
+<style>
+.hover-card {
+    transition: all 0.3s ease;
+}
+.hover-card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 0.5rem 1rem rgba(0,0,0,0.15) !important;
+}
+</style>
+{% endblock %}
