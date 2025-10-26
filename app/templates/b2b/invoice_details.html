@@ -8,9 +8,17 @@
         <div class="col-12">
             <div class="d-flex justify-content-between align-items-center">
                 <h2><i class="fas fa-file-invoice text-primary me-2"></i>Agency Invoice: {{ invoice.invoice_number }}</h2>
-                <a href="{{ url_for('b2b.agency_invoices', agency_id=invoice.agency_id) }}" class="btn btn-outline-secondary">
-                    <i class="fas fa-arrow-left me-2"></i>Back
-                </a>
+                <div>
+                    <a href="{{ url_for('b2b.download_invoice_pdf', invoice_id=invoice.id) }}" class="btn btn-danger me-2">
+                        <i class="fas fa-file-pdf me-2"></i>Download PDF
+                    </a>
+                    <a href="{{ url_for('b2b.download_invoice_word', invoice_id=invoice.id) }}" class="btn btn-primary me-2">
+                        <i class="fas fa-file-word me-2"></i>Download Word
+                    </a>
+                    <a href="{{ url_for('b2b.agency_invoices', agency_id=invoice.agency_id) }}" class="btn btn-outline-secondary">
+                        <i class="fas fa-arrow-left me-2"></i>Back
+                    </a>
+                </div>
             </div>
         </div>
     </div>

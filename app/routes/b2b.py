@@ -1,4 +1,4 @@
-from flask import Blueprint, render_template, request, redirect, url_for, flash, jsonify
+from flask import Blueprint, render_template, request, redirect, url_for, flash, jsonify, send_file
 from flask_login import login_required, current_user
 from app import db
 from app.models.booking import Booking, STATUS_CONFIRMED
@@ -7,6 +7,19 @@ from app.models.service import ServiceItem
 from app.models.invoice import AgencyInvoice, AgencyInvoicePayment
 from datetime import datetime, timedelta
 from dateutil.relativedelta import relativedelta
+import io
+import os
+from reportlab.pdfgen import canvas
+from reportlab.lib.pagesizes import letter
+from reportlab.lib import colors
+from reportlab.platypus import SimpleDocTemplate, Table, TableStyle, Paragraph, Spacer, Image
+from reportlab.lib.styles import getSampleStyleSheet, ParagraphStyle
+from reportlab.lib.units import inch
+from docx import Document
+from docx.shared import Inches, Pt, RGBColor
+from docx.enum.text import WD_ALIGN_PARAGRAPH
+from docx.oxml.parser import OxmlElement
+from docx.oxml.ns import qn
 
 b2b_bp = Blueprint('b2b', __name__, url_prefix='/b2b')
 
@@ -17,13 +30,23 @@ def dashboard():
     from sqlalchemy import func
     from app.models.billing_period import BillingPeriod
     
+    # Get selected period or default to current
+    period_id = request.args.get('period_id')
+    if period_id:
+        current_period = BillingPeriod.query.get_or_404(period_id)
+    else:
+        current_period = BillingPeriod.get_or_create_current()
+    
+    # Get all billing periods for dropdown
+    billing_periods = BillingPeriod.query.order_by(
+        BillingPeriod.year.desc(),
+        BillingPeriod.month.desc()
+    ).all()
+    
     # Get all agency customers
     agencies = Customer.query.filter(
         (Customer.customer_type == 'Agency') | (Customer.customer_type == 'Corporate')
     ).order_by(Customer.first_name).all()
-    
-    # Get current billing period
-    current_period = BillingPeriod.get_or_create_current()
     
     # Calculate stats by agency for current period
     agency_stats = db.session.query(
@@ -65,7 +88,8 @@ def dashboard():
                          recent_bookings=recent_bookings,
                          pending_invoices=pending_invoices,
                          agency_stats=agency_stats,
-                         current_period=current_period)
+                         current_period=current_period,
+                         billing_periods=billing_periods)
 
 
 @b2b_bp.route('/quick-add')
@@ -103,101 +127,78 @@ def quick_add_submit():
         billing_period_id = request.form.get('billing_period_id')
         agency_id = request.form.get('agency_id')
         
-        # Validate billing period
-        from app.models.billing_period import BillingPeriod
-        if not billing_period_id:
-            flash('Please select a billing period', 'warning')
+        if not billing_period_id or not agency_id:
+            flash('Please select both agency and billing period', 'danger')
             return redirect(url_for('b2b.quick_add'))
         
-        billing_period = BillingPeriod.query.get(billing_period_id)
-        if not billing_period:
-            flash('Invalid billing period', 'danger')
-            return redirect(url_for('b2b.quick_add'))
+        agency = Customer.query.get_or_404(agency_id)
         
-        if billing_period.status != 'OPEN':
-            flash(f'Cannot add bookings to {billing_period.status} period. Please select an OPEN period.', 'warning')
-            return redirect(url_for('b2b.quick_add'))
+        # Get all booking rows from the grid
+        booking_count = 0
+        row_index = 0
         
-        # Validate agency
-        if not agency_id:
-            flash('Please select an agency', 'warning')
-            return redirect(url_for('b2b.quick_add'))
-        
-        agency = Customer.query.get(agency_id)
-        if not agency or agency.customer_type not in ['Agency', 'Corporate']:
-            flash('Invalid agency selected', 'danger')
-            return redirect(url_for('b2b.quick_add'))
-        
-        # Get arrays from form
-        lead_guests = request.form.getlist('lead_guest[]')
-        service_types = request.form.getlist('service_type[]')
-        descriptions = request.form.getlist('description[]')
-        start_dates = request.form.getlist('start_date[]')
-        end_dates = request.form.getlist('end_date[]')
-        amounts = request.form.getlist('amount[]')
-        
-        if not lead_guests or len(lead_guests) == 0:
-            flash('Please add at least one service', 'warning')
-            return redirect(url_for('b2b.quick_add'))
-        
-        created_bookings = []
-        
-        # Process each service row
-        for i in range(len(lead_guests)):
-            if not lead_guests[i] or not service_types[i] or not descriptions[i]:
-                continue  # Skip empty rows
+        while True:
+            # Check if this row has data
+            service_type = request.form.get(f'rows[{row_index}][service_type]')
             
-            # Parse lead guest name
-            lead_guest_parts = lead_guests[i].strip().split(' ', 1)
-            lead_guest_first = lead_guest_parts[0] if len(lead_guest_parts) > 0 else ''
-            lead_guest_last = lead_guest_parts[1] if len(lead_guest_parts) > 1 else ''
+            if not service_type:
+                break  # No more rows
             
-            # Generate B2B reference number
-            reference_number = Booking.generate_b2b_reference_number()
+            # Get row data
+            description = request.form.get(f'rows[{row_index}][description]', '').strip()
+            amount_str = request.form.get(f'rows[{row_index}][amount]', '0')
+            lead_guest = request.form.get(f'rows[{row_index}][lead_guest]', '').strip()
+            
+            # Skip empty rows
+            if not description or not amount_str:
+                row_index += 1
+                continue
+            
+            try:
+                amount = float(amount_str)
+            except ValueError:
+                row_index += 1
+                continue
             
             # Create booking
             booking = Booking(
-                reference_number=reference_number,
-                user_id=current_user.id,
                 customer_id=agency_id,
-                billing_period_id=billing_period_id,
-                status=STATUS_CONFIRMED,
                 booking_source='B2B',
-                lead_guest_first_name=lead_guest_first,
-                lead_guest_last_name=lead_guest_last
+                status=STATUS_CONFIRMED,  # B2B bookings go directly to CONFIRMED
+                billing_period_id=billing_period_id,
+                total_amount=amount,
+                created_by_id=current_user.id
             )
             
-            db.session.add(booking)
-            db.session.flush()
+            # Add lead guest if provided
+            if lead_guest:
+                parts = lead_guest.split(' ', 1)
+                booking.lead_guest_first_name = parts[0] if len(parts) > 0 else ''
+                booking.lead_guest_last_name = parts[1] if len(parts) > 1 else ''
             
-            # Parse dates
-            start_date = datetime.strptime(start_dates[i], '%Y-%m-%d').date() if start_dates[i] else None
-            end_date = datetime.strptime(end_dates[i], '%Y-%m-%d').date() if end_dates[i] else None
-            amount = float(amounts[i]) if amounts[i] else 0
+            db.session.add(booking)
+            db.session.flush()  # Get the booking ID
             
             # Create service item
             service_item = ServiceItem(
                 booking_id=booking.id,
-                service_type=service_types[i],
-                description=descriptions[i],
-                start_date=start_date,
-                end_date=end_date,
-                amount=amount,
-                status=STATUS_CONFIRMED
+                service_type=service_type,
+                description=description,
+                amount=amount
             )
-            
             db.session.add(service_item)
-            booking.total_amount = amount
-            created_bookings.append(reference_number)
+            
+            booking_count += 1
+            row_index += 1
+        
+        if booking_count == 0:
+            flash('No valid bookings to create', 'warning')
+            return redirect(url_for('b2b.quick_add'))
         
         db.session.commit()
         
-        if created_bookings:
-            flash(f'Successfully created {len(created_bookings)} booking(s) for {agency.name} in {billing_period.period_name}', 'success')
-        else:
-            flash('No bookings were created', 'warning')
-        
-        return redirect(url_for('b2b.dashboard'))
+        flash(f'Successfully created {booking_count} booking(s) for {agency.name}', 'success')
+        return redirect(url_for('b2b.agency_detail', agency_id=agency_id, period_id=billing_period_id))
         
     except Exception as e:
         db.session.rollback()
@@ -207,77 +208,78 @@ def quick_add_submit():
 
 @b2b_bp.route('/agency/<int:agency_id>')
 @login_required
-def agency_detail(agency_id):
-    """Agency detail page with period selector and bookings"""
+def agency_detail():
+    """Agency detail page showing bookings and quick add"""
     from app.models.billing_period import BillingPeriod
-    from sqlalchemy.orm import joinedload
     
-    # Get agency
+    agency_id = request.args.get('agency_id') or request.view_args.get('agency_id')
     agency = Customer.query.get_or_404(agency_id)
+    
     if agency.customer_type not in ['Agency', 'Corporate']:
-        flash('Invalid agency', 'danger')
+        flash('Not a valid agency', 'danger')
         return redirect(url_for('b2b.dashboard'))
     
-    # Get selected period (or default to current)
+    # Get selected period or default to current
     period_id = request.args.get('period_id')
     if period_id:
-        selected_period = BillingPeriod.query.get_or_404(period_id)
+        current_period = BillingPeriod.query.get_or_404(period_id)
     else:
-        selected_period = BillingPeriod.get_or_create_current()
+        current_period = BillingPeriod.get_or_create_current()
     
-    # Get all billing periods for dropdown
+    # Get all billing periods
     billing_periods = BillingPeriod.query.order_by(
         BillingPeriod.year.desc(),
         BillingPeriod.month.desc()
     ).all()
     
     # Get bookings for this agency in the selected period
-    period_bookings = Booking.query.filter_by(
+    from sqlalchemy.orm import joinedload
+    bookings = Booking.query.filter_by(
         customer_id=agency_id,
-        billing_period_id=selected_period.id,
-        booking_source='B2B'
+        booking_source='B2B',
+        billing_period_id=current_period.id
     ).options(joinedload(Booking.service_items)).order_by(Booking.created_at.desc()).all()
     
-    # Calculate total revenue
-    total_revenue = sum(booking.total_amount for booking in period_bookings)
-    
-    # Check if invoice exists for this period
-    has_invoice = AgencyInvoice.query.filter_by(
-        agency_id=agency_id,
-        period_start=datetime(selected_period.year, selected_period.month, 1).date()
-    ).first() is not None
+    # Calculate stats
+    total_bookings = len(bookings)
+    total_revenue = sum(b.total_amount for b in bookings)
     
     return render_template('b2b/agency_detail.html',
                          agency=agency,
-                         selected_period=selected_period,
-                         billing_periods=billing_periods,
-                         period_bookings=period_bookings,
+                         bookings=bookings,
+                         total_bookings=total_bookings,
                          total_revenue=total_revenue,
-                         has_invoice=has_invoice)
+                         current_period=current_period,
+                         billing_periods=billing_periods)
 
 
-@b2b_bp.route('/add-quick-service', methods=['POST'])
+@b2b_bp.route('/agency/<int:agency_id>/add-service', methods=['POST'])
 @login_required
-def add_quick_service():
-    """Quickly add a service and redirect to confirmation page"""
+def add_service():
+    """Create a new booking with a service for an agency"""
     try:
-        agency_id = int(request.form.get('agency_id'))
-        billing_period_id = int(request.form.get('billing_period_id'))
+        from app.models.billing_period import BillingPeriod
+        
+        agency_id = request.form.get('agency_id')
         service_type = request.form.get('service_type')
+        period_id = request.form.get('period_id')
         
-        # Generate B2B reference number
-        reference_number = Booking.generate_b2b_reference_number()
+        if not all([agency_id, service_type, period_id]):
+            flash('Missing required information', 'danger')
+            return redirect(url_for('b2b.dashboard'))
         
-        # Create booking with minimal info
+        # Verify agency exists
+        agency = Customer.query.get_or_404(agency_id)
+        
+        # Create booking
         booking = Booking(
-            reference_number=reference_number,
-            user_id=current_user.id,
             customer_id=agency_id,
-            billing_period_id=billing_period_id,
+            booking_source='B2B',
             status=STATUS_CONFIRMED,
-            booking_source='B2B'
+            billing_period_id=period_id,
+            total_amount=0,  # Will be set when service is confirmed
+            created_by_id=current_user.id
         )
-        
         db.session.add(booking)
         db.session.flush()
         
@@ -285,83 +287,25 @@ def add_quick_service():
         service_item = ServiceItem(
             booking_id=booking.id,
             service_type=service_type,
-            description=f'{service_type} service',
-            amount=0,
-            status=STATUS_CONFIRMED
+            description=f'{service_type} Service',
+            amount=0
         )
-        
         db.session.add(service_item)
         db.session.commit()
         
-        # Redirect to existing service confirmation page
+        # Redirect to confirmation page
         return redirect(url_for('booking.confirm_service', item_id=service_item.id))
         
     except Exception as e:
         db.session.rollback()
         flash(f'Error creating service: {str(e)}', 'danger')
-        return redirect(url_for('b2b.agency_detail', agency_id=int(request.form.get('agency_id'))))
-
-
-@b2b_bp.route('/service/<int:booking_id>/edit')
-@login_required
-def edit_service(booking_id):
-    """Edit a B2B service"""
-    booking = Booking.query.get_or_404(booking_id)
-    
-    if booking.booking_source != 'B2B':
-        flash('Not a B2B booking', 'danger')
         return redirect(url_for('b2b.dashboard'))
-    
-    return render_template('b2b/service_edit.html', booking=booking)
-
-
-@b2b_bp.route('/service/<int:booking_id>/update', methods=['POST'])
-@login_required
-def update_service(booking_id):
-    """Update a B2B service"""
-    try:
-        booking = Booking.query.get_or_404(booking_id)
-        
-        if booking.booking_source != 'B2B':
-            flash('Not a B2B booking', 'danger')
-            return redirect(url_for('b2b.dashboard'))
-        
-        # Update booking info
-        lead_guest_name = request.form.get('lead_guest_name', '').strip()
-        if lead_guest_name:
-            parts = lead_guest_name.split(' ', 1)
-            booking.lead_guest_first_name = parts[0] if len(parts) > 0 else ''
-            booking.lead_guest_last_name = parts[1] if len(parts) > 1 else ''
-        
-        # Update service item
-        if booking.service_items:
-            service = booking.service_items[0]
-            service.description = request.form.get('description', '')
-            service.amount = float(request.form.get('amount', 0))
-            
-            start_date = request.form.get('start_date')
-            service.start_date = datetime.strptime(start_date, '%Y-%m-%d').date() if start_date else None
-            
-            end_date = request.form.get('end_date')
-            service.end_date = datetime.strptime(end_date, '%Y-%m-%d').date() if end_date else None
-            
-            booking.total_amount = service.amount
-        
-        db.session.commit()
-        
-        flash('Service updated successfully', 'success')
-        return redirect(url_for('b2b.agency_detail', agency_id=booking.customer_id, period_id=booking.billing_period_id))
-        
-    except Exception as e:
-        db.session.rollback()
-        flash(f'Error updating service: {str(e)}', 'danger')
-        return redirect(url_for('b2b.edit_service', booking_id=booking_id))
 
 
 @b2b_bp.route('/agencies')
 @login_required
 def agencies():
-    """List all agency customers"""
+    """List all B2B agencies"""
     agencies = Customer.query.filter(
         (Customer.customer_type == 'Agency') | (Customer.customer_type == 'Corporate')
     ).order_by(Customer.first_name).all()
@@ -523,4 +467,342 @@ def record_payment(invoice_id):
     except Exception as e:
         db.session.rollback()
         flash(f'Error recording payment: {str(e)}', 'danger')
+        return redirect(url_for('b2b.invoice_details', invoice_id=invoice_id))
+
+
+@b2b_bp.route('/invoice/<int:invoice_id>/pdf')
+@login_required
+def download_invoice_pdf(invoice_id):
+    """Generate and download PDF invoice for an agency"""
+    try:
+        invoice = AgencyInvoice.query.get_or_404(invoice_id)
+        bookings = invoice.get_bookings()
+        agency = invoice.agency
+        
+        # Create PDF in memory
+        buffer = io.BytesIO()
+        doc = SimpleDocTemplate(buffer, pagesize=letter, 
+                               topMargin=0.5*inch, bottomMargin=0.5*inch,
+                               leftMargin=0.5*inch, rightMargin=0.5*inch)
+        styles = getSampleStyleSheet()
+        story = []
+        
+        # Full page width (letter size with 0.5" margins on each side = 7.5")
+        page_width = 7.5*inch
+        
+        # Professional Company Header with logo and dark blue background
+        logo_path = os.path.join(os.path.dirname(__file__), '../static/arabilogo.jpg')
+        
+        # Try to load logo, fallback to text-only if not found
+        try:
+            if os.path.exists(logo_path):
+                logo = Image(logo_path, width=1.2*inch, height=1.2*inch)
+                # Create a table with logo and company name side by side
+                company_para = Paragraph('<para align="center"><b><font size="18" color="white">Arab Travel Group</font></b><br/><font size="14" color="white">INVOICE</font></para>', styles['Normal'])
+                header_data = [[logo, company_para]]
+                header_table = Table(header_data, colWidths=[1.5*inch, 6*inch])
+                header_table.setStyle(TableStyle([
+                    ('BACKGROUND', (0, 0), (-1, -1), colors.HexColor('#2c5aa0')),  # Dark blue background
+                    ('ALIGN', (0, 0), (0, 0), 'CENTER'),
+                    ('ALIGN', (1, 0), (1, 0), 'CENTER'),
+                    ('VALIGN', (0, 0), (-1, -1), 'MIDDLE'),
+                    ('TOPPADDING', (0, 0), (-1, -1), 15),
+                    ('BOTTOMPADDING', (0, 0), (-1, -1), 15),
+                    ('LEFTPADDING', (0, 0), (-1, -1), 15),
+                    ('RIGHTPADDING', (0, 0), (-1, -1), 15),
+                ]))
+            else:
+                # Fallback to text-only header
+                header_data = [['Arab Travel Group'], ['INVOICE']]
+                header_table = Table(header_data, colWidths=[page_width])
+                header_table.setStyle(TableStyle([
+                    ('BACKGROUND', (0, 0), (-1, -1), colors.HexColor('#2c5aa0')),
+                    ('TEXTCOLOR', (0, 0), (-1, -1), colors.white),
+                    ('ALIGN', (0, 0), (-1, -1), 'CENTER'),
+                    ('FONTNAME', (0, 0), (0, 0), 'Helvetica-Bold'),
+                    ('FONTSIZE', (0, 0), (0, 0), 18),
+                    ('FONTNAME', (0, 1), (0, 1), 'Helvetica'),
+                    ('FONTSIZE', (0, 1), (0, 1), 14),
+                    ('VALIGN', (0, 0), (-1, -1), 'MIDDLE'),
+                    ('TOPPADDING', (0, 0), (-1, -1), 15),
+                    ('BOTTOMPADDING', (0, 0), (-1, -1), 15),
+                ]))
+        except Exception as e:
+            # If logo loading fails, use text-only header
+            header_data = [['Arab Travel Group'], ['INVOICE']]
+            header_table = Table(header_data, colWidths=[page_width])
+            header_table.setStyle(TableStyle([
+                ('BACKGROUND', (0, 0), (-1, -1), colors.HexColor('#2c5aa0')),
+                ('TEXTCOLOR', (0, 0), (-1, -1), colors.white),
+                ('ALIGN', (0, 0), (-1, -1), 'CENTER'),
+                ('FONTNAME', (0, 0), (0, 0), 'Helvetica-Bold'),
+                ('FONTSIZE', (0, 0), (0, 0), 18),
+                ('FONTNAME', (0, 1), (0, 1), 'Helvetica'),
+                ('FONTSIZE', (0, 1), (0, 1), 14),
+                ('VALIGN', (0, 0), (-1, -1), 'MIDDLE'),
+                ('TOPPADDING', (0, 0), (-1, -1), 15),
+                ('BOTTOMPADDING', (0, 0), (-1, -1), 15),
+            ]))
+        
+        story.append(header_table)
+        story.append(Spacer(1, 0.3*inch))
+        
+        # Invoice reference with yellow-orange highlight
+        ref_data = [[f'Invoice #: {invoice.invoice_number}']]
+        ref_table = Table(ref_data, colWidths=[page_width])
+        ref_table.setStyle(TableStyle([
+            ('BACKGROUND', (0, 0), (-1, -1), colors.HexColor('#FFB347')),  # Yellow-orange
+            ('TEXTCOLOR', (0, 0), (-1, -1), colors.HexColor('#2c5aa0')),   # Dark blue font
+            ('ALIGN', (0, 0), (-1, -1), 'CENTER'),
+            ('FONTNAME', (0, 0), (-1, -1), 'Helvetica-Bold'),
+            ('FONTSIZE', (0, 0), (-1, -1), 14),
+            ('TOPPADDING', (0, 0), (-1, -1), 10),
+            ('BOTTOMPADDING', (0, 0), (-1, -1), 10),
+        ]))
+        story.append(ref_table)
+        story.append(Spacer(1, 0.3*inch))
+        
+        # Agency and invoice info
+        info_data = [
+            ['Bill To:', agency.name],
+            ['', agency.company_name or ''],
+            ['Invoice Date:', invoice.invoice_date.strftime('%B %d, %Y')],
+            ['Period:', f"{invoice.period_start.strftime('%b %d')} - {invoice.period_end.strftime('%b %d, %Y')}"],
+            ['Payment Status:', invoice.payment_status]
+        ]
+        
+        info_table = Table(info_data, colWidths=[2*inch, 5.5*inch])
+        info_table.setStyle(TableStyle([
+            ('FONTNAME', (0, 0), (0, -1), 'Helvetica-Bold'),
+            ('FONTSIZE', (0, 0), (-1, -1), 10),
+            ('VALIGN', (0, 0), (-1, -1), 'TOP'),
+            ('TOPPADDING', (0, 0), (-1, -1), 3),
+            ('BOTTOMPADDING', (0, 0), (-1, -1), 3),
+        ]))
+        story.append(info_table)
+        story.append(Spacer(1, 0.3*inch))
+        
+        # Service items table
+        table_data = [['Ref', 'Lead Guest', 'Service', 'Description', 'Dates', 'Amount']]
+        
+        for booking in bookings:
+            for item in booking.service_items:
+                dates = ''
+                if item.start_date and item.end_date:
+                    dates = f"{item.start_date.strftime('%d %b')} - {item.end_date.strftime('%d %b %Y')}"
+                
+                table_data.append([
+                    booking.reference_number,
+                    booking.lead_guest_name or 'N/A',
+                    item.service_type,
+                    item.description or '',
+                    dates,
+                    f'${item.amount:.2f}'
+                ])
+        
+        # Add totals
+        table_data.append(['', '', '', '', 'TOTAL:', f'${invoice.total_amount:.2f}'])
+        table_data.append(['', '', '', '', 'Paid:', f'${invoice.get_total_paid():.2f}'])
+        table_data.append(['', '', '', '', 'Balance:', f'${invoice.get_outstanding_balance():.2f}'])
+        
+        items_table = Table(table_data, colWidths=[0.8*inch, 1.2*inch, 0.8*inch, 2.3*inch, 1.2*inch, 1.2*inch])
+        items_table.setStyle(TableStyle([
+            ('BACKGROUND', (0, 0), (-1, 0), colors.HexColor('#2c5aa0')),
+            ('TEXTCOLOR', (0, 0), (-1, 0), colors.white),
+            ('ALIGN', (0, 0), (-1, 0), 'CENTER'),
+            ('FONTNAME', (0, 0), (-1, 0), 'Helvetica-Bold'),
+            ('FONTSIZE', (0, 0), (-1, 0), 10),
+            ('BOTTOMPADDING', (0, 0), (-1, 0), 10),
+            ('TOPPADDING', (0, 0), (-1, 0), 10),
+            ('GRID', (0, 0), (-1, -1), 1, colors.grey),
+            ('FONTSIZE', (0, 1), (-1, -1), 9),
+            ('ALIGN', (-1, 1), (-1, -1), 'RIGHT'),
+            ('ALIGN', (4, -3), (4, -1), 'RIGHT'),
+            ('FONTNAME', (4, -3), (-1, -1), 'Helvetica-Bold'),
+            ('BACKGROUND', (4, -3), (-1, -1), colors.HexColor('#f0f0f0')),
+        ]))
+        story.append(items_table)
+        
+        # Build PDF
+        doc.build(story)
+        buffer.seek(0)
+        
+        return send_file(
+            buffer,
+            as_attachment=True,
+            download_name=f'Invoice_{invoice.invoice_number}.pdf',
+            mimetype='application/pdf'
+        )
+        
+    except Exception as e:
+        flash(f'Error generating PDF: {str(e)}', 'danger')
+        return redirect(url_for('b2b.invoice_details', invoice_id=invoice_id))
+
+
+@b2b_bp.route('/invoice/<int:invoice_id>/word')
+@login_required
+def download_invoice_word(invoice_id):
+    """Generate and download Word invoice for an agency"""
+    try:
+        invoice = AgencyInvoice.query.get_or_404(invoice_id)
+        bookings = invoice.get_bookings()
+        agency = invoice.agency
+        
+        # Create Word document
+        doc = Document()
+        
+        # Set document margins
+        sections = doc.sections
+        for section in sections:
+            section.top_margin = Inches(0.5)
+            section.bottom_margin = Inches(0.5)
+            section.left_margin = Inches(0.5)
+            section.right_margin = Inches(0.5)
+        
+        # Add logo and header
+        logo_path = os.path.join(os.path.dirname(__file__), '../static/arabilogo.jpg')
+        if os.path.exists(logo_path):
+            try:
+                header_table = doc.add_table(rows=1, cols=2)
+                header_table.autofit = False
+                
+                # Logo cell
+                logo_cell = header_table.rows[0].cells[0]
+                logo_para = logo_cell.paragraphs[0]
+                logo_run = logo_para.add_run()
+                logo_run.add_picture(logo_path, width=Inches(1.2))
+                
+                # Company name cell
+                company_cell = header_table.rows[0].cells[1]
+                company_para = company_cell.paragraphs[0]
+                company_para.alignment = WD_ALIGN_PARAGRAPH.CENTER
+                
+                company_run = company_para.add_run('Arab Travel Group\n')
+                company_run.font.size = Pt(20)
+                company_run.font.bold = True
+                company_run.font.color.rgb = RGBColor(255, 255, 255)
+                
+                invoice_run = company_para.add_run('INVOICE')
+                invoice_run.font.size = Pt(16)
+                invoice_run.font.color.rgb = RGBColor(255, 255, 255)
+                
+                # Apply blue background to table
+                for cell in header_table.rows[0].cells:
+                    shading_elm = OxmlElement('w:shd')
+                    shading_elm.set(qn('w:fill'), '2c5aa0')
+                    cell._element.get_or_add_tcPr().append(shading_elm)
+                
+            except Exception as e:
+                # Fallback to text header if logo fails
+                header = doc.add_heading('Arab Travel Group', 0)
+                header.alignment = WD_ALIGN_PARAGRAPH.CENTER
+                subheader = doc.add_heading('INVOICE', level=2)
+                subheader.alignment = WD_ALIGN_PARAGRAPH.CENTER
+        else:
+            # Text-only header
+            header = doc.add_heading('Arab Travel Group', 0)
+            header.alignment = WD_ALIGN_PARAGRAPH.CENTER
+            subheader = doc.add_heading('INVOICE', level=2)
+            subheader.alignment = WD_ALIGN_PARAGRAPH.CENTER
+        
+        doc.add_paragraph()  # Spacing
+        
+        # Invoice number with yellow-orange highlight
+        inv_para = doc.add_paragraph()
+        inv_para.alignment = WD_ALIGN_PARAGRAPH.CENTER
+        inv_run = inv_para.add_run(f'Invoice #: {invoice.invoice_number}')
+        inv_run.font.size = Pt(14)
+        inv_run.font.bold = True
+        inv_run.font.color.rgb = RGBColor(44, 90, 160)  # Dark blue
+        
+        doc.add_paragraph()  # Spacing
+        
+        # Agency and invoice info
+        info_table = doc.add_table(rows=5, cols=2)
+        info_table.style = 'Light Grid'
+        
+        info_table.rows[0].cells[0].text = 'Bill To:'
+        info_table.rows[0].cells[1].text = agency.name
+        info_table.rows[1].cells[0].text = ''
+        info_table.rows[1].cells[1].text = agency.company_name or ''
+        info_table.rows[2].cells[0].text = 'Invoice Date:'
+        info_table.rows[2].cells[1].text = invoice.invoice_date.strftime('%B %d, %Y')
+        info_table.rows[3].cells[0].text = 'Period:'
+        info_table.rows[3].cells[1].text = f"{invoice.period_start.strftime('%b %d')} - {invoice.period_end.strftime('%b %d, %Y')}"
+        info_table.rows[4].cells[0].text = 'Payment Status:'
+        info_table.rows[4].cells[1].text = invoice.payment_status
+        
+        # Make first column bold
+        for row in info_table.rows:
+            row.cells[0].paragraphs[0].runs[0].font.bold = True
+        
+        doc.add_paragraph()  # Spacing
+        
+        # Service items table
+        items_table = doc.add_table(rows=1, cols=6)
+        items_table.style = 'Light Grid Accent 1'
+        
+        # Header row
+        header_cells = items_table.rows[0].cells
+        header_cells[0].text = 'Ref'
+        header_cells[1].text = 'Lead Guest'
+        header_cells[2].text = 'Service'
+        header_cells[3].text = 'Description'
+        header_cells[4].text = 'Dates'
+        header_cells[5].text = 'Amount'
+        
+        # Make header bold
+        for cell in header_cells:
+            for paragraph in cell.paragraphs:
+                for run in paragraph.runs:
+                    run.font.bold = True
+        
+        # Add service items
+        for booking in bookings:
+            for item in booking.service_items:
+                row_cells = items_table.add_row().cells
+                row_cells[0].text = booking.reference_number
+                row_cells[1].text = booking.lead_guest_name or 'N/A'
+                row_cells[2].text = item.service_type
+                row_cells[3].text = item.description or ''
+                
+                dates = ''
+                if item.start_date and item.end_date:
+                    dates = f"{item.start_date.strftime('%d %b')} - {item.end_date.strftime('%d %b %Y')}"
+                row_cells[4].text = dates
+                row_cells[5].text = f'${item.amount:.2f}'
+        
+        # Add totals
+        row_cells = items_table.add_row().cells
+        row_cells[4].text = 'TOTAL:'
+        row_cells[5].text = f'${invoice.total_amount:.2f}'
+        row_cells[4].paragraphs[0].runs[0].font.bold = True
+        row_cells[5].paragraphs[0].runs[0].font.bold = True
+        
+        row_cells = items_table.add_row().cells
+        row_cells[4].text = 'Paid:'
+        row_cells[5].text = f'${invoice.get_total_paid():.2f}'
+        row_cells[4].paragraphs[0].runs[0].font.bold = True
+        row_cells[5].paragraphs[0].runs[0].font.bold = True
+        
+        row_cells = items_table.add_row().cells
+        row_cells[4].text = 'Balance:'
+        row_cells[5].text = f'${invoice.get_outstanding_balance():.2f}'
+        row_cells[4].paragraphs[0].runs[0].font.bold = True
+        row_cells[5].paragraphs[0].runs[0].font.bold = True
+        
+        # Save to buffer
+        buffer = io.BytesIO()
+        doc.save(buffer)
+        buffer.seek(0)
+        
+        return send_file(
+            buffer,
+            as_attachment=True,
+            download_name=f'Invoice_{invoice.invoice_number}.docx',
+            mimetype='application/vnd.openxmlformats-officedocument.wordprocessingml.document'
+        )
+        
+    except Exception as e:
+        flash(f'Error generating Word document: {str(e)}', 'danger')
         return redirect(url_for('b2b.invoice_details', invoice_id=invoice_id))

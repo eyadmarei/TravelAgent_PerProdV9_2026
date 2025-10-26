@@ -5,20 +5,35 @@
 {% block content %}
 <div class="container-fluid mt-4">
     <div class="row mb-4">
-        <div class="col-12">
+        <div class="col-md-6">
             <h1 class="modern-title"><i class="fas fa-building me-3"></i>B2B Dashboard</h1>
+        </div>
+        <div class="col-md-6 text-end">
+            <form method="GET" action="{{ url_for('b2b.dashboard') }}" class="d-inline-block">
+                <label class="form-label me-2"><strong>Period:</strong></label>
+                <select class="form-select d-inline-block w-auto" name="period_id" onchange="this.form.submit()">
+                    {% for period in billing_periods %}
+                    <option value="{{ period.id }}" {% if period.id == current_period.id %}selected{% endif %}>
+                        {{ period.period_name }} ({{ period.status }})
+                    </option>
+                    {% endfor %}
+                </select>
+            </form>
         </div>
     </div>
 
-    <!-- Quick Actions -->
+    <!-- Quick Actions & Filter -->
     <div class="row mb-5">
-        <div class="col-12">
-            <a href="{{ url_for('b2b.quick_add') }}" class="btn-modern btn-modern-primary me-3">
+        <div class="col-md-6">
+            <a href="{{ url_for('b2b.quick_add') }}" class="btn-modern btn-modern-primary">
                 <i class="fas fa-bolt me-2"></i>Quick Add Booking
             </a>
-            <a href="{{ url_for('b2b.agencies') }}" class="btn-modern btn-modern-secondary">
-                <i class="fas fa-building me-2"></i>View Agencies
-            </a>
+        </div>
+        <div class="col-md-6">
+            <div class="input-group">
+                <span class="input-group-text bg-white"><i class="fas fa-search"></i></span>
+                <input type="text" class="form-control" id="agencyFilter" placeholder="Search agencies by name or company...">
+            </div>
         </div>
     </div>
 
@@ -73,8 +88,8 @@
         </div>
         {% if agency_stats %}
             {% for stat in agency_stats %}
-            <div class="col-md-4 col-lg-3 mb-3">
-                <a href="{{ url_for('b2b.agency_detail', agency_id=stat.id) }}" class="text-decoration-none">
+            <div class="col-md-4 col-lg-3 mb-3 agency-card" data-agency-name="{{ stat.first_name }} {{ stat.last_name }}" data-company="{{ stat.company_name or '' }}">
+                <a href="{{ url_for('b2b.agency_detail', agency_id=stat.id, period_id=current_period.id) }}" class="text-decoration-none">
                     <div class="card h-100 border-2 shadow-sm hover-card bg-white">
                         <div class="card-body text-center">
                             <div class="mb-3">
@@ -379,4 +394,23 @@ h4 {
     font-weight: 600;
 }
 </style>
+
+<script>
+// Agency filter
+document.getElementById('agencyFilter').addEventListener('keyup', function() {
+    const filter = this.value.toLowerCase();
+    const cards = document.querySelectorAll('.agency-card');
+    
+    cards.forEach(card => {
+        const name = card.getAttribute('data-agency-name').toLowerCase();
+        const company = card.getAttribute('data-company').toLowerCase();
+        
+        if (name.includes(filter) || company.includes(filter)) {
+            card.style.display = '';
+        } else {
+            card.style.display = 'none';
+        }
+    });
+});
+</script>
 {% endblock %}
