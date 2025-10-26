@@ -586,9 +586,13 @@
                                         </div>
                                     </td>
                                     <td>
-                                        {{ item.start_date.strftime('%d %b %Y') }}
-                                        {% if item.start_date != item.end_date %}
-                                            <br><small class="text-muted">to {{ item.end_date.strftime('%d %b %Y') }}</small>
+                                        {% if item.start_date %}
+                                            {{ item.start_date.strftime('%d %b %Y') }}
+                                            {% if item.end_date and item.start_date != item.end_date %}
+                                                <br><small class="text-muted">to {{ item.end_date.strftime('%d %b %Y') }}</small>
+                                            {% endif %}
+                                        {% else %}
+                                            <span class="text-muted">Not set</span>
                                         {% endif %}
                                     </td>
                                     <td>{{ item.description }}</td>
@@ -1658,12 +1662,12 @@
                                 <div class="col-md-6">
                                     <label class="form-label">Check-in Date</label>
                                     <input type="date" class="form-control" name="checkin_date" 
-                                           value="{{ item.start_date.strftime('%Y-%m-%d') }}">
+                                           value="{{ item.start_date.strftime('%Y-%m-%d') if item.start_date else '' }}">
                                 </div>
                                 <div class="col-md-6">
                                     <label class="form-label">Check-out Date</label>
                                     <input type="date" class="form-control" name="checkout_date" 
-                                           value="{{ item.end_date.strftime('%Y-%m-%d') }}">
+                                           value="{{ item.end_date.strftime('%Y-%m-%d') if item.end_date else '' }}">
                                 </div>
                             </div>
                         </div>
