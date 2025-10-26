@@ -377,6 +377,12 @@
                         Suppliers
                     </a>
                 </li>
+                <li>
+                    <a href="{{ url_for('b2b.dashboard') }}" class="{% if '/b2b/' in request.path %}active{% endif %}">
+                        <i class="fas fa-handshake"></i>
+                        B2B / Agencies
+                    </a>
+                </li>
                 {% if current_user.is_authenticated and current_user.can_access_finance() %}
                 <li>
                     <a href="{{ url_for('finance.index') }}" class="{% if '/finance/' in request.path %}active{% endif %}">

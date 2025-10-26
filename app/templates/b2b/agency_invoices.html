@@ -1,0 +1,107 @@
+{% extends "base.html" %}
+
+{% block title %}Invoices - {{ agency.name }}{% endblock %}
+
+{% block content %}
+<div class="container-fluid mt-4">
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="d-flex justify-content-between align-items-center">
+                <h2><i class="fas fa-file-invoice text-primary me-2"></i>Invoices for {{ agency.name }}</h2>
+                <a href="{{ url_for('b2b.agencies') }}" class="btn btn-outline-secondary">
+                    <i class="fas fa-arrow-left me-2"></i>Back
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <!-- Generate Invoice Section -->
+    {% if unbilled_bookings %}
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="card border-warning">
+                <div class="card-header bg-warning text-dark">
+                    <h5 class="mb-0"><i class="fas fa-exclamation-triangle me-2"></i>Unbilled Bookings</h5>
+                </div>
+                <div class="card-body">
+                    <p>There are {{ unbilled_bookings|length }} unbilled booking(s) for this agency.</p>
+                    <form method="POST" action="{{ url_for('b2b.generate_invoice') }}" class="row g-3">
+                        {{ csrf_token() }}
+                        <input type="hidden" name="agency_id" value="{{ agency.id }}">
+                        <div class="col-md-4">
+                            <label class="form-label">Period Start</label>
+                            <input type="date" class="form-control" name="period_start" required>
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label">Period End</label>
+                            <input type="date" class="form-control" name="period_end" required>
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label">&nbsp;</label>
+                            <button type="submit" class="btn btn-warning w-100">
+                                <i class="fas fa-plus-circle me-2"></i>Generate Invoice
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+    {% endif %}
+
+    <!-- Invoices List -->
+    <div class="row">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-header bg-dark text-white">
+                    <h5 class="mb-0">Invoice History</h5>
+                </div>
+                <div class="card-body">
+                    {% if invoices %}
+                    <div class="table-responsive">
+                        <table class="table table-hover">
+                            <thead>
+                                <tr>
+                                    <th>Invoice #</th>
+                                    <th>Period</th>
+                                    <th>Invoice Date</th>
+                                    <th>Amount</th>
+                                    <th>Payment Status</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for invoice in invoices %}
+                                <tr>
+                                    <td><strong>{{ invoice.invoice_number }}</strong></td>
+                                    <td>{{ invoice.period_start.strftime('%b %d') }} - {{ invoice.period_end.strftime('%b %d, %Y') }}</td>
+                                    <td>{{ invoice.invoice_date.strftime('%B %d, %Y') }}</td>
+                                    <td>${{ "%.2f"|format(invoice.total_amount) }}</td>
+                                    <td>
+                                        {% if invoice.payment_status == 'PAID' %}
+                                            <span class="badge bg-success">PAID</span>
+                                        {% elif invoice.payment_status == 'PARTIAL' %}
+                                            <span class="badge bg-warning text-dark">PARTIAL</span>
+                                        {% else %}
+                                            <span class="badge bg-danger">UNPAID</span>
+                                        {% endif %}
+                                    </td>
+                                    <td>
+                                        <a href="{{ url_for('b2b.invoice_details', invoice_id=invoice.id) }}" class="btn btn-sm btn-primary">
+                                            <i class="fas fa-eye me-1"></i>View
+                                        </a>
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                    {% else %}
+                    <p class="text-center text-muted mb-0">No invoices generated yet for this agency.</p>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -68,7 +68,7 @@ def create_app():
             from app.models.booking import Booking, Payment
             from app.models.service import ServiceItem, Document
             from app.models.supplier import Supplier, SupplierService, SupplierPayment, SupplierPrepaymentLine
-            from app.models.invoice import Invoice
+            from app.models.invoice import Invoice, AgencyInvoice
             from app.models.finance import Expense, ExpenseCategory
             from app.models.oauth import OAuth
         except ImportError as e:
@@ -136,6 +136,10 @@ def create_app():
         # Register tools blueprint
         from app.routes.tools import tools_bp
         app.register_blueprint(tools_bp)
+        
+        # Register B2B blueprint
+        from app.routes.b2b import b2b_bp
+        app.register_blueprint(b2b_bp)
         
         # Set up login manager
         from app.models import User
