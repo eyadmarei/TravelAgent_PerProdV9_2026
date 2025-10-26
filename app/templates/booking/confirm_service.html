@@ -1,0 +1,186 @@
+{% extends "base.html" %}
+
+{% block title %}Confirm Service - {{ booking.reference_number }}{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+    <div class="row">
+        <div class="col-md-10 offset-md-1">
+            <div class="card">
+                <div class="card-header bg-primary text-white">
+                    <h5 class="mb-0">
+                        <i class="fas fa-{{ service_icon }} me-2"></i>{{ service_type }} Service - {{ booking.reference_number }}
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <form method="POST" action="{{ url_for('booking.save_confirmed_service', booking_id=booking.id) }}">
+                        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}"/>
+                        
+                        {% set service = booking.service_items[0] if booking.service_items else None %}
+                        
+                        <!-- Lead Guest Info -->
+                        <div class="row mb-3">
+                            <div class="col-md-6">
+                                <label class="form-label"><strong>Lead Guest Name <span class="text-danger">*</span></strong></label>
+                                <input type="text" class="form-control" name="lead_guest_name" value="{{ booking.lead_guest_name or '' }}" required>
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label"><strong>Service Type</strong></label>
+                                <input type="text" class="form-control" value="{{ service_type }}" readonly>
+                            </div>
+                        </div>
+                        
+                        <!-- Flight-specific fields -->
+                        {% if service_type == 'FLIGHT' %}
+                        <div class="row mb-3">
+                            <div class="col-md-6">
+                                <label class="form-label"><strong>From <span class="text-danger">*</span></strong></label>
+                                <input type="text" class="form-control" name="from_location" placeholder="e.g. Cairo" required>
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label"><strong>To <span class="text-danger">*</span></strong></label>
+                                <input type="text" class="form-control" name="to_location" placeholder="e.g. Dubai" required>
+                            </div>
+                        </div>
+                        <div class="row mb-3">
+                            <div class="col-md-4">
+                                <label class="form-label"><strong>Departure Date <span class="text-danger">*</span></strong></label>
+                                <input type="date" class="form-control" name="start_date" required>
+                            </div>
+                            <div class="col-md-4">
+                                <label class="form-label"><strong>Return Date</strong></label>
+                                <input type="date" class="form-control" name="end_date">
+                            </div>
+                            <div class="col-md-4">
+                                <label class="form-label"><strong>Flight Number</strong></label>
+                                <input type="text" class="form-control" name="flight_number" placeholder="e.g. MS123">
+                            </div>
+                        </div>
+                        {% endif %}
+                        
+                        <!-- Hotel-specific fields -->
+                        {% if service_type == 'HOTEL' %}
+                        <div class="row mb-3">
+                            <div class="col-md-12">
+                                <label class="form-label"><strong>Hotel Name <span class="text-danger">*</span></strong></label>
+                                <input type="text" class="form-control" name="hotel_name" placeholder="e.g. Hilton Cairo" required>
+                            </div>
+                        </div>
+                        <div class="row mb-3">
+                            <div class="col-md-4">
+                                <label class="form-label"><strong>Check-in Date <span class="text-danger">*</span></strong></label>
+                                <input type="date" class="form-control" name="start_date" required>
+                            </div>
+                            <div class="col-md-4">
+                                <label class="form-label"><strong>Check-out Date <span class="text-danger">*</span></strong></label>
+                                <input type="date" class="form-control" name="end_date" required>
+                            </div>
+                            <div class="col-md-4">
+                                <label class="form-label"><strong>Room Type</strong></label>
+                                <input type="text" class="form-control" name="room_type" placeholder="e.g. Double Room">
+                            </div>
+                        </div>
+                        {% endif %}
+                        
+                        <!-- Transport-specific fields -->
+                        {% if service_type == 'TRANSPORT' %}
+                        <div class="row mb-3">
+                            <div class="col-md-6">
+                                <label class="form-label"><strong>From <span class="text-danger">*</span></strong></label>
+                                <input type="text" class="form-control" name="from_location" placeholder="e.g. Airport" required>
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label"><strong>To <span class="text-danger">*</span></strong></label>
+                                <input type="text" class="form-control" name="to_location" placeholder="e.g. Hotel" required>
+                            </div>
+                        </div>
+                        <div class="row mb-3">
+                            <div class="col-md-6">
+                                <label class="form-label"><strong>Date <span class="text-danger">*</span></strong></label>
+                                <input type="date" class="form-control" name="start_date" required>
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label"><strong>Vehicle Type</strong></label>
+                                <input type="text" class="form-control" name="vehicle_type" placeholder="e.g. Sedan, Van">
+                            </div>
+                        </div>
+                        {% endif %}
+                        
+                        <!-- Visa-specific fields -->
+                        {% if service_type == 'VISA' %}
+                        <div class="row mb-3">
+                            <div class="col-md-6">
+                                <label class="form-label"><strong>Country <span class="text-danger">*</span></strong></label>
+                                <input type="text" class="form-control" name="visa_country" placeholder="e.g. UAE" required>
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label"><strong>Visa Type <span class="text-danger">*</span></strong></label>
+                                <input type="text" class="form-control" name="visa_type" placeholder="e.g. Tourist, Business" required>
+                            </div>
+                        </div>
+                        <div class="row mb-3">
+                            <div class="col-md-6">
+                                <label class="form-label"><strong>Application Date</strong></label>
+                                <input type="date" class="form-control" name="start_date">
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label"><strong>Expected Issue Date</strong></label>
+                                <input type="date" class="form-control" name="end_date">
+                            </div>
+                        </div>
+                        {% endif %}
+                        
+                        <!-- Insurance-specific fields -->
+                        {% if service_type == 'INSURANCE' %}
+                        <div class="row mb-3">
+                            <div class="col-md-6">
+                                <label class="form-label"><strong>Coverage Type <span class="text-danger">*</span></strong></label>
+                                <input type="text" class="form-control" name="coverage_type" placeholder="e.g. Travel, Health" required>
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label"><strong>Policy Number</strong></label>
+                                <input type="text" class="form-control" name="policy_number">
+                            </div>
+                        </div>
+                        <div class="row mb-3">
+                            <div class="col-md-6">
+                                <label class="form-label"><strong>Start Date <span class="text-danger">*</span></strong></label>
+                                <input type="date" class="form-control" name="start_date" required>
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label"><strong>End Date <span class="text-danger">*</span></strong></label>
+                                <input type="date" class="form-control" name="end_date" required>
+                            </div>
+                        </div>
+                        {% endif %}
+                        
+                        <!-- Common fields for all services -->
+                        <div class="row mb-3">
+                            <div class="col-md-12">
+                                <label class="form-label"><strong>Description <span class="text-danger">*</span></strong></label>
+                                <textarea class="form-control" name="description" rows="2" required>{{ service.description if service else '' }}</textarea>
+                            </div>
+                        </div>
+                        
+                        <div class="row mb-3">
+                            <div class="col-md-6">
+                                <label class="form-label"><strong>Amount <span class="text-danger">*</span></strong></label>
+                                <input type="number" step="0.01" class="form-control" name="amount" value="{{ service.amount if service else 0 }}" required>
+                            </div>
+                        </div>
+                        
+                        <div class="d-flex gap-2 justify-content-end">
+                            <a href="{{ url_for('b2b.agency_detail', agency_id=booking.customer_id, period_id=booking.billing_period_id) }}" class="btn btn-secondary">
+                                <i class="fas fa-times me-2"></i>Cancel
+                            </a>
+                            <button type="submit" class="btn btn-success">
+                                <i class="fas fa-check me-2"></i>Confirm Service
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

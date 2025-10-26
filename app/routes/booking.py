@@ -2748,3 +2748,121 @@ def scan_flight_document():
             'success': False, 
             'error': f'Error processing document: {str(e)}'
         })
+
+@booking_bp.route('/confirm_service/', methods=['GET'])
+@login_required
+def confirm_service_b2b():
+    """B2B service confirmation page"""
+    booking_id = request.args.get('booking_id')
+    service_type = request.args.get('service_type', 'FLIGHT')
+    
+    booking = Booking.query.get_or_404(booking_id)
+    
+    # Icon mapping
+    icon_map = {
+        'FLIGHT': 'plane',
+        'HOTEL': 'hotel',
+        'TRANSPORT': 'car',
+        'VISA': 'passport',
+        'INSURANCE': 'shield-alt'
+    }
+    
+    return render_template('booking/confirm_service.html',
+                         booking=booking,
+                         service_type=service_type,
+                         service_icon=icon_map.get(service_type, 'check'))
+
+
+@booking_bp.route('/save_confirmed_service/<int:booking_id>', methods=['POST'])
+@login_required
+def save_confirmed_service(booking_id):
+    """Save B2B service confirmation"""
+    try:
+        booking = Booking.query.get_or_404(booking_id)
+        
+        # Update lead guest name
+        lead_guest_name = request.form.get('lead_guest_name', '').strip()
+        if lead_guest_name:
+            parts = lead_guest_name.split(' ', 1)
+            booking.lead_guest_first_name = parts[0] if len(parts) > 0 else ''
+            booking.lead_guest_last_name = parts[1] if len(parts) > 1 else ''
+        
+        # Update service item
+        if booking.service_items:
+            service = booking.service_items[0]
+            service_type = service.service_type
+            
+            # Build description based on service type
+            description_parts = []
+            
+            if service_type == 'FLIGHT':
+                from_loc = request.form.get('from_location', '')
+                to_loc = request.form.get('to_location', '')
+                flight_num = request.form.get('flight_number', '')
+                if from_loc and to_loc:
+                    description_parts.append(f'{from_loc} - {to_loc}')
+                if flight_num:
+                    description_parts.append(f'Flight: {flight_num}')
+                    
+            elif service_type == 'HOTEL':
+                hotel_name = request.form.get('hotel_name', '')
+                room_type = request.form.get('room_type', '')
+                if hotel_name:
+                    description_parts.append(hotel_name)
+                if room_type:
+                    description_parts.append(room_type)
+                    
+            elif service_type == 'TRANSPORT':
+                from_loc = request.form.get('from_location', '')
+                to_loc = request.form.get('to_location', '')
+                vehicle = request.form.get('vehicle_type', '')
+                if from_loc and to_loc:
+                    description_parts.append(f'{from_loc} - {to_loc}')
+                if vehicle:
+                    description_parts.append(vehicle)
+                    
+            elif service_type == 'VISA':
+                country = request.form.get('visa_country', '')
+                visa_type = request.form.get('visa_type', '')
+                if country:
+                    description_parts.append(f'{country} Visa')
+                if visa_type:
+                    description_parts.append(visa_type)
+                    
+            elif service_type == 'INSURANCE':
+                coverage = request.form.get('coverage_type', '')
+                policy = request.form.get('policy_number', '')
+                if coverage:
+                    description_parts.append(coverage)
+                if policy:
+                    description_parts.append(f'Policy: {policy}')
+            
+            # Use custom description if provided, otherwise build from parts
+            custom_desc = request.form.get('description', '').strip()
+            if custom_desc:
+                service.description = custom_desc
+            elif description_parts:
+                service.description = ' | '.join(description_parts)
+            
+            # Update amount
+            service.amount = float(request.form.get('amount', 0))
+            
+            # Update dates
+            start_date = request.form.get('start_date')
+            service.start_date = datetime.strptime(start_date, '%Y-%m-%d').date() if start_date else None
+            
+            end_date = request.form.get('end_date')
+            service.end_date = datetime.strptime(end_date, '%Y-%m-%d').date() if end_date else None
+            
+            # Update booking total
+            booking.total_amount = service.amount
+        
+        db.session.commit()
+        
+        flash(f'Service confirmed successfully', 'success')
+        return redirect(url_for('b2b.agency_detail', agency_id=booking.customer_id, period_id=booking.billing_period_id))
+        
+    except Exception as e:
+        db.session.rollback()
+        flash(f'Error saving service: {str(e)}', 'danger')
+        return redirect(url_for('booking.confirm_service_b2b', booking_id=booking_id))

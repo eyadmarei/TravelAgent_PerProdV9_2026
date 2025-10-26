@@ -259,13 +259,11 @@ def agency_detail(agency_id):
 @b2b_bp.route('/add-quick-service', methods=['POST'])
 @login_required
 def add_quick_service():
-    """Quickly add a service and stay on agency page"""
+    """Quickly add a service and redirect to confirmation page"""
     try:
         agency_id = int(request.form.get('agency_id'))
         billing_period_id = int(request.form.get('billing_period_id'))
         service_type = request.form.get('service_type')
-        
-        print(f"DEBUG: Adding service {service_type} for agency {agency_id}, period {billing_period_id}")
         
         # Generate B2B reference number
         reference_number = Booking.generate_b2b_reference_number()
@@ -295,16 +293,11 @@ def add_quick_service():
         db.session.add(service_item)
         db.session.commit()
         
-        flash(f'{service_type} service added successfully - Click the eye icon to edit details', 'success')
-        
-        print(f"DEBUG: Redirecting to agency_detail with agency_id={agency_id}, period_id={billing_period_id}")
-        
-        # Stay on agency detail page
-        return redirect(url_for('b2b.agency_detail', agency_id=agency_id, period_id=billing_period_id))
+        # Redirect to service confirmation page
+        return redirect(url_for('booking.confirm_service', booking_id=booking.id, service_type=service_type))
         
     except Exception as e:
         db.session.rollback()
-        print(f"DEBUG ERROR: {str(e)}")
         flash(f'Error creating service: {str(e)}', 'danger')
         return redirect(url_for('b2b.agency_detail', agency_id=int(request.form.get('agency_id'))))
 
