@@ -19,10 +19,11 @@ def dashboard():
         (Customer.customer_type == 'Agency') | (Customer.customer_type == 'Corporate')
     ).order_by(Customer.first_name).all()
     
-    # Get recent B2B bookings
+    # Get recent B2B bookings with service items
+    from sqlalchemy.orm import joinedload
     recent_bookings = Booking.query.filter_by(
         booking_source='B2B'
-    ).order_by(Booking.created_at.desc()).limit(20).all()
+    ).options(joinedload(Booking.services)).order_by(Booking.created_at.desc()).limit(20).all()
     
     # Get pending invoices
     pending_invoices = AgencyInvoice.query.filter_by(
