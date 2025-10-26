@@ -24,19 +24,21 @@
             <h5 class="mb-0"><i class="fas fa-calendar-alt me-2"></i>Billing Period</h5>
         </div>
         <div class="card-body">
-            <form method="GET" action="{{ url_for('b2b.agency_detail', agency_id=agency.id) }}" class="row align-items-end">
+            <div class="row align-items-end">
                 <div class="col-md-6">
-                    <label class="form-label"><strong>Select Period</strong></label>
-                    <select class="form-select" name="period_id" onchange="this.form.submit()">
-                        {% for period in billing_periods %}
-                        <option value="{{ period.id }}" {% if period.id == selected_period.id %}selected{% endif %}>
-                            {{ period.period_name }} - {{ period.status }}
-                        </option>
-                        {% endfor %}
-                    </select>
+                    <form method="GET" action="{{ url_for('b2b.agency_detail', agency_id=agency.id) }}">
+                        <label class="form-label"><strong>Select Period</strong></label>
+                        <select class="form-select" name="period_id" onchange="this.form.submit()">
+                            {% for period in billing_periods %}
+                            <option value="{{ period.id }}" {% if period.id == selected_period.id %}selected{% endif %}>
+                                {{ period.period_name }} - {{ period.status }}
+                            </option>
+                            {% endfor %}
+                        </select>
+                    </form>
                 </div>
                 <div class="col-md-6">
-                    <div class="d-flex gap-2 align-items-center">
+                    <div class="d-flex gap-2 align-items-center flex-wrap">
                         <span class="me-2"><strong>Add Service:</strong></span>
                         <button type="button" class="btn btn-outline-primary btn-sm" onclick="addService('FLIGHT')" title="Add Flight">
                             <i class="fas fa-plane"></i>
@@ -54,13 +56,13 @@
                             <i class="fas fa-shield-alt"></i>
                         </button>
                         {% if period_bookings %}
-                        <button type="button" class="btn btn-success ms-3" onclick="window.location.href='{{ url_for('b2b.generate_invoice', agency_id=agency.id, period_id=selected_period.id) }}'">
+                        <button type="button" class="btn btn-success ms-2" onclick="generateInvoice()">
                             <i class="fas fa-file-invoice-dollar me-2"></i>Generate Invoice
                         </button>
                         {% endif %}
                     </div>
                 </div>
-            </form>
+            </div>
         </div>
     </div>
 
@@ -185,6 +187,10 @@
 function addService(serviceType) {
     document.getElementById('service_type').value = serviceType;
     document.getElementById('quickServiceForm').submit();
+}
+
+function generateInvoice() {
+    window.location.href = '{{ url_for("b2b.generate_invoice", agency_id=agency.id, period_id=selected_period.id) }}';
 }
 </script>
 
