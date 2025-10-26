@@ -50,75 +50,87 @@ def quick_add():
 @b2b_bp.route('/quick-add/submit', methods=['POST'])
 @login_required
 def quick_add_submit():
-    """Process quick add form and create confirmed booking"""
+    """Process quick add grid and create multiple confirmed bookings"""
     try:
-        # Get form data
-        agency_id = request.form.get('agency_id')
-        lead_guest_first_name = request.form.get('lead_guest_first_name')
-        lead_guest_last_name = request.form.get('lead_guest_last_name')
-        lead_guest_email = request.form.get('lead_guest_email', '')
-        lead_guest_phone = request.form.get('lead_guest_phone', '')
+        # Get arrays from form
+        agency_ids = request.form.getlist('agency_id[]')
+        lead_guests = request.form.getlist('lead_guest[]')
+        service_types = request.form.getlist('service_type[]')
+        descriptions = request.form.getlist('description[]')
+        start_dates = request.form.getlist('start_date[]')
+        end_dates = request.form.getlist('end_date[]')
+        amounts = request.form.getlist('amount[]')
         
-        # Validate agency exists
-        agency = Customer.query.get(agency_id)
-        if not agency or agency.customer_type not in ['Agency', 'Corporate']:
-            flash('Invalid agency selected', 'danger')
+        if not agency_ids or len(agency_ids) == 0:
+            flash('Please add at least one booking', 'warning')
             return redirect(url_for('b2b.quick_add'))
         
-        # Generate B2B reference number
-        reference_number = Booking.generate_b2b_reference_number()
+        created_bookings = []
         
-        # Create booking
-        booking = Booking(
-            reference_number=reference_number,
-            user_id=current_user.id,
-            customer_id=agency_id,
-            status=STATUS_CONFIRMED,  # Skip booking flow - go straight to confirmed
-            booking_source='B2B',
-            lead_guest_first_name=lead_guest_first_name,
-            lead_guest_last_name=lead_guest_last_name,
-            lead_guest_email=lead_guest_email,
-            lead_guest_phone=lead_guest_phone
-        )
-        
-        db.session.add(booking)
-        db.session.flush()  # Get booking ID
-        
-        # Add service items
-        total_amount = 0
-        service_types = ['flight', 'hotel', 'transport', 'visa', 'insurance']
-        
-        for svc_type in service_types:
-            # Check if this service was added
-            if request.form.get(f'{svc_type}_description'):
-                description = request.form.get(f'{svc_type}_description')
-                start_date = request.form.get(f'{svc_type}_start_date')
-                end_date = request.form.get(f'{svc_type}_end_date')
-                amount = float(request.form.get(f'{svc_type}_amount', 0))
-                
-                service_item = ServiceItem(
-                    booking_id=booking.id,
-                    service_type=svc_type.upper(),
-                    description=description,
-                    start_date=datetime.strptime(start_date, '%Y-%m-%d').date() if start_date else None,
-                    end_date=datetime.strptime(end_date, '%Y-%m-%d').date() if end_date else None,
-                    amount=amount,
-                    status=STATUS_CONFIRMED  # Services are confirmed immediately
-                )
-                db.session.add(service_item)
-                total_amount += amount
-        
-        # Set booking total
-        booking.total_amount = total_amount
+        # Process each row
+        for i in range(len(agency_ids)):
+            if not agency_ids[i] or not lead_guests[i] or not service_types[i]:
+                continue  # Skip empty rows
+            
+            # Validate agency
+            agency = Customer.query.get(agency_ids[i])
+            if not agency or agency.customer_type not in ['Agency', 'Corporate']:
+                continue
+            
+            # Parse lead guest name
+            lead_guest_parts = lead_guests[i].strip().split(' ', 1)
+            lead_guest_first = lead_guest_parts[0] if len(lead_guest_parts) > 0 else ''
+            lead_guest_last = lead_guest_parts[1] if len(lead_guest_parts) > 1 else ''
+            
+            # Generate B2B reference number
+            reference_number = Booking.generate_b2b_reference_number()
+            
+            # Create booking
+            booking = Booking(
+                reference_number=reference_number,
+                user_id=current_user.id,
+                customer_id=agency_ids[i],
+                status=STATUS_CONFIRMED,
+                booking_source='B2B',
+                lead_guest_first_name=lead_guest_first,
+                lead_guest_last_name=lead_guest_last
+            )
+            
+            db.session.add(booking)
+            db.session.flush()
+            
+            # Parse dates
+            start_date = datetime.strptime(start_dates[i], '%Y-%m-%d').date() if start_dates[i] else None
+            end_date = datetime.strptime(end_dates[i], '%Y-%m-%d').date() if end_dates[i] else None
+            amount = float(amounts[i]) if amounts[i] else 0
+            
+            # Create service item
+            service_item = ServiceItem(
+                booking_id=booking.id,
+                service_type=service_types[i],
+                description=descriptions[i],
+                start_date=start_date,
+                end_date=end_date,
+                amount=amount,
+                status=STATUS_CONFIRMED
+            )
+            
+            db.session.add(service_item)
+            booking.total_amount = amount
+            created_bookings.append(reference_number)
         
         db.session.commit()
         
-        flash(f'B2B Booking {reference_number} created successfully!', 'success')
-        return redirect(url_for('booking.details', booking_id=booking.id))
+        if created_bookings:
+            flash(f'Successfully created {len(created_bookings)} booking(s): {", ".join(created_bookings)}', 'success')
+        else:
+            flash('No bookings were created', 'warning')
+        
+        return redirect(url_for('b2b.dashboard'))
         
     except Exception as e:
         db.session.rollback()
-        flash(f'Error creating booking: {str(e)}', 'danger')
+        flash(f'Error creating bookings: {str(e)}', 'danger')
         return redirect(url_for('b2b.quick_add'))
 
 

@@ -4,12 +4,12 @@
 
 {% block content %}
 <div class="container-fluid mt-4">
-    <div class="row">
+    <div class="row mb-3">
         <div class="col-12">
-            <div class="d-flex justify-content-between align-items-center mb-4">
-                <h2><i class="fas fa-bolt text-warning me-2"></i>Quick Add B2B Booking</h2>
+            <div class="d-flex justify-content-between align-items-center">
+                <h2><i class="fas fa-table me-2"></i>Quick Add Bookings</h2>
                 <a href="{{ url_for('b2b.dashboard') }}" class="btn btn-outline-secondary">
-                    <i class="fas fa-arrow-left me-2"></i>Back to Dashboard
+                    <i class="fas fa-arrow-left me-2"></i>Back
                 </a>
             </div>
         </div>
@@ -18,248 +18,73 @@
     <form method="POST" action="{{ url_for('b2b.quick_add_submit') }}" id="quickAddForm">
         <input type="hidden" name="csrf_token" value="{{ csrf_token() }}"/>
         
-        <!-- Agency and Lead Guest Info -->
-        <div class="row mb-4">
-            <div class="col-md-6">
-                <div class="card border">
-                    <div class="card-header bg-light">
-                        <h5 class="mb-0"><i class="fas fa-building me-2"></i>Agency Information</h5>
-                    </div>
-                    <div class="card-body">
-                        <div class="mb-3">
-                            <label for="agency_id" class="form-label">Agency <span class="text-danger">*</span></label>
-                            <select class="form-select" name="agency_id" id="agency_id" required>
-                                <option value="">Select Agency...</option>
-                                {% for agency in agencies %}
-                                <option value="{{ agency.id }}">{{ agency.name }} {% if agency.company_name %}({{ agency.company_name }}){% endif %}</option>
-                                {% endfor %}
-                            </select>
-                        </div>
-                    </div>
+        <div class="card">
+            <div class="card-body">
+                <div class="table-responsive">
+                    <table class="table table-bordered" id="bookingsTable">
+                        <thead class="table-light">
+                            <tr>
+                                <th style="width: 15%;">Agency <span class="text-danger">*</span></th>
+                                <th style="width: 15%;">Lead Guest <span class="text-danger">*</span></th>
+                                <th style="width: 10%;">Service <span class="text-danger">*</span></th>
+                                <th style="width: 25%;">Description <span class="text-danger">*</span></th>
+                                <th style="width: 10%;">Start Date</th>
+                                <th style="width: 10%;">End Date</th>
+                                <th style="width: 10%;">Amount ($) <span class="text-danger">*</span></th>
+                                <th style="width: 5%;"></th>
+                            </tr>
+                        </thead>
+                        <tbody id="bookingsBody">
+                            <tr class="booking-row">
+                                <td>
+                                    <select class="form-select form-select-sm" name="agency_id[]" required>
+                                        <option value="">Select...</option>
+                                        {% for agency in agencies %}
+                                        <option value="{{ agency.id }}">{{ agency.name }}</option>
+                                        {% endfor %}
+                                    </select>
+                                </td>
+                                <td>
+                                    <input type="text" class="form-control form-control-sm" name="lead_guest[]" placeholder="Full Name" required>
+                                </td>
+                                <td>
+                                    <select class="form-select form-select-sm" name="service_type[]" required>
+                                        <option value="">Select...</option>
+                                        <option value="FLIGHT">Flight</option>
+                                        <option value="HOTEL">Hotel</option>
+                                        <option value="TRANSPORT">Transport</option>
+                                        <option value="VISA">Visa</option>
+                                        <option value="INSURANCE">Insurance</option>
+                                    </select>
+                                </td>
+                                <td>
+                                    <input type="text" class="form-control form-control-sm" name="description[]" placeholder="Details" required>
+                                </td>
+                                <td>
+                                    <input type="date" class="form-control form-control-sm" name="start_date[]">
+                                </td>
+                                <td>
+                                    <input type="date" class="form-control form-control-sm" name="end_date[]">
+                                </td>
+                                <td>
+                                    <input type="number" step="0.01" class="form-control form-control-sm" name="amount[]" value="0" required>
+                                </td>
+                                <td class="text-center">
+                                    <button type="button" class="btn btn-sm btn-outline-danger remove-row" disabled>
+                                        <i class="fas fa-times"></i>
+                                    </button>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
                 </div>
-            </div>
-            
-            <div class="col-md-6">
-                <div class="card border">
-                    <div class="card-header bg-light">
-                        <h5 class="mb-0"><i class="fas fa-user me-2"></i>Lead Guest (Traveler)</h5>
-                    </div>
-                    <div class="card-body">
-                        <div class="row">
-                            <div class="col-md-6 mb-3">
-                                <label for="lead_guest_first_name" class="form-label">First Name <span class="text-danger">*</span></label>
-                                <input type="text" class="form-control" name="lead_guest_first_name" id="lead_guest_first_name" required>
-                            </div>
-                            <div class="col-md-6 mb-3">
-                                <label for="lead_guest_last_name" class="form-label">Last Name <span class="text-danger">*</span></label>
-                                <input type="text" class="form-control" name="lead_guest_last_name" id="lead_guest_last_name" required>
-                            </div>
-                        </div>
-                        <div class="row">
-                            <div class="col-md-6 mb-3">
-                                <label for="lead_guest_email" class="form-label">Email</label>
-                                <input type="email" class="form-control" name="lead_guest_email" id="lead_guest_email">
-                            </div>
-                            <div class="col-md-6 mb-3">
-                                <label for="lead_guest_phone" class="form-label">Phone</label>
-                                <input type="tel" class="form-control" name="lead_guest_phone" id="lead_guest_phone">
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            </div>
-        </div>
-
-        <!-- Services Grid -->
-        <div class="row">
-            <div class="col-12">
-                <div class="card border">
-                    <div class="card-header bg-light">
-                        <h5 class="mb-0"><i class="fas fa-th me-2"></i>Services</h5>
-                    </div>
-                    <div class="card-body">
-                        <div class="row">
-                            <!-- Flight Service -->
-                            <div class="col-md-6 col-lg-4 mb-3">
-                                <div class="card h-100 service-card border">
-                                    <div class="card-header bg-light">
-                                        <div class="form-check">
-                                            <input class="form-check-input service-toggle" type="checkbox" id="flight_enabled">
-                                            <label class="form-check-label" for="flight_enabled">
-                                                <i class="fas fa-plane me-2"></i><strong>Flight</strong>
-                                            </label>
-                                        </div>
-                                    </div>
-                                    <div class="card-body service-fields" id="flight_fields" style="display:none;">
-                                        <div class="mb-2">
-                                            <label class="form-label small">Description</label>
-                                            <textarea class="form-control form-control-sm" name="flight_description" rows="2" placeholder="e.g., JFK-DXB, Emirates EK101"></textarea>
-                                        </div>
-                                        <div class="row">
-                                            <div class="col-6 mb-2">
-                                                <label class="form-label small">Start Date</label>
-                                                <input type="date" class="form-control form-control-sm" name="flight_start_date">
-                                            </div>
-                                            <div class="col-6 mb-2">
-                                                <label class="form-label small">End Date</label>
-                                                <input type="date" class="form-control form-control-sm" name="flight_end_date">
-                                            </div>
-                                        </div>
-                                        <div class="mb-2">
-                                            <label class="form-label small">Amount ($)</label>
-                                            <input type="number" step="0.01" class="form-control form-control-sm" name="flight_amount" value="0">
-                                        </div>
-                                    </div>
-                                </div>
-                            </div>
-
-                            <!-- Hotel Service -->
-                            <div class="col-md-6 col-lg-4 mb-3">
-                                <div class="card h-100 service-card border">
-                                    <div class="card-header bg-light">
-                                        <div class="form-check">
-                                            <input class="form-check-input service-toggle" type="checkbox" id="hotel_enabled">
-                                            <label class="form-check-label" for="hotel_enabled">
-                                                <i class="fas fa-hotel me-2"></i><strong>Hotel</strong>
-                                            </label>
-                                        </div>
-                                    </div>
-                                    <div class="card-body service-fields" id="hotel_fields" style="display:none;">
-                                        <div class="mb-2">
-                                            <label class="form-label small">Description</label>
-                                            <textarea class="form-control form-control-sm" name="hotel_description" rows="2" placeholder="e.g., Hilton Dubai, Deluxe Room, 5 nights"></textarea>
-                                        </div>
-                                        <div class="row">
-                                            <div class="col-6 mb-2">
-                                                <label class="form-label small">Check-in</label>
-                                                <input type="date" class="form-control form-control-sm" name="hotel_start_date">
-                                            </div>
-                                            <div class="col-6 mb-2">
-                                                <label class="form-label small">Check-out</label>
-                                                <input type="date" class="form-control form-control-sm" name="hotel_end_date">
-                                            </div>
-                                        </div>
-                                        <div class="mb-2">
-                                            <label class="form-label small">Amount ($)</label>
-                                            <input type="number" step="0.01" class="form-control form-control-sm" name="hotel_amount" value="0">
-                                        </div>
-                                    </div>
-                                </div>
-                            </div>
-
-                            <!-- Transport Service -->
-                            <div class="col-md-6 col-lg-4 mb-3">
-                                <div class="card h-100 service-card border">
-                                    <div class="card-header bg-light">
-                                        <div class="form-check">
-                                            <input class="form-check-input service-toggle" type="checkbox" id="transport_enabled">
-                                            <label class="form-check-label" for="transport_enabled">
-                                                <i class="fas fa-taxi me-2"></i><strong>Transport</strong>
-                                            </label>
-                                        </div>
-                                    </div>
-                                    <div class="card-body service-fields" id="transport_fields" style="display:none;">
-                                        <div class="mb-2">
-                                            <label class="form-label small">Description</label>
-                                            <textarea class="form-control form-control-sm" name="transport_description" rows="2" placeholder="e.g., Airport transfers, Private car"></textarea>
-                                        </div>
-                                        <div class="row">
-                                            <div class="col-6 mb-2">
-                                                <label class="form-label small">Start Date</label>
-                                                <input type="date" class="form-control form-control-sm" name="transport_start_date">
-                                            </div>
-                                            <div class="col-6 mb-2">
-                                                <label class="form-label small">End Date</label>
-                                                <input type="date" class="form-control form-control-sm" name="transport_end_date">
-                                            </div>
-                                        </div>
-                                        <div class="mb-2">
-                                            <label class="form-label small">Amount ($)</label>
-                                            <input type="number" step="0.01" class="form-control form-control-sm" name="transport_amount" value="0">
-                                        </div>
-                                    </div>
-                                </div>
-                            </div>
-
-                            <!-- Visa Service -->
-                            <div class="col-md-6 col-lg-4 mb-3">
-                                <div class="card h-100 service-card border">
-                                    <div class="card-header bg-light">
-                                        <div class="form-check">
-                                            <input class="form-check-input service-toggle" type="checkbox" id="visa_enabled">
-                                            <label class="form-check-label" for="visa_enabled">
-                                                <i class="fas fa-passport me-2"></i><strong>Visa</strong>
-                                            </label>
-                                        </div>
-                                    </div>
-                                    <div class="card-body service-fields" id="visa_fields" style="display:none;">
-                                        <div class="mb-2">
-                                            <label class="form-label small">Description</label>
-                                            <textarea class="form-control form-control-sm" name="visa_description" rows="2" placeholder="e.g., UAE Tourist Visa, 30 days"></textarea>
-                                        </div>
-                                        <div class="row">
-                                            <div class="col-6 mb-2">
-                                                <label class="form-label small">Start Date</label>
-                                                <input type="date" class="form-control form-control-sm" name="visa_start_date">
-                                            </div>
-                                            <div class="col-6 mb-2">
-                                                <label class="form-label small">End Date</label>
-                                                <input type="date" class="form-control form-control-sm" name="visa_end_date">
-                                            </div>
-                                        </div>
-                                        <div class="mb-2">
-                                            <label class="form-label small">Amount ($)</label>
-                                            <input type="number" step="0.01" class="form-control form-control-sm" name="visa_amount" value="0">
-                                        </div>
-                                    </div>
-                                </div>
-                            </div>
-
-                            <!-- Insurance Service -->
-                            <div class="col-md-6 col-lg-4 mb-3">
-                                <div class="card h-100 service-card border">
-                                    <div class="card-header bg-light">
-                                        <div class="form-check">
-                                            <input class="form-check-input service-toggle" type="checkbox" id="insurance_enabled">
-                                            <label class="form-check-label" for="insurance_enabled">
-                                                <i class="fas fa-shield-alt me-2"></i><strong>Insurance</strong>
-                                            </label>
-                                        </div>
-                                    </div>
-                                    <div class="card-body service-fields" id="insurance_fields" style="display:none;">
-                                        <div class="mb-2">
-                                            <label class="form-label small">Description</label>
-                                            <textarea class="form-control form-control-sm" name="insurance_description" rows="2" placeholder="e.g., Travel insurance, Medical coverage"></textarea>
-                                        </div>
-                                        <div class="row">
-                                            <div class="col-6 mb-2">
-                                                <label class="form-label small">Start Date</label>
-                                                <input type="date" class="form-control form-control-sm" name="insurance_start_date">
-                                            </div>
-                                            <div class="col-6 mb-2">
-                                                <label class="form-label small">End Date</label>
-                                                <input type="date" class="form-control form-control-sm" name="insurance_end_date">
-                                            </div>
-                                        </div>
-                                        <div class="mb-2">
-                                            <label class="form-label small">Amount ($)</label>
-                                            <input type="number" step="0.01" class="form-control form-control-sm" name="insurance_amount" value="0">
-                                        </div>
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            </div>
-        </div>
-
-        <!-- Submit Button -->
-        <div class="row mt-4">
-            <div class="col-12">
-                <div class="d-grid gap-2 d-md-flex justify-content-md-end">
-                    <button type="submit" class="btn btn-primary btn-lg">
-                        <i class="fas fa-check-circle me-2"></i>Create & Confirm Booking
+                
+                <div class="d-flex justify-content-between mt-3">
+                    <button type="button" class="btn btn-outline-primary" id="addRow">
+                        <i class="fas fa-plus me-2"></i>Add Row
+                    </button>
+                    <button type="submit" class="btn btn-dark btn-lg">
+                        <i class="fas fa-check-circle me-2"></i>Save All & Confirm
                     </button>
                 </div>
             </div>
@@ -269,26 +94,80 @@
 
 <script>
 document.addEventListener('DOMContentLoaded', function() {
-    // Toggle service fields when checkbox is clicked
-    document.querySelectorAll('.service-toggle').forEach(function(checkbox) {
-        checkbox.addEventListener('change', function() {
-            const serviceType = this.id.replace('_enabled', '');
-            const fields = document.getElementById(serviceType + '_fields');
-            if (this.checked) {
-                fields.style.display = 'block';
-            } else {
-                fields.style.display = 'none';
-                // Clear fields when unchecked
-                fields.querySelectorAll('input, textarea').forEach(input => {
-                    if (input.type === 'number') {
-                        input.value = '0';
-                    } else {
-                        input.value = '';
-                    }
-                });
-            }
-        });
+    const table = document.getElementById('bookingsTable');
+    const tbody = document.getElementById('bookingsBody');
+    const addRowBtn = document.getElementById('addRow');
+    
+    // Agency options HTML
+    const agencyOptions = `
+        <option value="">Select...</option>
+        {% for agency in agencies %}
+        <option value="{{ agency.id }}">{{ agency.name }}</option>
+        {% endfor %}
+    `;
+    
+    // Add new row
+    addRowBtn.addEventListener('click', function() {
+        const newRow = document.createElement('tr');
+        newRow.className = 'booking-row';
+        newRow.innerHTML = `
+            <td>
+                <select class="form-select form-select-sm" name="agency_id[]" required>
+                    ${agencyOptions}
+                </select>
+            </td>
+            <td>
+                <input type="text" class="form-control form-control-sm" name="lead_guest[]" placeholder="Full Name" required>
+            </td>
+            <td>
+                <select class="form-select form-select-sm" name="service_type[]" required>
+                    <option value="">Select...</option>
+                    <option value="FLIGHT">Flight</option>
+                    <option value="HOTEL">Hotel</option>
+                    <option value="TRANSPORT">Transport</option>
+                    <option value="VISA">Visa</option>
+                    <option value="INSURANCE">Insurance</option>
+                </select>
+            </td>
+            <td>
+                <input type="text" class="form-control form-control-sm" name="description[]" placeholder="Details" required>
+            </td>
+            <td>
+                <input type="date" class="form-control form-control-sm" name="start_date[]">
+            </td>
+            <td>
+                <input type="date" class="form-control form-control-sm" name="end_date[]">
+            </td>
+            <td>
+                <input type="number" step="0.01" class="form-control form-control-sm" name="amount[]" value="0" required>
+            </td>
+            <td class="text-center">
+                <button type="button" class="btn btn-sm btn-outline-danger remove-row">
+                    <i class="fas fa-times"></i>
+                </button>
+            </td>
+        `;
+        tbody.appendChild(newRow);
+        updateRemoveButtons();
     });
+    
+    // Remove row
+    tbody.addEventListener('click', function(e) {
+        if (e.target.closest('.remove-row')) {
+            e.target.closest('tr').remove();
+            updateRemoveButtons();
+        }
+    });
+    
+    // Update remove button states
+    function updateRemoveButtons() {
+        const rows = tbody.querySelectorAll('.booking-row');
+        const removeButtons = tbody.querySelectorAll('.remove-row');
+        
+        removeButtons.forEach((btn, index) => {
+            btn.disabled = rows.length === 1;
+        });
+    }
 });
 </script>
 {% endblock %}
