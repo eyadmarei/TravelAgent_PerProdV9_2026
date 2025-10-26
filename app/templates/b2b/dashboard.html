@@ -67,6 +67,64 @@
         </div>
     </div>
 
+    <!-- Current Period Agency Stats -->
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="card border-primary">
+                <div class="card-header bg-primary text-white">
+                    <h5 class="mb-0"><i class="fas fa-chart-bar me-2"></i>{{ current_period.period_name }} - Agency Performance</h5>
+                </div>
+                <div class="card-body">
+                    {% if agency_stats %}
+                    <div class="table-responsive">
+                        <table class="table table-hover">
+                            <thead>
+                                <tr>
+                                    <th>Agency</th>
+                                    <th>Bookings</th>
+                                    <th>Revenue</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for stat in agency_stats %}
+                                <tr>
+                                    <td>
+                                        <strong>{{ stat.first_name }} {{ stat.last_name }}</strong>
+                                        {% if stat.company_name %}<br><small class="text-muted">{{ stat.company_name }}</small>{% endif %}
+                                    </td>
+                                    <td>
+                                        <span class="badge bg-info">{{ stat.booking_count }} booking(s)</span>
+                                    </td>
+                                    <td>
+                                        <strong class="text-success">${{ "%.2f"|format(stat.total_revenue) }}</strong>
+                                    </td>
+                                    <td>
+                                        <a href="{{ url_for('b2b.agency_detail', agency_id=stat.id) }}" class="btn btn-sm btn-outline-primary">
+                                            <i class="fas fa-eye"></i> View
+                                        </a>
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                            <tfoot class="table-light">
+                                <tr>
+                                    <th>Total</th>
+                                    <th><strong>{{ agency_stats|sum(attribute='booking_count') }} bookings</strong></th>
+                                    <th><strong class="text-success">${{ "%.2f"|format(agency_stats|sum(attribute='total_revenue')) }}</strong></th>
+                                    <th></th>
+                                </tr>
+                            </tfoot>
+                        </table>
+                    </div>
+                    {% else %}
+                    <p class="text-center text-muted mb-0">No bookings in current period yet.</p>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+
     <!-- Recent B2B Bookings -->
     <div class="row mb-4">
         <div class="col-12">

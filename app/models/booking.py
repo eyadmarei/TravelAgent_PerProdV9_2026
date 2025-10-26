@@ -24,6 +24,7 @@ class Booking(db.Model):
     lead_guest_last_name = db.Column(db.String(100), nullable=True)
     lead_guest_email = db.Column(db.String(120), nullable=True)
     lead_guest_phone = db.Column(db.String(20), nullable=True)
+    billing_period_id = db.Column(db.Integer, db.ForeignKey('billing_period.id'), nullable=True)  # Links to billing period
     agency_invoice_id = db.Column(db.Integer, db.ForeignKey('agency_invoice.id'), nullable=True)  # Links to monthly agency invoice
     
     # Payment tracking

@@ -18,11 +18,25 @@
     <form method="POST" action="{{ url_for('b2b.quick_add_submit') }}" id="quickAddForm">
         <input type="hidden" name="csrf_token" value="{{ csrf_token() }}"/>
         
-        <!-- Header Section: Agency and Period -->
-        <div class="card mb-3">
+        <!-- Header Section: Billing Period and Agency -->
+        <div class="card mb-3 border-dark">
+            <div class="card-header bg-dark text-white">
+                <h5 class="mb-0"><i class="fas fa-calendar-alt me-2"></i>Billing Period & Agency</h5>
+            </div>
             <div class="card-body">
                 <div class="row">
-                    <div class="col-md-6">
+                    <div class="col-md-4">
+                        <label class="form-label"><strong>Billing Period <span class="text-danger">*</span></strong></label>
+                        <select class="form-select" name="billing_period_id" id="billing_period_id" required>
+                            {% for period in billing_periods %}
+                            <option value="{{ period.id }}" {% if period.id == current_period.id %}selected{% endif %}>
+                                {{ period.period_name }} ({{ period.status }})
+                            </option>
+                            {% endfor %}
+                        </select>
+                        <small class="text-muted">Defaults to current month</small>
+                    </div>
+                    <div class="col-md-8">
                         <label class="form-label"><strong>Agency <span class="text-danger">*</span></strong></label>
                         <select class="form-select" name="agency_id" id="agency_id" required>
                             <option value="">Select Agency...</option>
@@ -30,14 +44,6 @@
                             <option value="{{ agency.id }}">{{ agency.name }}{% if agency.company_name %} ({{ agency.company_name }}){% endif %}</option>
                             {% endfor %}
                         </select>
-                    </div>
-                    <div class="col-md-3">
-                        <label class="form-label"><strong>Period Start</strong></label>
-                        <input type="date" class="form-control" name="period_start" id="period_start">
-                    </div>
-                    <div class="col-md-3">
-                        <label class="form-label"><strong>Period End</strong></label>
-                        <input type="date" class="form-control" name="period_end" id="period_end">
                     </div>
                 </div>
             </div>

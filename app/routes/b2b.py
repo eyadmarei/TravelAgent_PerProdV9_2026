@@ -14,10 +14,40 @@ b2b_bp = Blueprint('b2b', __name__, url_prefix='/b2b')
 @login_required
 def dashboard():
     """B2B Dashboard showing agencies and recent bookings"""
+    from sqlalchemy import func
+    from app.models.billing_period import BillingPeriod
+    
     # Get all agency customers
     agencies = Customer.query.filter(
         (Customer.customer_type == 'Agency') | (Customer.customer_type == 'Corporate')
     ).order_by(Customer.first_name).all()
+    
+    # Get current billing period
+    current_period = BillingPeriod.get_or_create_current()
+    
+    # Calculate stats by agency for current period
+    agency_stats = db.session.query(
+        Customer.id,
+        Customer.first_name,
+        Customer.last_name,
+        Customer.company_name,
+        func.count(Booking.id).label('booking_count'),
+        func.coalesce(func.sum(Booking.total_amount), 0).label('total_revenue')
+    ).outerjoin(
+        Booking, 
+        (Customer.id == Booking.customer_id) & 
+        (Booking.billing_period_id == current_period.id) &
+        (Booking.booking_source == 'B2B')
+    ).filter(
+        (Customer.customer_type == 'Agency') | (Customer.customer_type == 'Corporate')
+    ).group_by(
+        Customer.id,
+        Customer.first_name,
+        Customer.last_name,
+        Customer.company_name
+    ).order_by(
+        func.sum(Booking.total_amount).desc().nullslast()
+    ).all()
     
     # Get recent B2B bookings with service items
     from sqlalchemy.orm import joinedload
@@ -33,7 +63,9 @@ def dashboard():
     return render_template('b2b/dashboard.html',
                          agencies=agencies,
                          recent_bookings=recent_bookings,
-                         pending_invoices=pending_invoices)
+                         pending_invoices=pending_invoices,
+                         agency_stats=agency_stats,
+                         current_period=current_period)
 
 
 @b2b_bp.route('/quick-add')
@@ -45,7 +77,15 @@ def quick_add():
         (Customer.customer_type == 'Agency') | (Customer.customer_type == 'Corporate')
     ).order_by(Customer.first_name).all()
     
-    return render_template('b2b/quick_add.html', agencies=agencies)
+    # Get or create current billing period and get all open periods
+    from app.models.billing_period import BillingPeriod
+    current_period = BillingPeriod.get_or_create_current()
+    billing_periods = BillingPeriod.get_open_periods()
+    
+    return render_template('b2b/quick_add.html', 
+                         agencies=agencies,
+                         billing_periods=billing_periods,
+                         current_period=current_period)
 
 
 @b2b_bp.route('/quick-add/submit', methods=['POST'])
@@ -53,8 +93,24 @@ def quick_add():
 def quick_add_submit():
     """Process quick add grid and create multiple confirmed bookings for one agency"""
     try:
-        # Get single agency from header
+        # Get billing period and agency from header
+        billing_period_id = request.form.get('billing_period_id')
         agency_id = request.form.get('agency_id')
+        
+        # Validate billing period
+        from app.models.billing_period import BillingPeriod
+        if not billing_period_id:
+            flash('Please select a billing period', 'warning')
+            return redirect(url_for('b2b.quick_add'))
+        
+        billing_period = BillingPeriod.query.get(billing_period_id)
+        if not billing_period:
+            flash('Invalid billing period', 'danger')
+            return redirect(url_for('b2b.quick_add'))
+        
+        if billing_period.status != 'OPEN':
+            flash(f'Cannot add bookings to {billing_period.status} period. Please select an OPEN period.', 'warning')
+            return redirect(url_for('b2b.quick_add'))
         
         # Validate agency
         if not agency_id:
@@ -98,6 +154,7 @@ def quick_add_submit():
                 reference_number=reference_number,
                 user_id=current_user.id,
                 customer_id=agency_id,
+                billing_period_id=billing_period_id,
                 status=STATUS_CONFIRMED,
                 booking_source='B2B',
                 lead_guest_first_name=lead_guest_first,
@@ -130,7 +187,7 @@ def quick_add_submit():
         db.session.commit()
         
         if created_bookings:
-            flash(f'Successfully created {len(created_bookings)} booking(s) for {agency.name}', 'success')
+            flash(f'Successfully created {len(created_bookings)} booking(s) for {agency.name} in {billing_period.period_name}', 'success')
         else:
             flash('No bookings were created', 'warning')
         
