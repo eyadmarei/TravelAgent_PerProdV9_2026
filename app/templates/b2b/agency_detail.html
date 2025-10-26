@@ -37,6 +37,9 @@
                 </div>
                 <div class="col-md-6">
                     <div class="d-flex gap-2">
+                        <button type="button" class="btn btn-primary" onclick="window.location.href='{{ url_for('b2b.quick_add') }}?agency_id={{ agency.id }}&period_id={{ selected_period.id }}'">
+                            <i class="fas fa-plus me-2"></i>Add Services
+                        </button>
                         {% if period_bookings %}
                         <button type="button" class="btn btn-success" onclick="window.location.href='{{ url_for('b2b.generate_invoice', agency_id=agency.id, period_id=selected_period.id) }}'">
                             <i class="fas fa-file-invoice-dollar me-2"></i>Generate Invoice

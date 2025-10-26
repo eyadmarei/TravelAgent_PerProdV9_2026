@@ -82,10 +82,16 @@ def quick_add():
     current_period = BillingPeriod.get_or_create_current()
     billing_periods = BillingPeriod.get_open_periods()
     
+    # Get pre-selected agency and period from URL parameters (if coming from agency detail page)
+    selected_agency_id = request.args.get('agency_id')
+    selected_period_id = request.args.get('period_id')
+    
     return render_template('b2b/quick_add.html', 
                          agencies=agencies,
                          billing_periods=billing_periods,
-                         current_period=current_period)
+                         current_period=current_period,
+                         selected_agency_id=selected_agency_id,
+                         selected_period_id=selected_period_id)
 
 
 @b2b_bp.route('/quick-add/submit', methods=['POST'])

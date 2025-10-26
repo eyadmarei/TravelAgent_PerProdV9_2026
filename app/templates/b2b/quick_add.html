@@ -29,7 +29,7 @@
                         <label class="form-label"><strong>Billing Period <span class="text-danger">*</span></strong></label>
                         <select class="form-select" name="billing_period_id" id="billing_period_id" required>
                             {% for period in billing_periods %}
-                            <option value="{{ period.id }}" {% if period.id == current_period.id %}selected{% endif %}>
+                            <option value="{{ period.id }}" {% if selected_period_id and period.id == selected_period_id|int %}selected{% elif not selected_period_id and period.id == current_period.id %}selected{% endif %}>
                                 {{ period.period_name }} ({{ period.status }})
                             </option>
                             {% endfor %}
@@ -41,7 +41,7 @@
                         <select class="form-select" name="agency_id" id="agency_id" required>
                             <option value="">Select Agency...</option>
                             {% for agency in agencies %}
-                            <option value="{{ agency.id }}">{{ agency.name }}{% if agency.company_name %} ({{ agency.company_name }}){% endif %}</option>
+                            <option value="{{ agency.id }}" {% if selected_agency_id and agency.id == selected_agency_id|int %}selected{% endif %}>{{ agency.name }}{% if agency.company_name %} ({{ agency.company_name }}){% endif %}</option>
                             {% endfor %}
                         </select>
                     </div>
