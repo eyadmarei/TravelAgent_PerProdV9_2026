@@ -16,7 +16,7 @@
     </div>
 
     <form method="POST" action="{{ url_for('b2b.quick_add_submit') }}" id="quickAddForm">
-        {{ csrf_token() }}
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}"/>
         
         <!-- Agency and Lead Guest Info -->
         <div class="row mb-4">
