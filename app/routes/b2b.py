@@ -309,6 +309,62 @@ def add_quick_service():
         return redirect(url_for('b2b.agency_detail', agency_id=int(request.form.get('agency_id'))))
 
 
+@b2b_bp.route('/service/<int:booking_id>/edit')
+@login_required
+def edit_service(booking_id):
+    """Edit a B2B service"""
+    booking = Booking.query.get_or_404(booking_id)
+    
+    if booking.booking_source != 'B2B':
+        flash('Not a B2B booking', 'danger')
+        return redirect(url_for('b2b.dashboard'))
+    
+    return render_template('b2b/service_edit.html', booking=booking)
+
+
+@b2b_bp.route('/service/<int:booking_id>/update', methods=['POST'])
+@login_required
+def update_service(booking_id):
+    """Update a B2B service"""
+    try:
+        booking = Booking.query.get_or_404(booking_id)
+        
+        if booking.booking_source != 'B2B':
+            flash('Not a B2B booking', 'danger')
+            return redirect(url_for('b2b.dashboard'))
+        
+        # Update booking info
+        lead_guest_name = request.form.get('lead_guest_name', '').strip()
+        if lead_guest_name:
+            parts = lead_guest_name.split(' ', 1)
+            booking.lead_guest_first_name = parts[0] if len(parts) > 0 else ''
+            booking.lead_guest_last_name = parts[1] if len(parts) > 1 else ''
+        
+        # Update service item
+        if booking.service_items:
+            service = booking.service_items[0]
+            service.description = request.form.get('description', '')
+            service.amount = float(request.form.get('amount', 0))
+            
+            start_date = request.form.get('start_date')
+            service.start_date = datetime.strptime(start_date, '%Y-%m-%d').date() if start_date else None
+            
+            end_date = request.form.get('end_date')
+            service.end_date = datetime.strptime(end_date, '%Y-%m-%d').date() if end_date else None
+            
+            booking.total_amount = service.amount
+        
+        db.session.commit()
+        
+        flash('Service updated successfully', 'success')
+        return redirect(url_for('b2b.agency_detail', agency_id=booking.customer_id, period_id=booking.billing_period_id))
+        
+    except Exception as e:
+        db.session.rollback()
+        flash(f'Error updating service: {str(e)}', 'danger')
+        return redirect(url_for('b2b.edit_service', booking_id=booking_id))
+
+
 @b2b_bp.route('/agencies')
 @login_required
 def agencies():
