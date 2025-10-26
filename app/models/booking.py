@@ -18,6 +18,14 @@ class Booking(db.Model):
     total_amount = db.Column(db.Float, default=0.0)
     is_package_pricing = db.Column(db.Boolean, default=False)  # Flag for package pricing vs itemized
     
+    # B2B fields
+    booking_source = db.Column(db.String(20), default='Retail')  # Retail or B2B
+    lead_guest_first_name = db.Column(db.String(100), nullable=True)
+    lead_guest_last_name = db.Column(db.String(100), nullable=True)
+    lead_guest_email = db.Column(db.String(120), nullable=True)
+    lead_guest_phone = db.Column(db.String(20), nullable=True)
+    agency_invoice_id = db.Column(db.Integer, nullable=True)  # Links to monthly agency invoice
+    
     # Payment tracking
     deposit_amount = db.Column(db.Float, default=0.0)
     payment_status = db.Column(db.String(20), default=PAYMENT_NONE)
@@ -111,6 +119,32 @@ class Booking(db.Model):
         from app.models.invoice import Invoice
         debit_memos = Invoice.query.filter_by(booking_id=self.id, is_debit_memo=True).all()
         return sum(memo.total_amount for memo in debit_memos)
+    
+    @property
+    def lead_guest_name(self):
+        """Get full lead guest name for B2B bookings"""
+        if self.lead_guest_first_name and self.lead_guest_last_name:
+            return f"{self.lead_guest_first_name} {self.lead_guest_last_name}"
+        elif self.lead_guest_first_name:
+            return self.lead_guest_first_name
+        return None
+    
+    @staticmethod
+    def generate_b2b_reference_number():
+        """Generate B2B booking reference in format B-MONTH-Serial (e.g., B-NOV-001)"""
+        from datetime import datetime
+        
+        month = datetime.now().strftime('%b').upper()  # NOV, DEC, etc.
+        year_month = datetime.now().strftime('%Y-%m')
+        
+        # Get the count of B2B bookings this month
+        count = Booking.query.filter(
+            Booking.booking_source == 'B2B',
+            Booking.reference_number.like(f'B-{month}-%')
+        ).count()
+        
+        serial = str(count + 1).zfill(3)  # 001, 002, etc.
+        return f"B-{month}-{serial}"
 
 
 class Payment(db.Model):
