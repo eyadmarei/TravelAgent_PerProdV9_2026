@@ -30,7 +30,7 @@
                         <label class="form-label"><strong>Select Period</strong></label>
                         <select class="form-select" name="period_id" onchange="this.form.submit()">
                             {% for period in billing_periods %}
-                            <option value="{{ period.id }}" {% if period.id == selected_period.id %}selected{% endif %}>
+                            <option value="{{ period.id }}" {% if period.id == current_period.id %}selected{% endif %}>
                                 {{ period.period_name }} - {{ period.status }}
                             </option>
                             {% endfor %}
@@ -55,7 +55,7 @@
                         <button type="button" class="btn btn-outline-secondary btn-sm" onclick="addService('INSURANCE')" title="Add Insurance">
                             <i class="fas fa-shield-alt"></i>
                         </button>
-                        {% if period_bookings %}
+                        {% if bookings %}
                         <button type="button" class="btn btn-success ms-2" onclick="generateInvoice()">
                             <i class="fas fa-file-invoice-dollar me-2"></i>Generate Invoice
                         </button>
@@ -72,7 +72,7 @@
             <div class="card border">
                 <div class="card-body text-center">
                     <h6 class="text-muted">Total Bookings</h6>
-                    <h2 class="mb-0 text-info">{{ period_bookings|length }}</h2>
+                    <h2 class="mb-0 text-info">{{ bookings|length }}</h2>
                 </div>
             </div>
         </div>
@@ -89,7 +89,7 @@
                 <div class="card-body text-center">
                     <h6 class="text-muted">Period Status</h6>
                     <h3 class="mb-0">
-                        {% if selected_period.status == 'OPEN' %}
+                        {% if current_period.status == 'OPEN' %}
                         <span class="badge bg-success">OPEN</span>
                         {% else %}
                         <span class="badge bg-secondary">CLOSED</span>
@@ -117,10 +117,10 @@
     <!-- Bookings Table -->
     <div class="card">
         <div class="card-header bg-dark text-white">
-            <h5 class="mb-0"><i class="fas fa-list me-2"></i>Bookings for {{ selected_period.period_name }}</h5>
+            <h5 class="mb-0"><i class="fas fa-list me-2"></i>Bookings for {{ current_period.period_name }}</h5>
         </div>
         <div class="card-body">
-            {% if period_bookings %}
+            {% if bookings %}
             <div class="table-responsive">
                 <table class="table table-hover">
                     <thead>
@@ -135,7 +135,7 @@
                         </tr>
                     </thead>
                     <tbody>
-                        {% for booking in period_bookings %}
+                        {% for booking in bookings %}
                         <tr>
                             <td><strong>{{ booking.reference_number }}</strong></td>
                             <td>{{ booking.lead_guest_name or 'N/A' }}</td>
@@ -181,7 +181,7 @@
 <form id="quickServiceForm" method="POST" action="{{ url_for('b2b.add_quick_service') }}" style="display:none;">
     <input type="hidden" name="csrf_token" value="{{ csrf_token() }}"/>
     <input type="hidden" name="agency_id" value="{{ agency.id }}"/>
-    <input type="hidden" name="billing_period_id" value="{{ selected_period.id }}"/>
+    <input type="hidden" name="billing_period_id" value="{{ current_period.id }}"/>
     <input type="hidden" name="service_type" id="service_type"/>
 </form>
 
@@ -192,7 +192,7 @@ function addService(serviceType) {
 }
 
 function generateInvoice() {
-    window.location.href = '{{ url_for("b2b.generate_invoice", agency_id=agency.id, period_id=selected_period.id) }}';
+    window.location.href = '{{ url_for("b2b.generate_invoice", agency_id=agency.id, period_id=current_period.id) }}';
 }
 </script>
 
