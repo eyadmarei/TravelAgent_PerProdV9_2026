@@ -50,10 +50,22 @@ def quick_add():
 @b2b_bp.route('/quick-add/submit', methods=['POST'])
 @login_required
 def quick_add_submit():
-    """Process quick add grid and create multiple confirmed bookings"""
+    """Process quick add grid and create multiple confirmed bookings for one agency"""
     try:
+        # Get single agency from header
+        agency_id = request.form.get('agency_id')
+        
+        # Validate agency
+        if not agency_id:
+            flash('Please select an agency', 'warning')
+            return redirect(url_for('b2b.quick_add'))
+        
+        agency = Customer.query.get(agency_id)
+        if not agency or agency.customer_type not in ['Agency', 'Corporate']:
+            flash('Invalid agency selected', 'danger')
+            return redirect(url_for('b2b.quick_add'))
+        
         # Get arrays from form
-        agency_ids = request.form.getlist('agency_id[]')
         lead_guests = request.form.getlist('lead_guest[]')
         service_types = request.form.getlist('service_type[]')
         descriptions = request.form.getlist('description[]')
@@ -61,21 +73,16 @@ def quick_add_submit():
         end_dates = request.form.getlist('end_date[]')
         amounts = request.form.getlist('amount[]')
         
-        if not agency_ids or len(agency_ids) == 0:
-            flash('Please add at least one booking', 'warning')
+        if not lead_guests or len(lead_guests) == 0:
+            flash('Please add at least one service', 'warning')
             return redirect(url_for('b2b.quick_add'))
         
         created_bookings = []
         
-        # Process each row
-        for i in range(len(agency_ids)):
-            if not agency_ids[i] or not lead_guests[i] or not service_types[i]:
+        # Process each service row
+        for i in range(len(lead_guests)):
+            if not lead_guests[i] or not service_types[i] or not descriptions[i]:
                 continue  # Skip empty rows
-            
-            # Validate agency
-            agency = Customer.query.get(agency_ids[i])
-            if not agency or agency.customer_type not in ['Agency', 'Corporate']:
-                continue
             
             # Parse lead guest name
             lead_guest_parts = lead_guests[i].strip().split(' ', 1)
@@ -89,7 +96,7 @@ def quick_add_submit():
             booking = Booking(
                 reference_number=reference_number,
                 user_id=current_user.id,
-                customer_id=agency_ids[i],
+                customer_id=agency_id,
                 status=STATUS_CONFIRMED,
                 booking_source='B2B',
                 lead_guest_first_name=lead_guest_first,
@@ -122,7 +129,7 @@ def quick_add_submit():
         db.session.commit()
         
         if created_bookings:
-            flash(f'Successfully created {len(created_bookings)} booking(s): {", ".join(created_bookings)}', 'success')
+            flash(f'Successfully created {len(created_bookings)} booking(s) for {agency.name}', 'success')
         else:
             flash('No bookings were created', 'warning')
         

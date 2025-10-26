@@ -18,32 +18,55 @@
     <form method="POST" action="{{ url_for('b2b.quick_add_submit') }}" id="quickAddForm">
         <input type="hidden" name="csrf_token" value="{{ csrf_token() }}"/>
         
+        <!-- Header Section: Agency and Period -->
+        <div class="card mb-3">
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-md-6">
+                        <label class="form-label"><strong>Agency <span class="text-danger">*</span></strong></label>
+                        <select class="form-select" name="agency_id" id="agency_id" required>
+                            <option value="">Select Agency...</option>
+                            {% for agency in agencies %}
+                            <option value="{{ agency.id }}">{{ agency.name }}{% if agency.company_name %} ({{ agency.company_name }}){% endif %}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <div class="col-md-3">
+                        <label class="form-label"><strong>Period Start</strong></label>
+                        <input type="date" class="form-control" name="period_start" id="period_start">
+                    </div>
+                    <div class="col-md-3">
+                        <label class="form-label"><strong>Period End</strong></label>
+                        <input type="date" class="form-control" name="period_end" id="period_end">
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Services Grid -->
         <div class="card">
+            <div class="card-header bg-light">
+                <h5 class="mb-0">Services</h5>
+            </div>
             <div class="card-body">
                 <div class="table-responsive">
-                    <table class="table table-bordered" id="bookingsTable">
+                    <table class="table table-bordered table-hover" id="servicesTable">
                         <thead class="table-light">
                             <tr>
-                                <th style="width: 15%;">Agency <span class="text-danger">*</span></th>
-                                <th style="width: 15%;">Lead Guest <span class="text-danger">*</span></th>
-                                <th style="width: 10%;">Service <span class="text-danger">*</span></th>
-                                <th style="width: 25%;">Description <span class="text-danger">*</span></th>
-                                <th style="width: 10%;">Start Date</th>
-                                <th style="width: 10%;">End Date</th>
+                                <th style="width: 5%;">#</th>
+                                <th style="width: 20%;">Lead Guest <span class="text-danger">*</span></th>
+                                <th style="width: 12%;">Service <span class="text-danger">*</span></th>
+                                <th style="width: 28%;">Description <span class="text-danger">*</span></th>
+                                <th style="width: 12%;">Travel Date</th>
+                                <th style="width: 10%;">Return Date</th>
                                 <th style="width: 10%;">Amount ($) <span class="text-danger">*</span></th>
-                                <th style="width: 5%;"></th>
+                                <th style="width: 3%;"></th>
                             </tr>
                         </thead>
-                        <tbody id="bookingsBody">
-                            <tr class="booking-row">
-                                <td>
-                                    <select class="form-select form-select-sm" name="agency_id[]" required>
-                                        <option value="">Select...</option>
-                                        {% for agency in agencies %}
-                                        <option value="{{ agency.id }}">{{ agency.name }}</option>
-                                        {% endfor %}
-                                    </select>
-                                </td>
+                        <tbody id="servicesBody">
+                            <!-- First row -->
+                            <tr class="service-row">
+                                <td class="text-center row-number">1</td>
                                 <td>
                                     <input type="text" class="form-control form-control-sm" name="lead_guest[]" placeholder="Full Name" required>
                                 </td>
@@ -83,9 +106,12 @@
                     <button type="button" class="btn btn-outline-primary" id="addRow">
                         <i class="fas fa-plus me-2"></i>Add Row
                     </button>
-                    <button type="submit" class="btn btn-dark btn-lg">
-                        <i class="fas fa-check-circle me-2"></i>Save All & Confirm
-                    </button>
+                    <div>
+                        <span class="me-3">Total Rows: <strong id="rowCount">1</strong></span>
+                        <button type="submit" class="btn btn-dark btn-lg">
+                            <i class="fas fa-check-circle me-2"></i>Save All & Confirm
+                        </button>
+                    </div>
                 </div>
             </div>
         </div>
@@ -94,28 +120,18 @@
 
 <script>
 document.addEventListener('DOMContentLoaded', function() {
-    const table = document.getElementById('bookingsTable');
-    const tbody = document.getElementById('bookingsBody');
+    const tbody = document.getElementById('servicesBody');
     const addRowBtn = document.getElementById('addRow');
-    
-    // Agency options HTML
-    const agencyOptions = `
-        <option value="">Select...</option>
-        {% for agency in agencies %}
-        <option value="{{ agency.id }}">{{ agency.name }}</option>
-        {% endfor %}
-    `;
+    const rowCount = document.getElementById('rowCount');
     
     // Add new row
     addRowBtn.addEventListener('click', function() {
         const newRow = document.createElement('tr');
-        newRow.className = 'booking-row';
+        newRow.className = 'service-row';
+        const rowNum = tbody.querySelectorAll('.service-row').length + 1;
+        
         newRow.innerHTML = `
-            <td>
-                <select class="form-select form-select-sm" name="agency_id[]" required>
-                    ${agencyOptions}
-                </select>
-            </td>
+            <td class="text-center row-number">${rowNum}</td>
             <td>
                 <input type="text" class="form-control form-control-sm" name="lead_guest[]" placeholder="Full Name" required>
             </td>
@@ -148,6 +164,7 @@ document.addEventListener('DOMContentLoaded', function() {
             </td>
         `;
         tbody.appendChild(newRow);
+        updateRowNumbers();
         updateRemoveButtons();
     });
     
@@ -155,19 +172,46 @@ document.addEventListener('DOMContentLoaded', function() {
     tbody.addEventListener('click', function(e) {
         if (e.target.closest('.remove-row')) {
             e.target.closest('tr').remove();
+            updateRowNumbers();
             updateRemoveButtons();
         }
     });
     
+    // Update row numbers
+    function updateRowNumbers() {
+        const rows = tbody.querySelectorAll('.service-row');
+        rows.forEach((row, index) => {
+            row.querySelector('.row-number').textContent = index + 1;
+        });
+        rowCount.textContent = rows.length;
+    }
+    
     // Update remove button states
     function updateRemoveButtons() {
-        const rows = tbody.querySelectorAll('.booking-row');
+        const rows = tbody.querySelectorAll('.service-row');
         const removeButtons = tbody.querySelectorAll('.remove-row');
         
-        removeButtons.forEach((btn, index) => {
+        removeButtons.forEach((btn) => {
             btn.disabled = rows.length === 1;
         });
     }
+    
+    // Auto-fill dates from period
+    document.getElementById('period_start').addEventListener('change', function() {
+        if (!this.value) return;
+        const dates = tbody.querySelectorAll('input[name="start_date[]"]');
+        dates.forEach(date => {
+            if (!date.value) date.value = this.value;
+        });
+    });
+    
+    document.getElementById('period_end').addEventListener('change', function() {
+        if (!this.value) return;
+        const dates = tbody.querySelectorAll('input[name="end_date[]"]');
+        dates.forEach(date => {
+            if (!date.value) date.value = this.value;
+        });
+    });
 });
 </script>
 {% endblock %}
