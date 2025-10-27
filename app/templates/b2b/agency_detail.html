@@ -178,10 +178,10 @@
     </div>
 </div>
 
-<form id="quickServiceForm" method="POST" action="{{ url_for('b2b.add_quick_service') }}" style="display:none;">
+<form id="quickServiceForm" method="POST" action="{{ url_for('b2b.add_service', agency_id=agency.id) }}" style="display:none;">
     <input type="hidden" name="csrf_token" value="{{ csrf_token() }}"/>
     <input type="hidden" name="agency_id" value="{{ agency.id }}"/>
-    <input type="hidden" name="billing_period_id" value="{{ current_period.id }}"/>
+    <input type="hidden" name="period_id" value="{{ current_period.id }}"/>
     <input type="hidden" name="service_type" id="service_type"/>
 </form>
 
