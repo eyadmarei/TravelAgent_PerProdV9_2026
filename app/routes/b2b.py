@@ -160,8 +160,12 @@ def quick_add_submit():
                 row_index += 1
                 continue
             
+            # Generate B2B reference number
+            reference_number = Booking.generate_b2b_reference_number()
+            
             # Create booking
             booking = Booking(
+                reference_number=reference_number,
                 customer_id=agency_id,
                 booking_source='B2B',
                 status=STATUS_CONFIRMED,  # B2B bookings go directly to CONFIRMED
@@ -269,8 +273,12 @@ def add_service(agency_id):
         # Verify agency exists
         agency = Customer.query.get_or_404(agency_id)
         
+        # Generate B2B reference number
+        reference_number = Booking.generate_b2b_reference_number()
+        
         # Create booking
         booking = Booking(
+            reference_number=reference_number,
             customer_id=agency_id,
             booking_source='B2B',
             status=STATUS_CONFIRMED,
