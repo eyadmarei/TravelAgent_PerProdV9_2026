@@ -497,34 +497,41 @@ document.addEventListener('DOMContentLoaded', function() {
         // Fill passenger names and ticket numbers for this segment
         const passengerNames = segment.passenger_names || [];
         const ticketNumbers = segment.ticket_numbers || [];
+        const passengerTypes = segment.passenger_types || [];
         
         console.log(`📝 Segment ${index} - Passenger names:`, passengerNames);
         console.log(`📝 Segment ${index} - Ticket numbers:`, ticketNumbers);
         
-        // Fill passenger data for this specific segment
-        // Use longer timeout for segment 0 to allow populateSegmentPassengers() to finish first
-        const fillDelay = index === 0 ? 300 : (200 * index);
-        setTimeout(() => {
-            const segmentPassengerNameInputs = document.querySelectorAll(`input[name="segments[${index}][passenger_names][]"]`);
-            const segmentTicketNumberInputs = document.querySelectorAll(`input[name="segments[${index}][ticket_numbers][]"]`);
-            
-            console.log(`Found ${segmentPassengerNameInputs.length} passenger inputs for segment ${index}`);
-            console.log(`Found ${segmentTicketNumberInputs.length} ticket inputs for segment ${index}`);
-            
-            passengerNames.forEach((name, passengerIndex) => {
-                if (segmentPassengerNameInputs[passengerIndex]) {
-                    segmentPassengerNameInputs[passengerIndex].value = name;
-                    console.log(`✅ Set segment ${index} passenger ${passengerIndex + 1} name:`, name);
-                }
-            });
-            
-            ticketNumbers.forEach((ticketNumber, passengerIndex) => {
-                if (segmentTicketNumberInputs[passengerIndex]) {
-                    segmentTicketNumberInputs[passengerIndex].value = ticketNumber;
-                    console.log(`✅ Set segment ${index} ticket ${passengerIndex + 1} number:`, ticketNumber);
-                }
-            });
-        }, fillDelay); // Stagger the passenger filling for each segment, with longer delay for segment 0
+        // For segment 0, use the confirm_flight.html's populateSegmentPassengers function
+        if (index === 0 && typeof window.populateSegmentPassengers === 'function') {
+            // Call the existing function that properly handles segment 0
+            setTimeout(() => {
+                window.populateSegmentPassengers(segment, 0);
+            }, 200);
+        } else {
+            // Fill passenger data for segments 1+ using the modal's filling logic
+            setTimeout(() => {
+                const segmentPassengerNameInputs = document.querySelectorAll(`input[name="segments[${index}][passenger_names][]"]`);
+                const segmentTicketNumberInputs = document.querySelectorAll(`input[name="segments[${index}][ticket_numbers][]"]`);
+                
+                console.log(`Found ${segmentPassengerNameInputs.length} passenger inputs for segment ${index}`);
+                console.log(`Found ${segmentTicketNumberInputs.length} ticket inputs for segment ${index}`);
+                
+                passengerNames.forEach((name, passengerIndex) => {
+                    if (segmentPassengerNameInputs[passengerIndex]) {
+                        segmentPassengerNameInputs[passengerIndex].value = name;
+                        console.log(`✅ Set segment ${index} passenger ${passengerIndex + 1} name:`, name);
+                    }
+                });
+                
+                ticketNumbers.forEach((ticketNumber, passengerIndex) => {
+                    if (segmentTicketNumberInputs[passengerIndex]) {
+                        segmentTicketNumberInputs[passengerIndex].value = ticketNumber;
+                        console.log(`✅ Set segment ${index} ticket ${passengerIndex + 1} number:`, ticketNumber);
+                    }
+                });
+            }, 200 * index); // Stagger the passenger filling for each segment
+        }
     }
     
     // Reset modal for new scan
