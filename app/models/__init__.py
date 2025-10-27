@@ -32,3 +32,7 @@ from app.models.finance import (
     RECURRENCE_NONE, RECURRENCE_DAILY, RECURRENCE_WEEKLY, RECURRENCE_MONTHLY,
     RECURRENCE_QUARTERLY, RECURRENCE_YEARLY
 )
+
+# Import B2B models
+from app.models.billing_period import BillingPeriod
+from app.models.invoice import Invoice, AgencyInvoice, AgencyInvoicePayment
