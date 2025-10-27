@@ -763,11 +763,42 @@ function initializeAutocompleteForNewFields() {
 function updateFlightSegments() {
     const flightType = document.getElementById('flight_type').value;
     const addSegmentContainer = document.getElementById('addSegmentContainer');
+    const flightSegmentsContainer = document.getElementById('flightSegments');
     
-    if (flightType === 'multi_city') {
+    // Count existing segments (excluding the first one)
+    const existingSegments = flightSegmentsContainer.querySelectorAll('.flight-segment').length;
+    
+    if (flightType === 'round_trip') {
+        // For round trip, ensure we have exactly 2 segments (outbound + return)
+        if (existingSegments < 2) {
+            // Add return leg automatically
+            const emptySegmentData = {
+                airline: '',
+                flight_number: '',
+                departure_airport: '',
+                arrival_airport: '',
+                flight_date: '',
+                departure_time: '',
+                arrival_time: ''
+            };
+            addFlightSegmentUI(emptySegmentData, 1);
+            console.log('✈️ Added return leg for round trip');
+        }
+        // Hide the "Add Segment" button for round trips (only 2 segments allowed)
+        addSegmentContainer.style.display = 'none';
+    } else if (flightType === 'multi_city') {
+        // For multi-city, show the "Add Segment" button
         addSegmentContainer.style.display = 'block';
     } else {
+        // For one-way, hide "Add Segment" button and remove extra segments
         addSegmentContainer.style.display = 'none';
+        // Remove all segments except the first one
+        const allSegments = flightSegmentsContainer.querySelectorAll('.flight-segment');
+        allSegments.forEach((segment, index) => {
+            if (index > 0) {  // Keep only the first segment (index 0)
+                segment.remove();
+            }
+        });
     }
 }
 
