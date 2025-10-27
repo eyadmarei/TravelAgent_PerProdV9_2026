@@ -359,14 +359,17 @@ def analyze_flight_ticket_openai(image_data):
         - **CRITICAL: E-ticket numbers** - Look EXTREMELY carefully for ticket numbers throughout the document:
           * **HIGHEST PRIORITY SEARCH AREAS**:
             - **"FLIGHT TICKET(S)" section** - Usually at the bottom of documents
+            - **"TKT #" or "TKT#" lines** - Look for pattern "TKT # [3 digits]-[10 digits]-[passenger name]"
             - **"TICKET:" lines** - Look for exact pattern "TICKET: QR/ETKT [3 digits] [10+ digits] FOR [passenger name]"
-            - **Example from document**: "TICKET: QR/ETKT 157 2126932797 FOR HREISH/MOHAMMED MR" → extract "2126932797"
-          * **Ticket number formats to find**:
-            - 10-13 digit numbers (e.g., 2126932797, 1572345678901, 2351234567890)
-            - Numbers with airline prefix (e.g., QR1234567890123, EK9876543210987)
+            - **"GENERAL INFORMATION" section** - Often contains ticket numbers at the end
+            - **Example from Emirates**: "TKT # 176-2418763658-HAMADEH / AMEERA MRS" → extract "176-2418763658" or "1762418763658"
+            - **Example from Qatar**: "TICKET: QR/ETKT 157 2126932797 FOR HREISH/MOHAMMED MR" → extract "2126932797"
+          * **Ticket number formats to find** (CAPTURE ALL, EVERY PASSENGER NEEDS A TICKET):
+            - **Emirates TKT format**: "TKT # XXX-XXXXXXXXXX-PASSENGER" (e.g., "TKT # 176-2418763658-HAMADEH/AMEERA MRS")
+            - **Emirates ETKT format**: "EK/ETKT XXX-XXXXXXXXXX" (e.g., "EK/ETKT 176-2418763658")
             - **Qatar Airways pattern**: "QR/ETKT [3-digit code] [10-13 digit number]" (e.g., "QR/ETKT 157 2126932797")
-            - **Emirates pattern**: "EK/ETKT [digits] [10-13 digit number]" 
             - **Turkish Airlines pattern**: "TK/ETKT [digits] [10-13 digit number]"
+            - **Plain number pattern**: 10-13 digit numbers in ticket sections (e.g., 2126932797, 1572345678901)
           * **Search locations**:
             - Bottom sections labeled "FLIGHT TICKET(S)", "TICKETS", "E-TICKETS"
             - Lines starting with "TICKET:" 
@@ -427,14 +430,20 @@ def analyze_flight_ticket_openai(image_data):
             3. **E-TICKET or ETKT sections** - Electronic ticket references
             4. **Passenger detail tables** - May have ticket columns
             5. **Confirmation/booking summary** - Reference numbers area
-          * **EXACT PATTERN EXAMPLES**:
+          * **EXACT PATTERN EXAMPLES** (EXTRACT ALL TICKET NUMBERS YOU SEE):
+            - "TKT # 176-2418763658-HAMADEH / AMEERA MRS" → EXTRACT: "176-2418763658" or "1762418763658"
+            - "TKT# 176-2418763659-HAMADEH / MOTASEM MR" → EXTRACT: "176-2418763659" or "1762418763659"
             - "TICKET: QR/ETKT 157 2126932797 FOR HREISH/MOHAMMED MR" → EXTRACT: "2126932797"
             - "TICKET: EK/ETKT 618 1234567890 FOR SMITH/JOHN MR" → EXTRACT: "1234567890"
             - "E-TICKET: 9876543210 PASSENGER: DOE/JANE MS" → EXTRACT: "9876543210"
-          * **NUMBER EXTRACTION RULES**:
-            - Look for 10-13 digit sequences after airline codes (QR/ETKT, EK/ETKT, etc.)
-            - Extract standalone long numbers (10+ digits) in ticket sections
-            - Include ALL ticket numbers found - never leave arrays empty if numbers exist
+            - **CRITICAL**: If you see 5 passengers, you MUST extract 5 ticket numbers (one per passenger)
+          * **NUMBER EXTRACTION RULES** (CAPTURE EVERY TICKET NUMBER):
+            - **Emirates TKT format**: Extract "XXX-XXXXXXXXXX" from "TKT # 176-2418763658-PASSENGER"
+            - **Standard ETKT format**: Extract number after airline code (QR/ETKT, EK/ETKT, etc.)
+            - **Plain number format**: Extract standalone long numbers (10+ digits) in ticket sections
+            - **CRITICAL**: Count passengers → Count ticket numbers → They MUST match
+            - Include ALL ticket numbers found - NEVER leave arrays empty if ticket numbers exist in the document
+            - If document shows 5 passengers with 5 TKT # lines, you MUST extract all 5 ticket numbers
           * **ASSIGNMENT STRATEGY**:
             - If ONE ticket found: Assign SAME ticket to ALL segments for that passenger
             - If multiple tickets found: Assign one per passenger per segment
@@ -624,23 +633,27 @@ def extract_ticket_numbers_only(image_data):
 
     try:
         ticket_only_prompt = """
-        Look at this airline ticket document and find ALL ticket numbers.
+        Look at this airline ticket document and find ALL ticket numbers for ALL passengers.
         
-        You MUST find this exact pattern that is definitely in the document:
-        "TICKET: QR/ETKT 157 2126932797 FOR HREISH/MOHAMMED MR"
+        CRITICAL: Look for ALL of these patterns:
+        1. **Emirates TKT format**: "TKT # 176-2418763658-HAMADEH / AMEERA MRS"
+           → Extract: "176-2418763658" or "1762418763658"
+        2. **Qatar Airways**: "TICKET: QR/ETKT 157 2126932797 FOR HREISH/MOHAMMED MR"
+           → Extract: "2126932797"
+        3. **Standard ETKT**: "EK/ETKT 176-2418763658" or "QR/ETKT 157 2126932797"
         
-        From this line, extract ONLY the number: 2126932797
+        Search in these sections:
+        - "GENERAL INFORMATION" section
+        - "TKT #" or "TKT#" lines
+        - "TICKET:" lines
+        - "E-TICKET" or "ETKT" sections
+        - Bottom of document
         
-        Look for ANY line that contains:
-        - "TICKET:" followed by numbers
-        - "QR/ETKT" followed by numbers  
-        - "ETKT" followed by numbers
-        - Any 10+ digit number sequences
+        **CRITICAL**: If you see 5 passengers, extract ALL 5 ticket numbers.
+        Return as JSON object with ALL ticket numbers you find:
+        {"ticket_numbers": ["176-2418763658", "176-2418763659", "176-2418763660", "176-2418763661", "176-2418763662"]}
         
-        Return as JSON object:
-        {"ticket_numbers": ["2126932797"]}
-        
-        DO NOT return empty array. The ticket number 2126932797 is definitely visible in this document.
+        DO NOT return empty array. Count the passengers and make sure you extract a ticket number for EACH passenger.
         """
 
         # Determine format based on base64 prefix
