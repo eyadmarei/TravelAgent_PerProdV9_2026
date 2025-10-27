@@ -167,7 +167,7 @@ def quick_add_submit():
                 status=STATUS_CONFIRMED,  # B2B bookings go directly to CONFIRMED
                 billing_period_id=billing_period_id,
                 total_amount=amount,
-                created_by_id=current_user.id
+                user_id=current_user.id
             )
             
             # Add lead guest if provided
@@ -276,7 +276,7 @@ def add_service(agency_id):
             status=STATUS_CONFIRMED,
             billing_period_id=period_id,
             total_amount=0,  # Will be set when service is confirmed
-            created_by_id=current_user.id
+            user_id=current_user.id
         )
         db.session.add(booking)
         db.session.flush()
