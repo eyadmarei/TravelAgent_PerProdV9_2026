@@ -330,15 +330,24 @@ def analyze_flight_ticket_openai(image_data):
         11. **PASSENGER TYPES FOR THIS SEGMENT**: Age classification for each passenger (Adult/Child/Infant)
         12. **TICKET NUMBERS FOR THIS SEGMENT**: Ticket numbers for passengers on this specific flight
 
-        SEGMENT-SPECIFIC PASSENGER ASSIGNMENT:
-        **CRITICAL**: Passengers and ticket numbers must be assigned to EACH FLIGHT SEGMENT separately.
-        Different passengers may travel on different flight segments. For example:
-        - Segment 1 (AMM→DXB): John Smith, Jane Smith (traveling together)  
-        - Segment 2 (DXB→IST): John Smith only (continuing alone)
+        SEGMENT-SPECIFIC PASSENGER ASSIGNMENT - **VERY IMPORTANT**:
+        **DEFAULT RULE**: If passengers are listed at the TOP of the document (in header or passenger list), they ALL travel on ALL flight segments together.
         
-        Look for passenger tables or lists that show which passengers are on which specific flights.
-        If a passenger table shows all passengers for all flights, assign them to each segment.
-        If document shows different passengers per segment, respect those assignments.
+        **HOW TO ASSIGN PASSENGERS**:
+        1. **MOST COMMON CASE (95% of tickets)**: ALL passengers listed at top = ALL passengers on EVERY segment
+           - If you see 5 passengers listed in header → Assign all 5 to EVERY flight segment
+           - If you see seats assigned to all passengers on each flight → All passengers on that flight
+           - Example: Header shows "HAMADEH/AMEERA MRS, HAMADEH/MOTASEM MR, HAMADEH/FARAH MS, HAMADEH/YAFA MS, HAMADEH/MOHAMMAD (INF)"
+             AND Segment 1 shows seats for all 5 passengers → ALL 5 passengers travel on Segment 1
+             AND Segment 2 shows seats for all 5 passengers → ALL 5 passengers travel on Segment 2
+             (Same logic for all segments)
+        
+        2. **RARE CASE**: Only if the document EXPLICITLY shows different passengers per segment (very uncommon)
+           - Example of explicit difference: "Segment 1: John Smith only", "Segment 2: Jane Smith only"
+        
+        3. **LOOK FOR SEAT ASSIGNMENTS**: If each flight segment lists seat numbers for ALL passengers, that confirms ALL passengers are on ALL segments
+        
+        **BOTTOM LINE**: When in doubt, assign ALL passengers to ALL segments. This is the correct behavior for 99% of family/group bookings.
 
         PASSENGER & BOOKING INFO - CRITICAL PNR EXTRACTION:
         **HIGHEST PRIORITY**: Look VERY carefully for PNR/Booking Reference/Confirmation codes:
@@ -1169,29 +1178,48 @@ def analyze_flight_ticket_claude(image_data):
         5. Flight date (YYYY-MM-DD format preferred)
         6. Departure time (HH:MM in 24-hour format)
         7. Arrival time (HH:MM in 24-hour format)
-        8. Passenger names and ticket numbers
+        8. Passenger names, types, and ticket numbers FOR THIS SEGMENT
+
+        PASSENGER ASSIGNMENT - **VERY IMPORTANT**:
+        **DEFAULT RULE**: If passengers are listed at the TOP of the document, they ALL travel on ALL flight segments together.
+        
+        **HOW TO ASSIGN**:
+        - If you see 5 passengers in header → Assign all 5 to EVERY segment
+        - If each segment shows seats for all passengers → All passengers on all segments
+        - Example: "HAMADEH/AMEERA MRS, HAMADEH/MOTASEM MR, HAMADEH/FARAH MS, HAMADEH/YAFA MS, HAMADEH/MOHAMMAD (INF)"
+          AND each segment shows seats for all 5 → ALL 5 on EVERY segment
+        - Only exclude a passenger if document EXPLICITLY shows they're not on that flight
+        
+        **TICKET NUMBERS**: Look for "TKT #" or "TICKET:" lines:
+        - "TKT # 176-2418763658-HAMADEH / AMEERA MRS" → extract "176-2418763658"
+        - "TKT# 176-2418763659-HAMADEH / MOTASEM MR" → extract "176-2418763659"
+        - Same ticket number goes to ALL segments for that passenger
 
         Return your response as a JSON object with this structure:
         {
+            "flight_type": "one_way|round_trip|multi_city",
             "segments": [
                 {
-                    "flight_number": "QR 402",
-                    "airline": "Qatar Airways",
+                    "flight_number": "EK 904",
+                    "airline": "Emirates",
                     "departure_airport": "Amman Queen Alia",
                     "departure_code": "AMM",
-                    "arrival_airport": "Doha Hamad",
-                    "arrival_code": "DOH",
-                    "flight_date": "2024-12-15",
-                    "departure_time": "14:30",
-                    "arrival_time": "16:45",
-                    "passenger_names": ["PASSENGER NAME"],
-                    "ticket_numbers": ["1234567890123"],
-                    "pnr": "ABC123"
+                    "arrival_airport": "Dubai Intl",
+                    "arrival_code": "DXB",
+                    "flight_date": "2025-12-22",
+                    "departure_time": "18:45",
+                    "arrival_time": "22:40",
+                    "passenger_names": ["HAMADEH/AMEERA MRS", "HAMADEH/MOTASEM MR", "HAMADEH/FARAH MS", "HAMADEH/YAFA MS", "HAMADEH/MOHAMMAD"],
+                    "passenger_types": ["Adult", "Adult", "Child", "Child", "Infant"],
+                    "ticket_numbers": ["176-2418763658", "176-2418763659", "176-2418763660", "176-2418763661", "176-2418763662"],
+                    "pnr": "R5XR82"
                 }
             ],
-            "booking_reference": "ABC123",
+            "booking_reference": "EK/R5XR82",
             "travel_class": "Economy"
         }
+        
+        **CRITICAL**: For group bookings, ALL passengers go on ALL segments!
         """
 
         # Determine image format
