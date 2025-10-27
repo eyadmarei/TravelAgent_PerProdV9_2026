@@ -254,12 +254,11 @@ def agency_detail(agency_id):
 
 @b2b_bp.route('/agency/<int:agency_id>/add-service', methods=['POST'])
 @login_required
-def add_service():
+def add_service(agency_id):
     """Create a new booking with a service for an agency"""
     try:
         from app.models.billing_period import BillingPeriod
         
-        agency_id = request.form.get('agency_id')
         service_type = request.form.get('service_type')
         period_id = request.form.get('period_id')
         
