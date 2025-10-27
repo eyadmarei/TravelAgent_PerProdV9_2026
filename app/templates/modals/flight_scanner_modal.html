@@ -502,6 +502,8 @@ document.addEventListener('DOMContentLoaded', function() {
         console.log(`📝 Segment ${index} - Ticket numbers:`, ticketNumbers);
         
         // Fill passenger data for this specific segment
+        // Use longer timeout for segment 0 to allow populateSegmentPassengers() to finish first
+        const fillDelay = index === 0 ? 300 : (200 * index);
         setTimeout(() => {
             const segmentPassengerNameInputs = document.querySelectorAll(`input[name="segments[${index}][passenger_names][]"]`);
             const segmentTicketNumberInputs = document.querySelectorAll(`input[name="segments[${index}][ticket_numbers][]"]`);
@@ -522,7 +524,7 @@ document.addEventListener('DOMContentLoaded', function() {
                     console.log(`✅ Set segment ${index} ticket ${passengerIndex + 1} number:`, ticketNumber);
                 }
             });
-        }, 200 * index); // Stagger the passenger filling for each segment
+        }, fillDelay); // Stagger the passenger filling for each segment, with longer delay for segment 0
     }
     
     // Reset modal for new scan
