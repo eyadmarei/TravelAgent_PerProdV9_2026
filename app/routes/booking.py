@@ -1336,6 +1336,18 @@ def confirm_service(item_id):
             except ValueError:
                 cost_amount = None
         
+        # Process selling price data (customer charge)
+        selling_amount_str = request.form.get('selling_amount', '')
+        selling_currency = request.form.get('selling_currency', 'USD')
+        
+        # Convert selling amount to float
+        selling_amount = None
+        if selling_amount_str and selling_amount_str.strip():
+            try:
+                selling_amount = float(selling_amount_str)
+            except ValueError:
+                selling_amount = None
+        
         print(f"Cost tracking data: amount={cost_amount}, currency={cost_currency}, due_date={payment_due_date}, is_paid={is_paid}", file=sys.stderr)
         
         if service_item.service_type == 'FLIGHT':
@@ -1644,9 +1656,23 @@ def confirm_service(item_id):
             
             document.notes = json.dumps(insurance_details)
         
+        # Save selling price and cost tracking to document model fields
+        document.selling_amount = selling_amount
+        document.selling_currency = selling_currency
+        document.cost_amount = cost_amount
+        document.cost_currency = cost_currency
+        if payment_due_date:
+            from datetime import datetime
+            try:
+                document.payment_due_date = datetime.strptime(payment_due_date, '%Y-%m-%d').date()
+            except:
+                pass
+        document.is_paid = is_paid
+        
         # Save changes
         import sys
         print(f"About to save document with notes: {document.notes[:100]}...", file=sys.stderr)
+        print(f"Selling price: {selling_amount} {selling_currency}, Cost: {cost_amount} {cost_currency}", file=sys.stderr)
         
         try:
             db.session.add(document)
@@ -1922,6 +1948,11 @@ def confirm_service(item_id):
                 parsed_data = json.loads(confirmation_doc.notes)
                 # Debug output to see what's in the parsed data
                 print(f"PARSED DATA CONTENTS: {parsed_data}", file=sys.stderr)
+                
+                # Load selling price from document model fields
+                if confirmation_doc.selling_amount is not None:
+                    parsed_data['selling_amount'] = confirmation_doc.selling_amount
+                    parsed_data['selling_currency'] = confirmation_doc.selling_currency or 'USD'
                 
                 # Handle backward compatibility for hotel room structure
                 if service_item.service_type == 'HOTEL' and 'rooms' in parsed_data:
