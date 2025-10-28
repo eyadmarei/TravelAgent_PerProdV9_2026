@@ -355,8 +355,16 @@ def generate_invoice():
     """Generate monthly consolidated invoice for an agency"""
     try:
         agency_id = request.form.get('agency_id')
-        period_start = datetime.strptime(request.form.get('period_start'), '%Y-%m-%d').date()
-        period_end = datetime.strptime(request.form.get('period_end'), '%Y-%m-%d').date()
+        period_start_str = request.form.get('period_start')
+        period_end_str = request.form.get('period_end')
+        
+        # Validate dates are provided
+        if not period_start_str or not period_end_str:
+            flash('Please provide both start and end dates for the billing period', 'danger')
+            return redirect(url_for('b2b.agency_invoices', agency_id=agency_id) if agency_id else url_for('b2b.dashboard'))
+        
+        period_start = datetime.strptime(period_start_str, '%Y-%m-%d').date()
+        period_end = datetime.strptime(period_end_str, '%Y-%m-%d').date()
         
         agency = Customer.query.get_or_404(agency_id)
         
