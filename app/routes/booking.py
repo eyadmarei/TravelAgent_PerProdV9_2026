@@ -1502,6 +1502,19 @@ def confirm_service(item_id):
             print(f"Final flight details with {len(segments)} segments prepared for saving", file=sys.stderr)
             print(f"Flight details JSON length: {len(json.dumps(flight_details))}", file=sys.stderr)
             
+            # Update service item description with passenger names if available
+            if flight_details.get('passenger_names') and len(flight_details['passenger_names']) > 0:
+                # Use first passenger name
+                first_passenger = flight_details['passenger_names'][0]
+                route_info = f"{flight_details.get('departure_airport', '')} - {flight_details.get('arrival_airport', '')}"
+                service_item.description = f"{route_info} - {first_passenger}"
+                print(f"Updated flight service description: {service_item.description}", file=sys.stderr)
+            
+            # Update service item amount with selling price if provided
+            if selling_amount is not None:
+                service_item.amount = selling_amount
+                print(f"Updated service item amount to: {selling_amount}", file=sys.stderr)
+            
             # Save the flight details to the document
             document.notes = json.dumps(flight_details)
             
@@ -1561,6 +1574,11 @@ def confirm_service(item_id):
             elif hotel_name:
                 service_item.description = hotel_name
                 print(f"Updated service description with hotel name: {service_item.description}", file=sys.stderr)
+            
+            # Update service item amount with selling price if provided
+            if selling_amount is not None:
+                service_item.amount = selling_amount
+                print(f"Updated service item amount to: {selling_amount}", file=sys.stderr)
             
             hotel_details = {
                 'hotel_name': request.form.get('hotel_name', ''),
