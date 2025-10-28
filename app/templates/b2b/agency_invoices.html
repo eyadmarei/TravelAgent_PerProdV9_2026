@@ -26,7 +26,7 @@
                 <div class="card-body">
                     <p>There are {{ unbilled_bookings|length }} unbilled booking(s) for this agency.</p>
                     <form method="POST" action="{{ url_for('b2b.generate_invoice') }}" class="row g-3">
-                        {{ csrf_token() }}
+                        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}"/>
                         <input type="hidden" name="agency_id" value="{{ agency.id }}">
                         <div class="col-md-4">
                             <label class="form-label">Period Start</label>
