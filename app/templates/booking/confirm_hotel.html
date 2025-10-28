@@ -77,19 +77,16 @@
         </div>
     </div>
 
-    <!-- Cost Information -->
+    <!-- Additional Details -->
     <div class="col-md-6">
         <div class="mb-4">
             <h5 class="card-title text-primary mb-3">
-                <i class="fas fa-dollar-sign me-2"></i>Cost Information
+                <i class="fas fa-info-circle me-2"></i>Additional Notes
             </h5>
             <div class="mb-3">
-                <label for="cost_amount" class="form-label">Total Cost</label>
-                <div class="input-group">
-                    <span class="input-group-text">$</span>
-                    <input type="number" class="form-control" id="cost_amount" name="cost" 
-                           value="{{ confirmation_data.cost_amount or '' }}" step="0.01" placeholder="0.00">
-                </div>
+                <label for="special_notes" class="form-label">Special Notes</label>
+                <textarea class="form-control" id="special_notes" name="special_notes" rows="3"
+                          placeholder="Any special notes or requirements...">{{ confirmation_data.special_notes or '' }}</textarea>
             </div>
         </div>
     </div>
