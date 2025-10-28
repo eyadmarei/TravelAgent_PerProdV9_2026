@@ -763,33 +763,50 @@ async function handleFileUpload(event) {
         
         // Update badge
         const typeBadge = roomRow.querySelector('.badge');
-        typeBadge.textContent = category;
+        if (typeBadge) {
+            typeBadge.textContent = category;
+        }
         
         // Update guest counts
+        // Note: Only update Adults and Children columns. Check-in/Check-out are shown in the room summary.
+        // Template-rendered rows have a Check-in column at children[5], but dynamically created rows don't.
+        // To avoid breaking the Actions column, we don't update children[5].
         const adultsCell = roomRow.children[3];
         const childrenCell = roomRow.children[4];
-        const checkinCell = roomRow.children[5];  
-        const checkoutCell = roomRow.children[6];
         
-        adultsCell.textContent = adults;
-        childrenCell.textContent = children;
-        checkinCell.textContent = checkin;
-        checkoutCell.textContent = checkout;
+        if (adultsCell) adultsCell.textContent = adults;
+        if (childrenCell) childrenCell.textContent = children;
         
-        // Update hidden inputs
-        const categoryInput = roomRow.querySelector('input[name*="[category]"]');
-        const leadGuestInput = roomRow.querySelector('input[name*="[lead_guest]"]');
-        const adultsInput = roomRow.querySelector('input[name*="[adults]"]');
-        const childrenInput = roomRow.querySelector('input[name*="[children]"]');
-        const checkinInput = roomRow.querySelector('input[name*="[checkin]"]');
-        const checkoutInput = roomRow.querySelector('input[name*="[checkout]"]');
+        // Update or create hidden inputs
+        let hiddenInputsContainer = roomSummary.querySelector('div[style*="display: none"]');
         
-        if (categoryInput) categoryInput.value = category;
-        if (leadGuestInput) leadGuestInput.value = leadGuest;
-        if (adultsInput) adultsInput.value = adults;
-        if (childrenInput) childrenInput.value = children;
-        if (checkinInput) checkinInput.value = checkin;
-        if (checkoutInput) checkoutInput.value = checkout;
+        // If no hidden inputs container exists, create one
+        if (!hiddenInputsContainer) {
+            hiddenInputsContainer = document.createElement('div');
+            hiddenInputsContainer.style.display = 'none';
+            roomSummary.appendChild(hiddenInputsContainer);
+        }
+        
+        // Update or create each hidden input
+        const updateOrCreateInput = (name, value) => {
+            let input = hiddenInputsContainer.querySelector(`input[name="rooms[${roomIndex}][${name}]"]`);
+            if (!input) {
+                input = document.createElement('input');
+                input.type = 'hidden';
+                input.name = `rooms[${roomIndex}][${name}]`;
+                hiddenInputsContainer.appendChild(input);
+            }
+            input.value = value;
+        };
+        
+        updateOrCreateInput('category', category);
+        updateOrCreateInput('lead_guest', leadGuest);
+        updateOrCreateInput('adults', adults);
+        updateOrCreateInput('children', children);
+        updateOrCreateInput('room_type', category + ' Room');
+        updateOrCreateInput('board_basis', 'Room Only');
+        updateOrCreateInput('checkin', checkin);
+        updateOrCreateInput('checkout', checkout);
         
         // Close modal
         const editModal = bootstrap.Modal.getInstance(document.getElementById('roomEditModal'));

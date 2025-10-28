@@ -134,6 +134,11 @@ function createRoomRow(index, type, adults, children) {
     const summaryTd = row.querySelector('.room-summary');
     const hiddenInputs = document.createElement('div');
     hiddenInputs.style.display = 'none';
+    
+    // Get hotel check-in/check-out dates to use as defaults
+    const defaultCheckin = document.querySelector('input[name="from_date"]')?.value || '';
+    const defaultCheckout = document.querySelector('input[name="to_date"]')?.value || '';
+    
     hiddenInputs.innerHTML = `
         <input type="hidden" name="rooms[${index}][category]" value="${type}">
         <input type="hidden" name="rooms[${index}][lead_guest]" value="Guest ${index + 1}">
@@ -141,6 +146,8 @@ function createRoomRow(index, type, adults, children) {
         <input type="hidden" name="rooms[${index}][children]" value="${children}">
         <input type="hidden" name="rooms[${index}][room_type]" value="${type} Room">
         <input type="hidden" name="rooms[${index}][board_basis]" value="Room Only">
+        <input type="hidden" name="rooms[${index}][checkin]" value="${defaultCheckin}">
+        <input type="hidden" name="rooms[${index}][checkout]" value="${defaultCheckout}">
     `;
     summaryTd.appendChild(hiddenInputs);
     
