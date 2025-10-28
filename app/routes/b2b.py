@@ -1,7 +1,8 @@
 from flask import Blueprint, render_template, request, redirect, url_for, flash, jsonify, send_file
 from flask_login import login_required, current_user
 from app import db
-from app.models.booking import Booking, STATUS_CONFIRMED, STATUS_IN_PROGRESS
+from app.models.booking import Booking
+from app.models import STATUS_CONFIRMED, STATUS_IN_PROGRESS
 from app.models.customer import Customer
 from app.models.service import ServiceItem
 from app.models.invoice import AgencyInvoice, AgencyInvoicePayment
