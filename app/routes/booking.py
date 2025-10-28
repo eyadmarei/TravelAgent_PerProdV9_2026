@@ -1800,8 +1800,14 @@ def confirm_service(item_id):
                 db.session.commit()
                 flash('All services are confirmed. Booking marked as confirmed!', 'success')
         
-        # Default behavior: redirect to the booking details page
-        return redirect(url_for('booking.details', booking_id=booking_id))
+        # Redirect based on booking source
+        booking = Booking.query.get(booking_id)
+        if booking.booking_source == 'B2B':
+            # For B2B bookings, redirect back to the agency detail page
+            return redirect(url_for('b2b.agency_detail', agency_id=booking.customer_id, period_id=booking.billing_period_id))
+        else:
+            # For regular bookings, redirect to booking details
+            return redirect(url_for('booking.details', booking_id=booking_id))
     
     # Get existing confirmation document if available
     import sys
