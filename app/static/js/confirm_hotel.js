@@ -203,11 +203,11 @@ function addHotelRoom(roomData = null) {
         <div class="row mb-3">
             <div class="col-md-6">
                 <label class="form-label">Check-in Date</label>
-                <input type="date" name="rooms[${roomIndex}][checkin_date]" class="form-control">
+                <input type="date" name="rooms[${roomIndex}][checkin]" class="form-control">
             </div>
             <div class="col-md-6">
                 <label class="form-label">Check-out Date</label>
-                <input type="date" name="rooms[${roomIndex}][checkout_date]" class="form-control">
+                <input type="date" name="rooms[${roomIndex}][checkout]" class="form-control">
             </div>
         </div>
         
@@ -233,16 +233,16 @@ function addHotelRoom(roomData = null) {
     if (roomData) {
         const roomTypeSelect = roomCard.querySelector(`select[name="rooms[${roomIndex}][room_type]"]`);
         const boardBasisSelect = roomCard.querySelector(`select[name="rooms[${roomIndex}][board_basis]"]`);
-        const checkinInput = roomCard.querySelector(`input[name="rooms[${roomIndex}][checkin_date]"]`);
-        const checkoutInput = roomCard.querySelector(`input[name="rooms[${roomIndex}][checkout_date]"]`);
+        const checkinInput = roomCard.querySelector(`input[name="rooms[${roomIndex}][checkin]"]`);
+        const checkoutInput = roomCard.querySelector(`input[name="rooms[${roomIndex}][checkout]"]`);
         const adultsInput = roomCard.querySelector(`input[name="rooms[${roomIndex}][adults]"]`);
         const childrenInput = roomCard.querySelector(`input[name="rooms[${roomIndex}][children]"]`);
         const leadPassengerInput = roomCard.querySelector(`input[name="rooms[${roomIndex}][lead_passenger]"]`);
         
         if (roomData.room_type) roomTypeSelect.value = roomData.room_type;
         if (roomData.board_basis) boardBasisSelect.value = roomData.board_basis;
-        if (roomData.checkin_date) checkinInput.value = roomData.checkin_date;
-        if (roomData.checkout_date) checkoutInput.value = roomData.checkout_date;
+        if (roomData.checkin || roomData.checkin_date) checkinInput.value = roomData.checkin || roomData.checkin_date;
+        if (roomData.checkout || roomData.checkout_date) checkoutInput.value = roomData.checkout || roomData.checkout_date;
         if (roomData.adults) adultsInput.value = roomData.adults;
         if (roomData.children) childrenInput.value = roomData.children;
         if (roomData.lead_passenger) leadPassengerInput.value = roomData.lead_passenger;
