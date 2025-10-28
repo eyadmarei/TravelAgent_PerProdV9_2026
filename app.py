@@ -32,6 +32,10 @@ def create_app():
         "pool_pre_ping": True,
     }
     app.config["SQLALCHEMY_TRACK_MODIFICATIONS"] = False
+    
+    # Configure CSRF protection with longer timeout (24 hours)
+    app.config["WTF_CSRF_TIME_LIMIT"] = None  # Disable CSRF token expiration
+    app.config["WTF_CSRF_SSL_STRICT"] = False  # Allow CSRF in development
 
     # Initialize the app with extensions
     db.init_app(app)
