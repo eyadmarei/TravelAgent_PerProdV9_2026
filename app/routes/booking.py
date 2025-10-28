@@ -1512,6 +1512,7 @@ def confirm_service(item_id):
             # Process room array structure - handle both naming conventions
             rooms_data = []
             room_index = 0
+            lead_guest_name = None  # Track the first room's lead guest
             
             # Check for AI scan format (category, lead_guest) or manual format (room_type, lead_passenger)
             while (f'rooms[{room_index}][room_type]' in request.form or 
@@ -1523,6 +1524,10 @@ def confirm_service(item_id):
                 
                 lead_passenger = (request.form.get(f'rooms[{room_index}][lead_passenger]', '') or 
                                 request.form.get(f'rooms[{room_index}][lead_guest]', ''))
+                
+                # Capture the first room's lead guest name
+                if room_index == 0 and lead_passenger:
+                    lead_guest_name = lead_passenger
                 
                 board_basis = request.form.get(f'rooms[{room_index}][board_basis]', 'Room Only')
                 
@@ -1544,6 +1549,15 @@ def confirm_service(item_id):
                 room_index += 1
             
             print(f"Extracted {len(rooms_data)} rooms from form: {rooms_data}", file=sys.stderr)
+            
+            # Update service item description with lead guest name if available
+            hotel_name = request.form.get('hotel_name', '')
+            if lead_guest_name:
+                service_item.description = f"{hotel_name} - {lead_guest_name}"
+                print(f"Updated service description with lead guest: {service_item.description}", file=sys.stderr)
+            elif hotel_name:
+                service_item.description = hotel_name
+                print(f"Updated service description with hotel name: {service_item.description}", file=sys.stderr)
             
             hotel_details = {
                 'hotel_name': request.form.get('hotel_name', ''),
