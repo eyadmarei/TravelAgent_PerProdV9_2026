@@ -1272,10 +1272,18 @@ def confirm_service(item_id):
             # Full confirmation with validation
             print("Full confirmation mode - applying validation", file=sys.stderr)
             
-            # CRITICAL BUSINESS RULE: Service items can only be confirmed if booking is IN_PROGRESS
-            if service_item.booking.status != STATUS_IN_PROGRESS:
-                flash('Cannot confirm service items until booking operations are started. The booking must be in IN_PROGRESS status first.', 'danger')
-                return redirect(url_for('booking.details', booking_id=service_item.booking_id))
+            # CRITICAL BUSINESS RULE: Service items can only be confirmed if booking is IN_PROGRESS or CONFIRMED (for B2B)
+            # B2B bookings can be confirmed even if already CONFIRMED to allow adding more services
+            if service_item.booking.booking_source == 'B2B':
+                # B2B: Allow confirmation if booking is IN_PROGRESS or CONFIRMED
+                if service_item.booking.status not in [STATUS_IN_PROGRESS, STATUS_CONFIRMED]:
+                    flash('Cannot confirm B2B service items. Booking must be IN_PROGRESS or CONFIRMED status.', 'danger')
+                    return redirect(url_for('booking.details', booking_id=service_item.booking_id))
+            else:
+                # Regular bookings: Must be IN_PROGRESS only
+                if service_item.booking.status != STATUS_IN_PROGRESS:
+                    flash('Cannot confirm service items until booking operations are started. The booking must be in IN_PROGRESS status first.', 'danger')
+                    return redirect(url_for('booking.details', booking_id=service_item.booking_id))
             
             # Set item status to CONFIRMED when confirming
             if service_item.status == STATUS_IN_PROGRESS:

@@ -168,7 +168,7 @@ def quick_add_submit():
                 reference_number=reference_number,
                 customer_id=agency_id,
                 booking_source='B2B',
-                status=STATUS_CONFIRMED,  # B2B bookings go directly to CONFIRMED
+                status=STATUS_IN_PROGRESS,  # B2B bookings start IN_PROGRESS so services can be confirmed
                 billing_period_id=billing_period_id,
                 total_amount=amount,
                 user_id=current_user.id
@@ -281,7 +281,7 @@ def add_service(agency_id):
             reference_number=reference_number,
             customer_id=agency_id,
             booking_source='B2B',
-            status=STATUS_CONFIRMED,
+            status=STATUS_IN_PROGRESS,  # B2B bookings start IN_PROGRESS so services can be confirmed
             billing_period_id=period_id,
             total_amount=0,  # Will be set when service is confirmed
             user_id=current_user.id
