@@ -1625,6 +1625,16 @@ def confirm_service(item_id):
             document.notes = json.dumps(hotel_details)
             
         elif service_item.service_type == 'TRANSPORT':
+            # Update service item amount with selling price if provided
+            if selling_amount is not None:
+                service_item.amount = selling_amount
+                print(f"Updated service item amount to: {selling_amount}", file=sys.stderr)
+                
+                # CRITICAL: Recalculate booking total_amount after updating service item
+                booking = service_item.booking
+                booking.total_amount = sum(item.amount for item in booking.service_items)
+                print(f"🔄 Recalculated booking total_amount: {booking.total_amount}", file=sys.stderr)
+            
             transport_details = {
                 'vehicle_type': request.form.get('vehicle_type', ''),
                 'pickup_location': request.form.get('pickup_location', ''),
@@ -1654,6 +1664,16 @@ def confirm_service(item_id):
             import sys
             print("Processing VISA confirmation form submission", file=sys.stderr)
             print(f"Supplier from form: '{supplier_code}'", file=sys.stderr)
+            
+            # Update service item amount with selling price if provided
+            if selling_amount is not None:
+                service_item.amount = selling_amount
+                print(f"Updated service item amount to: {selling_amount}", file=sys.stderr)
+                
+                # CRITICAL: Recalculate booking total_amount after updating service item
+                booking = service_item.booking
+                booking.total_amount = sum(item.amount for item in booking.service_items)
+                print(f"🔄 Recalculated booking total_amount: {booking.total_amount}", file=sys.stderr)
             
             visa_details = {
                 'applicant_name': request.form.get('applicant_name', ''),
@@ -1690,6 +1710,16 @@ def confirm_service(item_id):
             print(f"Document notes after setting: {document.notes[:100]}...", file=sys.stderr)
             
         elif service_item.service_type == 'INSURANCE':
+            # Update service item amount with selling price if provided
+            if selling_amount is not None:
+                service_item.amount = selling_amount
+                print(f"Updated service item amount to: {selling_amount}", file=sys.stderr)
+                
+                # CRITICAL: Recalculate booking total_amount after updating service item
+                booking = service_item.booking
+                booking.total_amount = sum(item.amount for item in booking.service_items)
+                print(f"🔄 Recalculated booking total_amount: {booking.total_amount}", file=sys.stderr)
+            
             insurance_details = {
                 'policy_number': request.form.get('policy_number', ''),
                 'insurance_company': request.form.get('insurance_company', ''),

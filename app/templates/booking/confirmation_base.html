@@ -96,40 +96,12 @@
                     </div>
                 </div>
                 
-                <!-- Supplier Cost Tracking Section -->
-                <div class="mb-4">
-                    <h5 class="card-title text-primary">Supplier Cost Tracking</h5>
-                    <div class="row g-3">
-                        <div class="col-md-4">
-                            <label for="cost_amount" class="form-label">Cost Amount (Supplier) <span class="text-muted">(Optional for packages)</span></label>
-                            <div class="input-group">
-                                <span class="input-group-text">$</span>
-                                <input type="number" class="form-control" id="cost_amount" name="cost_amount" 
-                                    value="{{ confirmation_data.cost_amount|default('') }}" step="0.01" placeholder="0.00">
-                            </div>
-                            <small class="text-muted">Leave empty for package deals or bundled pricing</small>
-                        </div>
-                        <div class="col-md-4">
-                            <label for="cost_currency" class="form-label">Currency</label>
-                            <select class="form-select" id="cost_currency" name="cost_currency">
-                                <option value="USD" {% if confirmation_data.cost_currency == 'USD' or not confirmation_data.cost_currency %}selected{% endif %}>USD</option>
-                                <option value="EUR" {% if confirmation_data.cost_currency == 'EUR' %}selected{% endif %}>EUR</option>
-                                <option value="GBP" {% if confirmation_data.cost_currency == 'GBP' %}selected{% endif %}>GBP</option>
-                            </select>
-                        </div>
-                        <div class="col-md-4">
-                            <label for="payment_due_date" class="form-label">Payment Due Date</label>
-                            <input type="date" class="form-control" id="payment_due_date" name="payment_due_date"
-                                   value="{{ confirmation_data.payment_due_date|default('') }}">
-                        </div>
-                        <div class="col-md-12">
-                            <div class="form-check form-switch">
-                                <input class="form-check-input" type="checkbox" id="is_paid" name="is_paid" 
-                                       {% if confirmation_data.is_paid %}checked{% endif %}>
-                                <label class="form-check-label" for="is_paid">Mark as Paid</label>
-                            </div>
-                        </div>
-                    </div>
+                <!-- Supplier Cost Tracking Section - HIDDEN (handled via separate supplier costs page) -->
+                <div class="mb-4 d-none">
+                    <input type="hidden" name="cost_amount" value="">
+                    <input type="hidden" name="cost_currency" value="USD">
+                    <input type="hidden" name="payment_due_date" value="">
+                    <input type="hidden" name="is_paid" value="">
                 </div>
                 
                 <!-- Notes field for all service types -->
