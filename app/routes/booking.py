@@ -1521,6 +1521,11 @@ def confirm_service(item_id):
             if selling_amount is not None:
                 service_item.amount = selling_amount
                 print(f"Updated service item amount to: {selling_amount}", file=sys.stderr)
+                
+                # CRITICAL: Recalculate booking total_amount after updating service item
+                booking = service_item.booking
+                booking.total_amount = sum(item.amount for item in booking.service_items)
+                print(f"🔄 Recalculated booking total_amount: {booking.total_amount}", file=sys.stderr)
             
             # Save the flight details to the document
             document.notes = json.dumps(flight_details)
@@ -1586,6 +1591,11 @@ def confirm_service(item_id):
             if selling_amount is not None:
                 service_item.amount = selling_amount
                 print(f"Updated service item amount to: {selling_amount}", file=sys.stderr)
+                
+                # CRITICAL: Recalculate booking total_amount after updating service item
+                booking = service_item.booking
+                booking.total_amount = sum(item.amount for item in booking.service_items)
+                print(f"🔄 Recalculated booking total_amount: {booking.total_amount}", file=sys.stderr)
             
             hotel_details = {
                 'hotel_name': request.form.get('hotel_name', ''),
