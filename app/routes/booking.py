@@ -1423,6 +1423,9 @@ def confirm_service(item_id):
                     'children': request.form.get('children', 0),
                     'infants': request.form.get('infants', 0)
                 },
+                # Selling price (customer charge)
+                'selling_amount': selling_amount,
+                'selling_currency': selling_currency,
                 # Add cost tracking fields
                 'cost_amount': cost_amount,
                 'cost_currency': cost_currency,
@@ -1572,6 +1575,9 @@ def confirm_service(item_id):
                 'supplier_name': supplier_object.name if supplier_object else 'Unknown Supplier',
                 'special_notes': request.form.get('special_notes', ''),
                 'rooms': rooms_data,  # Use new room array structure
+                # Selling price (customer charge)
+                'selling_amount': selling_amount,
+                'selling_currency': selling_currency,
                 # Add cost tracking fields
                 'cost_amount': cost_amount,
                 'cost_currency': cost_currency,
@@ -1596,6 +1602,9 @@ def confirm_service(item_id):
                 'supplier_id': supplier_object.id if supplier_object else None,
                 'supplier_name': supplier_object.name if supplier_object else 'Unknown Supplier',
                 'special_requests': request.form.get('special_requests', ''),
+                # Selling price (customer charge)
+                'selling_amount': selling_amount,
+                'selling_currency': selling_currency,
                 # Add cost tracking fields
                 'cost_amount': cost_amount,
                 'cost_currency': cost_currency,
@@ -1630,6 +1639,9 @@ def confirm_service(item_id):
                 'supplier': supplier_code,
                 'supplier_id': supplier_object.id if supplier_object else None,
                 'supplier_name': supplier_object.name if supplier_object else 'Unknown Supplier',
+                # Selling price (customer charge)
+                'selling_amount': selling_amount,
+                'selling_currency': selling_currency,
                 # Add cost tracking fields
                 'cost_amount': cost_amount,
                 'cost_currency': cost_currency,
@@ -1660,6 +1672,9 @@ def confirm_service(item_id):
                 'supplier': supplier_code,
                 'supplier_id': supplier_object.id if supplier_object else None,
                 'supplier_name': supplier_object.name if supplier_object else 'Unknown Supplier',
+                # Selling price (customer charge)
+                'selling_amount': selling_amount,
+                'selling_currency': selling_currency,
                 # Add cost tracking fields
                 'cost_amount': cost_amount,
                 'cost_currency': cost_currency,
@@ -1669,19 +1684,6 @@ def confirm_service(item_id):
             }
             
             document.notes = json.dumps(insurance_details)
-        
-        # Save selling price and cost tracking to document model fields
-        document.selling_amount = selling_amount
-        document.selling_currency = selling_currency
-        document.cost_amount = cost_amount
-        document.cost_currency = cost_currency
-        if payment_due_date:
-            from datetime import datetime
-            try:
-                document.payment_due_date = datetime.strptime(payment_due_date, '%Y-%m-%d').date()
-            except:
-                pass
-        document.is_paid = is_paid
         
         # Save changes
         import sys
@@ -1962,11 +1964,6 @@ def confirm_service(item_id):
                 parsed_data = json.loads(confirmation_doc.notes)
                 # Debug output to see what's in the parsed data
                 print(f"PARSED DATA CONTENTS: {parsed_data}", file=sys.stderr)
-                
-                # Load selling price from document model fields
-                if confirmation_doc.selling_amount is not None:
-                    parsed_data['selling_amount'] = confirmation_doc.selling_amount
-                    parsed_data['selling_currency'] = confirmation_doc.selling_currency or 'USD'
                 
                 # Handle backward compatibility for hotel room structure
                 if service_item.service_type == 'HOTEL' and 'rooms' in parsed_data:
