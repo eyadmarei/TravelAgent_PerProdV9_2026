@@ -1340,15 +1340,22 @@ def confirm_service(item_id):
         selling_amount_str = request.form.get('selling_amount', '')
         selling_currency = request.form.get('selling_currency', 'USD')
         
+        print(f"🔍 RAW SELLING AMOUNT FROM FORM: '{selling_amount_str}' (type: {type(selling_amount_str)})", file=sys.stderr)
+        
         # Convert selling amount to float
         selling_amount = None
         if selling_amount_str and selling_amount_str.strip():
             try:
                 selling_amount = float(selling_amount_str)
+                print(f"✅ CONVERTED SELLING AMOUNT TO FLOAT: {selling_amount}", file=sys.stderr)
             except ValueError:
+                print(f"❌ FAILED TO CONVERT SELLING AMOUNT: {selling_amount_str}", file=sys.stderr)
                 selling_amount = None
+        else:
+            print(f"⚠️ SELLING AMOUNT IS EMPTY OR WHITESPACE", file=sys.stderr)
         
         print(f"Cost tracking data: amount={cost_amount}, currency={cost_currency}, due_date={payment_due_date}, is_paid={is_paid}", file=sys.stderr)
+        print(f"💰 FINAL SELLING AMOUNT: {selling_amount} {selling_currency}", file=sys.stderr)
         
         if service_item.service_type == 'FLIGHT':
             # Handle multi-segment flight confirmation
