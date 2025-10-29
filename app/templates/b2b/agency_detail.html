@@ -203,36 +203,91 @@ function addService(serviceType) {
 }
 
 function generateInvoice() {
-    // Create and submit a form for POST request
-    const form = document.createElement('form');
-    form.method = 'POST';
-    form.action = '{{ url_for("b2b.generate_invoice") }}';
-    
-    // Add CSRF token
-    const csrfInput = document.createElement('input');
-    csrfInput.type = 'hidden';
-    csrfInput.name = 'csrf_token';
-    csrfInput.value = '{{ csrf_token() }}';
-    form.appendChild(csrfInput);
-    
-    // Add agency_id
-    const agencyInput = document.createElement('input');
-    agencyInput.type = 'hidden';
-    agencyInput.name = 'agency_id';
-    agencyInput.value = '{{ agency.id }}';
-    form.appendChild(agencyInput);
-    
-    // Add period_id
-    const periodInput = document.createElement('input');
-    periodInput.type = 'hidden';
-    periodInput.name = 'period_id';
-    periodInput.value = '{{ current_period.id }}';
-    form.appendChild(periodInput);
-    
-    document.body.appendChild(form);
-    form.submit();
+    // Show invoice generation modal
+    const modal = new bootstrap.Modal(document.getElementById('invoiceModal'));
+    modal.show();
 }
+
+function updateInvoiceDates() {
+    const monthSelect = document.getElementById('invoice_month');
+    const monthValue = monthSelect.value;
+    
+    if (!monthValue) return;
+    
+    const [year, month] = monthValue.split('-');
+    const startDate = new Date(year, month - 1, 1);
+    const endDate = new Date(year, month, 0);
+    
+    const formatDate = (date) => {
+        const y = date.getFullYear();
+        const m = String(date.getMonth() + 1).padStart(2, '0');
+        const d = String(date.getDate()).padStart(2, '0');
+        return `${y}-${m}-${d}`;
+    };
+    
+    document.getElementById('period_start').value = formatDate(startDate);
+    document.getElementById('period_end').value = formatDate(endDate);
+}
+
+// Auto-select current month on page load
+document.addEventListener('DOMContentLoaded', function() {
+    const now = new Date();
+    const currentMonth = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}`;
+    const monthSelect = document.getElementById('invoice_month');
+    if (monthSelect) {
+        monthSelect.value = currentMonth;
+        updateInvoiceDates();
+    }
+});
 </script>
+
+<!-- Invoice Generation Modal -->
+<div class="modal fade" id="invoiceModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header bg-primary text-white">
+                <h5 class="modal-title"><i class="fas fa-file-invoice-dollar me-2"></i>Generate Invoice</h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+            </div>
+            <form method="POST" action="{{ url_for('b2b.generate_invoice') }}">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <input type="hidden" name="agency_id" value="{{ agency.id }}">
+                <input type="hidden" name="period_id" value="{{ current_period.id }}">
+                
+                <div class="modal-body">
+                    <div class="mb-3">
+                        <label class="form-label fw-bold">Billing Month</label>
+                        <input type="month" class="form-control form-control-lg" id="invoice_month" 
+                               onchange="updateInvoiceDates()" required>
+                    </div>
+                    
+                    <div class="row">
+                        <div class="col-md-6">
+                            <label class="form-label">Period Start</label>
+                            <input type="date" class="form-control" id="period_start" name="period_start" required readonly>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">Period End</label>
+                            <input type="date" class="form-control" id="period_end" name="period_end" required readonly>
+                        </div>
+                    </div>
+                    
+                    <div class="alert alert-info mt-3 mb-0">
+                        <i class="fas fa-info-circle me-2"></i>
+                        Invoice will include all confirmed bookings from {{ current_period.period_name }}
+                    </div>
+                </div>
+                
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                    <button type="submit" class="btn btn-primary">
+                        <i class="fas fa-file-invoice me-2"></i>Generate Invoice
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
 
 <style>
 .hover-card {

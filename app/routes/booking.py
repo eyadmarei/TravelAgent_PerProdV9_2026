@@ -1635,10 +1635,29 @@ def confirm_service(item_id):
                 booking.total_amount = sum(item.amount for item in booking.service_items)
                 print(f"🔄 Recalculated booking total_amount: {booking.total_amount}", file=sys.stderr)
             
+            # Update service description with passenger name and route information
+            passenger_name = request.form.get('passenger_name', '')
+            pickup_location = request.form.get('pickup_location', '')
+            dropoff_location = request.form.get('dropoff_location', '')
+            
+            if passenger_name and pickup_location and dropoff_location:
+                service_item.description = f"{pickup_location} - {dropoff_location} - {passenger_name}"
+            elif passenger_name and pickup_location:
+                service_item.description = f"Transport from {pickup_location} - {passenger_name}"
+            elif passenger_name and dropoff_location:
+                service_item.description = f"Transport to {dropoff_location} - {passenger_name}"
+            elif pickup_location and dropoff_location:
+                service_item.description = f"{pickup_location} - {dropoff_location}"
+            elif pickup_location:
+                service_item.description = f"Transport from {pickup_location}"
+            elif dropoff_location:
+                service_item.description = f"Transport to {dropoff_location}"
+            
             transport_details = {
                 'vehicle_type': request.form.get('vehicle_type', ''),
-                'pickup_location': request.form.get('pickup_location', ''),
-                'dropoff_location': request.form.get('dropoff_location', ''),
+                'passenger_name': passenger_name,
+                'pickup_location': pickup_location,
+                'dropoff_location': dropoff_location,
                 'pickup_date': request.form.get('pickup_date', ''),
                 'pickup_time': request.form.get('pickup_time', ''),
                 'driver_name': request.form.get('driver_name', ''),
@@ -1675,8 +1694,18 @@ def confirm_service(item_id):
                 booking.total_amount = sum(item.amount for item in booking.service_items)
                 print(f"🔄 Recalculated booking total_amount: {booking.total_amount}", file=sys.stderr)
             
+            # Update service description with applicant name and destination
+            applicant_name = request.form.get('applicant_name', '')
+            destination_country = request.form.get('destination_country', '')
+            if applicant_name and destination_country:
+                service_item.description = f"VISA {destination_country} - {applicant_name}"
+            elif applicant_name:
+                service_item.description = f"VISA - {applicant_name}"
+            elif destination_country:
+                service_item.description = f"VISA {destination_country}"
+            
             visa_details = {
-                'applicant_name': request.form.get('applicant_name', ''),
+                'applicant_name': applicant_name,
                 'passport_number': request.form.get('passport_number', ''),
                 'nationality': request.form.get('nationality', ''),
                 'date_of_birth': request.form.get('date_of_birth', ''),
@@ -1720,12 +1749,22 @@ def confirm_service(item_id):
                 booking.total_amount = sum(item.amount for item in booking.service_items)
                 print(f"🔄 Recalculated booking total_amount: {booking.total_amount}", file=sys.stderr)
             
+            # Update service description with insured name and policy type
+            insured_name = request.form.get('insured_name', '')
+            policy_type = request.form.get('policy_type', '')
+            if insured_name and policy_type:
+                service_item.description = f"{policy_type} Insurance - {insured_name}"
+            elif insured_name:
+                service_item.description = f"Insurance - {insured_name}"
+            elif policy_type:
+                service_item.description = f"{policy_type} Insurance"
+            
             insurance_details = {
                 'policy_number': request.form.get('policy_number', ''),
                 'insurance_company': request.form.get('insurance_company', ''),
-                'policy_type': request.form.get('policy_type', ''),
+                'policy_type': policy_type,
                 'coverage_type': request.form.get('coverage_type', ''),
-                'insured_name': request.form.get('insured_name', ''),
+                'insured_name': insured_name,
                 'start_date': request.form.get('start_date', ''),
                 'end_date': request.form.get('end_date', ''),
                 'coverage_amount': request.form.get('coverage_amount', ''),
