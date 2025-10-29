@@ -349,6 +349,49 @@ def agency_invoices(agency_id):
                          unbilled_bookings=unbilled_bookings)
 
 
+@b2b_bp.route('/period/<int:period_id>/close', methods=['POST'])
+@login_required
+def close_period(period_id):
+    """Close a billing period - no new bookings can be added"""
+    period = BillingPeriod.query.get_or_404(period_id)
+    
+    if period.status == 'CLOSED':
+        flash('Period is already closed', 'warning')
+    else:
+        period.status = 'CLOSED'
+        period.closed_at = datetime.utcnow()
+        db.session.commit()
+        flash(f'Billing period {period.period_name} has been closed', 'success')
+    
+    # Redirect back to the agency detail page
+    # Get any booking from this period to find the agency
+    booking = Booking.query.filter_by(billing_period_id=period_id).first()
+    if booking:
+        return redirect(url_for('b2b.agency_detail', agency_id=booking.customer_id, period_id=period_id))
+    return redirect(url_for('b2b.dashboard'))
+
+
+@b2b_bp.route('/period/<int:period_id>/open', methods=['POST'])
+@login_required
+def open_period(period_id):
+    """Reopen a closed billing period"""
+    period = BillingPeriod.query.get_or_404(period_id)
+    
+    if period.status == 'OPEN':
+        flash('Period is already open', 'warning')
+    else:
+        period.status = 'OPEN'
+        period.closed_at = None
+        db.session.commit()
+        flash(f'Billing period {period.period_name} has been reopened', 'success')
+    
+    # Redirect back to the agency detail page
+    booking = Booking.query.filter_by(billing_period_id=period_id).first()
+    if booking:
+        return redirect(url_for('b2b.agency_detail', agency_id=booking.customer_id, period_id=period_id))
+    return redirect(url_for('b2b.dashboard'))
+
+
 @b2b_bp.route('/invoice/generate', methods=['POST'])
 @login_required
 def generate_invoice():

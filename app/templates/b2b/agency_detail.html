@@ -88,13 +88,24 @@
             <div class="card border">
                 <div class="card-body text-center">
                     <h6 class="text-muted">Period Status</h6>
-                    <h3 class="mb-0">
+                    <h3 class="mb-2">
                         {% if current_period.status == 'OPEN' %}
                         <span class="badge bg-success">OPEN</span>
                         {% else %}
                         <span class="badge bg-secondary">CLOSED</span>
                         {% endif %}
                     </h3>
+                    {% if current_period.status == 'OPEN' %}
+                    <form method="POST" action="{{ url_for('b2b.close_period', period_id=current_period.id) }}" onsubmit="return confirm('Close this billing period? No new bookings can be added after closing.');">
+                        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                        <button type="submit" class="btn btn-sm btn-warning"><i class="fas fa-lock me-1"></i>Close Period</button>
+                    </form>
+                    {% else %}
+                    <form method="POST" action="{{ url_for('b2b.open_period', period_id=current_period.id) }}">
+                        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                        <button type="submit" class="btn btn-sm btn-success"><i class="fas fa-unlock me-1"></i>Reopen Period</button>
+                    </form>
+                    {% endif %}
                 </div>
             </div>
         </div>
