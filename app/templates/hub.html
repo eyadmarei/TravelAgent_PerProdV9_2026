@@ -1,0 +1,228 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="container-fluid mt-5 pt-4">
+    <div class="row mb-4">
+        <div class="col-12 d-flex justify-content-between align-items-center">
+            <h1 class="display-4 fw-bold text-dark">Hub</h1>
+            <a href="{{ url_for('auth.settings') if current_user.is_authenticated else '#' }}" class="btn btn-light btn-lg rounded-circle" style="width: 60px; height: 60px; display: flex; align-items: center; justify-content: center;">
+                <i class="fas fa-cog fa-2x text-secondary"></i>
+            </a>
+        </div>
+    </div>
+
+    <!-- Navigation Cards Grid -->
+    <div class="row g-4 mb-5">
+        <!-- New Itinerary Card (Highlighted) -->
+        <div class="col-md-4 col-lg-3">
+            <a href="{{ url_for('booking.new_booking') }}" class="text-decoration-none">
+                <div class="hub-card hub-card-primary">
+                    <div class="hub-card-icon">
+                        <i class="fas fa-map-marked-alt"></i>
+                    </div>
+                    <div class="hub-card-title">New Itinerary</div>
+                </div>
+            </a>
+        </div>
+
+        <!-- Bookings Card -->
+        <div class="col-md-4 col-lg-3">
+            <a href="{{ url_for('main.search_and_history') }}" class="text-decoration-none">
+                <div class="hub-card">
+                    <div class="hub-card-icon">
+                        <i class="fas fa-list"></i>
+                    </div>
+                    <div class="hub-card-title">Bookings</div>
+                </div>
+            </a>
+        </div>
+
+        <!-- Run-Down (Operations) Card -->
+        <div class="col-md-4 col-lg-3">
+            <a href="{{ url_for('main.operations_dashboard') }}" class="text-decoration-none">
+                <div class="hub-card">
+                    <div class="hub-card-icon">
+                        <i class="fas fa-calendar-check"></i>
+                    </div>
+                    <div class="hub-card-title">Run-Down</div>
+                </div>
+            </a>
+        </div>
+
+        <!-- Customers Card -->
+        <div class="col-md-4 col-lg-3">
+            <a href="{{ url_for('customer.customer_list') }}" class="text-decoration-none">
+                <div class="hub-card">
+                    <div class="hub-card-icon">
+                        <i class="fas fa-users"></i>
+                    </div>
+                    <div class="hub-card-title">Customers</div>
+                </div>
+            </a>
+        </div>
+
+        <!-- Finance Card -->
+        <div class="col-md-4 col-lg-3">
+            <a href="{{ url_for('finance.index') }}" class="text-decoration-none">
+                <div class="hub-card">
+                    <div class="hub-card-icon">
+                        <i class="fas fa-dollar-sign"></i>
+                    </div>
+                    <div class="hub-card-title">Finance</div>
+                </div>
+            </a>
+        </div>
+
+        <!-- Suppliers Card -->
+        <div class="col-md-4 col-lg-3">
+            <a href="{{ url_for('finance.list_suppliers') }}" class="text-decoration-none">
+                <div class="hub-card">
+                    <div class="hub-card-icon">
+                        <i class="fas fa-truck"></i>
+                    </div>
+                    <div class="hub-card-title">Suppliers</div>
+                </div>
+            </a>
+        </div>
+
+        <!-- Documents Card -->
+        <div class="col-md-4 col-lg-3">
+            <a href="{{ url_for('tools.ticket_scanner') }}" class="text-decoration-none">
+                <div class="hub-card">
+                    <div class="hub-card-icon">
+                        <i class="fas fa-file-alt"></i>
+                    </div>
+                    <div class="hub-card-title">Documents</div>
+                </div>
+            </a>
+        </div>
+
+        <!-- Reports Card -->
+        <div class="col-md-4 col-lg-3">
+            <a href="{{ url_for('finance.reports') }}" class="text-decoration-none">
+                <div class="hub-card">
+                    <div class="hub-card-icon">
+                        <i class="fas fa-chart-bar"></i>
+                    </div>
+                    <div class="hub-card-title">Reports</div>
+                </div>
+            </a>
+        </div>
+    </div>
+
+    <!-- Statistics Section -->
+    <div class="row g-4 mt-4">
+        <div class="col-md-3">
+            <div class="stat-card">
+                <div class="stat-number text-warning">{{ request_count }}</div>
+                <div class="stat-label">REQUESTS</div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="stat-card">
+                <div class="stat-number text-primary">{{ booked_count }}</div>
+                <div class="stat-label">BOOKED</div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="stat-card">
+                <div class="stat-number text-info">{{ in_progress_count }}</div>
+                <div class="stat-label">IN PROGRESS</div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="stat-card">
+                <div class="stat-number text-success">{{ confirmed_count }}</div>
+                <div class="stat-label">CONFIRMED</div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+/* Hub Card Styles */
+.hub-card {
+    background: #e9ecef;
+    border-radius: 20px;
+    padding: 40px 20px;
+    text-align: center;
+    transition: all 0.3s ease;
+    cursor: pointer;
+    height: 180px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+}
+
+.hub-card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 8px 20px rgba(0, 0, 0, 0.15);
+}
+
+.hub-card-primary {
+    background: linear-gradient(135deg, #a78bfa 0%, #8b5cf6 100%);
+}
+
+.hub-card-primary .hub-card-icon,
+.hub-card-primary .hub-card-title {
+    color: white;
+}
+
+.hub-card-icon {
+    font-size: 4rem;
+    margin-bottom: 15px;
+    color: #343a40;
+}
+
+.hub-card-title {
+    font-size: 1.25rem;
+    font-weight: 600;
+    color: #343a40;
+}
+
+/* Statistics Card Styles */
+.stat-card {
+    background: white;
+    border-radius: 15px;
+    padding: 30px;
+    text-align: center;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+}
+
+.stat-number {
+    font-size: 3rem;
+    font-weight: bold;
+    margin-bottom: 10px;
+}
+
+.stat-label {
+    font-size: 0.9rem;
+    font-weight: 600;
+    color: #6c757d;
+    letter-spacing: 1px;
+}
+
+/* Responsive adjustments */
+@media (max-width: 768px) {
+    .hub-card {
+        height: 150px;
+        padding: 30px 15px;
+    }
+    
+    .hub-card-icon {
+        font-size: 3rem;
+        margin-bottom: 10px;
+    }
+    
+    .hub-card-title {
+        font-size: 1.1rem;
+    }
+    
+    .stat-number {
+        font-size: 2.5rem;
+    }
+}
+</style>
+{% endblock %}

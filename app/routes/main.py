@@ -18,14 +18,42 @@ def supplier_redirect(supplier_id):
 @main_bp.route('/')
 @login_required
 def index():
-    """Home page showing recent bookings"""
-    try:
-        recent_bookings = Booking.query.order_by(Booking.created_at.desc()).limit(5).all()
-    except Exception as e:
-        # Handle database connection issues gracefully
-        print(f"Database query error: {e}")
-        recent_bookings = []
-    return render_template('index.html', bookings=recent_bookings)
+    """Home page - redirect to hub"""
+    return redirect(url_for('main.hub'))
+
+@main_bp.route('/hub')
+@login_required
+def hub():
+    """Modern hub dashboard with navigation cards and statistics"""
+    from sqlalchemy import func
+    from app.models.customer import Customer
+    from app.models.supplier import Supplier
+    
+    # Get booking status counts
+    status_counts = db.session.query(
+        Booking.status,
+        func.count(Booking.id)
+    ).group_by(Booking.status).all()
+    
+    counts = {status: count for status, count in status_counts}
+    request_count = counts.get(STATUS_REQUEST, 0)
+    booked_count = counts.get('BOOKED', 0)
+    in_progress_count = counts.get(STATUS_IN_PROGRESS, 0)
+    confirmed_count = counts.get(STATUS_CONFIRMED, 0)
+    
+    # Get additional counts for hub statistics
+    total_customers = Customer.query.count()
+    total_suppliers = Supplier.query.count()
+    
+    return render_template(
+        'hub.html',
+        request_count=request_count,
+        booked_count=booked_count,
+        in_progress_count=in_progress_count,
+        confirmed_count=confirmed_count,
+        total_customers=total_customers,
+        total_suppliers=total_suppliers
+    )
 
 @main_bp.route('/dashboard')
 @login_required
