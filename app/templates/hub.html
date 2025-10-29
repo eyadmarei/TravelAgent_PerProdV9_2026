@@ -10,14 +10,50 @@
 
     <!-- Navigation Cards Grid -->
     <div class="row g-4 mb-5">
-        <!-- New Itinerary Card (Highlighted) -->
+        <!-- Add Flight Card (Highlighted) -->
         <div class="col-md-4 col-lg-3">
-            <a href="{{ url_for('booking.new_booking') }}" class="text-decoration-none">
+            <a href="{{ url_for('booking.new_booking') }}?service=flight" class="text-decoration-none">
                 <div class="hub-card hub-card-primary">
                     <div class="hub-card-icon">
-                        <i class="fas fa-map-marked-alt"></i>
+                        <i class="fas fa-plane"></i>
                     </div>
-                    <div class="hub-card-title">New Itinerary</div>
+                    <div class="hub-card-title">Add Flight</div>
+                </div>
+            </a>
+        </div>
+
+        <!-- Add Hotel Card (Highlighted) -->
+        <div class="col-md-4 col-lg-3">
+            <a href="{{ url_for('booking.new_booking') }}?service=hotel" class="text-decoration-none">
+                <div class="hub-card hub-card-success">
+                    <div class="hub-card-icon">
+                        <i class="fas fa-hotel"></i>
+                    </div>
+                    <div class="hub-card-title">Add Hotel</div>
+                </div>
+            </a>
+        </div>
+
+        <!-- Add Transport Card (Highlighted) -->
+        <div class="col-md-4 col-lg-3">
+            <a href="{{ url_for('booking.new_booking') }}?service=transport" class="text-decoration-none">
+                <div class="hub-card hub-card-info">
+                    <div class="hub-card-icon">
+                        <i class="fas fa-car"></i>
+                    </div>
+                    <div class="hub-card-title">Add Transport</div>
+                </div>
+            </a>
+        </div>
+
+        <!-- B2B Card -->
+        <div class="col-md-4 col-lg-3">
+            <a href="{{ url_for('b2b.dashboard') }}" class="text-decoration-none">
+                <div class="hub-card">
+                    <div class="hub-card-icon">
+                        <i class="fas fa-briefcase"></i>
+                    </div>
+                    <div class="hub-card-title">B2B</div>
                 </div>
             </a>
         </div>
@@ -164,6 +200,24 @@
 
 .hub-card-primary .hub-card-icon,
 .hub-card-primary .hub-card-title {
+    color: white;
+}
+
+.hub-card-success {
+    background: linear-gradient(135deg, #4ade80 0%, #16a34a 100%);
+}
+
+.hub-card-success .hub-card-icon,
+.hub-card-success .hub-card-title {
+    color: white;
+}
+
+.hub-card-info {
+    background: linear-gradient(135deg, #60a5fa 0%, #2563eb 100%);
+}
+
+.hub-card-info .hub-card-icon,
+.hub-card-info .hub-card-title {
     color: white;
 }
 
