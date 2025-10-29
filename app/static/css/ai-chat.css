@@ -21,7 +21,7 @@
 }
 
 .ai-chat-header {
-    background: linear-gradient(135deg, #f59e0b, #f97316);
+    background: linear-gradient(135deg, #FFD700, #FFD700);
     color: #ffffff;
     padding: 15px 20px;
     display: flex;
@@ -160,7 +160,7 @@
 }
 
 .ai-chat-send {
-    background: linear-gradient(135deg, #f59e0b, #f97316);
+    background: linear-gradient(135deg, #FFD700, #FFD700);
     border: none;
     color: #ffffff;
     width: 40px;
@@ -174,7 +174,7 @@
 }
 
 .ai-chat-send:hover {
-    background: linear-gradient(135deg, #f97316, #f59e0b);
+    background: linear-gradient(135deg, #FFD700, #FFD700);
     transform: scale(1.05);
 }
 
@@ -207,7 +207,7 @@
     right: 100px;
     width: 50px;
     height: 50px;
-    background: linear-gradient(135deg, #f59e0b, #f97316);
+    background: linear-gradient(135deg, #FFD700, #FFD700);
     border: none;
     border-radius: 50%;
     color: #ffffff;
@@ -227,7 +227,7 @@
 }
 
 .ai-chat-fab.active {
-    background: linear-gradient(135deg, #f97316, #f59e0b);
+    background: linear-gradient(135deg, #FFD700, #FFD700);
 }
 
 .booking-card {

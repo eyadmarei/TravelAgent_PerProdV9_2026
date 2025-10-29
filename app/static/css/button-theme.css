@@ -1,4 +1,4 @@
-/* Custom Button Theme - Orange/Amber (#f59e0b) */
+/* Custom Button Theme - Orange/Amber (#FFD700) */
 
 .btn {
     border-radius: 5px;
@@ -17,8 +17,8 @@
 .action-button,
 .btn-danger,
 .btn-dark-blue {
-    background-color: #f59e0b !important; 
-    border-color: #f59e0b !important;
+    background-color: #FFD700 !important; 
+    border-color: #FFD700 !important;
     color: #ffffff !important;
 }
 
@@ -42,8 +42,8 @@
 .action-button:focus,
 .btn-danger:focus,
 .btn-dark-blue:focus {
-    background-color: #d97706 !important;
-    border-color: #d97706 !important;
+    background-color: #E6AC00 !important;
+    border-color: #E6AC00 !important;
     color: #ffffff !important;
     box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
 }
@@ -71,7 +71,7 @@
 .btn-outline-danger:hover,
 .btn-outline-dark:hover,
 .btn-outline-light:hover {
-    background-color: #f59e0b !important;
+    background-color: #FFD700 !important;
     color: #ffffff !important;
-    border-color: #f59e0b !important;
+    border-color: #FFD700 !important;
 }
