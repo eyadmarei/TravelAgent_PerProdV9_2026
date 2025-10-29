@@ -1,24 +1,25 @@
 /* Main Color Variables */
 :root {
-    --primary-color: #223A5E; /* Custom Dark Blue */
-    --secondary-color: #FFBF00; /* Yellow */
-    --button-color: #FFBF00; /* Yellow - main button color */
+    --primary-color: #1e293b; /* Dark Slate */
+    --secondary-color: #f59e0b; /* Orange/Amber Accent */
+    --button-color: #f59e0b; /* Orange/Amber - main button color */
     --light-color: #ffffff; /* White */
-    --text-dark: #223A5E; /* Custom Dark Blue for main text */
+    --text-dark: #1e293b; /* Dark Slate for main text */
     --text-light: #f8f9fa;
     --border-color: #dee2e6;
-    --background-color: #ffffff; /* White Background */
-    --dashboard-bg-color: #f0f0f0; /* Light gray for dashboard */
-    --dashboard-text-color: #223A5E; /* Custom dark blue text for dashboard */
-    --dashboard-icon-color: #FFBF00; /* Yellow icons for dashboard */
-    --navy-blue: #223A5E; /* Custom Dark Blue color */
-    --sidebar-bg: #223A5E; /* Custom Dark Blue sidebar background */
+    --background-color: #f3f4f6; /* Light Gray Background */
+    --dashboard-bg-color: #f3f4f6; /* Light gray for dashboard */
+    --dashboard-text-color: #1e293b; /* Dark slate text for dashboard */
+    --dashboard-icon-color: #f59e0b; /* Orange icons for dashboard */
+    --navy-blue: #1e293b; /* Dark Slate color */
+    --sidebar-bg: #1e293b; /* Dark Slate sidebar background */
     
     /* Status Colors */
-    --status-request: #FFBF00; /* Yellow */
-    --status-invoice: #FFBF00; /* Yellow */
-    --status-in-progress: #FFBF00; /* Yellow */
-    --status-completed: #FFBF00; /* Yellow */
+    --status-request: #f59e0b; /* Orange */
+    --status-invoice: #f59e0b; /* Orange */
+    --status-in-progress: #3b82f6; /* Blue */
+    --status-confirmed: #22c55e; /* Green */
+    --status-completed: #6366f1; /* Indigo */
 }
 
 /* Smart Service Icon Badges */
@@ -55,11 +56,11 @@ h1, h2, h3, h4, h5, h6 {
 
 /* Footer specific heading overrides */
 footer h1, footer h2, footer h3, footer h4, footer h5, footer h6 {
-    color: #FFD700 !important;
+    color: #f59e0b !important;
 }
 
 footer p, footer a, footer address {
-    color: #FFD700 !important;
+    color: #f59e0b !important;
 }
 
 .card-title, .card-header {
@@ -89,31 +90,31 @@ p, span, div, label, td, th {
 }
 
 .btn-primary {
-    background-color: #FFBF00; /* Yellow */
-    border-color: #FFBF00;
-    color: #000000; /* Black text */
+    background-color: #f59e0b; /* Orange/Amber */
+    border-color: #f59e0b;
+    color: #ffffff; /* White text */
 }
 
 .text-orange {
-    color: #FFBF00 !important;
+    color: #f59e0b !important;
 }
 
 .btn-primary:hover, .btn-primary:focus {
-    background-color: #E6AC00;
-    border-color: #E6AC00;
-    color: #000000;
+    background-color: #d97706;
+    border-color: #d97706;
+    color: #ffffff;
 }
 
 .btn-yellow {
     background-color: var(--button-color);
     border-color: var(--button-color);
-    color: #000000;
+    color: #ffffff;
 }
 
 .btn-yellow:hover, .btn-yellow:focus {
-    background-color: #E6AC00;
-    border-color: #E6AC00;
-    color: #000000;
+    background-color: #d97706;
+    border-color: #d97706;
+    color: #ffffff;
 }
 
 .text-primary,
@@ -178,7 +179,7 @@ p, span, div, label, td, th {
     width: 60px;
     height: 60px;
     border-radius: 50%;
-    background-color: rgba(255, 191, 0, 0.1);
+    background-color: rgba(245, 158, 11, 0.1);
     display: flex;
     align-items: center;
     justify-content: center;
@@ -263,21 +264,38 @@ p, span, div, label, td, th {
 .badge.status-request {
     background-color: var(--status-request);
     color: white;
+    font-weight: 600;
 }
 
 .badge.status-invoice {
     background-color: var(--status-invoice);
     color: white;
+    font-weight: 600;
 }
 
-.badge.status-in-progress {
+.badge.status-in-progress,
+.badge.status-processing {
     background-color: var(--status-in-progress);
     color: white;
+    font-weight: 600;
+}
+
+.badge.status-confirmed {
+    background-color: var(--status-confirmed);
+    color: white;
+    font-weight: 600;
 }
 
 .badge.status-completed {
     background-color: var(--status-completed);
     color: white;
+    font-weight: 600;
+}
+
+.badge.status-booked {
+    background-color: #3b82f6;
+    color: white;
+    font-weight: 600;
 }
 
 /* Service Type Badge - high contrast for visibility */
@@ -565,26 +583,26 @@ p, span, div, label, td, th {
 
 .btn-dark-blue {
     background-color: var(--button-color);
-    color: #000000;
+    color: #ffffff;
 }
 
 .btn-dark-blue:hover {
-    background-color: #E6AC00;
-    color: #000000;
+    background-color: #d97706;
+    color: #ffffff;
 }
 
-/* Make all button styles consistent with our yellow theme */
+/* Make all button styles consistent with our orange/amber theme */
 .btn-success, .btn-info, .btn-secondary {
     background-color: var(--button-color);
     border-color: var(--button-color);
-    color: #000000;
+    color: #ffffff;
 }
 
 .btn-success:hover, .btn-info:hover, .btn-secondary:hover,
 .btn-success:focus, .btn-info:focus, .btn-secondary:focus {
-    background-color: #E6AC00;
-    border-color: #E6AC00;
-    color: #000000;
+    background-color: #d97706;
+    border-color: #d97706;
+    color: #ffffff;
 }
 
 /* Dashboard Icon */
@@ -742,17 +760,17 @@ p, span, div, label, td, th {
 
 /* Status circle states with gradients */
 .status-step.active .status-circle {
-    background: linear-gradient(135deg, #FFD700 0%, #FFA500 50%, #FF8C00 100%);
-    color: #223A5E;
-    border: 2px solid #223A5E;
-    box-shadow: 0 3px 10px rgba(255, 215, 0, 0.5), inset 0 1px 0 rgba(255,255,255,0.3);
+    background: linear-gradient(135deg, #f59e0b 0%, #f97316 50%, #ea580c 100%);
+    color: #ffffff;
+    border: 2px solid #ea580c;
+    box-shadow: 0 3px 10px rgba(245, 158, 11, 0.5), inset 0 1px 0 rgba(255,255,255,0.3);
 }
 
 .status-step.completed .status-circle {
-    background: linear-gradient(135deg, #fffacd 0%, #f0e68c 50%, #daa520 100%);
-    color: #223A5E;
-    border: 2px solid #f0e68c;
-    box-shadow: 0 3px 10px rgba(240, 230, 140, 0.4), inset 0 1px 0 rgba(255,255,255,0.3);
+    background: linear-gradient(135deg, #22c55e 0%, #16a34a 50%, #15803d 100%);
+    color: #ffffff;
+    border: 2px solid #16a34a;
+    box-shadow: 0 3px 10px rgba(34, 197, 94, 0.4), inset 0 1px 0 rgba(255,255,255,0.3);
 }
 
 .status-step:not(.active):not(.completed) .status-circle {
@@ -770,7 +788,7 @@ p, span, div, label, td, th {
 .status-title {
     font-weight: 600;
     font-size: 12px;
-    color: #223A5E;
+    color: #1e293b;
     margin-bottom: 1px;
 }
 
@@ -794,8 +812,8 @@ p, span, div, label, td, th {
 }
 
 .status-connector.active {
-    background: linear-gradient(90deg, #f0e68c 0%, #daa520 50%, #f0e68c 100%);
-    box-shadow: 0 2px 6px rgba(240, 230, 140, 0.5);
+    background: linear-gradient(90deg, #fdba74 0%, #f59e0b 50%, #fdba74 100%);
+    box-shadow: 0 2px 6px rgba(245, 158, 11, 0.5);
 }
 
 /* Responsive adjustments - compact design */
