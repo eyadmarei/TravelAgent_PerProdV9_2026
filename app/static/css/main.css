@@ -857,3 +857,18 @@ p, span, div, label, td, th {
         font-size: 11px;
     }
 }
+
+/* Modal Styling - Orange Theme */
+.modal-header {
+    background-color: var(--primary-color);
+    color: #ffffff;
+}
+
+.modal-title {
+    color: var(--secondary-color) !important;
+    font-weight: 600;
+}
+
+.modal-header .btn-close {
+    filter: brightness(0) invert(1);
+}
