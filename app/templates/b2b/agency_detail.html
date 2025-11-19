@@ -274,17 +274,7 @@ document.addEventListener('DOMContentLoaded', function() {
                         </p>
                     </div>
                     
-                    {% if current_period.status == 'OPEN' %}
-                    <div class="alert alert-success">
-                        <i class="fas fa-check-circle me-2"></i>
-                        <strong>Regeneration Allowed:</strong> You can generate invoices multiple times for this period. Previous invoices will be kept as archived documents. Once you're done, close the billing period to finalize.
-                    </div>
-                    
-                    <div class="alert alert-warning">
-                        <i class="fas fa-exclamation-triangle me-2"></i>
-                        <strong>Note:</strong> Only bookings with status "CONFIRMED" will be included. Make sure all services are confirmed before generating.
-                    </div>
-                    {% else %}
+                    {% if current_period.status == 'CLOSED' %}
                     <div class="alert alert-danger">
                         <i class="fas fa-lock me-2"></i>
                         <strong>Period Closed:</strong> This billing period is closed. Invoice generation is not allowed. Reopen the period if you need to make changes.
