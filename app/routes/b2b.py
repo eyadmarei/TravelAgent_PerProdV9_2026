@@ -848,37 +848,40 @@ def download_invoice_word(invoice_id):
                 row_cells = items_table.add_row().cells
                 row_cells[0].text = booking.reference_number
                 
-                # Extract lead guest from confirmation data
+                # Extract lead guest and confirmation ref from document notes
                 lead_guest = 'N/A'
-                if item.confirmation_data:
-                    try:
-                        conf_data = json.loads(item.confirmation_data) if isinstance(item.confirmation_data, str) else item.confirmation_data
-                        
-                        if item.service_type == 'HOTEL' and 'rooms' in conf_data and conf_data['rooms']:
-                            lead_guest = conf_data['rooms'][0].get('lead_passenger', 'N/A')
-                        elif item.service_type == 'FLIGHT' and 'passengers' in conf_data and conf_data['passengers']:
-                            first_pax = conf_data['passengers'][0]
-                            lead_guest = f"{first_pax.get('first_name', '')} {first_pax.get('last_name', '')}".strip() or 'N/A'
-                        elif item.service_type == 'VISA':
-                            lead_guest = conf_data.get('applicant_name', 'N/A')
-                        elif item.service_type == 'INSURANCE':
-                            lead_guest = conf_data.get('insured_name', 'N/A')
-                        elif item.service_type == 'TRANSPORT':
-                            lead_guest = conf_data.get('passenger_name', 'N/A')
-                    except:
-                        pass
+                supplier_ref = 'N/A'
+                
+                # Look through documents for confirmation data
+                for doc in item.documents:
+                    if doc.document_type == 'CONFIRMATION' and doc.notes:
+                        try:
+                            conf_data = json.loads(doc.notes) if isinstance(doc.notes, str) else doc.notes
+                            
+                            # Extract lead guest based on service type
+                            if not lead_guest or lead_guest == 'N/A':
+                                if item.service_type == 'HOTEL' and conf_data.get('rooms'):
+                                    lead_guest = conf_data['rooms'][0].get('lead_passenger', conf_data['rooms'][0].get('lead_guest', 'N/A'))
+                                elif item.service_type == 'FLIGHT' and conf_data.get('passenger_names'):
+                                    lead_guest = conf_data['passenger_names'][0] if conf_data['passenger_names'] else 'N/A'
+                                elif conf_data.get('applicant_name'):
+                                    lead_guest = conf_data['applicant_name']
+                                elif conf_data.get('insured_name'):
+                                    lead_guest = conf_data['insured_name']
+                                elif conf_data.get('passenger_name'):
+                                    lead_guest = conf_data['passenger_name']
+                            
+                            # Extract confirmation reference
+                            if not supplier_ref or supplier_ref == 'N/A':
+                                supplier_ref = conf_data.get('confirmation_reference') or conf_data.get('confirmation_number') or conf_data.get('booking_reference') or 'N/A'
+                        except:
+                            pass
+                
+                # Fallback to booking's lead guest name if not found
+                if not lead_guest or lead_guest == 'N/A':
+                    lead_guest = booking.lead_guest_name or 'N/A'
                 
                 row_cells[1].text = lead_guest
-                
-                # Add supplier confirmation reference
-                supplier_ref = 'N/A'
-                if item.confirmation_data:
-                    try:
-                        conf_data = json.loads(item.confirmation_data) if isinstance(item.confirmation_data, str) else item.confirmation_data
-                        supplier_ref = conf_data.get('confirmation_reference') or conf_data.get('booking_reference') or 'N/A'
-                    except:
-                        pass
-                
                 row_cells[2].text = supplier_ref
                 row_cells[3].text = item.service_type
                 row_cells[4].text = item.description or ''
