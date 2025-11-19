@@ -159,65 +159,61 @@
         display: block;
     }
     
-    /* Report card selection highlighting */
+    /* Report card selection highlighting - Same as B2B agency cards */
     .report-card {
         cursor: pointer;
-        transition: all 0.3s ease;
-        border: 3px solid #e0e0e0;
+        border-radius: 16px;
+        border: 2px solid #f0f0f0 !important;
         background: white;
-        position: relative;
+        transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
         overflow: hidden;
+        position: relative;
     }
     
     .report-card::before {
         content: '';
         position: absolute;
-        top: -3px;
-        left: -3px;
-        right: -3px;
-        bottom: -3px;
-        background: linear-gradient(90deg, #667eea 0%, #764ba2 50%, #f093fb 75%, #FFB75E 100%);
-        border-radius: 14px;
-        opacity: 0;
-        transition: opacity 0.3s ease;
-        z-index: -1;
+        top: 0;
+        left: 0;
+        right: 0;
+        height: 4px;
+        background: linear-gradient(90deg, #667eea 0%, #764ba2 50%, #FFB800 100%);
+        transform: scaleX(0);
+        transition: transform 0.3s ease;
+    }
+    
+    .report-card:hover::before {
+        transform: scaleX(1);
     }
     
     .report-card:hover {
-        transform: translateY(-3px);
-        box-shadow: 0 8px 20px rgba(0, 0, 0, 0.1);
-    }
-    
-    .report-card.selected {
-        background: white;
-        border: 3px solid transparent;
-        transform: translateY(-3px);
-        box-shadow: 0 10px 30px rgba(102, 126, 234, 0.3);
+        transform: translateY(-10px) scale(1.02);
+        box-shadow: 0 20px 40px rgba(0,0,0,0.15) !important;
+        border-color: #667eea !important;
     }
     
     .report-card.selected::before {
-        opacity: 1;
+        transform: scaleX(1);
     }
     
-    .report-card.selected .text-dark {
-        color: #1e293b !important;
+    .report-card.selected {
+        transform: translateY(-10px) scale(1.02);
+        box-shadow: 0 20px 40px rgba(102, 126, 234, 0.25) !important;
+        border-color: #667eea !important;
     }
     
-    .report-card.selected .text-muted {
-        color: #64748b !important;
+    .report-card .report-icon {
+        transition: all 0.3s ease;
+    }
+    
+    .report-card:hover .report-icon {
+        transform: scale(1.1);
+        color: #667eea !important;
     }
     
     .report-card.selected .report-icon {
-        color: #667eea;
-    }
-    
-    .report-card.selected h5 {
-        color: #1e293b !important;
-        font-weight: 700;
-    }
-    
-    .report-card.selected .font-weight-bold {
-        color: #1e293b !important;
+        transform: scale(1.1);
+        color: #667eea !important;
     }
     
     /* Oval Radio-style Indicators */
