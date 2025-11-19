@@ -11,6 +11,7 @@ from datetime import datetime, timedelta
 from dateutil.relativedelta import relativedelta
 import io
 import os
+import json
 from reportlab.pdfgen import canvas
 from reportlab.lib.pagesizes import letter
 from reportlab.lib import colors
@@ -821,18 +822,19 @@ def download_invoice_word(invoice_id):
         
         doc.add_paragraph()  # Spacing
         
-        # Service items table
-        items_table = doc.add_table(rows=1, cols=6)
+        # Service items table with 7 columns now (added Supplier Ref)
+        items_table = doc.add_table(rows=1, cols=7)
         items_table.style = 'Light Grid Accent 1'
         
         # Header row
         header_cells = items_table.rows[0].cells
         header_cells[0].text = 'Ref'
         header_cells[1].text = 'Lead Guest'
-        header_cells[2].text = 'Service'
-        header_cells[3].text = 'Description'
-        header_cells[4].text = 'Dates'
-        header_cells[5].text = 'Amount'
+        header_cells[2].text = 'Supplier Ref'
+        header_cells[3].text = 'Service'
+        header_cells[4].text = 'Description'
+        header_cells[5].text = 'Dates'
+        header_cells[6].text = 'Amount'
         
         # Make header bold
         for cell in header_cells:
@@ -845,34 +847,66 @@ def download_invoice_word(invoice_id):
             for item in booking.service_items:
                 row_cells = items_table.add_row().cells
                 row_cells[0].text = booking.reference_number
-                row_cells[1].text = booking.lead_guest_name or 'N/A'
-                row_cells[2].text = item.service_type
-                row_cells[3].text = item.description or ''
+                
+                # Extract lead guest from confirmation data
+                lead_guest = 'N/A'
+                if item.confirmation_data:
+                    try:
+                        conf_data = json.loads(item.confirmation_data) if isinstance(item.confirmation_data, str) else item.confirmation_data
+                        
+                        if item.service_type == 'HOTEL' and 'rooms' in conf_data and conf_data['rooms']:
+                            lead_guest = conf_data['rooms'][0].get('lead_passenger', 'N/A')
+                        elif item.service_type == 'FLIGHT' and 'passengers' in conf_data and conf_data['passengers']:
+                            first_pax = conf_data['passengers'][0]
+                            lead_guest = f"{first_pax.get('first_name', '')} {first_pax.get('last_name', '')}".strip() or 'N/A'
+                        elif item.service_type == 'VISA':
+                            lead_guest = conf_data.get('applicant_name', 'N/A')
+                        elif item.service_type == 'INSURANCE':
+                            lead_guest = conf_data.get('insured_name', 'N/A')
+                        elif item.service_type == 'TRANSPORT':
+                            lead_guest = conf_data.get('passenger_name', 'N/A')
+                    except:
+                        pass
+                
+                row_cells[1].text = lead_guest
+                
+                # Add supplier confirmation reference
+                supplier_ref = 'N/A'
+                if item.confirmation_data:
+                    try:
+                        conf_data = json.loads(item.confirmation_data) if isinstance(item.confirmation_data, str) else item.confirmation_data
+                        supplier_ref = conf_data.get('confirmation_reference') or conf_data.get('booking_reference') or 'N/A'
+                    except:
+                        pass
+                
+                row_cells[2].text = supplier_ref
+                row_cells[3].text = item.service_type
+                row_cells[4].text = item.description or ''
                 
                 dates = ''
                 if item.start_date and item.end_date:
                     dates = f"{item.start_date.strftime('%d %b')} - {item.end_date.strftime('%d %b %Y')}"
-                row_cells[4].text = dates
-                row_cells[5].text = f'${item.amount:.2f}'
+                row_cells[5].text = dates
+                row_cells[6].text = f'${item.amount:.2f}'
         
-        # Add totals
+        # Add totals (now in columns 5 and 6 due to added Supplier Ref column)
         row_cells = items_table.add_row().cells
-        row_cells[4].text = 'TOTAL:'
-        row_cells[5].text = f'${invoice.total_amount:.2f}'
-        row_cells[4].paragraphs[0].runs[0].font.bold = True
+        row_cells[5].text = 'TOTAL:'
+        row_cells[6].text = f'${invoice.total_amount:.2f}'
         row_cells[5].paragraphs[0].runs[0].font.bold = True
-        
-        row_cells = items_table.add_row().cells
-        row_cells[4].text = 'Paid:'
-        row_cells[5].text = f'${invoice.get_total_paid():.2f}'
-        row_cells[4].paragraphs[0].runs[0].font.bold = True
-        row_cells[5].paragraphs[0].runs[0].font.bold = True
+        row_cells[6].paragraphs[0].runs[0].font.bold = True
         
         row_cells = items_table.add_row().cells
-        row_cells[4].text = 'Balance:'
-        row_cells[5].text = f'${invoice.get_outstanding_balance():.2f}'
-        row_cells[4].paragraphs[0].runs[0].font.bold = True
+        row_cells[5].text = 'Paid:'
+        row_cells[6].text = f'${invoice.get_total_paid():.2f}'
         row_cells[5].paragraphs[0].runs[0].font.bold = True
+        row_cells[6].paragraphs[0].runs[0].font.bold = True
+        
+        row_cells = items_table.add_row().cells
+        row_cells[5].text = 'Balance:'
+        row_cells[6].text = f'${invoice.get_outstanding_balance():.2f}'
+        row_cells[5].paragraphs[0].runs[0].font.bold = True
+        row_cells[6].paragraphs[0].runs[0].font.bold = True
         
         # Save to buffer
         buffer = io.BytesIO()
