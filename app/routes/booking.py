@@ -1509,12 +1509,29 @@ def confirm_service(item_id):
             print(f"Final flight details with {len(segments)} segments prepared for saving", file=sys.stderr)
             print(f"Flight details JSON length: {len(json.dumps(flight_details))}", file=sys.stderr)
             
-            # Update service item description with passenger names if available
+            # Update service item description with detailed flight info
             if flight_details.get('passenger_names') and len(flight_details['passenger_names']) > 0:
-                # Use first passenger name
+                # Build airline list from all segments
+                airlines = []
+                routes = []
+                for seg in segments:
+                    airline = seg.get('airline', '')
+                    if airline and airline not in airlines:
+                        airlines.append(airline)
+                    
+                    # Build route from segments
+                    dep = seg.get('departure_code', seg.get('departure_airport', ''))
+                    arr = seg.get('arrival_code', seg.get('arrival_airport', ''))
+                    if dep and arr:
+                        routes.append(f"{dep}-{arr}")
+                
+                # Format: "Airline(s) | X Passengers | Route"
+                airline_str = "/".join(airlines) if airlines else "Flight"
+                num_passengers = len(flight_details['passenger_names'])
+                route_str = " → ".join(routes) if routes else ""
                 first_passenger = flight_details['passenger_names'][0]
-                route_info = f"{flight_details.get('departure_airport', '')} - {flight_details.get('arrival_airport', '')}"
-                service_item.description = f"{route_info} - {first_passenger}"
+                
+                service_item.description = f"{airline_str} | {num_passengers} PAX | {route_str} | {first_passenger}"
                 print(f"Updated flight service description: {service_item.description}", file=sys.stderr)
             
             # Update service item amount with selling price if provided
@@ -1578,14 +1595,36 @@ def confirm_service(item_id):
             
             print(f"Extracted {len(rooms_data)} rooms from form: {rooms_data}", file=sys.stderr)
             
-            # Update service item description with lead guest name if available
+            # Update service item description with detailed hotel info
             hotel_name = request.form.get('hotel_name', '')
-            if lead_guest_name:
-                service_item.description = f"{hotel_name} - {lead_guest_name}"
-                print(f"Updated service description with lead guest: {service_item.description}", file=sys.stderr)
-            elif hotel_name:
-                service_item.description = hotel_name
-                print(f"Updated service description with hotel name: {service_item.description}", file=sys.stderr)
+            from_date_str = request.form.get('from_date', '')
+            to_date_str = request.form.get('to_date', '')
+            
+            # Calculate number of nights
+            nights = 0
+            date_range_str = ""
+            if from_date_str and to_date_str:
+                try:
+                    from datetime import datetime
+                    from_date = datetime.strptime(from_date_str, '%Y-%m-%d')
+                    to_date = datetime.strptime(to_date_str, '%Y-%m-%d')
+                    nights = (to_date - from_date).days
+                    date_range_str = f"{from_date.strftime('%d-%b')} - {to_date.strftime('%d-%b')}"
+                except:
+                    date_range_str = f"{from_date_str} - {to_date_str}"
+            
+            # Format: "Hotel Name | Check-in - Checkout | Lead Guest | X Nights"
+            if hotel_name:
+                description_parts = [hotel_name]
+                if date_range_str:
+                    description_parts.append(date_range_str)
+                if lead_guest_name:
+                    description_parts.append(lead_guest_name)
+                if nights > 0:
+                    description_parts.append(f"{nights}N")
+                
+                service_item.description = " | ".join(description_parts)
+                print(f"Updated service description: {service_item.description}", file=sys.stderr)
             
             # Update service item amount with selling price if provided
             if selling_amount is not None:
