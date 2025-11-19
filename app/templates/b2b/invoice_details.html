@@ -15,6 +15,9 @@
                     <a href="{{ url_for('b2b.download_invoice_word', invoice_id=invoice.id) }}" class="btn btn-primary me-2">
                         <i class="fas fa-file-word me-2"></i>Download Word
                     </a>
+                    <a href="{{ url_for('b2b.download_invoice_excel', invoice_id=invoice.id) }}" class="btn btn-success me-2">
+                        <i class="fas fa-file-excel me-2"></i>Download Excel
+                    </a>
                     <a href="{{ url_for('b2b.agency_invoices', agency_id=invoice.agency_id) }}" class="btn btn-outline-secondary">
                         <i class="fas fa-arrow-left me-2"></i>Back
                     </a>

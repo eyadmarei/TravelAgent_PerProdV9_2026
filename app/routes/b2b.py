@@ -23,6 +23,9 @@ from docx.shared import Inches, Pt, RGBColor
 from docx.enum.text import WD_ALIGN_PARAGRAPH
 from docx.oxml.parser import OxmlElement
 from docx.oxml.ns import qn
+from openpyxl import Workbook
+from openpyxl.styles import Font, Alignment, PatternFill, Border, Side
+from openpyxl.utils import get_column_letter
 
 b2b_bp = Blueprint('b2b', __name__, url_prefix='/b2b')
 
@@ -931,4 +934,200 @@ def download_invoice_word(invoice_id):
         
     except Exception as e:
         flash(f'Error generating Word document: {str(e)}', 'danger')
+        return redirect(url_for('b2b.invoice_details', invoice_id=invoice_id))
+
+
+@b2b_bp.route('/invoice/<int:invoice_id>/excel')
+@login_required
+def download_invoice_excel(invoice_id):
+    """Generate and download Excel invoice for an agency"""
+    try:
+        invoice = AgencyInvoice.query.get_or_404(invoice_id)
+        bookings = invoice.get_bookings()
+        agency = invoice.agency
+        
+        # Create Excel workbook
+        wb = Workbook()
+        ws = wb.active
+        ws.title = "Invoice"
+        
+        # Define styles
+        header_fill = PatternFill(start_color="2c5aa0", end_color="2c5aa0", fill_type="solid")
+        header_font = Font(color="FFFFFF", bold=True, size=12)
+        title_font = Font(bold=True, size=16, color="2c5aa0")
+        bold_font = Font(bold=True)
+        center_align = Alignment(horizontal="center", vertical="center")
+        left_align = Alignment(horizontal="left", vertical="center")
+        right_align = Alignment(horizontal="right", vertical="center")
+        border = Border(
+            left=Side(style='thin'),
+            right=Side(style='thin'),
+            top=Side(style='thin'),
+            bottom=Side(style='thin')
+        )
+        
+        # Add company header
+        ws.merge_cells('A1:G1')
+        ws['A1'] = 'Arab Travel Group'
+        ws['A1'].font = title_font
+        ws['A1'].alignment = center_align
+        
+        ws.merge_cells('A2:G2')
+        ws['A2'] = 'INVOICE'
+        ws['A2'].font = Font(bold=True, size=14, color="2c5aa0")
+        ws['A2'].alignment = center_align
+        
+        # Invoice number
+        ws.merge_cells('A4:G4')
+        ws['A4'] = f'Invoice #: {invoice.invoice_number}'
+        ws['A4'].font = Font(bold=True, size=12, color="2c5aa0")
+        ws['A4'].alignment = center_align
+        
+        # Agency and invoice info
+        row = 6
+        ws[f'A{row}'] = 'Bill To:'
+        ws[f'A{row}'].font = bold_font
+        ws[f'B{row}'] = agency.name
+        
+        row += 1
+        ws[f'B{row}'] = agency.company_name or ''
+        
+        row += 1
+        ws[f'A{row}'] = 'Invoice Date:'
+        ws[f'A{row}'].font = bold_font
+        ws[f'B{row}'] = invoice.invoice_date.strftime('%B %d, %Y')
+        
+        row += 1
+        ws[f'A{row}'] = 'Period:'
+        ws[f'A{row}'].font = bold_font
+        ws[f'B{row}'] = f"{invoice.period_start.strftime('%b %d')} - {invoice.period_end.strftime('%b %d, %Y')}"
+        
+        row += 1
+        ws[f'A{row}'] = 'Payment Status:'
+        ws[f'A{row}'].font = bold_font
+        ws[f'B{row}'] = invoice.payment_status
+        
+        # Service items table header
+        row += 2
+        header_row = row
+        headers = ['Ref', 'Lead Guest', 'Supplier Ref', 'Service', 'Description', 'Dates', 'Amount']
+        for col_num, header in enumerate(headers, 1):
+            cell = ws.cell(row=row, column=col_num)
+            cell.value = header
+            cell.font = header_font
+            cell.fill = header_fill
+            cell.alignment = center_align
+            cell.border = border
+        
+        # Add service items
+        for booking in bookings:
+            for item in booking.service_items:
+                row += 1
+                
+                # Extract lead guest and confirmation ref from document notes
+                lead_guest = 'N/A'
+                supplier_ref = 'N/A'
+                
+                # Look through documents for confirmation data
+                for confirmation_doc in item.documents:
+                    if confirmation_doc.document_type == 'CONFIRMATION' and confirmation_doc.notes:
+                        try:
+                            conf_data = json.loads(confirmation_doc.notes) if isinstance(confirmation_doc.notes, str) else confirmation_doc.notes
+                            
+                            # Extract lead guest based on service type
+                            if not lead_guest or lead_guest == 'N/A':
+                                if item.service_type == 'HOTEL' and conf_data.get('rooms'):
+                                    lead_guest = conf_data['rooms'][0].get('lead_passenger', conf_data['rooms'][0].get('lead_guest', 'N/A'))
+                                elif item.service_type == 'FLIGHT' and conf_data.get('passenger_names'):
+                                    lead_guest = conf_data['passenger_names'][0] if conf_data['passenger_names'] else 'N/A'
+                                elif conf_data.get('applicant_name'):
+                                    lead_guest = conf_data['applicant_name']
+                                elif conf_data.get('insured_name'):
+                                    lead_guest = conf_data['insured_name']
+                                elif conf_data.get('passenger_name'):
+                                    lead_guest = conf_data['passenger_name']
+                            
+                            # Extract confirmation reference
+                            if not supplier_ref or supplier_ref == 'N/A':
+                                supplier_ref = (conf_data.get('confirmation_reference') or 
+                                              conf_data.get('confirmation_number') or 
+                                              conf_data.get('booking_reference') or
+                                              conf_data.get('pnr') or
+                                              conf_data.get('supplier_booking_id') or
+                                              'N/A')
+                        except Exception as e:
+                            print(f"Error parsing confirmation data for item {item.id}: {str(e)}")
+                            pass
+                
+                # Fallback to booking's lead guest name if not found
+                if not lead_guest or lead_guest == 'N/A':
+                    lead_guest = booking.lead_guest_name or 'N/A'
+                
+                # Write data
+                ws.cell(row=row, column=1).value = booking.reference_number
+                ws.cell(row=row, column=2).value = lead_guest
+                ws.cell(row=row, column=3).value = supplier_ref
+                ws.cell(row=row, column=4).value = item.service_type
+                ws.cell(row=row, column=5).value = item.description or ''
+                
+                dates = ''
+                if item.start_date and item.end_date:
+                    dates = f"{item.start_date.strftime('%d %b')} - {item.end_date.strftime('%d %b %Y')}"
+                ws.cell(row=row, column=6).value = dates
+                ws.cell(row=row, column=7).value = f'${item.amount:.2f}'
+                
+                # Apply borders
+                for col_num in range(1, 8):
+                    ws.cell(row=row, column=col_num).border = border
+                    ws.cell(row=row, column=col_num).alignment = left_align
+                ws.cell(row=row, column=7).alignment = right_align
+        
+        # Add totals
+        row += 1
+        ws.cell(row=row, column=6).value = 'TOTAL:'
+        ws.cell(row=row, column=6).font = bold_font
+        ws.cell(row=row, column=6).alignment = right_align
+        ws.cell(row=row, column=7).value = f'${invoice.total_amount:.2f}'
+        ws.cell(row=row, column=7).font = bold_font
+        ws.cell(row=row, column=7).alignment = right_align
+        
+        row += 1
+        ws.cell(row=row, column=6).value = 'Paid:'
+        ws.cell(row=row, column=6).font = bold_font
+        ws.cell(row=row, column=6).alignment = right_align
+        ws.cell(row=row, column=7).value = f'${invoice.get_total_paid():.2f}'
+        ws.cell(row=row, column=7).font = bold_font
+        ws.cell(row=row, column=7).alignment = right_align
+        
+        row += 1
+        ws.cell(row=row, column=6).value = 'Balance:'
+        ws.cell(row=row, column=6).font = bold_font
+        ws.cell(row=row, column=6).alignment = right_align
+        ws.cell(row=row, column=7).value = f'${invoice.get_outstanding_balance():.2f}'
+        ws.cell(row=row, column=7).font = bold_font
+        ws.cell(row=row, column=7).alignment = right_align
+        
+        # Auto-adjust column widths
+        ws.column_dimensions['A'].width = 12
+        ws.column_dimensions['B'].width = 20
+        ws.column_dimensions['C'].width = 15
+        ws.column_dimensions['D'].width = 12
+        ws.column_dimensions['E'].width = 40
+        ws.column_dimensions['F'].width = 20
+        ws.column_dimensions['G'].width = 12
+        
+        # Save to buffer
+        buffer = io.BytesIO()
+        wb.save(buffer)
+        buffer.seek(0)
+        
+        return send_file(
+            buffer,
+            as_attachment=True,
+            download_name=f'Invoice_{invoice.invoice_number}.xlsx',
+            mimetype='application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'
+        )
+        
+    except Exception as e:
+        flash(f'Error generating Excel file: {str(e)}', 'danger')
         return redirect(url_for('b2b.invoice_details', invoice_id=invoice_id))
