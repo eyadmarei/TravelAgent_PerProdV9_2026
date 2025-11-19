@@ -56,7 +56,8 @@
                             <i class="fas fa-shield-alt"></i>
                         </button>
                         {% if bookings %}
-                        <button type="button" class="btn btn-success ms-2" onclick="generateInvoice()">
+                        <button type="button" class="btn btn-success ms-2" onclick="generateInvoice()" 
+                                {% if current_period.status == 'CLOSED' %}disabled title="Cannot generate invoice - period is closed"{% endif %}>
                             <i class="fas fa-file-invoice-dollar me-2"></i>Generate Invoice
                         </button>
                         {% endif %}
@@ -269,19 +270,31 @@ document.addEventListener('DOMContentLoaded', function() {
                         </p>
                         <p class="mb-0">
                             <i class="fas fa-info-circle me-1"></i>
-                            This will generate an invoice for <strong>all confirmed bookings</strong> in this billing period that haven't been invoiced yet.
+                            This will generate an invoice for <strong>all confirmed bookings</strong> in this billing period.
                         </p>
+                    </div>
+                    
+                    {% if current_period.status == 'OPEN' %}
+                    <div class="alert alert-success">
+                        <i class="fas fa-check-circle me-2"></i>
+                        <strong>Regeneration Allowed:</strong> You can generate invoices multiple times for this period. Previous invoices will be kept as archived documents. Once you're done, close the billing period to finalize.
                     </div>
                     
                     <div class="alert alert-warning">
                         <i class="fas fa-exclamation-triangle me-2"></i>
-                        <strong>Note:</strong> Only bookings with status "CONFIRMED" will be included in the invoice. Make sure all services are confirmed before generating.
+                        <strong>Note:</strong> Only bookings with status "CONFIRMED" will be included. Make sure all services are confirmed before generating.
                     </div>
+                    {% else %}
+                    <div class="alert alert-danger">
+                        <i class="fas fa-lock me-2"></i>
+                        <strong>Period Closed:</strong> This billing period is closed. Invoice generation is not allowed. Reopen the period if you need to make changes.
+                    </div>
+                    {% endif %}
                 </div>
                 
                 <div class="modal-footer">
                     <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
-                    <button type="submit" class="btn btn-primary">
+                    <button type="submit" class="btn btn-primary" {% if current_period.status == 'CLOSED' %}disabled{% endif %}>
                         <i class="fas fa-file-invoice me-2"></i>Generate Invoice
                     </button>
                 </div>
