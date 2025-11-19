@@ -671,6 +671,8 @@
         const reportCards = document.querySelectorAll('.report-card');
         console.log('Found report cards:', reportCards.length);
         
+        let selectedReportType = 'profit_loss'; // Default selection
+        
         reportCards.forEach((card, index) => {
             console.log(`Setting up card ${index}:`, card.dataset.reportType);
             
@@ -678,35 +680,15 @@
                 e.preventDefault();
                 console.log('Card clicked:', this.dataset.reportType);
                 
-                // Remove clicked-active from all cards and add to current card for immediate feedback
-                reportCards.forEach(c => c.classList.remove('clicked-active'));
-                this.classList.add('clicked-active');
-                
                 // Remove selected class from all cards
                 reportCards.forEach(c => c.classList.remove('selected'));
                 
                 // Add selected class to clicked card
                 this.classList.add('selected');
                 
-                // Get current period from URL or default to this_month
-                const urlParams = new URLSearchParams(window.location.search);
-                const currentPeriod = urlParams.get('period') || 'this_month';
-                
-                // Navigate to the report with current period
-                const reportType = this.dataset.reportType;
-                console.log('Navigating to report:', reportType, 'with period:', currentPeriod);
-                
-                let url = `{{ url_for('finance.generate_report') }}?report_type=${reportType}&date_range=${currentPeriod}`;
-                
-                // If custom period, include custom dates
-                if (currentPeriod === 'custom') {
-                    const dateFrom = document.getElementById('custom-date-from').value;
-                    const dateTo = document.getElementById('custom-date-to').value;
-                    url += `&date_from=${dateFrom}&date_to=${dateTo}`;
-                }
-                
-                console.log('URL:', url);
-                window.location.href = url;
+                // Store selected report type
+                selectedReportType = this.dataset.reportType;
+                console.log('Selected report type:', selectedReportType);
             });
         });
         
@@ -788,6 +770,18 @@
             if (dateRangeSelect.value === 'custom') {
                 customDateRange.style.display = 'block';
             }
+        }
+        
+        // Handle form submission - set the selected report type
+        const reportForm = document.getElementById('report-form');
+        const reportTypeInput = document.getElementById('report_type');
+        
+        if (reportForm && reportTypeInput) {
+            reportForm.addEventListener('submit', function(e) {
+                // Update the hidden report_type field with the selected report type
+                reportTypeInput.value = selectedReportType;
+                console.log('Form submitting with report type:', selectedReportType);
+            });
         }
     });
 </script>
