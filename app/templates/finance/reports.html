@@ -163,20 +163,28 @@
     .report-card {
         cursor: pointer;
         transition: all 0.3s ease;
-        border: 2px solid transparent;
+        border: 3px solid #e0e0e0;
+        background: white;
     }
     
     .report-card:hover {
-        transform: translateY(-3px);
-        box-shadow: 0 8px 25px rgba(0, 0, 0, 0.15);
+        transform: translateY(-5px);
+        box-shadow: 0 10px 30px rgba(255, 176, 0, 0.3);
+        border-color: #FFD700;
     }
     
     .report-card.selected {
-        background: linear-gradient(135deg, #FFB000 0%, #FF8C00 100%);
-        border-color: #FF8C00;
+        background: linear-gradient(135deg, #FFD700 0%, #FFA500 100%);
+        border: 3px solid #FF8C00;
         color: white;
-        transform: translateY(-3px);
-        box-shadow: 0 8px 25px rgba(255, 176, 0, 0.3);
+        transform: translateY(-5px) scale(1.02);
+        box-shadow: 0 12px 35px rgba(255, 176, 0, 0.5);
+        animation: pulse-selected 1s ease-in-out;
+    }
+    
+    @keyframes pulse-selected {
+        0%, 100% { box-shadow: 0 12px 35px rgba(255, 176, 0, 0.5); }
+        50% { box-shadow: 0 15px 40px rgba(255, 176, 0, 0.7); }
     }
     
     .report-card.selected .text-dark {
@@ -184,11 +192,21 @@
     }
     
     .report-card.selected .text-muted {
-        color: rgba(255, 255, 255, 0.8) !important;
+        color: rgba(255, 255, 255, 0.9) !important;
     }
     
     .report-card.selected .report-icon {
         color: white;
+        filter: drop-shadow(0 2px 4px rgba(0,0,0,0.2));
+    }
+    
+    .report-card.selected h5 {
+        color: white !important;
+        font-weight: 700;
+    }
+    
+    .report-card.selected .font-weight-bold {
+        color: white !important;
     }
     
     /* Oval Radio-style Indicators */
@@ -196,11 +214,11 @@
         position: absolute;
         top: 12px;
         right: 12px;
-        width: 20px;
-        height: 20px;
+        width: 24px;
+        height: 24px;
         border-radius: 50%;
-        border: 3px solid #FFB000;
-        background: transparent;
+        border: 3px solid #ddd;
+        background: white;
         transition: all 0.3s ease;
         z-index: 10;
     }
@@ -211,9 +229,15 @@
     }
     
     .report-card.selected .card-indicator {
-        background: #FFB000;
-        box-shadow: inset 0 0 0 4px white;
-        border-color: #FFB000;
+        background: white;
+        box-shadow: inset 0 0 0 4px #FFA500, 0 0 10px rgba(255, 176, 0, 0.5);
+        border-color: white;
+        transform: scale(1.1);
+    }
+    
+    .report-card:hover .card-indicator {
+        border-color: #FFD700;
+        transform: scale(1.05);
     }
 </style>
 {% endblock %}
