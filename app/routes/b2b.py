@@ -6,6 +6,7 @@ from app.models import STATUS_CONFIRMED, STATUS_IN_PROGRESS
 from app.models.customer import Customer
 from app.models.service import ServiceItem
 from app.models.invoice import AgencyInvoice, AgencyInvoicePayment
+from app.models.billing_period import BillingPeriod
 from datetime import datetime, timedelta
 from dateutil.relativedelta import relativedelta
 import io
