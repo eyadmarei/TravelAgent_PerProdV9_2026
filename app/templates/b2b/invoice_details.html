@@ -51,20 +51,53 @@
                                     <th style="width: 10%;">Booking Ref</th>
                                     <th style="width: 15%;">Lead Guest</th>
                                     <th style="width: 10%;">Service</th>
-                                    <th style="width: 35%;">Description</th>
-                                    <th style="width: 15%;">Dates</th>
+                                    <th style="width: 25%;">Description</th>
+                                    <th style="width: 12%;">Dates</th>
+                                    <th style="width: 13%;">Supplier Booking ID</th>
                                     <th style="width: 15%;" class="text-end">Amount</th>
                                 </tr>
                             </thead>
                             <tbody>
                                 {% for svc in service_items %}
+                                {% set lead_guest = '' %}
+                                {% set confirmation_ref = '' %}
+                                
+                                {% if svc.item.documents %}
+                                    {% for doc in svc.item.documents %}
+                                        {% if doc.document_type == 'CONFIRMATION' and doc.notes %}
+                                            {% set conf_data = doc.notes | from_json %}
+                                            {% if not confirmation_ref and conf_data %}
+                                                {% set confirmation_ref = conf_data.get('confirmation_reference', conf_data.get('confirmation_number', conf_data.get('booking_reference', ''))) %}
+                                            {% endif %}
+                                            
+                                            {% if not lead_guest %}
+                                                {% if svc.item.service_type == 'HOTEL' and conf_data.get('rooms') %}
+                                                    {% set lead_guest = conf_data.rooms[0].get('lead_passenger', conf_data.rooms[0].get('lead_guest', '')) %}
+                                                {% elif svc.item.service_type == 'FLIGHT' and conf_data.get('passenger_names') %}
+                                                    {% set lead_guest = conf_data.passenger_names[0] %}
+                                                {% elif conf_data.get('applicant_name') %}
+                                                    {% set lead_guest = conf_data.applicant_name %}
+                                                {% elif conf_data.get('insured_name') %}
+                                                    {% set lead_guest = conf_data.insured_name %}
+                                                {% elif conf_data.get('passenger_name') %}
+                                                    {% set lead_guest = conf_data.passenger_name %}
+                                                {% endif %}
+                                            {% endif %}
+                                        {% endif %}
+                                    {% endfor %}
+                                {% endif %}
+                                
+                                {% if not lead_guest %}
+                                    {% set lead_guest = svc.booking.lead_guest_name or 'N/A' %}
+                                {% endif %}
+                                
                                 <tr>
                                     <td>
                                         <a href="{{ url_for('booking.details', booking_id=svc.booking.id) }}" class="text-decoration-none">
                                             {{ svc.booking.reference_number }}
                                         </a>
                                     </td>
-                                    <td>{{ svc.booking.lead_guest_name or 'N/A' }}</td>
+                                    <td>{{ lead_guest }}</td>
                                     <td>
                                         <div class="d-flex align-items-center">
                                             {% if svc.item.service_type == 'FLIGHT' %}
@@ -89,25 +122,32 @@
                                             N/A
                                         {% endif %}
                                     </td>
+                                    <td>
+                                        {% if confirmation_ref %}
+                                            <span class="badge bg-info">{{ confirmation_ref }}</span>
+                                        {% else %}
+                                            <span class="text-muted">-</span>
+                                        {% endif %}
+                                    </td>
                                     <td class="text-end">${{ "%.2f"|format(svc.item.amount) }}</td>
                                 </tr>
                                 {% endfor %}
                             </tbody>
                             <tfoot>
                                 <tr class="table-active">
-                                    <td colspan="5" class="text-end"><strong>TOTAL AMOUNT:</strong></td>
+                                    <td colspan="6" class="text-end"><strong>TOTAL AMOUNT:</strong></td>
                                     <td class="text-end"><strong>${{ "%.2f"|format(invoice.total_amount) }}</strong></td>
                                 </tr>
                                 <tr>
-                                    <td colspan="5" class="text-end">Total Paid:</td>
+                                    <td colspan="6" class="text-end">Total Paid:</td>
                                     <td class="text-end">${{ "%.2f"|format(invoice.get_total_paid()) }}</td>
                                 </tr>
                                 <tr>
-                                    <td colspan="5" class="text-end"><strong>Outstanding Balance:</strong></td>
+                                    <td colspan="6" class="text-end"><strong>Outstanding Balance:</strong></td>
                                     <td class="text-end"><strong>${{ "%.2f"|format(invoice.get_outstanding_balance()) }}</strong></td>
                                 </tr>
                                 <tr>
-                                    <td colspan="5" class="text-end">Payment Status:</td>
+                                    <td colspan="6" class="text-end">Payment Status:</td>
                                     <td class="text-end">
                                         {% if invoice.payment_status == 'PAID' %}
                                             <span class="badge bg-success">PAID</span>
