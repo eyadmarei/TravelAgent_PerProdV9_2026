@@ -54,7 +54,17 @@
         <div class="col-12">
             <div class="card">
                 <div class="card-header bg-dark text-white">
-                    <h5 class="mb-0">Invoice History</h5>
+                    <div class="d-flex justify-content-between align-items-center">
+                        <h5 class="mb-0">Invoice History</h5>
+                        {% if invoices %}
+                        <div class="input-group" style="max-width: 400px;">
+                            <span class="input-group-text bg-white">
+                                <i class="fas fa-search"></i>
+                            </span>
+                            <input type="text" id="invoiceSearch" class="form-control" placeholder="Search invoices..." style="background-color: white;">
+                        </div>
+                        {% endif %}
+                    </div>
                 </div>
                 <div class="card-body">
                     {% if invoices %}
@@ -66,17 +76,23 @@
                                     <th>Period</th>
                                     <th>Invoice Date</th>
                                     <th>Amount</th>
+                                    <th>Paid</th>
+                                    <th>Balance</th>
                                     <th>Payment Status</th>
                                     <th>Actions</th>
                                 </tr>
                             </thead>
-                            <tbody>
+                            <tbody id="invoiceTableBody">
                                 {% for invoice in invoices %}
-                                <tr>
+                                <tr class="invoice-row">
                                     <td><strong>{{ invoice.invoice_number }}</strong></td>
                                     <td>{{ invoice.period_start.strftime('%b %d') }} - {{ invoice.period_end.strftime('%b %d, %Y') }}</td>
                                     <td>{{ invoice.invoice_date.strftime('%B %d, %Y') }}</td>
                                     <td>${{ "%.2f"|format(invoice.total_amount) }}</td>
+                                    <td class="text-success">${{ "%.2f"|format(invoice.get_total_paid()) }}</td>
+                                    <td class="{% if invoice.get_outstanding_balance() > 0 %}text-danger{% else %}text-muted{% endif %}">
+                                        ${{ "%.2f"|format(invoice.get_outstanding_balance()) }}
+                                    </td>
                                     <td>
                                         {% if invoice.payment_status == 'PAID' %}
                                             <span class="badge bg-success">PAID</span>
@@ -104,4 +120,52 @@
         </div>
     </div>
 </div>
+
+<script>
+// Real-time invoice search functionality
+document.addEventListener('DOMContentLoaded', function() {
+    const searchInput = document.getElementById('invoiceSearch');
+    const tableBody = document.getElementById('invoiceTableBody');
+    
+    if (searchInput && tableBody) {
+        const rows = tableBody.getElementsByClassName('invoice-row');
+        
+        searchInput.addEventListener('keyup', function() {
+            const searchTerm = this.value.toLowerCase();
+            let visibleCount = 0;
+            
+            Array.from(rows).forEach(function(row) {
+                const text = row.textContent.toLowerCase();
+                if (text.includes(searchTerm)) {
+                    row.style.display = '';
+                    visibleCount++;
+                } else {
+                    row.style.display = 'none';
+                }
+            });
+            
+            // Show/hide "no results" message if needed
+            const existingMsg = document.getElementById('noResultsMsg');
+            if (visibleCount === 0 && searchTerm !== '') {
+                if (!existingMsg) {
+                    const msg = document.createElement('tr');
+                    msg.id = 'noResultsMsg';
+                    msg.innerHTML = '<td colspan="8" class="text-center text-muted py-4"><i class="fas fa-search me-2"></i>No invoices match your search</td>';
+                    tableBody.appendChild(msg);
+                }
+            } else if (existingMsg) {
+                existingMsg.remove();
+            }
+        });
+        
+        // Auto-focus search on Ctrl+F or Cmd+F
+        document.addEventListener('keydown', function(e) {
+            if ((e.ctrlKey || e.metaKey) && e.key === 'f') {
+                e.preventDefault();
+                searchInput.focus();
+            }
+        });
+    }
+});
+</script>
 {% endblock %}

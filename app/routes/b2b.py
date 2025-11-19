@@ -853,10 +853,10 @@ def download_invoice_word(invoice_id):
                 supplier_ref = 'N/A'
                 
                 # Look through documents for confirmation data
-                for doc in item.documents:
-                    if doc.document_type == 'CONFIRMATION' and doc.notes:
+                for confirmation_doc in item.documents:
+                    if confirmation_doc.document_type == 'CONFIRMATION' and confirmation_doc.notes:
                         try:
-                            conf_data = json.loads(doc.notes) if isinstance(doc.notes, str) else doc.notes
+                            conf_data = json.loads(confirmation_doc.notes) if isinstance(confirmation_doc.notes, str) else confirmation_doc.notes
                             
                             # Extract lead guest based on service type
                             if not lead_guest or lead_guest == 'N/A':
@@ -871,10 +871,16 @@ def download_invoice_word(invoice_id):
                                 elif conf_data.get('passenger_name'):
                                     lead_guest = conf_data['passenger_name']
                             
-                            # Extract confirmation reference
+                            # Extract confirmation reference - check multiple possible field names
                             if not supplier_ref or supplier_ref == 'N/A':
-                                supplier_ref = conf_data.get('confirmation_reference') or conf_data.get('confirmation_number') or conf_data.get('booking_reference') or 'N/A'
-                        except:
+                                supplier_ref = (conf_data.get('confirmation_reference') or 
+                                              conf_data.get('confirmation_number') or 
+                                              conf_data.get('booking_reference') or
+                                              conf_data.get('pnr') or
+                                              conf_data.get('supplier_booking_id') or
+                                              'N/A')
+                        except Exception as e:
+                            print(f"Error parsing confirmation data for item {item.id}: {str(e)}")
                             pass
                 
                 # Fallback to booking's lead guest name if not found
