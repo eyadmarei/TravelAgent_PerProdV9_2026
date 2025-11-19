@@ -733,10 +733,10 @@ def download_invoice_word(invoice_id):
         agency = invoice.agency
         
         # Create Word document
-        doc = Document()
+        word_doc = Document()
         
         # Set document margins
-        sections = doc.sections
+        sections = word_doc.sections
         for section in sections:
             section.top_margin = Inches(0.5)
             section.bottom_margin = Inches(0.5)
@@ -747,7 +747,7 @@ def download_invoice_word(invoice_id):
         logo_path = os.path.join(os.path.dirname(__file__), '../static/arabilogo.jpg')
         if os.path.exists(logo_path):
             try:
-                header_table = doc.add_table(rows=1, cols=2)
+                header_table = word_doc.add_table(rows=1, cols=2)
                 header_table.autofit = False
                 
                 # Logo cell
@@ -778,31 +778,31 @@ def download_invoice_word(invoice_id):
                 
             except Exception as e:
                 # Fallback to text header if logo fails
-                header = doc.add_heading('Arab Travel Group', 0)
+                header = word_doc.add_heading('Arab Travel Group', 0)
                 header.alignment = WD_ALIGN_PARAGRAPH.CENTER
-                subheader = doc.add_heading('INVOICE', level=2)
+                subheader = word_doc.add_heading('INVOICE', level=2)
                 subheader.alignment = WD_ALIGN_PARAGRAPH.CENTER
         else:
             # Text-only header
-            header = doc.add_heading('Arab Travel Group', 0)
+            header = word_doc.add_heading('Arab Travel Group', 0)
             header.alignment = WD_ALIGN_PARAGRAPH.CENTER
-            subheader = doc.add_heading('INVOICE', level=2)
+            subheader = word_doc.add_heading('INVOICE', level=2)
             subheader.alignment = WD_ALIGN_PARAGRAPH.CENTER
         
-        doc.add_paragraph()  # Spacing
+        word_doc.add_paragraph()  # Spacing
         
         # Invoice number with yellow-orange highlight
-        inv_para = doc.add_paragraph()
+        inv_para = word_doc.add_paragraph()
         inv_para.alignment = WD_ALIGN_PARAGRAPH.CENTER
         inv_run = inv_para.add_run(f'Invoice #: {invoice.invoice_number}')
         inv_run.font.size = Pt(14)
         inv_run.font.bold = True
         inv_run.font.color.rgb = RGBColor(44, 90, 160)  # Dark blue
         
-        doc.add_paragraph()  # Spacing
+        word_doc.add_paragraph()  # Spacing
         
         # Agency and invoice info
-        info_table = doc.add_table(rows=5, cols=2)
+        info_table = word_doc.add_table(rows=5, cols=2)
         info_table.style = 'Light Grid'
         
         info_table.rows[0].cells[0].text = 'Bill To:'
@@ -820,10 +820,10 @@ def download_invoice_word(invoice_id):
         for row in info_table.rows:
             row.cells[0].paragraphs[0].runs[0].font.bold = True
         
-        doc.add_paragraph()  # Spacing
+        word_doc.add_paragraph()  # Spacing
         
         # Service items table with 7 columns now (added Supplier Ref)
-        items_table = doc.add_table(rows=1, cols=7)
+        items_table = word_doc.add_table(rows=1, cols=7)
         items_table.style = 'Light Grid Accent 1'
         
         # Header row
@@ -913,7 +913,7 @@ def download_invoice_word(invoice_id):
         
         # Save to buffer
         buffer = io.BytesIO()
-        doc.save(buffer)
+        word_doc.save(buffer)
         buffer.seek(0)
         
         return send_file(
