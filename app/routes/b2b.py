@@ -395,39 +395,43 @@ def open_period(period_id):
 @b2b_bp.route('/invoice/generate', methods=['POST'])
 @login_required
 def generate_invoice():
-    """Generate monthly consolidated invoice for an agency"""
+    """Generate monthly consolidated invoice for an agency for the current billing period"""
     try:
         agency_id = request.form.get('agency_id')
-        period_start_str = request.form.get('period_start')
-        period_end_str = request.form.get('period_end')
+        billing_period_id = request.form.get('billing_period_id')
         
-        # Validate dates are provided
-        if not period_start_str or not period_end_str:
-            flash('Please provide both start and end dates for the billing period', 'danger')
-            return redirect(url_for('b2b.agency_invoices', agency_id=agency_id) if agency_id else url_for('b2b.dashboard'))
-        
-        period_start = datetime.strptime(period_start_str, '%Y-%m-%d').date()
-        period_end = datetime.strptime(period_end_str, '%Y-%m-%d').date()
+        if not agency_id:
+            flash('Agency ID is required', 'danger')
+            return redirect(url_for('b2b.dashboard'))
         
         agency = Customer.query.get_or_404(agency_id)
         
-        # Convert dates to datetime ranges to include entire days
-        period_start_dt = datetime.combine(period_start, datetime.min.time())
-        period_end_dt = datetime.combine(period_end, datetime.max.time())
+        # Get the billing period (use provided or current)
+        if billing_period_id:
+            billing_period = BillingPeriod.query.get_or_404(billing_period_id)
+        else:
+            billing_period = BillingPeriod.get_or_create_current()
         
-        # Get all confirmed B2B bookings for this agency in the period that aren't already invoiced
+        # Calculate period dates from billing period
+        period_start = datetime(billing_period.year, billing_period.month, 1).date()
+        # Get last day of the month
+        if billing_period.month == 12:
+            period_end = datetime(billing_period.year + 1, 1, 1).date() - timedelta(days=1)
+        else:
+            period_end = datetime(billing_period.year, billing_period.month + 1, 1).date() - timedelta(days=1)
+        
+        # Get all confirmed B2B bookings for this agency in the billing period that aren't already invoiced
         bookings = Booking.query.filter(
             Booking.customer_id == agency_id,
             Booking.booking_source == 'B2B',
             Booking.status == STATUS_CONFIRMED,
-            Booking.agency_invoice_id == None,
-            Booking.created_at >= period_start_dt,
-            Booking.created_at <= period_end_dt
+            Booking.billing_period_id == billing_period.id,
+            Booking.agency_invoice_id == None
         ).all()
         
         if not bookings:
-            flash('No unbilled bookings found for this period', 'warning')
-            return redirect(url_for('b2b.agency_invoices', agency_id=agency_id))
+            flash(f'No unbilled confirmed bookings found for {billing_period.period_name}', 'warning')
+            return redirect(url_for('b2b.agency_detail', agency_id=agency_id, period_id=billing_period.id))
         
         # Create agency invoice
         invoice_number = AgencyInvoice.generate_invoice_number()
@@ -452,7 +456,7 @@ def generate_invoice():
         
         db.session.commit()
         
-        flash(f'Invoice {invoice_number} generated successfully! Total: ${total_amount:.2f}', 'success')
+        flash(f'Invoice {invoice_number} generated for {billing_period.period_name}! Total: ${total_amount:.2f} ({len(bookings)} bookings)', 'success')
         return redirect(url_for('b2b.invoice_details', invoice_id=agency_invoice.id))
         
     except Exception as e:

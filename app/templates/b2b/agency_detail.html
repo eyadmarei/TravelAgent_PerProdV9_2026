@@ -252,29 +252,30 @@ document.addEventListener('DOMContentLoaded', function() {
             <form method="POST" action="{{ url_for('b2b.generate_invoice') }}">
                 <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
                 <input type="hidden" name="agency_id" value="{{ agency.id }}">
-                <input type="hidden" name="period_id" value="{{ current_period.id }}">
+                <input type="hidden" name="billing_period_id" value="{{ current_period.id }}">
                 
                 <div class="modal-body">
-                    <div class="mb-3">
-                        <label class="form-label fw-bold">Billing Month</label>
-                        <input type="month" class="form-control form-control-lg" id="invoice_month" 
-                               onchange="updateInvoiceDates()" required>
+                    <div class="alert alert-primary">
+                        <h5 class="mb-3">
+                            <i class="fas fa-calendar-alt me-2"></i>Billing Period: {{ current_period.period_name }}
+                        </h5>
+                        <p class="mb-2">
+                            <strong>Status:</strong> 
+                            {% if current_period.status == 'OPEN' %}
+                                <span class="badge bg-success">OPEN</span>
+                            {% else %}
+                                <span class="badge bg-secondary">CLOSED</span>
+                            {% endif %}
+                        </p>
+                        <p class="mb-0">
+                            <i class="fas fa-info-circle me-1"></i>
+                            This will generate an invoice for <strong>all confirmed bookings</strong> in this billing period that haven't been invoiced yet.
+                        </p>
                     </div>
                     
-                    <div class="row">
-                        <div class="col-md-6">
-                            <label class="form-label">Period Start</label>
-                            <input type="date" class="form-control" id="period_start" name="period_start" required readonly>
-                        </div>
-                        <div class="col-md-6">
-                            <label class="form-label">Period End</label>
-                            <input type="date" class="form-control" id="period_end" name="period_end" required readonly>
-                        </div>
-                    </div>
-                    
-                    <div class="alert alert-info mt-3 mb-0">
-                        <i class="fas fa-info-circle me-2"></i>
-                        Invoice will include all confirmed bookings from {{ current_period.period_name }}
+                    <div class="alert alert-warning">
+                        <i class="fas fa-exclamation-triangle me-2"></i>
+                        <strong>Note:</strong> Only bookings with status "CONFIRMED" will be included in the invoice. Make sure all services are confirmed before generating.
                     </div>
                 </div>
                 
