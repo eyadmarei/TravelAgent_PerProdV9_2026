@@ -463,6 +463,7 @@ def generate_invoice():
         agency_invoice = AgencyInvoice(
             invoice_number=invoice_number,
             agency_id=agency_id,
+            billing_period_id=billing_period.id,
             period_start=period_start,
             period_end=period_end,
             payment_status='UNPAID'
@@ -510,6 +511,60 @@ def invoice_details(invoice_id):
                          invoice=invoice,
                          service_items=service_items,
                          today=datetime.now().strftime('%Y-%m-%d'))
+
+
+@b2b_bp.route('/invoice/<int:invoice_id>/regenerate', methods=['POST'])
+@login_required
+def regenerate_invoice(invoice_id):
+    """Regenerate an existing invoice (only allowed if billing period is OPEN)"""
+    try:
+        invoice = AgencyInvoice.query.get_or_404(invoice_id)
+        
+        # Check if billing period exists and is OPEN
+        if not invoice.billing_period:
+            flash('Cannot regenerate: Invoice is not linked to a billing period', 'danger')
+            return redirect(url_for('b2b.invoice_details', invoice_id=invoice_id))
+        
+        if invoice.billing_period.status != 'OPEN':
+            flash(f'Cannot regenerate: Billing period {invoice.billing_period.period_name} is CLOSED', 'danger')
+            return redirect(url_for('b2b.invoice_details', invoice_id=invoice_id))
+        
+        # Get all confirmed B2B bookings for this agency in the same billing period
+        bookings = Booking.query.filter(
+            Booking.customer_id == invoice.agency_id,
+            Booking.booking_source == 'B2B',
+            Booking.status == STATUS_CONFIRMED,
+            Booking.billing_period_id == invoice.billing_period_id
+        ).all()
+        
+        if not bookings:
+            flash('No confirmed bookings found for this period', 'warning')
+            return redirect(url_for('b2b.invoice_details', invoice_id=invoice_id))
+        
+        # Unlink all bookings from this invoice
+        for booking in Booking.query.filter_by(agency_invoice_id=invoice.id).all():
+            booking.agency_invoice_id = None
+        
+        db.session.flush()
+        
+        # Relink the bookings and recalculate total
+        total_amount = 0
+        for booking in bookings:
+            booking.agency_invoice_id = invoice.id
+            total_amount += booking.total_amount
+        
+        invoice.total_amount = total_amount
+        invoice.invoice_date = datetime.utcnow()  # Update invoice date
+        
+        db.session.commit()
+        
+        flash(f'Invoice {invoice.invoice_number} regenerated successfully! Total: ${total_amount:.2f} ({len(bookings)} bookings)', 'success')
+        return redirect(url_for('b2b.invoice_details', invoice_id=invoice_id))
+        
+    except Exception as e:
+        db.session.rollback()
+        flash(f'Error regenerating invoice: {str(e)}', 'danger')
+        return redirect(url_for('b2b.invoice_details', invoice_id=invoice_id))
 
 
 @b2b_bp.route('/invoice/<int:invoice_id>/payment', methods=['POST'])

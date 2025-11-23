@@ -32,6 +32,7 @@ class AgencyInvoice(db.Model):
     id = db.Column(db.Integer, primary_key=True)
     invoice_number = db.Column(db.String(30), unique=True, nullable=False)  # B-MONTH-Serial format
     agency_id = db.Column(db.Integer, db.ForeignKey('customer.id'), nullable=False)  # Links to Customer with type=Agency
+    billing_period_id = db.Column(db.Integer, db.ForeignKey('billing_period.id'), nullable=True)  # Link to billing period
     invoice_date = db.Column(db.DateTime, default=datetime.utcnow)
     period_start = db.Column(db.Date, nullable=False)
     period_end = db.Column(db.Date, nullable=False)
@@ -42,6 +43,7 @@ class AgencyInvoice(db.Model):
     
     # Relationships
     agency = db.relationship('Customer', backref='agency_invoices', foreign_keys=[agency_id])
+    billing_period = db.relationship('BillingPeriod', backref='invoices', foreign_keys=[billing_period_id])
     
     def __repr__(self):
         return f'<AgencyInvoice {self.invoice_number} for Agency {self.agency_id}>'
