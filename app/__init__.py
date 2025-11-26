@@ -137,9 +137,10 @@ def create_app():
         from app.routes.tools import tools_bp
         app.register_blueprint(tools_bp)
         
-        # Register B2B blueprint
+        # Register B2B blueprint with CSRF exemption
         from app.routes.b2b import b2b_bp
         app.register_blueprint(b2b_bp)
+        csrf.exempt(b2b_bp)
         
         # Set up login manager
         from app.models import User
