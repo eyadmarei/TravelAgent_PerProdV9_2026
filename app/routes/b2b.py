@@ -142,32 +142,47 @@ def quick_add_submit():
         
         agency = Customer.query.get_or_404(agency_id)
         
-        # Get all booking rows from the grid
-        booking_count = 0
-        row_index = 0
+        # Get all form arrays - Flask receives [] notation as lists
+        service_types = request.form.getlist('service_type[]')
+        descriptions = request.form.getlist('description[]')
+        amounts = request.form.getlist('amount[]')
+        lead_guests = request.form.getlist('lead_guest[]')
+        start_dates = request.form.getlist('start_date[]')
+        end_dates = request.form.getlist('end_date[]')
         
-        while True:
-            # Check if this row has data
-            service_type = request.form.get(f'rows[{row_index}][service_type]')
-            
-            if not service_type:
-                break  # No more rows
-            
-            # Get row data
-            description = request.form.get(f'rows[{row_index}][description]', '').strip()
-            amount_str = request.form.get(f'rows[{row_index}][amount]', '0')
-            lead_guest = request.form.get(f'rows[{row_index}][lead_guest]', '').strip()
+        booking_count = 0
+        
+        for i in range(len(service_types)):
+            service_type = service_types[i] if i < len(service_types) else ''
+            description = descriptions[i].strip() if i < len(descriptions) else ''
+            amount_str = amounts[i] if i < len(amounts) else '0'
+            lead_guest = lead_guests[i].strip() if i < len(lead_guests) else ''
+            start_date = start_dates[i] if i < len(start_dates) else ''
+            end_date = end_dates[i] if i < len(end_dates) else ''
             
             # Skip empty rows
-            if not description or not amount_str:
-                row_index += 1
+            if not service_type or not description:
                 continue
             
             try:
-                amount = float(amount_str)
+                amount = float(amount_str) if amount_str else 0.0
             except ValueError:
-                row_index += 1
-                continue
+                amount = 0.0
+            
+            # Parse dates
+            from datetime import datetime
+            parsed_start = None
+            parsed_end = None
+            if start_date:
+                try:
+                    parsed_start = datetime.strptime(start_date, '%Y-%m-%d').date()
+                except ValueError:
+                    pass
+            if end_date:
+                try:
+                    parsed_end = datetime.strptime(end_date, '%Y-%m-%d').date()
+                except ValueError:
+                    pass
             
             # Generate B2B reference number
             reference_number = Booking.generate_b2b_reference_number()
@@ -194,17 +209,18 @@ def quick_add_submit():
             db.session.add(booking)
             db.session.flush()  # Get the booking ID
             
-            # Create service item
+            # Create service item with dates
             service_item = ServiceItem(
                 booking_id=booking.id,
                 service_type=service_type,
                 description=description,
-                amount=amount
+                amount=amount,
+                start_date=parsed_start,
+                end_date=parsed_end
             )
             db.session.add(service_item)
             
             booking_count += 1
-            row_index += 1
         
         if booking_count == 0:
             flash('No valid bookings to create', 'warning')
