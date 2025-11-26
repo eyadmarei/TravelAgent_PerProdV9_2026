@@ -104,8 +104,6 @@
                 <div class="card-body">
                     <form method="POST" action="{{ url_for('confirmation.add_supplier_confirmation', item_id=service_item.id) }}">
                         {{ form.csrf_token }}
-                        {{ form.selling_amount }}
-                        {{ form.selling_currency }}
                         
                         <div class="row g-3">
                             <div class="col-md-6">
@@ -131,7 +129,26 @@
                             
                             <div class="col-12">
                                 <hr>
-                                <h5 class="text-primary">Cost Information</h5>
+                                <h5 class="text-success">Selling Price (Customer)</h5>
+                                <p class="text-muted small">Amount to charge the customer for this service</p>
+                            </div>
+                            
+                            <div class="col-md-6">
+                                <label for="selling_amount" class="form-label">Selling Amount</label>
+                                {{ form.selling_amount(class="form-control" + (" is-invalid" if form.selling_amount.errors else ""), step="0.01", min="0", placeholder="Enter amount") }}
+                                {% for error in form.selling_amount.errors %}
+                                <div class="invalid-feedback">{{ error }}</div>
+                                {% endfor %}
+                            </div>
+                            
+                            <div class="col-md-6">
+                                <label for="selling_currency" class="form-label">Currency</label>
+                                {{ form.selling_currency(class="form-select") }}
+                            </div>
+                            
+                            <div class="col-12">
+                                <hr>
+                                <h5 class="text-primary">Cost Information (Supplier)</h5>
                                 <p class="text-muted small">Enter the cost details for this service (amount paid to supplier)</p>
                             </div>
                             
@@ -226,6 +243,7 @@ document.addEventListener('DOMContentLoaded', function() {
     }
     
     costAmountInput.addEventListener('input', calculateMargin);
+    sellingAmountInput.addEventListener('input', calculateMargin);
     
     // Initial calculation
     calculateMargin();

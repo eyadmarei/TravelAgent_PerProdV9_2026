@@ -25,10 +25,16 @@ def add_supplier_confirmation(item_id):
     # Initialize form with existing data or defaults
     form = ServiceConfirmationBaseForm(obj=confirmation)
     
-    # Set selling amount from service item
+    # Set selling amount - prioritize existing confirmation, then service item amount
     if request.method == 'GET':
-        form.selling_amount.data = service_item.amount
-        form.selling_currency.data = 'USD'  # Default
+        if confirmation and confirmation.selling_amount:
+            form.selling_amount.data = confirmation.selling_amount
+            form.selling_currency.data = confirmation.selling_currency or 'USD'
+        elif service_item.amount and service_item.amount > 0:
+            form.selling_amount.data = service_item.amount
+            form.selling_currency.data = 'USD'
+        else:
+            form.selling_currency.data = 'USD'  # Default
     
     # Process form submission
     if form.validate_on_submit():

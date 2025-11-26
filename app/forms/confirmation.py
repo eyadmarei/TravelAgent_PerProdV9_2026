@@ -17,8 +17,12 @@ class ServiceConfirmationBaseForm(FlaskForm):
     payment_due_date = DateField('Payment Due Date', format='%Y-%m-%d', 
         validators=[Optional()], default=date.today)
     
-    selling_amount = HiddenField('Selling Amount')
-    selling_currency = HiddenField('Selling Currency')
+    selling_amount = FloatField('Selling Amount (Customer)', validators=[Optional(), NumberRange(min=0)])
+    selling_currency = SelectField('Selling Currency', choices=[
+        ('USD', 'USD'),
+        ('EUR', 'EUR'),
+        ('GBP', 'GBP')
+    ], default='USD')
     
     notes = TextAreaField('Notes', validators=[Optional()])
     
