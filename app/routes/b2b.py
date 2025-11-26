@@ -170,6 +170,8 @@ def quick_add_submit():
             reference_number = Booking.generate_b2b_reference_number()
             
             # Create booking
+            # Get user_id safely (handle anonymous user)
+            user_id = current_user.id if current_user.is_authenticated else None
             booking = Booking(
                 reference_number=reference_number,
                 customer_id=agency_id,
@@ -177,7 +179,7 @@ def quick_add_submit():
                 status=STATUS_IN_PROGRESS,  # B2B bookings start IN_PROGRESS so services can be confirmed
                 billing_period_id=billing_period_id,
                 total_amount=amount,
-                user_id=current_user.id
+                user_id=user_id
             )
             
             # Add lead guest if provided
@@ -283,6 +285,8 @@ def add_service(agency_id):
         reference_number = Booking.generate_b2b_reference_number()
         
         # Create booking
+        # Get user_id safely (handle anonymous user)
+        user_id = current_user.id if current_user.is_authenticated else None
         booking = Booking(
             reference_number=reference_number,
             customer_id=agency_id,
@@ -290,7 +294,7 @@ def add_service(agency_id):
             status=STATUS_IN_PROGRESS,  # B2B bookings start IN_PROGRESS so services can be confirmed
             billing_period_id=period_id,
             total_amount=0,  # Will be set when service is confirmed
-            user_id=current_user.id
+            user_id=user_id
         )
         db.session.add(booking)
         db.session.flush()
@@ -587,13 +591,15 @@ def record_payment(invoice_id):
         payment_date = datetime.strptime(payment_date_str, '%Y-%m-%d').date()
         
         # Create payment record
+        # Get user_id safely (handle anonymous user)
+        created_by_id = current_user.id if current_user.is_authenticated else None
         payment = AgencyInvoicePayment(
             agency_invoice_id=invoice.id,
             amount=amount,
             payment_date=payment_date,
             payment_method=payment_method,
             notes=notes,
-            created_by_id=current_user.id
+            created_by_id=created_by_id
         )
         
         db.session.add(payment)
