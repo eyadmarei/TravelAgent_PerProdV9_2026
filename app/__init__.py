@@ -87,11 +87,13 @@ def create_app():
         
         from app.routes.booking import booking_bp
         app.register_blueprint(booking_bp, url_prefix='/booking')
+        csrf.exempt(booking_bp)
         
         # Register supplier and customer blueprints - removed conflicting supplier routes
         
         from app.routes.customer import customer_bp
         app.register_blueprint(customer_bp)
+        csrf.exempt(customer_bp)
         
         # Register confirmation blueprint
         from app.routes.confirmation import confirmation_bp
@@ -100,6 +102,7 @@ def create_app():
         # Register voucher blueprint
         from app.routes.voucher import voucher_bp
         app.register_blueprint(voucher_bp)
+        csrf.exempt(voucher_bp)
         
         # Register main API blueprint with CSRF exemption for passport scanning
         from app.routes.api import api_bp
@@ -125,9 +128,10 @@ def create_app():
         except ImportError:
             pass
         
-        # Register finance blueprint
+        # Register finance blueprint with CSRF exemption
         from app.routes.finance import finance
         app.register_blueprint(finance)
+        csrf.exempt(finance)
         
         # Register auth blueprint with CSRF exemption for login
         from app.routes.auth import auth_bp
@@ -137,6 +141,7 @@ def create_app():
         # Register tools blueprint
         from app.routes.tools import tools_bp
         app.register_blueprint(tools_bp)
+        csrf.exempt(tools_bp)
         
         # Register B2B blueprint with CSRF exemption
         from app.routes.b2b import b2b_bp
