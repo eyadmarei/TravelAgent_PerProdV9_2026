@@ -129,9 +129,10 @@ def create_app():
         from app.routes.finance import finance
         app.register_blueprint(finance)
         
-        # Register auth blueprint
+        # Register auth blueprint with CSRF exemption for login
         from app.routes.auth import auth_bp
         app.register_blueprint(auth_bp, url_prefix='/auth')
+        csrf.exempt(auth_bp)
         
         # Register tools blueprint
         from app.routes.tools import tools_bp
