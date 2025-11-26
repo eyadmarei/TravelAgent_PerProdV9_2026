@@ -292,6 +292,12 @@
                                                 <small>Insurance</small>
                                             </button>
                                         </div>
+                                        <div class="col">
+                                            <button type="button" class="btn btn-outline-secondary btn-sm w-100 direct-add-service" data-service-type="SPORTS_TICKET" style="border-color: #FFBF00; color: #FFBF00;">
+                                                <i class="fas fa-ticket-alt d-block mb-1"></i>
+                                                <small>Sports</small>
+                                            </button>
+                                        </div>
                                     </div>
                                 </div>
                             </div>
@@ -328,6 +334,8 @@
                                                 <span class="badge bg-danger"><i class="fas fa-passport me-1"></i> Visa</span>
                                             {% elif item.service_type == 'INSURANCE' %}
                                                 <span class="badge bg-info"><i class="fas fa-shield-alt me-1"></i> Insurance</span>
+                                            {% elif item.service_type == 'SPORTS_TICKET' %}
+                                                <span class="badge bg-secondary"><i class="fas fa-ticket-alt me-1"></i> Sports Ticket</span>
                                             {% else %}
                                                 {{ item.service_type }}
                                             {% endif %}
@@ -783,6 +791,9 @@ document.addEventListener('DOMContentLoaded', function() {
             case 'INSURANCE':
                 description = 'Travel Insurance';
                 break;
+            case 'SPORTS_TICKET':
+                description = 'Sports Event Ticket';
+                break;
         }
         
         descriptionInput.value = description;
@@ -1002,6 +1013,9 @@ document.addEventListener('DOMContentLoaded', function() {
                     break;
                 case 'INSURANCE':
                     descriptionInput.placeholder = 'E.g., Comprehensive travel insurance for 7 days';
+                    break;
+                case 'SPORTS_TICKET':
+                    descriptionInput.placeholder = 'E.g., Champions League final, 2 seats, Category 1';
                     break;
                 default:
                     descriptionInput.placeholder = 'Enter service description';
