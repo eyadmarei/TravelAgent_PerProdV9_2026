@@ -1036,6 +1036,9 @@ def confirm_service(item_id):
     if request.method == 'POST':
         import sys
         print(f"POST request received for confirm_service. Form data:", file=sys.stderr)
+        print(f"📋 ALL FORM KEYS: {list(request.form.keys())}", file=sys.stderr)
+        print(f"📋 selling_amount in form? {'selling_amount' in request.form}", file=sys.stderr)
+        print(f"📋 selling_amount value: '{request.form.get('selling_amount', 'NOT FOUND')}'", file=sys.stderr)
         for key, value in request.form.items():
             print(f"  {key}: {value}", file=sys.stderr)
 
