@@ -58,6 +58,8 @@
                                 <i class="fas fa-passport me-2"></i>Visa
                             {% elif item.service_type == 'INSURANCE' %}
                                 <i class="fas fa-shield-alt me-2"></i>Insurance
+                            {% elif item.service_type == 'SPORTS_TICKET' %}
+                                <i class="fas fa-ticket-alt me-2"></i>Sports Ticket
                             {% endif %}
                         </h5>
                         <span class="badge {% if item.status == 'COMPLETED' %}bg-light text-success{% else %}bg-orange{% endif %}">

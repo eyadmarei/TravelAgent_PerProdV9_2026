@@ -31,7 +31,7 @@ Preferred communication style: Simple, everyday language.
 
 ### Key Features
 - **User Management**: Comprehensive user, agent, and OAuth models.
-- **Booking System**: Manages booking lifecycle (REQUEST → BOOKED → IN-PROGRESS → CONFIRMED) with support for various service types (Flight, Hotel, Transport, Visa, Insurance).
+- **Booking System**: Manages booking lifecycle (REQUEST → BOOKED → IN-PROGRESS → CONFIRMED) with support for various service types (Flight, Hotel, Transport, Visa, Insurance, Sports Ticket).
 - **Customer Management**: Includes customer and document management.
 - **Supplier Management**: Tracks suppliers, their services, payments, and prepayments, supporting multi-service suppliers.
 - **Financial Tracking**: Handles invoice generation, payment tracking, expense management, and financial metrics.

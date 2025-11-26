@@ -1983,7 +1983,8 @@ def new_supplier():
                     'HOTEL': 15.0,
                     'TRANSPORT': 12.0,
                     'VISA': 10.0,
-                    'INSURANCE': 25.0
+                    'INSURANCE': 25.0,
+                    'SPORTS_TICKET': 10.0
                 }
                 
                 service = SupplierService(

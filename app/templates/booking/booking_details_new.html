@@ -525,6 +525,10 @@
                                    style="background-color: #FFBF00; border: none; color: black;">
                                 <i class="fas fa-shield-alt"></i>
                             </button>
+                            <button type="button" class="btn btn-sm mx-1 icon-popup-trigger" data-service-type="SPORTS_TICKET" data-bs-toggle="modal" data-bs-target="#addServiceModal"
+                                   style="background-color: #FFBF00; border: none; color: black;">
+                                <i class="fas fa-ticket-alt"></i>
+                            </button>
                         </div>
                         {% elif booking and booking.invoice_number %}
                         <div class="d-flex align-items-center">
@@ -582,6 +586,11 @@
                                                     <i class="fas fa-shield-alt"></i>
                                                 </div>
                                                 <span class="fw-semibold">Insurance</span>
+                                            {% elif item.service_type == 'SPORTS_TICKET' %}
+                                                <div class="service-icon-badge me-2" style="background-color: #FFBF00; color: black;">
+                                                    <i class="fas fa-ticket-alt"></i>
+                                                </div>
+                                                <span class="fw-semibold">Sports Ticket</span>
                                             {% endif %}
                                         </div>
                                     </td>
@@ -1222,6 +1231,7 @@
                                 <option value="TRANSPORT">🚗 Transport</option>
                                 <option value="VISA">📋 Visa</option>
                                 <option value="INSURANCE">🛡️ Insurance</option>
+                                <option value="SPORTS_TICKET">🎫 Sports Ticket</option>
                             </select>
                         </div>
                         <div class="col-md-6">
@@ -1337,6 +1347,8 @@
                                 <i class="fas fa-passport service-icon-table me-2"></i>
                             {% elif item.service_type == 'INSURANCE' %}
                                 <i class="fas fa-shield-alt service-icon-table me-2"></i>
+                            {% elif item.service_type == 'SPORTS_TICKET' %}
+                                <i class="fas fa-ticket-alt service-icon-table me-2"></i>
                             {% endif %}
                             <span>{{ item.service_type }}</span>
                         </div>
@@ -1391,6 +1403,8 @@
                                 <i class="fas fa-passport service-icon-table me-2"></i>
                             {% elif item.service_type == 'INSURANCE' %}
                                 <i class="fas fa-shield-alt service-icon-table me-2"></i>
+                            {% elif item.service_type == 'SPORTS_TICKET' %}
+                                <i class="fas fa-ticket-alt service-icon-table me-2"></i>
                             {% endif %}
                             <span>{{ item.service_type }}</span>
                         </div>

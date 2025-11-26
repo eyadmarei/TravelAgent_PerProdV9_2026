@@ -2,7 +2,7 @@
 <div class="card mb-3 shadow-sm">
     <div class="card-header bg-{{ 'success' if confirmation_doc else 'primary' }} text-white py-2">
         <h6 class="mb-0">
-            <i class="fas {% if service_item.service_type == 'FLIGHT' %}fa-plane{% elif service_item.service_type == 'HOTEL' %}fa-hotel{% elif service_item.service_type == 'TRANSPORT' %}fa-taxi{% elif service_item.service_type == 'VISA' %}fa-passport{% elif service_item.service_type == 'INSURANCE' %}fa-shield-alt{% else %}fa-briefcase{% endif %} me-2"></i>
+            <i class="fas {% if service_item.service_type == 'FLIGHT' %}fa-plane{% elif service_item.service_type == 'HOTEL' %}fa-hotel{% elif service_item.service_type == 'TRANSPORT' %}fa-taxi{% elif service_item.service_type == 'VISA' %}fa-passport{% elif service_item.service_type == 'INSURANCE' %}fa-shield-alt{% elif service_item.service_type == 'SPORTS_TICKET' %}fa-ticket-alt{% else %}fa-briefcase{% endif %} me-2"></i>
             {{ 'Update' if confirmation_doc else 'Confirm' }} {{ service_item.service_type|capitalize }} Service
         </h6>
     </div>

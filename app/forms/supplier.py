@@ -14,6 +14,7 @@ class SupplierForm(FlaskForm):
         ('TRANSPORT', 'Transport'),
         ('VISA', 'Visa Service'),
         ('INSURANCE', 'Insurance'),
+        ('SPORTS_TICKET', 'Sports Ticket'),
         ('TOUR_OPERATOR', 'Tour Operator'),
         ('OTHER', 'Other')
     ])
@@ -22,7 +23,8 @@ class SupplierForm(FlaskForm):
         ('HOTEL', 'Hotel Services'),
         ('TRANSPORT', 'Transport Services'),
         ('VISA', 'Visa Services'),
-        ('INSURANCE', 'Insurance Services')
+        ('INSURANCE', 'Insurance Services'),
+        ('SPORTS_TICKET', 'Sports Ticket Services')
     ], validators=[DataRequired()], description="Select all service types this supplier offers")
     email = StringField('Email', validators=[Optional(), Email(), Length(max=120)])
     phone = StringField('Phone', validators=[Optional(), Length(max=20)])

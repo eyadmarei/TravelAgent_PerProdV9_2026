@@ -154,6 +154,8 @@
                                             <i class="fas fa-passport service-icon-table text-primary me-2"></i>
                                         {% elif item.service_type == 'INSURANCE' %}
                                             <i class="fas fa-shield-alt service-icon-table text-primary me-2"></i>
+                                        {% elif item.service_type == 'SPORTS_TICKET' %}
+                                            <i class="fas fa-ticket-alt service-icon-table text-primary me-2"></i>
                                         {% endif %}
                                         {{ item.service_type }}
                                     </div>
@@ -287,6 +289,8 @@
                                                                 <i class="fas fa-passport service-icon-table text-danger me-2"></i>
                                                             {% elif service_item.service_type == 'INSURANCE' %}
                                                                 <i class="fas fa-shield-alt service-icon-table text-danger me-2"></i>
+                                                            {% elif service_item.service_type == 'SPORTS_TICKET' %}
+                                                                <i class="fas fa-ticket-alt service-icon-table text-danger me-2"></i>
                                                             {% endif %}
                                                             {{ service_item.service_type }}
                                                         {% else %}

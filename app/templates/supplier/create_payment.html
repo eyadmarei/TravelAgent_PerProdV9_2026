@@ -42,6 +42,8 @@
                                                 <span class="badge bg-danger"><i class="fas fa-passport me-1"></i> Visa</span>
                                             {% elif confirmation.service_item.service_type == 'INSURANCE' %}
                                                 <span class="badge bg-info"><i class="fas fa-shield-alt me-1"></i> Insurance</span>
+                                            {% elif confirmation.service_item.service_type == 'SPORTS_TICKET' %}
+                                                <span class="badge bg-secondary"><i class="fas fa-ticket-alt me-1"></i> Sports Ticket</span>
                                             {% endif %}
                                         </p>
                                         <p class="mb-1"><strong>Cost:</strong> {{ "%.2f"|format(confirmation.cost_amount) }} {{ confirmation.cost_currency }}</p>
