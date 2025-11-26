@@ -176,10 +176,18 @@ def service_voucher_preview(service_item_id):
     return render_template('booking/voucher_preview_new.html', booking=booking, service_item=service_item)
 
 @voucher_bp.route('/api/service/<int:service_item_id>/rooms', methods=['GET'])
-
 def get_service_rooms(service_item_id):
     """Get room data for a specific service item"""
     try:
         service_item = ServiceItem.query.get_or_404(service_item_id)
         booking = service_item.booking
         
+        # Return room data as JSON
+        return jsonify({
+            'success': True,
+            'service_item_id': service_item_id,
+            'booking_id': booking.id
+        })
+    except Exception as e:
+        logging.error(f"Error getting service rooms: {e}")
+        return jsonify({'success': False, 'error': str(e)}), 500
