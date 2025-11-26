@@ -1,8 +1,8 @@
 /* Main Color Variables */
 :root {
     --primary-color: #1e293b; /* Dark Slate */
-    --secondary-color: #FFD700; /* Light Yellow */
-    --button-color: #FFD700; /* Light Yellow - main button color */
+    --secondary-color: #1CA6A6; /* Professional Teal */
+    --button-color: #1CA6A6; /* Professional Teal - main button color */
     --light-color: #ffffff; /* White */
     --text-dark: #1e293b; /* Dark Slate for main text */
     --text-light: #f8f9fa;
@@ -10,13 +10,13 @@
     --background-color: #f3f4f6; /* Light Gray Background */
     --dashboard-bg-color: #f3f4f6; /* Light gray for dashboard */
     --dashboard-text-color: #1e293b; /* Dark slate text for dashboard */
-    --dashboard-icon-color: #FFD700; /* Light Yellow icons for dashboard */
+    --dashboard-icon-color: #1CA6A6; /* Professional Teal icons for dashboard */
     --navy-blue: #1e293b; /* Dark Slate color */
     --sidebar-bg: #1e293b; /* Dark Slate sidebar background */
     
     /* Status Colors */
-    --status-request: #FFD700; /* Light Yellow */
-    --status-invoice: #FFD700; /* Light Yellow */
+    --status-request: #1CA6A6; /* Professional Teal */
+    --status-invoice: #1CA6A6; /* Professional Teal */
     --status-in-progress: #3b82f6; /* Blue */
     --status-confirmed: #22c55e; /* Green */
     --status-completed: #6366f1; /* Indigo */
@@ -56,11 +56,11 @@ h1, h2, h3, h4, h5, h6 {
 
 /* Footer specific heading overrides */
 footer h1, footer h2, footer h3, footer h4, footer h5, footer h6 {
-    color: #FFD700 !important;
+    color: #1CA6A6 !important;
 }
 
 footer p, footer a, footer address {
-    color: #FFD700 !important;
+    color: #1CA6A6 !important;
 }
 
 .card-title, .card-header {
@@ -90,18 +90,18 @@ p, span, div, label, td, th {
 }
 
 .btn-primary {
-    background-color: #FFD700; /* Orange/Amber */
-    border-color: #FFD700;
+    background-color: #1CA6A6; /* Professional Teal */
+    border-color: #1CA6A6;
     color: #ffffff; /* White text */
 }
 
 .text-orange {
-    color: #FFD700 !important;
+    color: #1CA6A6 !important;
 }
 
 .btn-primary:hover, .btn-primary:focus {
-    background-color: #E6AC00;
-    border-color: #E6AC00;
+    background-color: #158888;
+    border-color: #158888;
     color: #ffffff;
 }
 
@@ -112,8 +112,8 @@ p, span, div, label, td, th {
 }
 
 .btn-yellow:hover, .btn-yellow:focus {
-    background-color: #E6AC00;
-    border-color: #E6AC00;
+    background-color: #158888;
+    border-color: #158888;
     color: #ffffff;
 }
 
@@ -587,11 +587,11 @@ p, span, div, label, td, th {
 }
 
 .btn-dark-blue:hover {
-    background-color: #E6AC00;
+    background-color: #158888;
     color: #ffffff;
 }
 
-/* Make all button styles consistent with our orange/amber theme */
+/* Make all button styles consistent with our teal theme */
 .btn-success, .btn-info, .btn-secondary {
     background-color: var(--button-color);
     border-color: var(--button-color);
@@ -600,8 +600,8 @@ p, span, div, label, td, th {
 
 .btn-success:hover, .btn-info:hover, .btn-secondary:hover,
 .btn-success:focus, .btn-info:focus, .btn-secondary:focus {
-    background-color: #E6AC00;
-    border-color: #E6AC00;
+    background-color: #158888;
+    border-color: #158888;
     color: #ffffff;
 }
 
@@ -760,10 +760,10 @@ p, span, div, label, td, th {
 
 /* Status circle states with gradients */
 .status-step.active .status-circle {
-    background: linear-gradient(135deg, #FFD700 0%, #FFD700 50%, #FFD700 100%);
+    background: linear-gradient(135deg, #1CA6A6 0%, #1CA6A6 50%, #1CA6A6 100%);
     color: #ffffff;
-    border: 2px solid #FFD700;
-    box-shadow: 0 3px 10px rgba(245, 158, 11, 0.5), inset 0 1px 0 rgba(255,255,255,0.3);
+    border: 2px solid #1CA6A6;
+    box-shadow: 0 3px 10px rgba(28, 166, 166, 0.5), inset 0 1px 0 rgba(255,255,255,0.3);
 }
 
 .status-step.completed .status-circle {
@@ -812,8 +812,8 @@ p, span, div, label, td, th {
 }
 
 .status-connector.active {
-    background: linear-gradient(90deg, #fdba74 0%, #FFD700 50%, #fdba74 100%);
-    box-shadow: 0 2px 6px rgba(245, 158, 11, 0.5);
+    background: linear-gradient(90deg, #5BC0C0 0%, #1CA6A6 50%, #5BC0C0 100%);
+    box-shadow: 0 2px 6px rgba(28, 166, 166, 0.5);
 }
 
 /* Responsive adjustments - compact design */
