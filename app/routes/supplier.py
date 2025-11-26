@@ -89,7 +89,8 @@ def view_supplier(supplier_id):
         supplier_payments=supplier_payments,
         unpaid_balance=unpaid_balance,
         total_cost=total_cost,
-        total_paid=total_paid
+        total_paid=total_paid,
+        total_supplier_costs=total_cost
     )
 
 
