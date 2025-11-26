@@ -648,3 +648,130 @@ def add_payment(supplier_id):
         supplier=supplier,
         prepayment_line=prepayment_line
     )
+
+
+@supplier_bp.route('/<int:supplier_id>/update-status', methods=['POST'])
+@login_required
+def update_prepayment_status(supplier_id):
+    """Update prepayment line status"""
+    supplier = Supplier.query.get_or_404(supplier_id)
+    prepayment_id = request.form.get('prepayment_id')
+    new_status = request.form.get('status')
+    notes = request.form.get('notes', '')
+    
+    if not prepayment_id or not new_status:
+        flash('Missing required fields', 'error')
+        return redirect(url_for('supplier.view_supplier', supplier_id=supplier_id))
+    
+    try:
+        prepayment_line = SupplierPrepaymentLine.query.get(prepayment_id)
+        if prepayment_line:
+            prepayment_line.payment_status = new_status
+            if notes:
+                prepayment_line.notes = (prepayment_line.notes or '') + f'\n[Status Update: {new_status}] {notes}'
+            db.session.commit()
+            flash(f'Payment status updated to {new_status}', 'success')
+        else:
+            flash('Prepayment line not found', 'error')
+    except Exception as e:
+        db.session.rollback()
+        flash(f'Error updating status: {str(e)}', 'error')
+    
+    return redirect(url_for('supplier.view_supplier', supplier_id=supplier_id))
+
+
+@supplier_bp.route('/<int:supplier_id>/cancel-prepayment', methods=['POST'])
+@login_required
+def cancel_prepayment(supplier_id):
+    """Cancel a prepayment line"""
+    supplier = Supplier.query.get_or_404(supplier_id)
+    prepayment_id = request.form.get('prepayment_id')
+    cancellation_fee = request.form.get('cancellation_fee', 0)
+    cancellation_reason = request.form.get('cancellation_reason', '')
+    
+    if not prepayment_id:
+        flash('Missing prepayment ID', 'error')
+        return redirect(url_for('supplier.view_supplier', supplier_id=supplier_id))
+    
+    try:
+        prepayment_line = SupplierPrepaymentLine.query.get(prepayment_id)
+        if prepayment_line:
+            prepayment_line.payment_status = 'CANCELLED'
+            prepayment_line.notes = (prepayment_line.notes or '') + f'\n[CANCELLED] Fee: ${cancellation_fee} - {cancellation_reason}'
+            db.session.commit()
+            flash('Prepayment cancelled successfully', 'success')
+        else:
+            flash('Prepayment line not found', 'error')
+    except Exception as e:
+        db.session.rollback()
+        flash(f'Error cancelling prepayment: {str(e)}', 'error')
+    
+    return redirect(url_for('supplier.view_supplier', supplier_id=supplier_id))
+
+
+@supplier_bp.route('/<int:supplier_id>/generate-invoice', methods=['POST'])
+@login_required
+def generate_invoice(supplier_id):
+    """Generate invoice for unpaid supplier costs"""
+    supplier = Supplier.query.get_or_404(supplier_id)
+    
+    try:
+        unpaid_lines = SupplierPrepaymentLine.query.filter(
+            SupplierPrepaymentLine.supplier_name == supplier.name,
+            SupplierPrepaymentLine.payment_status != 'PAID'
+        ).all()
+        
+        if not unpaid_lines:
+            flash('No unpaid costs to invoice', 'warning')
+            return redirect(url_for('supplier.view_supplier', supplier_id=supplier_id))
+        
+        total_amount = sum(line.amount for line in unpaid_lines)
+        invoice_ref = f"SUP-INV-{supplier.code}-{datetime.now().strftime('%Y%m%d%H%M%S')}"
+        
+        for line in unpaid_lines:
+            line.invoice_reference = invoice_ref
+        
+        db.session.commit()
+        flash(f'Invoice {invoice_ref} generated for ${total_amount:.2f}', 'success')
+        
+    except Exception as e:
+        db.session.rollback()
+        flash(f'Error generating invoice: {str(e)}', 'error')
+    
+    return redirect(url_for('supplier.view_supplier', supplier_id=supplier_id))
+
+
+@supplier_bp.route('/<int:supplier_id>/upload-document', methods=['POST'])
+@login_required
+def upload_document(supplier_id):
+    """Upload document for supplier"""
+    supplier = Supplier.query.get_or_404(supplier_id)
+    
+    if 'document' not in request.files:
+        flash('No file uploaded', 'error')
+        return redirect(url_for('supplier.view_supplier', supplier_id=supplier_id))
+    
+    file = request.files['document']
+    if file.filename == '':
+        flash('No file selected', 'error')
+        return redirect(url_for('supplier.view_supplier', supplier_id=supplier_id))
+    
+    try:
+        import os
+        from werkzeug.utils import secure_filename
+        
+        upload_folder = os.path.join('uploads', 'suppliers', str(supplier_id))
+        os.makedirs(upload_folder, exist_ok=True)
+        
+        filename = secure_filename(file.filename)
+        timestamp = datetime.now().strftime('%Y%m%d%H%M%S')
+        saved_filename = f"{timestamp}_{filename}"
+        file_path = os.path.join(upload_folder, saved_filename)
+        file.save(file_path)
+        
+        flash(f'Document {filename} uploaded successfully', 'success')
+        
+    except Exception as e:
+        flash(f'Error uploading document: {str(e)}', 'error')
+    
+    return redirect(url_for('supplier.view_supplier', supplier_id=supplier_id))
