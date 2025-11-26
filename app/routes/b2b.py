@@ -1101,40 +1101,52 @@ def download_invoice_excel(invoice_id):
             for item in booking.service_items:
                 row += 1
                 
-                # Extract lead guest and confirmation ref from document notes
+                # Extract lead guest, confirmation ref and selling amount from document
                 lead_guest = 'N/A'
                 supplier_ref = 'N/A'
+                selling_amount = item.amount  # Default to service item amount
                 
                 # Look through documents for confirmation data
                 for confirmation_doc in item.documents:
-                    if confirmation_doc.document_type == 'CONFIRMATION' and confirmation_doc.notes:
-                        try:
-                            conf_data = json.loads(confirmation_doc.notes) if isinstance(confirmation_doc.notes, str) else confirmation_doc.notes
-                            
-                            # Extract lead guest based on service type
-                            if not lead_guest or lead_guest == 'N/A':
-                                if item.service_type == 'HOTEL' and conf_data.get('rooms'):
-                                    lead_guest = conf_data['rooms'][0].get('lead_passenger', conf_data['rooms'][0].get('lead_guest', 'N/A'))
-                                elif item.service_type == 'FLIGHT' and conf_data.get('passenger_names'):
-                                    lead_guest = conf_data['passenger_names'][0] if conf_data['passenger_names'] else 'N/A'
-                                elif conf_data.get('applicant_name'):
-                                    lead_guest = conf_data['applicant_name']
-                                elif conf_data.get('insured_name'):
-                                    lead_guest = conf_data['insured_name']
-                                elif conf_data.get('passenger_name'):
-                                    lead_guest = conf_data['passenger_name']
-                            
-                            # Extract confirmation reference
-                            if not supplier_ref or supplier_ref == 'N/A':
-                                supplier_ref = (conf_data.get('confirmation_reference') or 
-                                              conf_data.get('confirmation_number') or 
-                                              conf_data.get('booking_reference') or
-                                              conf_data.get('pnr') or
-                                              conf_data.get('supplier_booking_id') or
-                                              'N/A')
-                        except Exception as e:
-                            print(f"Error parsing confirmation data for item {item.id}: {str(e)}")
-                            pass
+                    if confirmation_doc.document_type == 'CONFIRMATION':
+                        # First, use document_number as supplier reference (this is the confirmation number)
+                        if confirmation_doc.document_number and supplier_ref == 'N/A':
+                            supplier_ref = confirmation_doc.document_number
+                        
+                        # Parse notes for additional data
+                        if confirmation_doc.notes:
+                            try:
+                                conf_data = json.loads(confirmation_doc.notes) if isinstance(confirmation_doc.notes, str) else confirmation_doc.notes
+                                
+                                # Extract lead guest based on service type
+                                if not lead_guest or lead_guest == 'N/A':
+                                    if item.service_type == 'HOTEL' and conf_data.get('rooms'):
+                                        lead_guest = conf_data['rooms'][0].get('lead_passenger', conf_data['rooms'][0].get('lead_guest', 'N/A'))
+                                    elif item.service_type == 'FLIGHT' and conf_data.get('passenger_names'):
+                                        lead_guest = conf_data['passenger_names'][0] if conf_data['passenger_names'] else 'N/A'
+                                    elif conf_data.get('applicant_name'):
+                                        lead_guest = conf_data['applicant_name']
+                                    elif conf_data.get('insured_name'):
+                                        lead_guest = conf_data['insured_name']
+                                    elif conf_data.get('passenger_name'):
+                                        lead_guest = conf_data['passenger_name']
+                                
+                                # Fallback confirmation reference from notes if not in document_number
+                                if supplier_ref == 'N/A':
+                                    supplier_ref = (conf_data.get('confirmation_reference') or 
+                                                  conf_data.get('confirmation_number') or 
+                                                  conf_data.get('booking_reference') or
+                                                  conf_data.get('pnr') or
+                                                  conf_data.get('supplier_booking_id') or
+                                                  'N/A')
+                                
+                                # Get selling amount from confirmation data if item.amount is 0
+                                if selling_amount == 0 and conf_data.get('selling_amount'):
+                                    selling_amount = float(conf_data.get('selling_amount', 0))
+                                    
+                            except Exception as e:
+                                print(f"Error parsing confirmation data for item {item.id}: {str(e)}")
+                                pass
                 
                 # Fallback to booking's lead guest name if not found
                 if not lead_guest or lead_guest == 'N/A':
@@ -1151,7 +1163,7 @@ def download_invoice_excel(invoice_id):
                 if item.start_date and item.end_date:
                     dates = f"{item.start_date.strftime('%d %b')} - {item.end_date.strftime('%d %b %Y')}"
                 ws.cell(row=row, column=6).value = dates
-                ws.cell(row=row, column=7).value = f'${item.amount:.2f}'
+                ws.cell(row=row, column=7).value = f'${selling_amount:.2f}'
                 
                 # Apply borders
                 for col_num in range(1, 8):
