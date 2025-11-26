@@ -4,8 +4,18 @@ from openai import OpenAI
 
 chat_api = Blueprint('chat_api', __name__)
 
-# Initialize OpenAI client
-client = OpenAI(api_key=os.environ.get("OPENAI_API_KEY"))
+# Lazy initialization of OpenAI client
+_client = None
+
+def get_openai_client():
+    """Get OpenAI client with lazy initialization"""
+    global _client
+    api_key = os.environ.get("OPENAI_API_KEY")
+    if not api_key:
+        return None
+    if _client is None:
+        _client = OpenAI(api_key=api_key)
+    return _client
 
 @chat_api.route('/api/chat', methods=['POST'])
 def ai_chat():
@@ -16,6 +26,26 @@ def ai_chat():
         
         if not user_query:
             return jsonify({'error': 'Message is required'}), 400
+        
+        # Get OpenAI client
+        client = get_openai_client()
+        if client is None:
+            # Return a graceful response when OpenAI is not configured
+            booking_intent = analyze_booking_intent(user_query)
+            navigation_action = analyze_navigation_intent(user_query)
+            
+            response_data = {
+                'success': True,
+                'response': 'AI chat service is currently unavailable. Please configure the OpenAI API key to enable this feature.',
+                'booking_data': booking_intent,
+                'intent': {'type': 'booking_assistance'},
+                'timestamp': str(data.get('timestamp', ''))
+            }
+            
+            if navigation_action['should_navigate']:
+                response_data['navigation'] = navigation_action
+                
+            return jsonify(response_data)
         
         # Process query with OpenAI
         response = client.chat.completions.create(
