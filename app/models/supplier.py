@@ -22,8 +22,10 @@ class SupplierPrepaymentLine(db.Model):
     payment_status = db.Column(db.String(20), default='PENDING')
     invoice_reference = db.Column(db.String(100), nullable=True)
     
-    # Only one relationship to avoid circular dependencies
+    # Relationships
     service_item = db.relationship('ServiceItem', backref='prepayment_lines', lazy='joined')
+    booking = db.relationship('Booking', backref='supplier_prepayment_lines', lazy='joined')
+    supplier_payment = db.relationship('SupplierPayment', backref='supplier_prepayment_items', lazy='joined')
     
     def __repr__(self):
         return f'<SupplierPrepaymentLine {self.id}: ${self.amount:.2f} for Booking #{self.booking_id}>'
