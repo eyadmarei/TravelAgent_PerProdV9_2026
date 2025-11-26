@@ -1878,6 +1878,95 @@ def confirm_service(item_id):
             flash(f'Failed to update service status: {e}', 'danger')
             return redirect(url_for('booking.confirm_service', item_id=item_id))
         
+        # CRITICAL: Create or update ServiceConfirmation record for B2B invoicing
+        # This ensures the invoice can display supplier booking ID and amounts correctly
+        try:
+            from app.models.service import ServiceConfirmation
+            from app.models.supplier import Supplier
+            
+            # Parse the document notes to get confirmation data
+            confirmation_data = json.loads(document.notes)
+            
+            # Get or create ServiceConfirmation for this service item
+            service_confirmation = ServiceConfirmation.query.filter_by(service_item_id=service_item.id).first()
+            
+            # Determine supplier_id
+            conf_supplier_id = None
+            if 'supplier_id' in confirmation_data and confirmation_data['supplier_id']:
+                conf_supplier_id = int(confirmation_data['supplier_id'])
+            else:
+                # Try to find supplier by name
+                supplier_name = confirmation_data.get('supplier', 'Direct')
+                if supplier_name and supplier_name != 'Direct':
+                    supplier = Supplier.query.filter_by(name=supplier_name).first()
+                    if supplier:
+                        conf_supplier_id = supplier.id
+            
+            # Get confirmation reference (supplier booking ID)
+            conf_reference = confirmation_data.get('confirmation_reference', 
+                           confirmation_data.get('confirmation_number',
+                           confirmation_data.get('booking_reference', 
+                           document.document_number or '')))
+            
+            # Get selling amount - use what we already have from form processing
+            conf_selling_amount = selling_amount if selling_amount is not None else service_item.amount
+            conf_selling_currency = selling_currency or 'USD'
+            
+            # Get cost amount
+            conf_cost_amount = cost_amount if cost_amount is not None else 0
+            conf_cost_currency = cost_currency or 'USD'
+            
+            # Get payment due date
+            conf_payment_due_date = None
+            if payment_due_date:
+                try:
+                    from datetime import datetime
+                    conf_payment_due_date = datetime.strptime(payment_due_date, '%Y-%m-%d').date()
+                except (ValueError, TypeError):
+                    pass
+            
+            if service_confirmation:
+                # Update existing confirmation
+                if conf_supplier_id:
+                    service_confirmation.supplier_id = conf_supplier_id
+                if conf_reference:
+                    service_confirmation.confirmation_reference = conf_reference
+                service_confirmation.selling_amount = conf_selling_amount
+                service_confirmation.selling_currency = conf_selling_currency
+                service_confirmation.cost_amount = conf_cost_amount
+                service_confirmation.cost_currency = conf_cost_currency
+                if conf_payment_due_date:
+                    service_confirmation.payment_due_date = conf_payment_due_date
+                service_confirmation.is_paid = is_paid
+                service_confirmation.notes = form_notes
+                print(f"✅ Updated ServiceConfirmation #{service_confirmation.id} - ref: {conf_reference}, selling: {conf_selling_amount}", file=sys.stderr)
+            else:
+                # Create new ServiceConfirmation only if we have a supplier
+                if conf_supplier_id and conf_reference:
+                    service_confirmation = ServiceConfirmation(
+                        service_item_id=service_item.id,
+                        supplier_id=conf_supplier_id,
+                        confirmation_reference=conf_reference,
+                        cost_amount=conf_cost_amount or 0,
+                        cost_currency=conf_cost_currency,
+                        payment_due_date=conf_payment_due_date,
+                        selling_amount=conf_selling_amount,
+                        selling_currency=conf_selling_currency,
+                        is_paid=is_paid,
+                        notes=form_notes
+                    )
+                    db.session.add(service_confirmation)
+                    print(f"✅ Created new ServiceConfirmation for service item #{service_item.id} - ref: {conf_reference}, selling: {conf_selling_amount}", file=sys.stderr)
+                else:
+                    print(f"⚠️ Skipping ServiceConfirmation creation - missing supplier_id ({conf_supplier_id}) or reference ({conf_reference})", file=sys.stderr)
+            
+            db.session.commit()
+            print(f"✅ ServiceConfirmation saved successfully", file=sys.stderr)
+        except Exception as e:
+            print(f"⚠️ Warning: Could not create/update ServiceConfirmation: {e}", file=sys.stderr)
+            # Don't fail the whole operation, just log the error
+            db.session.rollback()
+        
         # Create a supplier payment record based on the confirmation document (only for confirmed items)
         if action == 'confirm':
             try:
