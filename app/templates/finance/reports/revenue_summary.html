@@ -10,10 +10,10 @@
     border: none;
 }
 .golden-header {
-    background: linear-gradient(135deg, #FFB000 0%, #E6A000 100%);
-    color: #000000;
-    text-shadow: 1px 1px 2px rgba(255,255,255,0.3);
-    border-bottom: 2px solid #D69E00;
+    background: linear-gradient(135deg, #1CA6A6 0%, #158888 100%);
+    color: #ffffff;
+    text-shadow: 1px 1px 2px rgba(0,0,0,0.2);
+    border-bottom: 2px solid #158888;
 }
 .metric-value {
     font-size: 2rem;
@@ -256,9 +256,9 @@
                                         {% if invoice.booking_id %}
                                         <a href="{{ url_for('booking.details', booking_id=invoice.booking_id) }}" 
                                            class="font-weight-bold text-primary text-decoration-none" 
-                                           style="color: #FFB000 !important;" 
-                                           onmouseover="this.style.color='#E6A000'" 
-                                           onmouseout="this.style.color='#FFB000'">
+                                           style="color: #1CA6A6 !important;" 
+                                           onmouseover="this.style.color='#158888'" 
+                                           onmouseout="this.style.color='#1CA6A6'">
                                             {{ invoice.booking_reference }}
                                         </a>
                                         {% else %}

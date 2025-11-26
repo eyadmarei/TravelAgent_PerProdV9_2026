@@ -23,8 +23,8 @@ class ModernVoucherGenerator:
     def __init__(self):
         # Brand colors matching dashboard - using hex color strings instead of Color constructor
         self.primary_color = colors.HexColor('#000080')      # #000080 - Dark blue
-        self.accent_color = colors.HexColor('#FF8C00')      # #FF8C00 - Orange
-        self.gold_color = colors.HexColor('#FFD700')        # #FFD700 - Gold
+        self.accent_color = colors.HexColor('#1CA6A6')      # #1CA6A6 - Professional Teal
+        self.gold_color = colors.HexColor('#1CA6A6')        # #1CA6A6 - Professional Teal
         self.light_gray = colors.HexColor('#F2F2F2')        # Light gray for backgrounds
         
         self.styles = getSampleStyleSheet()

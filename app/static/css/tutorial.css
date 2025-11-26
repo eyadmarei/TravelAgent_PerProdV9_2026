@@ -2,20 +2,20 @@
 
 /* Help/Tour trigger button */
 .tour-trigger-btn {
-    background: linear-gradient(135deg, #FFB000, #FF8800);
+    background: linear-gradient(135deg, #1CA6A6, #158888);
     border: none;
     color: white;
     padding: 8px 16px;
     border-radius: 20px;
     font-weight: 500;
     transition: all 0.3s ease;
-    box-shadow: 0 2px 8px rgba(255, 176, 0, 0.3);
+    box-shadow: 0 2px 8px rgba(28, 166, 166, 0.3);
 }
 
 .tour-trigger-btn:hover {
-    background: linear-gradient(135deg, #FF8800, #FFB000);
+    background: linear-gradient(135deg, #158888, #1CA6A6);
     transform: translateY(-2px);
-    box-shadow: 0 4px 12px rgba(255, 176, 0, 0.4);
+    box-shadow: 0 4px 12px rgba(28, 166, 166, 0.4);
     color: white;
 }
 
@@ -26,12 +26,12 @@
     right: 20px;
     width: 56px;
     height: 56px;
-    background: linear-gradient(135deg, #FFB000, #FF8800);
+    background: linear-gradient(135deg, #1CA6A6, #158888);
     border: none;
     border-radius: 50%;
     color: white;
     font-size: 20px;
-    box-shadow: 0 4px 16px rgba(255, 176, 0, 0.4);
+    box-shadow: 0 4px 16px rgba(28, 166, 166, 0.4);
     transition: all 0.3s ease;
     z-index: 1000;
     display: none; /* Hidden by default, shown on mobile */
@@ -39,7 +39,7 @@
 
 .tour-fab:hover {
     transform: scale(1.1);
-    box-shadow: 0 6px 20px rgba(255, 176, 0, 0.5);
+    box-shadow: 0 6px 20px rgba(28, 166, 166, 0.5);
     color: white;
 }
 
@@ -79,7 +79,7 @@
 
 /* Custom button styling for Driver.js */
 .driver-popover .driver-popover-next-btn {
-    background: linear-gradient(135deg, #FFB000, #FF8800);
+    background: linear-gradient(135deg, #1CA6A6, #158888);
     border: none;
     color: white;
     padding: 8px 16px;
@@ -89,7 +89,7 @@
 }
 
 .driver-popover .driver-popover-next-btn:hover {
-    background: linear-gradient(135deg, #FF8800, #FFB000);
+    background: linear-gradient(135deg, #158888, #1CA6A6);
     transform: translateY(-1px);
 }
 
@@ -133,9 +133,9 @@
 
 /* Highlight pulse animation for key elements */
 @keyframes pulse-highlight {
-    0% { box-shadow: 0 0 0 0 rgba(255, 176, 0, 0.7); }
-    70% { box-shadow: 0 0 0 10px rgba(255, 176, 0, 0); }
-    100% { box-shadow: 0 0 0 0 rgba(255, 176, 0, 0); }
+    0% { box-shadow: 0 0 0 0 rgba(28, 166, 166, 0.7); }
+    70% { box-shadow: 0 0 0 10px rgba(28, 166, 166, 0); }
+    100% { box-shadow: 0 0 0 0 rgba(28, 166, 166, 0); }
 }
 
 .tour-highlight {

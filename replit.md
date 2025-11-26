@@ -22,7 +22,7 @@ Preferred communication style: Simple, everyday language.
 - **Styling**: Bootstrap 5 with custom CSS
 - **JavaScript**: Vanilla JS for interactive features
 - **Icons**: FontAwesome 6
-- **UI Components**: Bootstrap modals, tabs, and responsive design, featuring a consistent company yellow/orange branding for status badges and a professional dark blue and gold color scheme for vouchers.
+- **UI Components**: Bootstrap modals, tabs, and responsive design, featuring a consistent professional teal (#1CA6A6) branding for status badges, buttons, and accent elements throughout the application.
 
 ### Database Design
 - **ORM**: SQLAlchemy with declarative base model

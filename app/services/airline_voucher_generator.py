@@ -380,7 +380,7 @@ class AirlineVoucherGenerator:
         .tagline-underline {{
             width: 200px;
             height: 3px;
-            background: linear-gradient(135deg, #FFD700, #FFA500);
+            background: linear-gradient(135deg, #1CA6A6, #158888);
             margin: 5px auto 0 auto;
             border-radius: 2px;
         }}
@@ -477,7 +477,7 @@ class AirlineVoucherGenerator:
             font-family: 'Segoe UI', 'Helvetica Neue', Arial, sans-serif;
         }}
         .eticket-number {{
-            color: #FFD700;
+            color: #1CA6A6;
             background-color: #2E5A87;
             padding: 1px 3px;
             border-radius: 2px;
