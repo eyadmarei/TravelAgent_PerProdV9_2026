@@ -82,6 +82,23 @@ def view_supplier(supplier_id):
             'booking_ref': booking.reference_number if booking else 'N/A'
         })
     
+    # Group prepayment lines by invoice_reference to show generated invoices
+    invoices = {}
+    for line in prepayment_lines:
+        if line.invoice_reference:
+            if line.invoice_reference not in invoices:
+                invoices[line.invoice_reference] = {
+                    'reference': line.invoice_reference,
+                    'lines': [],
+                    'total': 0,
+                    'created_at': line.created_at
+                }
+            invoices[line.invoice_reference]['lines'].append(line)
+            invoices[line.invoice_reference]['total'] += line.amount
+    
+    # Convert to list sorted by date (newest first)
+    supplier_invoices = sorted(invoices.values(), key=lambda x: x['created_at'], reverse=True)
+    
     payment_form = SupplierPaymentForm()
     payment_form.supplier_id.data = supplier_id
     payment_form.service_confirmation_id.choices = [(0, 'Select Confirmation')] + [
@@ -106,7 +123,9 @@ def view_supplier(supplier_id):
         total_supplier_costs=total_cost,
         payment_form=payment_form,
         statement_form=statement_form,
-        document_form=document_form
+        document_form=document_form,
+        supplier_invoices=supplier_invoices,
+        prepayment_lines=prepayment_lines
     )
 
 
@@ -791,3 +810,76 @@ def upload_document(supplier_id):
         flash(f'Error uploading document: {str(e)}', 'error')
     
     return redirect(url_for('supplier.view_supplier', supplier_id=supplier_id))
+
+
+@supplier_bp.route('/<int:supplier_id>/invoice/<invoice_ref>')
+@login_required
+def print_invoice(supplier_id, invoice_ref):
+    """View/Print a supplier invoice"""
+    supplier = Supplier.query.get_or_404(supplier_id)
+    
+    # Get all prepayment lines with this invoice reference
+    invoice_lines = SupplierPrepaymentLine.query.filter(
+        SupplierPrepaymentLine.supplier_name == supplier.name,
+        SupplierPrepaymentLine.invoice_reference == invoice_ref
+    ).options(
+        db.joinedload(SupplierPrepaymentLine.service_item),
+        db.joinedload(SupplierPrepaymentLine.booking)
+    ).all()
+    
+    if not invoice_lines:
+        flash('Invoice not found', 'error')
+        return redirect(url_for('supplier.view_supplier', supplier_id=supplier_id))
+    
+    total_amount = sum(line.amount for line in invoice_lines)
+    invoice_date = invoice_lines[0].created_at if invoice_lines else datetime.now()
+    
+    return render_template(
+        'supplier/invoice_print.html',
+        supplier=supplier,
+        invoice_ref=invoice_ref,
+        invoice_lines=invoice_lines,
+        total_amount=total_amount,
+        invoice_date=invoice_date
+    )
+
+
+@supplier_bp.route('/<int:supplier_id>/invoice/<invoice_ref>/pdf')
+@login_required
+def invoice_pdf(supplier_id, invoice_ref):
+    """Generate PDF for supplier invoice"""
+    supplier = Supplier.query.get_or_404(supplier_id)
+    
+    invoice_lines = SupplierPrepaymentLine.query.filter(
+        SupplierPrepaymentLine.supplier_name == supplier.name,
+        SupplierPrepaymentLine.invoice_reference == invoice_ref
+    ).options(
+        db.joinedload(SupplierPrepaymentLine.service_item),
+        db.joinedload(SupplierPrepaymentLine.booking)
+    ).all()
+    
+    if not invoice_lines:
+        flash('Invoice not found', 'error')
+        return redirect(url_for('supplier.view_supplier', supplier_id=supplier_id))
+    
+    total_amount = sum(line.amount for line in invoice_lines)
+    invoice_date = invoice_lines[0].created_at if invoice_lines else datetime.now()
+    
+    html_content = render_template(
+        'supplier/invoice_print.html',
+        supplier=supplier,
+        invoice_ref=invoice_ref,
+        invoice_lines=invoice_lines,
+        total_amount=total_amount,
+        invoice_date=invoice_date,
+        is_pdf=True
+    )
+    
+    pdf = HTML(string=html_content).write_pdf()
+    
+    return send_file(
+        io.BytesIO(pdf),
+        mimetype='application/pdf',
+        as_attachment=False,
+        download_name=f'{invoice_ref}.pdf'
+    )

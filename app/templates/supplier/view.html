@@ -313,6 +313,112 @@
     </div>
 </div>
 
+<!-- Generated Supplier Invoices Section -->
+<div class="row mt-4">
+    <div class="col-12">
+        <div class="card shadow-sm">
+            <div class="card-header bg-warning bg-opacity-25 d-flex justify-content-between align-items-center">
+                <h5 class="mb-0"><i class="fas fa-file-invoice me-2 text-warning"></i>Generated Invoices</h5>
+                <span class="badge bg-warning text-dark">{{ supplier_invoices|length }} invoice(s)</span>
+            </div>
+            <div class="card-body p-0">
+                <div class="table-responsive">
+                    <table class="table table-hover mb-0">
+                        <thead class="table-light">
+                            <tr>
+                                <th>Invoice Reference</th>
+                                <th>Date Generated</th>
+                                <th>Items</th>
+                                <th>Total Amount</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for invoice in supplier_invoices %}
+                            <tr>
+                                <td>
+                                    <strong class="text-warning">
+                                        <i class="fas fa-file-invoice me-1"></i>{{ invoice.reference }}
+                                    </strong>
+                                </td>
+                                <td>{{ invoice.created_at.strftime('%b %d, %Y') }}</td>
+                                <td>
+                                    <span class="badge bg-secondary">{{ invoice.lines|length }} item(s)</span>
+                                </td>
+                                <td><strong class="text-success">${{ "%.2f"|format(invoice.total) }}</strong></td>
+                                <td>
+                                    <div class="btn-group btn-group-sm" role="group">
+                                        <button type="button" class="btn btn-outline-info view-invoice-btn" 
+                                            data-invoice-ref="{{ invoice.reference }}"
+                                            data-invoice-total="{{ invoice.total }}"
+                                            data-bs-toggle="modal" data-bs-target="#viewInvoiceModal"
+                                            title="View Invoice Details">
+                                            <i class="fas fa-eye"></i>
+                                        </button>
+                                        <a href="{{ url_for('supplier.print_invoice', supplier_id=supplier.id, invoice_ref=invoice.reference) }}" 
+                                           class="btn btn-outline-primary" target="_blank" title="Print Invoice">
+                                            <i class="fas fa-print"></i>
+                                        </a>
+                                    </div>
+                                </td>
+                            </tr>
+                            {% else %}
+                            <tr>
+                                <td colspan="5" class="text-center py-4">
+                                    <p class="text-muted mb-0"><i class="fas fa-file-invoice fa-2x mb-2 d-block opacity-50"></i>No invoices generated yet.</p>
+                                    <small class="text-muted">Use the "Generate Invoice" button above to create an invoice from unpaid costs.</small>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- View Invoice Details Modal -->
+<div class="modal fade" id="viewInvoiceModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <div class="modal-header bg-warning bg-opacity-25">
+                <h5 class="modal-title"><i class="fas fa-file-invoice me-2"></i>Invoice Details: <span id="modalInvoiceRef"></span></h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                <div class="table-responsive">
+                    <table class="table table-sm">
+                        <thead class="table-light">
+                            <tr>
+                                <th>Confirmation Ref</th>
+                                <th>Service Type</th>
+                                <th>Booking</th>
+                                <th>Amount</th>
+                            </tr>
+                        </thead>
+                        <tbody id="invoiceDetailsBody">
+                            <!-- Populated by JavaScript -->
+                        </tbody>
+                        <tfoot class="table-warning">
+                            <tr>
+                                <th colspan="3" class="text-end">Total:</th>
+                                <th id="invoiceTotalAmount"></th>
+                            </tr>
+                        </tfoot>
+                    </table>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+                <a href="#" id="printInvoiceBtn" class="btn btn-primary" target="_blank">
+                    <i class="fas fa-print me-1"></i>Print Invoice
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+
 <!-- Update Status Modal -->
 <div class="modal fade" id="updateStatusModal" tabindex="-1" aria-hidden="true">
     <div class="modal-dialog">
@@ -672,6 +778,49 @@ document.addEventListener('DOMContentLoaded', function() {
         dueDate.setDate(dueDate.getDate() + 30);
         dueDateInput.value = dueDate.toISOString().split('T')[0];
     }
+    
+    // Handle view invoice button clicks
+    document.querySelectorAll('.view-invoice-btn').forEach(button => {
+        button.addEventListener('click', function() {
+            const invoiceRef = this.dataset.invoiceRef;
+            const invoiceTotal = parseFloat(this.dataset.invoiceTotal);
+            
+            // Set modal title
+            document.getElementById('modalInvoiceRef').textContent = invoiceRef;
+            document.getElementById('invoiceTotalAmount').textContent = '$' + invoiceTotal.toFixed(2);
+            
+            // Set print button link
+            const supplierId = {{ supplier.id }};
+            document.getElementById('printInvoiceBtn').href = '/suppliers/' + supplierId + '/invoice/' + encodeURIComponent(invoiceRef);
+            
+            // Build invoice details from the prepayment lines data
+            const invoiceDetailsBody = document.getElementById('invoiceDetailsBody');
+            invoiceDetailsBody.innerHTML = '';
+            
+            // Find all prepayment lines with this invoice reference from the page data
+            {% for line in prepayment_lines %}
+            {% if line.invoice_reference %}
+            if ('{{ line.invoice_reference }}' === invoiceRef) {
+                const row = document.createElement('tr');
+                row.innerHTML = `
+                    <td>{{ line.confirmation_reference or 'N/A' }}</td>
+                    <td><span class="badge bg-{{ 
+                        'primary' if line.service_item.service_type == 'FLIGHT' else 
+                        'success' if line.service_item.service_type == 'HOTEL' else 
+                        'warning' if line.service_item.service_type == 'TRANSPORT' else 
+                        'info' if line.service_item.service_type == 'VISA' else 
+                        'secondary' if line.service_item.service_type == 'INSURANCE' else 
+                        'dark' 
+                    }}">{{ line.service_item.service_type }}</span></td>
+                    <td><a href="{{ url_for('booking.details', booking_id=line.booking_id) }}">{{ line.booking.reference_number if line.booking else 'N/A' }}</a></td>
+                    <td>${{ "%.2f"|format(line.amount) }}</td>
+                `;
+                invoiceDetailsBody.appendChild(row);
+            }
+            {% endif %}
+            {% endfor %}
+        });
+    });
 });
 </script>
 {% endblock %}
