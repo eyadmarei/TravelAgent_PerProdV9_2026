@@ -60,7 +60,17 @@ def add_supplier_confirmation(item_id):
         if service_item.status in ['REQUEST', 'IN_PROGRESS']:
             service_item.status = 'BOOKED'
         
+        # Sync selling amount to service item amount for booking total calculation
+        if form.selling_amount.data and form.selling_amount.data > 0:
+            service_item.amount = form.selling_amount.data
+        
         db.session.commit()
+        
+        # Recalculate booking total
+        booking = service_item.booking
+        if booking:
+            booking.calculate_total()
+            db.session.commit()
         
         # Directly create a Supplier Prepayment Line to track supplier costs
         from app.models.supplier import SupplierPrepaymentLine
