@@ -90,6 +90,7 @@ def view_supplier(supplier_id):
     ]
     
     statement_form = SupplierStatementForm()
+    statement_form.supplier_id.choices = [(supplier_id, supplier.name)]
     statement_form.supplier_id.data = supplier_id
     
     document_form = SupplierDocumentForm()
