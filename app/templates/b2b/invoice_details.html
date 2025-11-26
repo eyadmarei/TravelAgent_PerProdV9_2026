@@ -86,8 +86,16 @@
                                 {% for svc in service_items %}
                                 {% set lead_guest = '' %}
                                 {% set confirmation_ref = '' %}
+                                {% set service_amount = 0 %}
                                 
-                                {% if svc.item.documents %}
+                                {% if svc.item.confirmation %}
+                                    {% set confirmation_ref = svc.item.confirmation.confirmation_reference %}
+                                    {% if svc.item.confirmation.selling_amount and svc.item.confirmation.selling_amount > 0 %}
+                                        {% set service_amount = svc.item.confirmation.selling_amount %}
+                                    {% endif %}
+                                {% endif %}
+                                
+                                {% if not confirmation_ref and svc.item.documents %}
                                     {% for doc in svc.item.documents %}
                                         {% if doc.document_type == 'CONFIRMATION' and doc.notes %}
                                             {% set conf_data = doc.notes | from_json %}
@@ -114,6 +122,10 @@
                                 
                                 {% if not lead_guest %}
                                     {% set lead_guest = svc.booking.lead_guest_name or 'N/A' %}
+                                {% endif %}
+                                
+                                {% if service_amount == 0 and svc.item.amount and svc.item.amount > 0 %}
+                                    {% set service_amount = svc.item.amount %}
                                 {% endif %}
                                 
                                 <tr>
@@ -156,7 +168,7 @@
                                             <span class="text-muted">-</span>
                                         {% endif %}
                                     </td>
-                                    <td class="text-end">${{ "%.2f"|format(svc.item.amount) }}</td>
+                                    <td class="text-end">${{ "%.2f"|format(service_amount) }}</td>
                                 </tr>
                                 {% endfor %}
                             </tbody>
