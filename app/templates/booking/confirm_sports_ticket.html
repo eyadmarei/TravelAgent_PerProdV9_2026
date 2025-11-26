@@ -1,0 +1,286 @@
+{% extends 'booking/confirmation_base.html' %}
+
+{% block service_icon %}fa-ticket-alt{% endblock %}
+{% block confirmation_title %}Sports Ticket Confirmation{% endblock %}
+{% block confirmation_subtitle %}Enter sports event ticket details for booking #{{ service_item.booking.reference_number }}{% endblock %}
+{% block breadcrumb_active %}Sports Ticket Confirmation{% endblock %}
+{% block form_title %}Sports Event Ticket Details{% endblock %}
+{% block service_type %}SPORTS_TICKET{% endblock %}
+
+{% block supplier_options %}
+{% for supplier in suppliers %}
+<option value="{{ supplier.code }}" {% if confirmation_data.supplier == supplier.code %}selected{% endif %}>{{ supplier.name }}</option>
+{% endfor %}
+{% if not suppliers %}
+<option value="Ticketmaster" {% if confirmation_data.supplier == 'Ticketmaster' %}selected{% endif %}>Ticketmaster</option>
+<option value="StubHub" {% if confirmation_data.supplier == 'StubHub' %}selected{% endif %}>StubHub</option>
+<option value="ViaGoGo" {% if confirmation_data.supplier == 'ViaGoGo' %}selected{% endif %}>ViaGoGo</option>
+{% endif %}
+{% endblock %}
+
+{% block form_content %}
+<input type="hidden" name="supplier_value" value="{{ confirmation_data.supplier }}">
+<input type="hidden" name="event_type_value" value="{{ confirmation_data.event_type }}">
+<input type="hidden" name="currency_value" value="{{ confirmation_data.currency }}">
+
+<div class="row mb-4">
+    <div class="col-md-6">
+        <h5><i class="fas fa-futbol me-2"></i>Event Information</h5>
+        <div class="mb-3">
+            <label class="form-label">Event Type</label>
+            <select name="event_type" class="form-select" required>
+                <option value="">-- Select Event Type --</option>
+                <option value="Football" {% if confirmation_data.event_type == 'Football' %}selected{% endif %}>Football/Soccer</option>
+                <option value="Basketball" {% if confirmation_data.event_type == 'Basketball' %}selected{% endif %}>Basketball</option>
+                <option value="Tennis" {% if confirmation_data.event_type == 'Tennis' %}selected{% endif %}>Tennis</option>
+                <option value="Cricket" {% if confirmation_data.event_type == 'Cricket' %}selected{% endif %}>Cricket</option>
+                <option value="Rugby" {% if confirmation_data.event_type == 'Rugby' %}selected{% endif %}>Rugby</option>
+                <option value="Formula1" {% if confirmation_data.event_type == 'Formula1' %}selected{% endif %}>Formula 1</option>
+                <option value="Boxing" {% if confirmation_data.event_type == 'Boxing' %}selected{% endif %}>Boxing/MMA</option>
+                <option value="Golf" {% if confirmation_data.event_type == 'Golf' %}selected{% endif %}>Golf</option>
+                <option value="Olympics" {% if confirmation_data.event_type == 'Olympics' %}selected{% endif %}>Olympics</option>
+                <option value="Other" {% if confirmation_data.event_type == 'Other' %}selected{% endif %}>Other</option>
+            </select>
+        </div>
+        
+        <div class="mb-3">
+            <label class="form-label">Event Name</label>
+            <input type="text" name="event_name" class="form-control" required 
+                   value="{{ confirmation_data.event_name or '' }}"
+                   placeholder="e.g., Champions League Final 2025">
+        </div>
+        
+        <div class="mb-3">
+            <label class="form-label">Teams/Competitors</label>
+            <input type="text" name="teams" class="form-control" 
+                   value="{{ confirmation_data.teams or '' }}"
+                   placeholder="e.g., Real Madrid vs Manchester City">
+        </div>
+        
+        <div class="row mb-3">
+            <div class="col-md-6">
+                <label class="form-label">Event Date</label>
+                <input type="date" name="event_date" class="form-control" required 
+                       value="{{ service_item.start_date.strftime('%Y-%m-%d') }}">
+            </div>
+            <div class="col-md-6">
+                <label class="form-label">Event Time</label>
+                <input type="time" name="event_time" class="form-control" 
+                       value="{{ confirmation_data.event_time or '' }}">
+            </div>
+        </div>
+        
+        <div class="mb-3">
+            <label class="form-label">Confirmation/Booking Number</label>
+            <input type="text" name="booking_number" class="form-control" required
+                   value="{{ confirmation_data.booking_number or '' }}"
+                   placeholder="Ticket confirmation number">
+        </div>
+    </div>
+    
+    <div class="col-md-6">
+        <h5><i class="fas fa-map-marker-alt me-2"></i>Venue & Seating</h5>
+        <div class="mb-3">
+            <label class="form-label">Venue Name</label>
+            <input type="text" name="venue_name" class="form-control" required
+                   value="{{ confirmation_data.venue_name or '' }}"
+                   placeholder="e.g., Wembley Stadium">
+        </div>
+        
+        <div class="mb-3">
+            <label class="form-label">Venue Location/City</label>
+            <input type="text" name="venue_location" class="form-control" required
+                   value="{{ confirmation_data.venue_location or '' }}"
+                   placeholder="e.g., London, United Kingdom">
+        </div>
+        
+        <div class="row mb-3">
+            <div class="col-md-4">
+                <label class="form-label">Section/Block</label>
+                <input type="text" name="section" class="form-control"
+                       value="{{ confirmation_data.section or '' }}"
+                       placeholder="e.g., Block 215">
+            </div>
+            <div class="col-md-4">
+                <label class="form-label">Row</label>
+                <input type="text" name="row" class="form-control"
+                       value="{{ confirmation_data.row or '' }}"
+                       placeholder="e.g., Row 5">
+            </div>
+            <div class="col-md-4">
+                <label class="form-label">Seat(s)</label>
+                <input type="text" name="seats" class="form-control"
+                       value="{{ confirmation_data.seats or '' }}"
+                       placeholder="e.g., 12-14">
+            </div>
+        </div>
+        
+        <div class="mb-3">
+            <label class="form-label">Ticket Category</label>
+            <select name="ticket_category" class="form-select">
+                <option value="">-- Select Category --</option>
+                <option value="Category 1" {% if confirmation_data.ticket_category == 'Category 1' %}selected{% endif %}>Category 1 (Premium)</option>
+                <option value="Category 2" {% if confirmation_data.ticket_category == 'Category 2' %}selected{% endif %}>Category 2</option>
+                <option value="Category 3" {% if confirmation_data.ticket_category == 'Category 3' %}selected{% endif %}>Category 3</option>
+                <option value="Category 4" {% if confirmation_data.ticket_category == 'Category 4' %}selected{% endif %}>Category 4 (Standard)</option>
+                <option value="VIP" {% if confirmation_data.ticket_category == 'VIP' %}selected{% endif %}>VIP/Hospitality</option>
+                <option value="General Admission" {% if confirmation_data.ticket_category == 'General Admission' %}selected{% endif %}>General Admission</option>
+            </select>
+        </div>
+        
+        <div class="mb-3">
+            <label class="form-label">Number of Tickets</label>
+            <input type="number" name="num_tickets" class="form-control" min="1" required
+                   value="{{ confirmation_data.num_tickets or 1 }}">
+        </div>
+    </div>
+</div>
+
+<div class="row mb-4">
+    <div class="col-md-6">
+        <h5><i class="fas fa-users me-2"></i>Attendee Details</h5>
+        <div class="mb-3">
+            <label class="form-label">Primary Attendee Name</label>
+            <input type="text" name="primary_attendee" class="form-control" required
+                   value="{{ confirmation_data.primary_attendee or '' }}"
+                   placeholder="Name as it should appear on ticket">
+        </div>
+        
+        <div class="mb-3">
+            <label class="form-label">Additional Attendees</label>
+            <div id="additionalAttendees">
+                <div class="input-group mb-2">
+                    <input type="text" name="additional_attendees[]" class="form-control" placeholder="Full name">
+                    <button type="button" class="btn btn-outline-danger remove-attendee">
+                        <i class="fas fa-times"></i>
+                    </button>
+                </div>
+            </div>
+            <button type="button" class="btn btn-sm btn-outline-secondary" id="addAttendee">
+                <i class="fas fa-plus-circle"></i> Add Attendee
+            </button>
+        </div>
+    </div>
+    
+    <div class="col-md-6">
+        <h5><i class="fas fa-info-circle me-2"></i>Additional Information</h5>
+        <div class="mb-3">
+            <label class="form-label">Ticket Delivery Method</label>
+            <select name="delivery_method" class="form-select">
+                <option value="E-Ticket" {% if confirmation_data.delivery_method == 'E-Ticket' %}selected{% endif %}>E-Ticket (Digital)</option>
+                <option value="Mobile" {% if confirmation_data.delivery_method == 'Mobile' %}selected{% endif %}>Mobile Ticket</option>
+                <option value="Print at Home" {% if confirmation_data.delivery_method == 'Print at Home' %}selected{% endif %}>Print at Home</option>
+                <option value="Will Call" {% if confirmation_data.delivery_method == 'Will Call' %}selected{% endif %}>Will Call/Box Office</option>
+                <option value="Physical" {% if confirmation_data.delivery_method == 'Physical' %}selected{% endif %}>Physical Ticket (Mail)</option>
+            </select>
+        </div>
+        
+        <div class="mb-3">
+            <label class="form-label">Gate/Entrance</label>
+            <input type="text" name="gate" class="form-control"
+                   value="{{ confirmation_data.gate or '' }}"
+                   placeholder="e.g., Gate A, North Entrance">
+        </div>
+        
+        <div class="mb-3">
+            <label class="form-label">Special Instructions</label>
+            <textarea name="special_instructions" class="form-control" rows="3"
+                      placeholder="Any special instructions or notes for the attendee">{{ confirmation_data.special_instructions or '' }}</textarea>
+        </div>
+    </div>
+</div>
+
+<div class="row mb-4">
+    <div class="col-12">
+        <h5><i class="fas fa-check-circle me-2"></i>Included Services</h5>
+        <div class="row">
+            <div class="col-md-3 mb-3">
+                <div class="form-check">
+                    <input class="form-check-input" type="checkbox" name="includes_parking" id="includes_parking"
+                           {% if confirmation_data.includes_parking %}checked{% endif %}>
+                    <label class="form-check-label" for="includes_parking">
+                        Parking Pass
+                    </label>
+                </div>
+            </div>
+            <div class="col-md-3 mb-3">
+                <div class="form-check">
+                    <input class="form-check-input" type="checkbox" name="includes_lounge" id="includes_lounge"
+                           {% if confirmation_data.includes_lounge %}checked{% endif %}>
+                    <label class="form-check-label" for="includes_lounge">
+                        Lounge Access
+                    </label>
+                </div>
+            </div>
+            <div class="col-md-3 mb-3">
+                <div class="form-check">
+                    <input class="form-check-input" type="checkbox" name="includes_food" id="includes_food"
+                           {% if confirmation_data.includes_food %}checked{% endif %}>
+                    <label class="form-check-label" for="includes_food">
+                        Food & Beverage
+                    </label>
+                </div>
+            </div>
+            <div class="col-md-3 mb-3">
+                <div class="form-check">
+                    <input class="form-check-input" type="checkbox" name="includes_merchandise" id="includes_merchandise"
+                           {% if confirmation_data.includes_merchandise %}checked{% endif %}>
+                    <label class="form-check-label" for="includes_merchandise">
+                        Merchandise
+                    </label>
+                </div>
+            </div>
+            <div class="col-md-3 mb-3">
+                <div class="form-check">
+                    <input class="form-check-input" type="checkbox" name="includes_transport" id="includes_transport"
+                           {% if confirmation_data.includes_transport %}checked{% endif %}>
+                    <label class="form-check-label" for="includes_transport">
+                        Stadium Transport
+                    </label>
+                </div>
+            </div>
+            <div class="col-md-3 mb-3">
+                <div class="form-check">
+                    <input class="form-check-input" type="checkbox" name="includes_meet_greet" id="includes_meet_greet"
+                           {% if confirmation_data.includes_meet_greet %}checked{% endif %}>
+                    <label class="form-check-label" for="includes_meet_greet">
+                        Meet & Greet
+                    </label>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block service_script %}
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const addAttendeeBtn = document.getElementById('addAttendee');
+    const attendeesContainer = document.getElementById('additionalAttendees');
+    
+    if (addAttendeeBtn && attendeesContainer) {
+        addAttendeeBtn.addEventListener('click', function() {
+            const newRow = document.createElement('div');
+            newRow.className = 'input-group mb-2';
+            newRow.innerHTML = `
+                <input type="text" name="additional_attendees[]" class="form-control" placeholder="Full name">
+                <button type="button" class="btn btn-outline-danger remove-attendee">
+                    <i class="fas fa-times"></i>
+                </button>
+            `;
+            attendeesContainer.appendChild(newRow);
+        });
+        
+        attendeesContainer.addEventListener('click', function(e) {
+            if (e.target.classList.contains('remove-attendee') || e.target.closest('.remove-attendee')) {
+                const row = e.target.closest('.input-group');
+                if (row) {
+                    row.remove();
+                }
+            }
+        });
+    }
+});
+</script>
+{% endblock %}

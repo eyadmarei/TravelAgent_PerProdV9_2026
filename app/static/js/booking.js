@@ -121,6 +121,9 @@ function updateDescriptionPlaceholder(serviceType) {
         case 'INSURANCE':
             placeholder = 'E.g., Comprehensive travel insurance for 7 days';
             break;
+        case 'SPORTS_TICKET':
+            placeholder = 'E.g., Champions League final, 2 seats, Category 1';
+            break;
         default:
             placeholder = 'Enter service description';
     }

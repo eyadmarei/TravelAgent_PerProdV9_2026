@@ -2215,6 +2215,8 @@ def confirm_service(item_id):
         legacy_suppliers = [s for s in all_suppliers if s.supplier_type == 'VISA']
     elif service_item.service_type == 'INSURANCE':
         legacy_suppliers = [s for s in all_suppliers if s.supplier_type == 'INSURANCE']
+    elif service_item.service_type == 'SPORTS_TICKET':
+        legacy_suppliers = [s for s in all_suppliers if s.supplier_type == 'SPORTS_TICKET']
     else:
         legacy_suppliers = []
     
@@ -2242,6 +2244,8 @@ def confirm_service(item_id):
         template = 'booking/confirm_visa.html'
     elif service_item.service_type == 'INSURANCE':
         template = 'booking/confirm_insurance.html'
+    elif service_item.service_type == 'SPORTS_TICKET':
+        template = 'booking/confirm_sports_ticket.html'
     else:
         # Generic confirmation form
         template = 'booking/confirm_generic.html'
@@ -2652,6 +2656,26 @@ def service_item_details_api(item_id):
             'emergency_contact': '',
             'special_conditions': ''
         })
+    elif service_item.service_type == 'SPORTS_TICKET':
+        confirmation_data.update({
+            'event_type': '',
+            'event_name': '',
+            'teams': '',
+            'event_date': service_item.start_date.strftime('%Y-%m-%d') if service_item.start_date else '',
+            'event_time': '',
+            'booking_number': '',
+            'venue_name': '',
+            'venue_location': '',
+            'section': '',
+            'row': '',
+            'seats': '',
+            'ticket_category': '',
+            'num_tickets': 1,
+            'primary_attendee': '',
+            'delivery_method': 'E-Ticket',
+            'gate': '',
+            'special_instructions': ''
+        })
     
     if confirmation_doc:
         try:
@@ -2675,6 +2699,8 @@ def service_item_details_api(item_id):
         form_template = 'booking/forms/confirm_visa_form.html'
     elif service_item.service_type == 'INSURANCE':
         form_template = 'booking/forms/confirm_insurance_form.html'
+    elif service_item.service_type == 'SPORTS_TICKET':
+        form_template = 'booking/forms/confirm_sports_ticket_form.html'
     else:
         form_template = 'booking/forms/confirm_generic_form.html'
     
