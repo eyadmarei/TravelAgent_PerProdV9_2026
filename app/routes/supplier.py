@@ -1,0 +1,649 @@
+import os
+import sys
+import json
+import io
+from datetime import datetime, date
+from flask import (
+    Blueprint, render_template, request, redirect, 
+    url_for, flash, jsonify, current_app, send_file
+)
+from flask_login import login_required, current_user
+from weasyprint import HTML
+
+from app import db
+from app.models.supplier import Supplier, SupplierPayment, SupplierPrepaymentLine, SupplierService
+from app.models.booking import Booking
+from app.models.service import ServiceItem, Document
+from app.forms.supplier import SupplierForm, SupplierPaymentForm
+
+supplier_bp = Blueprint('supplier', __name__, url_prefix='/suppliers')
+
+
+@supplier_bp.route('/')
+@login_required
+def list_suppliers():
+    """List all suppliers with financial summary"""
+    suppliers = Supplier.query.filter_by(is_active=True).order_by(Supplier.name).all()
+    
+    supplier_stats = []
+    for supplier in suppliers:
+        prepayment_lines = SupplierPrepaymentLine.query.filter(
+            SupplierPrepaymentLine.supplier_name == supplier.name
+        ).all()
+        
+        supplier_payments = SupplierPayment.query.filter_by(
+            supplier_id=supplier.id,
+            status='PAID'
+        ).all()
+        
+        total_cost = sum(line.amount for line in prepayment_lines)
+        total_paid = sum(payment.amount for payment in supplier_payments)
+        outstanding = total_cost - total_paid
+        
+        supplier_stats.append({
+            'supplier': supplier,
+            'total_cost': total_cost,
+            'total_paid': total_paid,
+            'outstanding': outstanding,
+            'confirmation_count': len(prepayment_lines)
+        })
+    
+    return render_template('supplier/list.html', supplier_stats=supplier_stats)
+
+
+@supplier_bp.route('/<int:supplier_id>')
+@login_required
+def view_supplier(supplier_id):
+    """View supplier details and confirmations"""
+    supplier = Supplier.query.get_or_404(supplier_id)
+    
+    prepayment_lines = SupplierPrepaymentLine.query.filter(
+        SupplierPrepaymentLine.supplier_name == supplier.name
+    ).options(
+        db.joinedload(SupplierPrepaymentLine.service_item)
+    ).order_by(
+        SupplierPrepaymentLine.created_at.desc()
+    ).all()
+    
+    supplier_payments = SupplierPayment.query.filter_by(
+        supplier_id=supplier_id
+    ).order_by(SupplierPayment.payment_date.desc()).all()
+    
+    total_cost = sum(line.amount for line in prepayment_lines)
+    total_paid = sum(payment.amount for payment in supplier_payments if payment.status == 'PAID')
+    unpaid_balance = total_cost - total_paid
+    
+    confirmations = []
+    for line in prepayment_lines:
+        booking = Booking.query.get(line.booking_id) if line.booking_id else None
+        confirmations.append({
+            'line': line,
+            'booking': booking,
+            'booking_ref': booking.reference_number if booking else 'N/A'
+        })
+    
+    return render_template(
+        'supplier/view.html',
+        supplier=supplier,
+        confirmations=confirmations,
+        supplier_payments=supplier_payments,
+        unpaid_balance=unpaid_balance,
+        total_cost=total_cost,
+        total_paid=total_paid
+    )
+
+
+@supplier_bp.route('/<int:supplier_id>/edit', methods=['GET', 'POST'])
+@login_required
+def edit_supplier(supplier_id):
+    """Edit supplier details"""
+    supplier = Supplier.query.get_or_404(supplier_id)
+    form = SupplierForm(obj=supplier)
+    
+    if form.validate_on_submit():
+        try:
+            form.populate_obj(supplier)
+            supplier.updated_at = datetime.utcnow()
+            db.session.commit()
+            flash(f'Supplier {supplier.name} updated successfully', 'success')
+            return redirect(url_for('supplier.view_supplier', supplier_id=supplier.id))
+        except Exception as e:
+            db.session.rollback()
+            flash(f'Error updating supplier: {str(e)}', 'error')
+    
+    return render_template('supplier/edit.html', form=form, supplier=supplier, is_new=False)
+
+
+@supplier_bp.route('/<int:supplier_id>/statement')
+@login_required
+def supplier_statement(supplier_id):
+    """Generate supplier statement of account with filtering"""
+    supplier = Supplier.query.get_or_404(supplier_id)
+    
+    from_date_str = request.args.get('from_date')
+    to_date_str = request.args.get('to_date')
+    status = request.args.get('status', 'ALL')
+    
+    from_date = None
+    to_date = None
+    
+    if from_date_str:
+        try:
+            from_date = datetime.strptime(from_date_str, '%Y-%m-%d').date()
+        except ValueError:
+            pass
+    
+    if to_date_str:
+        try:
+            to_date = datetime.strptime(to_date_str, '%Y-%m-%d').date()
+        except ValueError:
+            pass
+    
+    prepayment_query = SupplierPrepaymentLine.query.filter(
+        SupplierPrepaymentLine.supplier_name == supplier.name
+    )
+    
+    if from_date:
+        prepayment_query = prepayment_query.filter(SupplierPrepaymentLine.created_at >= from_date)
+    if to_date:
+        to_date_end = datetime.combine(to_date, datetime.max.time())
+        prepayment_query = prepayment_query.filter(SupplierPrepaymentLine.created_at <= to_date_end)
+    if status and status != 'ALL':
+        if status == 'PAID':
+            prepayment_query = prepayment_query.filter(SupplierPrepaymentLine.payment_status == 'PAID')
+        elif status == 'UNPAID':
+            prepayment_query = prepayment_query.filter(SupplierPrepaymentLine.payment_status != 'PAID')
+    
+    prepayment_lines = prepayment_query.order_by(SupplierPrepaymentLine.created_at).all()
+    
+    supplier_payments_query = SupplierPayment.query.filter_by(supplier_id=supplier_id)
+    if from_date:
+        supplier_payments_query = supplier_payments_query.filter(SupplierPayment.payment_date >= from_date)
+    if to_date:
+        supplier_payments_query = supplier_payments_query.filter(SupplierPayment.payment_date <= to_date)
+    
+    supplier_payments = supplier_payments_query.order_by(SupplierPayment.payment_date).all()
+    
+    opening_balance = 0
+    if from_date:
+        prior_costs = SupplierPrepaymentLine.query.filter(
+            SupplierPrepaymentLine.supplier_name == supplier.name,
+            SupplierPrepaymentLine.created_at < from_date
+        ).all()
+        prior_payments = SupplierPayment.query.filter(
+            SupplierPayment.supplier_id == supplier_id,
+            SupplierPayment.payment_date < from_date,
+            SupplierPayment.status == 'PAID'
+        ).all()
+        
+        opening_balance = sum(line.amount for line in prior_costs) - sum(p.amount for p in prior_payments)
+    
+    transactions = []
+    
+    for line in prepayment_lines:
+        booking = Booking.query.get(line.booking_id) if line.booking_id else None
+        transactions.append({
+            'type': 'cost',
+            'date': line.created_at.date() if line.created_at else date.today(),
+            'reference': line.confirmation_reference or line.invoice_reference or 'N/A',
+            'booking_ref': booking.reference_number if booking else 'N/A',
+            'service_type': line.service_type or 'N/A',
+            'description': f"{line.service_type or 'Service'} - {booking.reference_number if booking else 'N/A'}",
+            'amount': line.amount,
+            'payment_status': line.payment_status,
+            'line': line
+        })
+    
+    for payment in supplier_payments:
+        if payment.status == 'PAID':
+            transactions.append({
+                'type': 'payment',
+                'date': payment.payment_date,
+                'reference': payment.payment_reference or payment.invoice_number or 'N/A',
+                'booking_ref': '-',
+                'service_type': 'PAYMENT',
+                'description': f"Payment - {payment.payment_method or 'N/A'}",
+                'amount': payment.amount,
+                'payment_status': 'PAID',
+                'payment': payment
+            })
+    
+    transactions.sort(key=lambda x: x['date'])
+    
+    running_balance = opening_balance
+    for txn in transactions:
+        if txn['type'] == 'cost':
+            running_balance += txn['amount']
+        else:
+            running_balance -= txn['amount']
+        txn['balance'] = running_balance
+    
+    total_costs = sum(line.amount for line in prepayment_lines)
+    total_payments = sum(p.amount for p in supplier_payments if p.status == 'PAID')
+    balance_due = opening_balance + total_costs - total_payments
+    
+    return render_template(
+        'supplier/statement.html',
+        supplier=supplier,
+        transactions=transactions,
+        opening_balance=opening_balance,
+        total_costs=total_costs,
+        total_payments=total_payments,
+        balance_due=balance_due,
+        from_date=from_date,
+        to_date=to_date,
+        status=status,
+        statement_date=datetime.utcnow(),
+        today=date.today()
+    )
+
+
+@supplier_bp.route('/<int:supplier_id>/statement/pdf')
+@login_required
+def supplier_statement_pdf(supplier_id):
+    """Generate and download supplier statement as PDF"""
+    supplier = Supplier.query.get_or_404(supplier_id)
+    
+    from_date_str = request.args.get('from_date')
+    to_date_str = request.args.get('to_date')
+    status = request.args.get('status', 'ALL')
+    
+    from_date = None
+    to_date = None
+    
+    if from_date_str:
+        try:
+            from_date = datetime.strptime(from_date_str, '%Y-%m-%d').date()
+        except ValueError:
+            pass
+    
+    if to_date_str:
+        try:
+            to_date = datetime.strptime(to_date_str, '%Y-%m-%d').date()
+        except ValueError:
+            pass
+    
+    prepayment_query = SupplierPrepaymentLine.query.filter(
+        SupplierPrepaymentLine.supplier_name == supplier.name
+    )
+    
+    if from_date:
+        prepayment_query = prepayment_query.filter(SupplierPrepaymentLine.created_at >= from_date)
+    if to_date:
+        to_date_end = datetime.combine(to_date, datetime.max.time())
+        prepayment_query = prepayment_query.filter(SupplierPrepaymentLine.created_at <= to_date_end)
+    if status and status != 'ALL':
+        if status == 'PAID':
+            prepayment_query = prepayment_query.filter(SupplierPrepaymentLine.payment_status == 'PAID')
+        elif status == 'UNPAID':
+            prepayment_query = prepayment_query.filter(SupplierPrepaymentLine.payment_status != 'PAID')
+    
+    prepayment_lines = prepayment_query.order_by(SupplierPrepaymentLine.created_at).all()
+    
+    supplier_payments_query = SupplierPayment.query.filter_by(supplier_id=supplier_id)
+    if from_date:
+        supplier_payments_query = supplier_payments_query.filter(SupplierPayment.payment_date >= from_date)
+    if to_date:
+        supplier_payments_query = supplier_payments_query.filter(SupplierPayment.payment_date <= to_date)
+    
+    supplier_payments = supplier_payments_query.order_by(SupplierPayment.payment_date).all()
+    
+    opening_balance = 0
+    if from_date:
+        prior_costs = SupplierPrepaymentLine.query.filter(
+            SupplierPrepaymentLine.supplier_name == supplier.name,
+            SupplierPrepaymentLine.created_at < from_date
+        ).all()
+        prior_payments = SupplierPayment.query.filter(
+            SupplierPayment.supplier_id == supplier_id,
+            SupplierPayment.payment_date < from_date,
+            SupplierPayment.status == 'PAID'
+        ).all()
+        
+        opening_balance = sum(line.amount for line in prior_costs) - sum(p.amount for p in prior_payments)
+    
+    transactions = []
+    
+    for line in prepayment_lines:
+        booking = Booking.query.get(line.booking_id) if line.booking_id else None
+        transactions.append({
+            'type': 'cost',
+            'date': line.created_at.date() if line.created_at else date.today(),
+            'reference': line.confirmation_reference or line.invoice_reference or 'N/A',
+            'booking_ref': booking.reference_number if booking else 'N/A',
+            'service_type': line.service_type or 'N/A',
+            'description': f"{line.service_type or 'Service'} - {booking.reference_number if booking else 'N/A'}",
+            'amount': line.amount,
+            'payment_status': line.payment_status
+        })
+    
+    for payment in supplier_payments:
+        if payment.status == 'PAID':
+            transactions.append({
+                'type': 'payment',
+                'date': payment.payment_date,
+                'reference': payment.payment_reference or payment.invoice_number or 'N/A',
+                'booking_ref': '-',
+                'service_type': 'PAYMENT',
+                'description': f"Payment - {payment.payment_method or 'N/A'}",
+                'amount': payment.amount,
+                'payment_status': 'PAID'
+            })
+    
+    transactions.sort(key=lambda x: x['date'])
+    
+    running_balance = opening_balance
+    for txn in transactions:
+        if txn['type'] == 'cost':
+            running_balance += txn['amount']
+        else:
+            running_balance -= txn['amount']
+        txn['balance'] = running_balance
+    
+    total_costs = sum(line.amount for line in prepayment_lines)
+    total_payments = sum(p.amount for p in supplier_payments if p.status == 'PAID')
+    balance_due = opening_balance + total_costs - total_payments
+    
+    html_content = render_template(
+        'supplier/statement_pdf.html',
+        supplier=supplier,
+        transactions=transactions,
+        opening_balance=opening_balance,
+        total_costs=total_costs,
+        total_payments=total_payments,
+        balance_due=balance_due,
+        from_date=from_date,
+        to_date=to_date,
+        status=status,
+        statement_date=datetime.utcnow()
+    )
+    
+    pdf = HTML(string=html_content, base_url=request.host_url).write_pdf()
+    
+    buffer = io.BytesIO(pdf)
+    buffer.seek(0)
+    
+    filename = f"Supplier_Statement_{supplier.code}_{datetime.now().strftime('%Y%m%d')}.pdf"
+    
+    return send_file(
+        buffer,
+        as_attachment=True,
+        download_name=filename,
+        mimetype='application/pdf'
+    )
+
+
+@supplier_bp.route('/<int:supplier_id>/statement/excel')
+@login_required
+def supplier_statement_excel(supplier_id):
+    """Generate and download supplier statement as Excel"""
+    from openpyxl import Workbook
+    from openpyxl.styles import Font, PatternFill, Alignment, Border, Side
+    
+    supplier = Supplier.query.get_or_404(supplier_id)
+    
+    from_date_str = request.args.get('from_date')
+    to_date_str = request.args.get('to_date')
+    status = request.args.get('status', 'ALL')
+    
+    from_date = None
+    to_date = None
+    
+    if from_date_str:
+        try:
+            from_date = datetime.strptime(from_date_str, '%Y-%m-%d').date()
+        except ValueError:
+            pass
+    
+    if to_date_str:
+        try:
+            to_date = datetime.strptime(to_date_str, '%Y-%m-%d').date()
+        except ValueError:
+            pass
+    
+    prepayment_query = SupplierPrepaymentLine.query.filter(
+        SupplierPrepaymentLine.supplier_name == supplier.name
+    )
+    
+    if from_date:
+        prepayment_query = prepayment_query.filter(SupplierPrepaymentLine.created_at >= from_date)
+    if to_date:
+        to_date_end = datetime.combine(to_date, datetime.max.time())
+        prepayment_query = prepayment_query.filter(SupplierPrepaymentLine.created_at <= to_date_end)
+    if status and status != 'ALL':
+        if status == 'PAID':
+            prepayment_query = prepayment_query.filter(SupplierPrepaymentLine.payment_status == 'PAID')
+        elif status == 'UNPAID':
+            prepayment_query = prepayment_query.filter(SupplierPrepaymentLine.payment_status != 'PAID')
+    
+    prepayment_lines = prepayment_query.order_by(SupplierPrepaymentLine.created_at).all()
+    
+    supplier_payments_query = SupplierPayment.query.filter_by(supplier_id=supplier_id)
+    if from_date:
+        supplier_payments_query = supplier_payments_query.filter(SupplierPayment.payment_date >= from_date)
+    if to_date:
+        supplier_payments_query = supplier_payments_query.filter(SupplierPayment.payment_date <= to_date)
+    
+    supplier_payments = supplier_payments_query.order_by(SupplierPayment.payment_date).all()
+    
+    opening_balance = 0
+    if from_date:
+        prior_costs = SupplierPrepaymentLine.query.filter(
+            SupplierPrepaymentLine.supplier_name == supplier.name,
+            SupplierPrepaymentLine.created_at < from_date
+        ).all()
+        prior_payments = SupplierPayment.query.filter(
+            SupplierPayment.supplier_id == supplier_id,
+            SupplierPayment.payment_date < from_date,
+            SupplierPayment.status == 'PAID'
+        ).all()
+        
+        opening_balance = sum(line.amount for line in prior_costs) - sum(p.amount for p in prior_payments)
+    
+    transactions = []
+    
+    for line in prepayment_lines:
+        booking = Booking.query.get(line.booking_id) if line.booking_id else None
+        transactions.append({
+            'type': 'cost',
+            'date': line.created_at.date() if line.created_at else date.today(),
+            'reference': line.confirmation_reference or line.invoice_reference or 'N/A',
+            'booking_ref': booking.reference_number if booking else 'N/A',
+            'service_type': line.service_type or 'N/A',
+            'description': f"{line.service_type or 'Service'} - {booking.reference_number if booking else 'N/A'}",
+            'amount': line.amount,
+            'payment_status': line.payment_status
+        })
+    
+    for payment in supplier_payments:
+        if payment.status == 'PAID':
+            transactions.append({
+                'type': 'payment',
+                'date': payment.payment_date,
+                'reference': payment.payment_reference or payment.invoice_number or 'N/A',
+                'booking_ref': '-',
+                'service_type': 'PAYMENT',
+                'description': f"Payment - {payment.payment_method or 'N/A'}",
+                'amount': payment.amount,
+                'payment_status': 'PAID'
+            })
+    
+    transactions.sort(key=lambda x: x['date'])
+    
+    running_balance = opening_balance
+    for txn in transactions:
+        if txn['type'] == 'cost':
+            running_balance += txn['amount']
+        else:
+            running_balance -= txn['amount']
+        txn['balance'] = running_balance
+    
+    total_costs = sum(line.amount for line in prepayment_lines)
+    total_payments = sum(p.amount for p in supplier_payments if p.status == 'PAID')
+    balance_due = opening_balance + total_costs - total_payments
+    
+    wb = Workbook()
+    ws = wb.active
+    ws.title = "Statement of Account"
+    
+    header_fill = PatternFill(start_color="1e293b", end_color="1e293b", fill_type="solid")
+    header_font = Font(color="FFFFFF", bold=True, size=11)
+    title_font = Font(bold=True, size=16, color="1e293b")
+    bold_font = Font(bold=True)
+    border = Border(
+        left=Side(style='thin'),
+        right=Side(style='thin'),
+        top=Side(style='thin'),
+        bottom=Side(style='thin')
+    )
+    
+    ws.merge_cells('A1:G1')
+    ws['A1'] = 'Arab Travel Group'
+    ws['A1'].font = title_font
+    
+    ws.merge_cells('A2:G2')
+    ws['A2'] = 'SUPPLIER STATEMENT OF ACCOUNT'
+    ws['A2'].font = Font(bold=True, size=14)
+    
+    ws['A4'] = 'Supplier:'
+    ws['A4'].font = bold_font
+    ws['B4'] = f"{supplier.name} ({supplier.code})"
+    
+    ws['A5'] = 'Statement Date:'
+    ws['A5'].font = bold_font
+    ws['B5'] = datetime.now().strftime('%B %d, %Y')
+    
+    if from_date or to_date:
+        ws['A6'] = 'Period:'
+        ws['A6'].font = bold_font
+        period_str = ""
+        if from_date:
+            period_str += f"From {from_date.strftime('%b %d, %Y')}"
+        if to_date:
+            period_str += f" To {to_date.strftime('%b %d, %Y')}"
+        ws['B6'] = period_str.strip()
+    
+    headers = ['Date', 'Reference', 'Booking Ref', 'Service Type', 'Description', 'Costs', 'Payments', 'Balance']
+    header_row = 9
+    
+    for col, header in enumerate(headers, 1):
+        cell = ws.cell(row=header_row, column=col, value=header)
+        cell.fill = header_fill
+        cell.font = header_font
+        cell.border = border
+        cell.alignment = Alignment(horizontal='center')
+    
+    current_row = header_row + 1
+    
+    if opening_balance != 0:
+        ws.cell(row=current_row, column=1, value='Opening Balance').font = bold_font
+        ws.cell(row=current_row, column=8, value=opening_balance).font = bold_font
+        for col in range(1, 9):
+            ws.cell(row=current_row, column=col).border = border
+        current_row += 1
+    
+    for txn in transactions:
+        ws.cell(row=current_row, column=1, value=txn['date'].strftime('%b %d, %Y'))
+        ws.cell(row=current_row, column=2, value=txn['reference'])
+        ws.cell(row=current_row, column=3, value=txn['booking_ref'])
+        ws.cell(row=current_row, column=4, value=txn['service_type'])
+        ws.cell(row=current_row, column=5, value=txn['description'])
+        
+        if txn['type'] == 'cost':
+            ws.cell(row=current_row, column=6, value=txn['amount'])
+            ws.cell(row=current_row, column=7, value='-')
+        else:
+            ws.cell(row=current_row, column=6, value='-')
+            ws.cell(row=current_row, column=7, value=txn['amount'])
+        
+        ws.cell(row=current_row, column=8, value=txn['balance'])
+        
+        for col in range(1, 9):
+            ws.cell(row=current_row, column=col).border = border
+        
+        current_row += 1
+    
+    current_row += 1
+    
+    summary_fill = PatternFill(start_color="f8f9fa", end_color="f8f9fa", fill_type="solid")
+    
+    ws.cell(row=current_row, column=6, value='Total Costs:').font = bold_font
+    ws.cell(row=current_row, column=7, value=total_costs).font = bold_font
+    current_row += 1
+    
+    ws.cell(row=current_row, column=6, value='Total Payments:').font = bold_font
+    ws.cell(row=current_row, column=7, value=total_payments).font = bold_font
+    current_row += 1
+    
+    ws.cell(row=current_row, column=6, value='Balance Due:').font = Font(bold=True, size=12)
+    balance_cell = ws.cell(row=current_row, column=7, value=balance_due)
+    balance_cell.font = Font(bold=True, size=12, color="DC3545" if balance_due > 0 else "28A745")
+    
+    ws.column_dimensions['A'].width = 15
+    ws.column_dimensions['B'].width = 18
+    ws.column_dimensions['C'].width = 15
+    ws.column_dimensions['D'].width = 15
+    ws.column_dimensions['E'].width = 35
+    ws.column_dimensions['F'].width = 12
+    ws.column_dimensions['G'].width = 12
+    ws.column_dimensions['H'].width = 15
+    
+    buffer = io.BytesIO()
+    wb.save(buffer)
+    buffer.seek(0)
+    
+    filename = f"Supplier_Statement_{supplier.code}_{datetime.now().strftime('%Y%m%d')}.xlsx"
+    
+    return send_file(
+        buffer,
+        as_attachment=True,
+        download_name=filename,
+        mimetype='application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'
+    )
+
+
+@supplier_bp.route('/<int:supplier_id>/payment', methods=['GET', 'POST'])
+@login_required
+def add_payment(supplier_id):
+    """Record a payment to supplier"""
+    supplier = Supplier.query.get_or_404(supplier_id)
+    form = SupplierPaymentForm()
+    
+    document_id = request.args.get('document_id')
+    prepayment_line = None
+    if document_id:
+        prepayment_line = SupplierPrepaymentLine.query.get(document_id)
+    
+    if form.validate_on_submit():
+        try:
+            payment = SupplierPayment(
+                supplier_id=supplier_id,
+                amount=form.amount.data,
+                payment_date=form.payment_date.data,
+                payment_reference=form.payment_reference.data,
+                payment_method=form.payment_method.data,
+                invoice_number=form.invoice_number.data,
+                notes=form.notes.data,
+                status='PAID'
+            )
+            
+            db.session.add(payment)
+            
+            if prepayment_line:
+                prepayment_line.payment_status = 'PAID'
+            
+            db.session.commit()
+            
+            flash(f'Payment of ${form.amount.data:.2f} recorded successfully', 'success')
+            return redirect(url_for('supplier.view_supplier', supplier_id=supplier_id))
+            
+        except Exception as e:
+            db.session.rollback()
+            flash(f'Error recording payment: {str(e)}', 'error')
+    
+    return render_template(
+        'supplier/create_payment.html',
+        form=form,
+        supplier=supplier,
+        prepayment_line=prepayment_line
+    )

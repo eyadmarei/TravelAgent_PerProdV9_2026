@@ -46,12 +46,12 @@ class SupplierForm(FlaskForm):
 
 class SupplierPaymentForm(FlaskForm):
     """Form for recording payments to suppliers"""
-    supplier_id = SelectField('Supplier', validators=[DataRequired()], coerce=int)
+    supplier_id = SelectField('Supplier', validators=[Optional()], coerce=int)
     service_confirmation_id = SelectField('Service Confirmation', validators=[Optional()], coerce=int)
-    amount = FloatField('Payment Amount', validators=[DataRequired(), NumberRange(min=0)])
+    amount = FloatField('Payment Amount', validators=[DataRequired(), NumberRange(min=0.01)])
     payment_date = DateField('Payment Date', format='%Y-%m-%d', 
         validators=[DataRequired()], default=date.today)
-    payment_reference = StringField('Payment Reference', validators=[DataRequired()])
+    payment_reference = StringField('Payment Reference', validators=[Optional(), Length(max=100)])
     payment_method = SelectField('Payment Method', choices=[
         ('BANK_TRANSFER', 'Bank Transfer'),
         ('CREDIT_CARD', 'Credit Card'),
@@ -59,6 +59,7 @@ class SupplierPaymentForm(FlaskForm):
         ('CASH', 'Cash'),
         ('OTHER', 'Other')
     ], validators=[DataRequired()])
+    invoice_number = StringField('Supplier Invoice Number', validators=[Optional(), Length(max=100)])
     notes = TextAreaField('Notes', validators=[Optional()])
     submit = SubmitField('Record Payment')
 

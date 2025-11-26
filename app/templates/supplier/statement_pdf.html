@@ -1,0 +1,317 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <title>Supplier Statement - {{ supplier.name }}</title>
+    <style>
+        @page {
+            margin: 1cm;
+            size: A4;
+        }
+        
+        body {
+            font-family: Arial, sans-serif;
+            font-size: 10pt;
+            color: #333;
+            line-height: 1.4;
+        }
+        
+        .header {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 20px;
+            border-bottom: 2px solid #FFD700;
+            padding-bottom: 15px;
+        }
+        
+        .header-left {
+            width: 50%;
+        }
+        
+        .header-right {
+            width: 50%;
+            text-align: right;
+        }
+        
+        .company-name {
+            font-size: 18pt;
+            font-weight: bold;
+            color: #1e293b;
+            margin-bottom: 5px;
+        }
+        
+        .statement-title {
+            font-size: 14pt;
+            font-weight: bold;
+            color: #1e293b;
+            margin-top: 10px;
+        }
+        
+        .info-section {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 20px;
+        }
+        
+        .info-left, .info-right {
+            width: 48%;
+        }
+        
+        .info-right {
+            text-align: right;
+        }
+        
+        .section-title {
+            font-size: 11pt;
+            font-weight: bold;
+            color: #1e293b;
+            margin-bottom: 8px;
+        }
+        
+        .filter-info {
+            background-color: #e7f3ff;
+            padding: 10px;
+            border-radius: 4px;
+            margin-bottom: 15px;
+        }
+        
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-bottom: 20px;
+        }
+        
+        th {
+            background-color: #1e293b;
+            color: white;
+            padding: 8px 5px;
+            text-align: left;
+            font-size: 9pt;
+        }
+        
+        th.text-end {
+            text-align: right;
+        }
+        
+        td {
+            padding: 6px 5px;
+            border-bottom: 1px solid #ddd;
+            font-size: 9pt;
+        }
+        
+        td.text-end {
+            text-align: right;
+        }
+        
+        .opening-balance-row {
+            background-color: #e7f3ff;
+            font-weight: bold;
+        }
+        
+        .payment-row {
+            background-color: #f0f9f0;
+        }
+        
+        .payment-amount {
+            color: green;
+            font-weight: bold;
+        }
+        
+        .summary-table {
+            width: 50%;
+            margin-left: 50%;
+        }
+        
+        .summary-table th {
+            background-color: #1e293b;
+            color: white;
+            padding: 8px;
+        }
+        
+        .summary-table td {
+            padding: 8px;
+            text-align: right;
+        }
+        
+        .balance-row {
+            background-color: #fff8dc;
+            font-weight: bold;
+            font-size: 11pt;
+            border: 2px solid #FFD700;
+        }
+        
+        .balance-positive {
+            color: #DC3545;
+        }
+        
+        .balance-zero {
+            color: #28A745;
+        }
+        
+        .footer {
+            margin-top: 30px;
+            padding-top: 15px;
+            border-top: 2px solid #FFD700;
+            text-align: center;
+            font-size: 8pt;
+            color: #666;
+        }
+        
+        .badge {
+            display: inline-block;
+            padding: 2px 6px;
+            border-radius: 3px;
+            font-size: 8pt;
+            color: white;
+        }
+        
+        .badge-primary { background-color: #0d6efd; }
+        .badge-success { background-color: #198754; }
+        .badge-warning { background-color: #ffc107; color: #333; }
+        .badge-info { background-color: #0dcaf0; }
+        .badge-secondary { background-color: #6c757d; }
+        .badge-dark { background-color: #212529; }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <div class="header-left">
+            <div class="company-name">Arab Travel Group</div>
+            <div class="statement-title">SUPPLIER STATEMENT OF ACCOUNT</div>
+        </div>
+        <div class="header-right">
+            <p><strong>The Arab Office for Travel and Tourism</strong></p>
+            <p>Al Arabi Lil Siyaha Wal Safar</p>
+            <p>Ramallah, Palestine</p>
+            <p>Phone: +970-123-456789</p>
+        </div>
+    </div>
+    
+    <div class="info-section">
+        <div class="info-left">
+            <div class="section-title">Supplier Information</div>
+            <p><strong>{{ supplier.name }}</strong> ({{ supplier.code }})</p>
+            {% if supplier.contact_person %}
+            <p>Contact: {{ supplier.contact_person }}</p>
+            {% endif %}
+            {% if supplier.email %}
+            <p>{{ supplier.email }}</p>
+            {% endif %}
+            {% if supplier.phone %}
+            <p>{{ supplier.phone }}</p>
+            {% endif %}
+        </div>
+        <div class="info-right">
+            <p><strong>Statement Date:</strong> {{ statement_date.strftime('%B %d, %Y') }}</p>
+            <p><strong>Supplier ID:</strong> {{ supplier.id }}</p>
+        </div>
+    </div>
+    
+    {% if from_date or to_date or status != 'ALL' %}
+    <div class="filter-info">
+        <strong>Filtered View:</strong>
+        {% if from_date %}From {{ from_date.strftime('%b %d, %Y') }}{% endif %}
+        {% if to_date %} To {{ to_date.strftime('%b %d, %Y') }}{% endif %}
+        {% if status and status != 'ALL' %} | Status: {{ status }}{% endif %}
+    </div>
+    {% endif %}
+    
+    <div class="section-title">Transaction History</div>
+    <table>
+        <thead>
+            <tr>
+                <th>Date</th>
+                <th>Reference</th>
+                <th>Booking Ref</th>
+                <th>Service Type</th>
+                <th>Description</th>
+                <th class="text-end">Costs</th>
+                <th class="text-end">Payments</th>
+                <th class="text-end">Balance</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% if opening_balance != 0 %}
+            <tr class="opening-balance-row">
+                <td colspan="5"><strong>Opening Balance</strong></td>
+                <td class="text-end">-</td>
+                <td class="text-end">-</td>
+                <td class="text-end">${{ "%.2f"|format(opening_balance) }}</td>
+            </tr>
+            {% endif %}
+            
+            {% if transactions %}
+                {% for txn in transactions %}
+                <tr {% if txn.type == 'payment' %}class="payment-row"{% endif %}>
+                    <td>{{ txn.date.strftime('%b %d, %Y') }}</td>
+                    <td>{{ txn.reference }}</td>
+                    <td>{{ txn.booking_ref }}</td>
+                    <td>
+                        <span class="badge badge-{{ 
+                            'primary' if txn.service_type == 'FLIGHT' else 
+                            'success' if txn.service_type == 'HOTEL' else 
+                            'warning' if txn.service_type == 'TRANSPORT' else 
+                            'info' if txn.service_type == 'VISA' else 
+                            'secondary' if txn.service_type == 'INSURANCE' else 
+                            'dark' if txn.service_type == 'PAYMENT' else
+                            'secondary' 
+                        }}">
+                            {{ txn.service_type }}
+                        </span>
+                    </td>
+                    <td>{{ txn.description }}</td>
+                    <td class="text-end">
+                        {% if txn.type == 'cost' %}
+                            ${{ "%.2f"|format(txn.amount) }}
+                        {% else %}
+                            -
+                        {% endif %}
+                    </td>
+                    <td class="text-end">
+                        {% if txn.type == 'payment' %}
+                            <span class="payment-amount">${{ "%.2f"|format(txn.amount) }}</span>
+                        {% else %}
+                            -
+                        {% endif %}
+                    </td>
+                    <td class="text-end" style="font-weight: bold;">${{ "%.2f"|format(txn.balance) }}</td>
+                </tr>
+                {% endfor %}
+            {% else %}
+                <tr>
+                    <td colspan="8" style="text-align: center;">No transactions found for this supplier</td>
+                </tr>
+            {% endif %}
+        </tbody>
+    </table>
+    
+    <table class="summary-table">
+        {% if opening_balance != 0 %}
+        <tr>
+            <th>Opening Balance:</th>
+            <td>${{ "%.2f"|format(opening_balance) }}</td>
+        </tr>
+        {% endif %}
+        <tr>
+            <th>{% if opening_balance != 0 %}Period {% endif %}Costs:</th>
+            <td>${{ "%.2f"|format(total_costs) }}</td>
+        </tr>
+        <tr>
+            <th>{% if opening_balance != 0 %}Period {% endif %}Payments:</th>
+            <td>(${{ "%.2f"|format(total_payments) }})</td>
+        </tr>
+        <tr class="balance-row">
+            <th style="background-color: #fff8dc; color: #1e293b;">Balance Due:</th>
+            <td class="{% if balance_due > 0 %}balance-positive{% else %}balance-zero{% endif %}">
+                ${{ "%.2f"|format(balance_due) }}
+            </td>
+        </tr>
+    </table>
+    
+    <div class="footer">
+        This is a computer-generated statement. For any queries, please contact our finance department.
+        <br>
+        Generated on {{ statement_date.strftime('%B %d, %Y at %H:%M') }}
+    </div>
+</body>
+</html>

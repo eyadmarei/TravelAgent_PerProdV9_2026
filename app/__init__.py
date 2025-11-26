@@ -89,7 +89,10 @@ def create_app():
         app.register_blueprint(booking_bp, url_prefix='/booking')
         csrf.exempt(booking_bp)
         
-        # Register supplier and customer blueprints - removed conflicting supplier routes
+        # Register supplier and customer blueprints
+        from app.routes.supplier import supplier_bp
+        app.register_blueprint(supplier_bp)
+        csrf.exempt(supplier_bp)
         
         from app.routes.customer import customer_bp
         app.register_blueprint(customer_bp)
