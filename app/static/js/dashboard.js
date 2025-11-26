@@ -87,13 +87,13 @@ function filterBookings(status) {
             }
         });
         
-        title.innerHTML = '<i class="fas fa-clipboard-list me-2" style="color: #FFC107;"></i>Request Bookings';
+        title.innerHTML = '<i class="fas fa-clipboard-list me-2" style="color: #1CA6A6;"></i>Request Bookings';
         resetBtn.style.display = 'none';
         showAllBtn.style.display = 'inline-block';
     } else if (status === '') {
         // Show all
         rows.forEach(row => row.style.display = '');
-        title.innerHTML = '<i class="fas fa-list-alt me-2" style="color: #FFC107;"></i>All Bookings';
+        title.innerHTML = '<i class="fas fa-list-alt me-2" style="color: #1CA6A6;"></i>All Bookings';
         resetBtn.style.display = 'inline-block';
         showAllBtn.style.display = 'none';
     } else {
@@ -107,7 +107,7 @@ function filterBookings(status) {
             }
         });
         
-        title.innerHTML = `<i class="fas fa-filter me-2" style="color: #FFC107;"></i>${status} Bookings`;
+        title.innerHTML = `<i class="fas fa-filter me-2" style="color: #1CA6A6;"></i>${status} Bookings`;
         resetBtn.style.display = 'inline-block';
         showAllBtn.style.display = 'none';
     }
@@ -119,7 +119,7 @@ function filterBookings(status) {
     
     // Reset all view buttons
     document.querySelectorAll('.view-booking-btn').forEach(btn => {
-        btn.innerHTML = '<i class="fas fa-eye" style="color: #FF8C00;"></i> View';
+        btn.innerHTML = '<i class="fas fa-eye" style="color: #1CA6A6;"></i> View';
     });
 }
 

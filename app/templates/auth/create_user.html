@@ -25,19 +25,19 @@
     }
     
     .btn-primary {
-        background: linear-gradient(135deg, #1CA6A6, #FFA500);
+        background: linear-gradient(135deg, #1CA6A6, #158888);
         border: none;
         color: #2c3e50;
         border-radius: 15px;
         font-weight: 600;
-        box-shadow: 0 4px 15px rgba(255, 165, 0, 0.3);
+        box-shadow: 0 4px 15px rgba(28, 166, 166, 0.3);
     }
     
     .btn-primary:hover {
-        background: linear-gradient(135deg, #FFA500, #1CA6A6);
+        background: linear-gradient(135deg, #158888, #1CA6A6);
         color: #2c3e50;
         transform: translateY(-1px);
-        box-shadow: 0 6px 20px rgba(255, 165, 0, 0.4);
+        box-shadow: 0 6px 20px rgba(28, 166, 166, 0.4);
     }
     
     .btn-secondary {
@@ -59,7 +59,7 @@
 {% block content %}
 <!-- User Info Bar -->
 <div style="position: fixed; top: 20px; right: 20px; z-index: 1000;">
-    <div style="background: linear-gradient(135deg, #1CA6A6, #FFA500); padding: 8px 16px; border-radius: 20px; box-shadow: 0 4px 15px rgba(255, 165, 0, 0.3); font-size: 0.8rem; color: #2c3e50; font-weight: 600;">
+    <div style="background: linear-gradient(135deg, #1CA6A6, #158888); padding: 8px 16px; border-radius: 20px; box-shadow: 0 4px 15px rgba(28, 166, 166, 0.3); font-size: 0.8rem; color: #2c3e50; font-weight: 600;">
         <i class="fas fa-user-circle me-1"></i>
         {{ current_user.username }} ({{ current_user.role.title() }})
         <span style="margin-left: 10px;">
