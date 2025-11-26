@@ -13,7 +13,7 @@ from app.models.booking import Booking, Payment
 from app.models.customer import Customer
 from app.models.service import ServiceItem, Document
 from app.models import STATUS_REQUEST, STATUS_IN_PROGRESS, STATUS_CONFIRMED
-from flask_login import current_user, login_required
+from flask_login import current_user
 from app.utils.openai_helper import analyze_flight_ticket
 
 from app.forms.booking import BookingRequestForm, ServiceItemForm
@@ -2912,7 +2912,7 @@ def add_credit_line(booking_id):
 
 
 @booking_bp.route('/scan-flight-document', methods=['POST'])
-@login_required
+
 def scan_flight_document():
     """API endpoint to scan flight confirmation documents using AI"""
     try:

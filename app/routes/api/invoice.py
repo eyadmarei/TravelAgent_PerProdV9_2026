@@ -21,7 +21,7 @@ from datetime import datetime
 invoice_api = Blueprint('invoice_api', __name__)
 
 @invoice_api.route('/api/invoice/<int:booking_id>/generate', methods=['POST'])
-@login_required
+
 def generate_invoice_pdf(booking_id):
     """Generate PDF invoice for a booking"""
     try:
@@ -295,13 +295,13 @@ def generate_invoice_pdf(booking_id):
         return jsonify({'error': f'Failed to generate invoice: {str(e)}'}), 500
 
 @invoice_api.route('/api/invoice/<int:booking_id>/download')
-@login_required
+
 def download_invoice(booking_id):
     """Quick download link for invoice"""
     return generate_invoice_pdf(booking_id)
 
 @invoice_api.route('/api/invoice/<int:booking_id>/word', methods=['GET'])
-@login_required
+
 def generate_invoice_word(booking_id):
     """Generate Word document invoice for a booking"""
     try:

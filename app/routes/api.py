@@ -13,7 +13,7 @@ import base64
 api_bp = Blueprint('api', __name__, url_prefix='/api')
 
 @api_bp.route('/booking/raw', methods=['GET'])
-@login_required
+
 def get_raw_booking_data():
     """API endpoint to get complete raw booking data by booking number or ID"""
     # Get parameters

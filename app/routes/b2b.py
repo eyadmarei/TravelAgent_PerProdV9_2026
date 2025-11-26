@@ -1,5 +1,5 @@
 from flask import Blueprint, render_template, request, redirect, url_for, flash, jsonify, send_file
-from flask_login import login_required, current_user
+from flask_login import current_user
 from app import db
 from app.models.booking import Booking
 from app.models import STATUS_CONFIRMED, STATUS_IN_PROGRESS
@@ -30,7 +30,7 @@ from openpyxl.utils import get_column_letter
 b2b_bp = Blueprint('b2b', __name__, url_prefix='/b2b')
 
 @b2b_bp.route('/')
-@login_required
+
 def dashboard():
     """B2B Dashboard showing agencies and recent bookings"""
     from sqlalchemy import func
@@ -99,7 +99,7 @@ def dashboard():
 
 
 @b2b_bp.route('/quick-add')
-@login_required
+
 def quick_add():
     """Quick add grid for fast B2B booking entry"""
     # Get all agency customers
@@ -125,7 +125,7 @@ def quick_add():
 
 
 @b2b_bp.route('/quick-add/submit', methods=['POST'])
-@login_required
+
 def quick_add_submit():
     """Process quick add grid and create multiple confirmed bookings for one agency"""
     try:
@@ -217,7 +217,7 @@ def quick_add_submit():
 
 
 @b2b_bp.route('/agency/<int:agency_id>')
-@login_required
+
 def agency_detail(agency_id):
     """Agency detail page showing bookings and quick add"""
     from app.models.billing_period import BillingPeriod
@@ -263,7 +263,7 @@ def agency_detail(agency_id):
 
 
 @b2b_bp.route('/agency/<int:agency_id>/add-service', methods=['POST'])
-@login_required
+
 def add_service(agency_id):
     """Create a new booking with a service for an agency"""
     try:
@@ -315,7 +315,7 @@ def add_service(agency_id):
 
 
 @b2b_bp.route('/agencies')
-@login_required
+
 def agencies():
     """List all B2B agencies"""
     agencies = Customer.query.filter(
@@ -326,7 +326,7 @@ def agencies():
 
 
 @b2b_bp.route('/agency/<int:agency_id>/invoices')
-@login_required
+
 def agency_invoices(agency_id):
     """Show all invoices for a specific agency"""
     agency = Customer.query.get_or_404(agency_id)
@@ -355,7 +355,7 @@ def agency_invoices(agency_id):
 
 
 @b2b_bp.route('/period/<int:period_id>/close', methods=['POST'])
-@login_required
+
 def close_period(period_id):
     """Close a billing period - no new bookings can be added"""
     period = BillingPeriod.query.get_or_404(period_id)
@@ -377,7 +377,7 @@ def close_period(period_id):
 
 
 @b2b_bp.route('/period/<int:period_id>/open', methods=['POST'])
-@login_required
+
 def open_period(period_id):
     """Reopen a closed billing period"""
     period = BillingPeriod.query.get_or_404(period_id)
@@ -398,7 +398,7 @@ def open_period(period_id):
 
 
 @b2b_bp.route('/invoice/generate', methods=['POST'])
-@login_required
+
 def generate_invoice():
     """Generate monthly consolidated invoice for an agency for the current billing period
     Allows regeneration until the billing period is closed"""
@@ -492,7 +492,7 @@ def generate_invoice():
 
 
 @b2b_bp.route('/invoice/<int:invoice_id>')
-@login_required
+
 def invoice_details(invoice_id):
     """Show details of an agency invoice"""
     invoice = AgencyInvoice.query.get_or_404(invoice_id)
@@ -514,7 +514,7 @@ def invoice_details(invoice_id):
 
 
 @b2b_bp.route('/invoice/<int:invoice_id>/regenerate', methods=['POST'])
-@login_required
+
 def regenerate_invoice(invoice_id):
     """Regenerate an existing invoice (only allowed if billing period is OPEN)"""
     try:
@@ -568,7 +568,7 @@ def regenerate_invoice(invoice_id):
 
 
 @b2b_bp.route('/invoice/<int:invoice_id>/payment', methods=['POST'])
-@login_required
+
 def record_payment(invoice_id):
     """Record a payment for an agency invoice"""
     try:
@@ -613,7 +613,7 @@ def record_payment(invoice_id):
 
 
 @b2b_bp.route('/invoice/<int:invoice_id>/pdf')
-@login_required
+
 def download_invoice_pdf(invoice_id):
     """Generate and download PDF invoice for an agency"""
     try:
@@ -782,7 +782,7 @@ def download_invoice_pdf(invoice_id):
 
 
 @b2b_bp.route('/invoice/<int:invoice_id>/word')
-@login_required
+
 def download_invoice_word(invoice_id):
     """Generate and download Word invoice for an agency"""
     try:
@@ -993,7 +993,7 @@ def download_invoice_word(invoice_id):
 
 
 @b2b_bp.route('/invoice/<int:invoice_id>/excel')
-@login_required
+
 def download_invoice_excel(invoice_id):
     """Generate and download Excel invoice for an agency"""
     try:
