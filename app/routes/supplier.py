@@ -14,7 +14,7 @@ from app import db
 from app.models.supplier import Supplier, SupplierPayment, SupplierPrepaymentLine, SupplierService
 from app.models.booking import Booking
 from app.models.service import ServiceItem, Document
-from app.forms.supplier import SupplierForm, SupplierPaymentForm
+from app.forms.supplier import SupplierForm, SupplierPaymentForm, SupplierStatementForm, SupplierDocumentForm
 
 supplier_bp = Blueprint('supplier', __name__, url_prefix='/suppliers')
 
@@ -82,6 +82,18 @@ def view_supplier(supplier_id):
             'booking_ref': booking.reference_number if booking else 'N/A'
         })
     
+    payment_form = SupplierPaymentForm()
+    payment_form.supplier_id.data = supplier_id
+    payment_form.service_confirmation_id.choices = [(0, 'Select Confirmation')] + [
+        (line.id, f"{line.confirmation_reference or 'N/A'} - ${line.amount:.2f}")
+        for line in prepayment_lines
+    ]
+    
+    statement_form = SupplierStatementForm()
+    statement_form.supplier_id.data = supplier_id
+    
+    document_form = SupplierDocumentForm()
+    
     return render_template(
         'supplier/view.html',
         supplier=supplier,
@@ -90,7 +102,10 @@ def view_supplier(supplier_id):
         unpaid_balance=unpaid_balance,
         total_cost=total_cost,
         total_paid=total_paid,
-        total_supplier_costs=total_cost
+        total_supplier_costs=total_cost,
+        payment_form=payment_form,
+        statement_form=statement_form,
+        document_form=document_form
     )
 
 
