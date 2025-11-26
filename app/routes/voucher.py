@@ -3,7 +3,7 @@ Voucher generation routes
 """
 
 from flask import Blueprint, render_template, request, jsonify, flash, redirect, url_for, send_file
-from flask_login import current_user
+from flask_login import login_required, current_user
 from app.services.airline_voucher_generator import AirlineVoucherGenerator
 from app.models import Booking
 from app.models.service import ServiceItem
@@ -15,6 +15,7 @@ import logging
 voucher_bp = Blueprint('voucher', __name__)
 
 @voucher_bp.route('/booking/<int:booking_id>/voucher/preview')
+@login_required
 def voucher_preview(booking_id):
     """Show voucher preview page with detailed extracted data"""
     logging.info(f"ROUTE DEBUG: Voucher preview route called for booking {booking_id}")
@@ -40,6 +41,7 @@ def voucher_preview(booking_id):
                          company_config=CompanyConfig.get_all_config())
 
 @voucher_bp.route('/booking/<int:booking_id>/voucher', methods=['POST', 'GET'])
+@login_required
 def generate_voucher(booking_id):
     """Generate voucher - HTML for GET, PDF for POST"""
     booking = Booking.query.get_or_404(booking_id)
@@ -89,6 +91,7 @@ def _generate_voucher_internal(booking_id):
 
 
 @voucher_bp.route('/booking/<int:booking_id>/voucher/word', methods=['POST'])
+@login_required
 
 def generate_voucher_word(booking_id):
     """Generate Word document voucher"""
@@ -138,6 +141,7 @@ def generate_voucher_word(booking_id):
         return redirect(url_for('voucher.voucher_preview', booking_id=booking_id))
 
 @voucher_bp.route('/api/booking/<int:booking_id>/voucher', methods=['POST'])
+@login_required
 
 def api_generate_voucher(booking_id):
     """API endpoint to generate airline-style voucher"""
@@ -166,6 +170,7 @@ def api_generate_voucher(booking_id):
 # New service-level voucher endpoints
 
 @voucher_bp.route('/booking/service/<int:service_item_id>/voucher/preview')
+@login_required
 
 def service_voucher_preview(service_item_id):
     """Show voucher preview page for a specific service item"""
@@ -176,6 +181,7 @@ def service_voucher_preview(service_item_id):
     return render_template('booking/voucher_preview_new.html', booking=booking, service_item=service_item)
 
 @voucher_bp.route('/api/service/<int:service_item_id>/rooms', methods=['GET'])
+@login_required
 def get_service_rooms(service_item_id):
     """Get room data for a specific service item"""
     try:

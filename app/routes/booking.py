@@ -13,7 +13,7 @@ from app.models.booking import Booking, Payment
 from app.models.customer import Customer
 from app.models.service import ServiceItem, Document
 from app.models import STATUS_REQUEST, STATUS_IN_PROGRESS, STATUS_CONFIRMED
-from flask_login import current_user
+from flask_login import login_required, current_user
 from app.utils.openai_helper import analyze_flight_ticket
 
 from app.forms.booking import BookingRequestForm, ServiceItemForm
@@ -42,6 +42,7 @@ def cascade_booking_status_to_service_items(booking, new_status):
 
 
 @booking_bp.route('/api/<int:booking_id>/details', methods=['GET'])
+@login_required
 def booking_api_details(booking_id):
     """API endpoint to get booking details for the dashboard"""
     booking = Booking.query.get_or_404(booking_id)
@@ -99,6 +100,7 @@ def booking_api_details(booking_id):
     return jsonify(booking_data)
 
 @booking_bp.route('/create-from-detail', methods=['POST'])
+@login_required
 def create_booking_from_detail():
     """Create a new booking from the booking details page"""
     from app.models.customer import Customer
@@ -151,6 +153,7 @@ def create_booking_from_detail():
     return redirect(url_for('main.dashboard'))
 
 @booking_bp.route('/new/detail', methods=['GET'])
+@login_required
 def new_booking_detail():
     """Create a new booking using the booking details page"""
     # Create an empty booking form
@@ -175,6 +178,7 @@ def new_booking_detail():
     )
 
 @booking_bp.route('/new', methods=['GET', 'POST'])
+@login_required
 def new_booking():
     """Create a new booking request with itinerary items"""
     from app.models.customer import Customer
@@ -579,6 +583,7 @@ def new_booking():
     return render_template('booking/new_request.html', form=form, items=service_items)
 
 @booking_bp.route('/<int:booking_id>', methods=['GET'])
+@login_required
 def details(booking_id):
     """View details of a specific booking"""
     booking = Booking.query.get_or_404(booking_id)
@@ -614,6 +619,7 @@ def details(booking_id):
     )
 
 @booking_bp.route('/<int:booking_id>/add_service', methods=['POST'])
+@login_required
 def add_service_item(booking_id):
     """Add a service item to an existing booking"""
     booking = Booking.query.get_or_404(booking_id)
@@ -701,6 +707,7 @@ def add_service_item(booking_id):
     return redirect(url_for('booking.details', booking_id=booking.id))
 
 @booking_bp.route('/<int:booking_id>/update_status', methods=['POST'])
+@login_required
 def update_booking_status(booking_id):
     """Update the status of an entire booking"""
     booking = Booking.query.get_or_404(booking_id)
@@ -765,6 +772,7 @@ def update_booking_status(booking_id):
     return redirect(url_for('booking.details', booking_id=booking.id))
 
 @booking_bp.route('/search', methods=['GET'])
+@login_required
 def search():
     """Redirect to the new find bookings page"""
     return redirect(url_for('main.find_bookings'))
@@ -811,6 +819,7 @@ def export_bookings_csv(bookings):
     return response
 
 @booking_bp.route('/service_item/<int:item_id>/update_status', methods=['POST'])
+@login_required
 def update_service_status(item_id):
     """Update the status of a specific service item"""
     service_item = ServiceItem.query.get_or_404(item_id)
@@ -843,6 +852,7 @@ def update_service_status(item_id):
     return redirect(url_for('booking.details', booking_id=service_item.booking_id))
 
 @booking_bp.route('/service_item/<int:item_id>/delete', methods=['POST'])
+@login_required
 def delete_service_item(item_id):
     """Permanently delete a service item that is not confirmed"""
     service_item = ServiceItem.query.get_or_404(item_id)
@@ -869,6 +879,7 @@ def delete_service_item(item_id):
     return redirect(url_for('booking.details', booking_id=booking_id))
 
 @booking_bp.route('/service_item/<int:item_id>/cancel', methods=['POST'])
+@login_required
 def cancel_service_item(item_id):
     """Cancel a service item and generate a credit memo if it was already invoiced"""
     import sys
@@ -1014,6 +1025,7 @@ def cancel_service_item(item_id):
         return redirect(url_for('main.dashboard'))
 
 @booking_bp.route('/confirm_service/<int:item_id>', methods=['GET', 'POST'])
+@login_required
 def confirm_service(item_id):
     """Confirm details for a specific service item with a dedicated form"""
     import sys
@@ -2281,6 +2293,7 @@ def confirm_service(item_id):
                           room_data=room_data)
 
 @booking_bp.route('/<int:booking_id>/generate_invoice', methods=['GET', 'POST'])
+@login_required
 def generate_invoice(booking_id):
     """Generate an invoice for a booking"""
     booking = Booking.query.get_or_404(booking_id)
@@ -2376,6 +2389,7 @@ def generate_invoice(booking_id):
     return render_template('booking/generate_invoice.html', form=form, booking=booking)
 
 @booking_bp.route('/<int:booking_id>/invoice', methods=['GET'])
+@login_required
 def invoice_details(booking_id):
     """View invoice details"""
     import sys
@@ -2399,6 +2413,7 @@ def invoice_details(booking_id):
     return render_template('booking/invoice_details.html', booking=booking)
 
 @booking_bp.route('/<int:booking_id>/add_payment', methods=['GET', 'POST'])
+@login_required
 def add_payment(booking_id):
     """Process a payment for a booking"""
     booking = Booking.query.get_or_404(booking_id)
@@ -2451,6 +2466,7 @@ def add_payment(booking_id):
     return render_template('booking/add_payment.html', form=form, booking=booking)
 
 @booking_bp.route('/<int:booking_id>/edit_total', methods=['POST'])
+@login_required
 def edit_total(booking_id):
     """Edit the total amount of a booking"""
     booking = Booking.query.get_or_404(booking_id)
@@ -2468,6 +2484,7 @@ def edit_total(booking_id):
     return redirect(url_for('booking.details', booking_id=booking.id))
 
 @booking_bp.route('/api/service_items/<service_type>', methods=['GET'])
+@login_required
 def get_service_items(service_type):
     """API endpoint to get service items by type"""
     items = ServiceItem.query.filter_by(service_type=service_type).all()
@@ -2487,6 +2504,7 @@ def get_service_items(service_type):
     return jsonify(result)
 
 @booking_bp.route('/api/<int:booking_id>/details', methods=['GET'])
+@login_required
 def booking_details_api(booking_id):
     """API endpoint to get booking details for AJAX loading"""
     booking = Booking.query.get_or_404(booking_id)
@@ -2539,6 +2557,7 @@ def booking_details_api(booking_id):
     })
 
 @booking_bp.route('/api/service/<int:item_id>/details', methods=['GET'])
+@login_required
 def service_item_details_api(item_id):
     """API endpoint to get service item details including confirmation form HTML"""
     import sys
@@ -2681,6 +2700,7 @@ def service_item_details_api(item_id):
     })
 
 @booking_bp.route('/<int:booking_id>/upload_document', methods=['POST'])
+@login_required
 def upload_document(booking_id):
     """Upload a document for a service item"""
     booking = Booking.query.get_or_404(booking_id)
@@ -2764,6 +2784,7 @@ def upload_document(booking_id):
     return redirect(url_for('booking.details', booking_id=booking.id))
 
 @booking_bp.route('/api/analyze_ticket', methods=['POST'])
+@login_required
 def analyze_ticket_api():
     """API endpoint for analyzing ticket images with AI"""
     if 'file' not in request.files:
@@ -2794,6 +2815,7 @@ def analyze_ticket_api():
         return jsonify({'error': str(e)}), 500
 
 @booking_bp.route('/api/scan-hotel-voucher', methods=['POST'])
+@login_required
 def scan_hotel_voucher():
     """API endpoint for analyzing hotel voucher images with AI"""
     try:
@@ -2846,6 +2868,7 @@ def scan_hotel_voucher():
         return jsonify({'error': str(e)}), 500
 
 @booking_bp.route('/api/store-ai-data', methods=['POST'])
+@login_required
 def store_ai_data():
     """Store AI-extracted data in session for room generation"""
     try:
@@ -2865,6 +2888,7 @@ def store_ai_data():
         return jsonify({'success': False, 'message': str(e)})
 
 @booking_bp.route('/booking/<int:booking_id>/add_credit_line', methods=['POST'])
+@login_required
 def add_credit_line(booking_id):
     """Add a manual credit line to a booking"""
     booking = Booking.query.get_or_404(booking_id)
@@ -2912,6 +2936,7 @@ def add_credit_line(booking_id):
 
 
 @booking_bp.route('/scan-flight-document', methods=['POST'])
+@login_required
 
 def scan_flight_document():
     """API endpoint to scan flight confirmation documents using AI"""
