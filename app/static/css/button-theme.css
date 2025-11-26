@@ -13,7 +13,6 @@
 .btn-info, 
 .btn-warning,
 .btn-dark,
-.btn-light,
 .action-button,
 .btn-danger,
 .btn-dark-blue {
@@ -28,7 +27,6 @@
 .btn-info:hover, 
 .btn-warning:hover,
 .btn-dark:hover,
-.btn-light:hover,
 .action-button:hover,
 .btn-danger:hover,
 .btn-dark-blue:hover,
@@ -38,7 +36,6 @@
 .btn-info:focus, 
 .btn-warning:focus,
 .btn-dark:focus,
-.btn-light:focus,
 .action-button:focus,
 .btn-danger:focus,
 .btn-dark-blue:focus {
@@ -46,6 +43,20 @@
     border-color: #E6AC00 !important;
     color: #ffffff !important;
     box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+}
+
+/* Light grey buttons - excluded from yellow theme */
+.btn-light {
+    background-color: #f8f9fa !important;
+    border-color: #dee2e6 !important;
+    color: #212529 !important;
+}
+
+.btn-light:hover,
+.btn-light:focus {
+    background-color: #e9ecef !important;
+    border-color: #dee2e6 !important;
+    color: #212529 !important;
 }
 
 /* Outline buttons - improved contrast for accessibility (WCAG AA compliant) */
