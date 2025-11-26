@@ -8,18 +8,24 @@ auth_bp = Blueprint('auth', __name__)
 
 @auth_bp.route('/login', methods=['GET', 'POST'])
 def login():
+    import sys
+    print(f"Login route accessed, method: {request.method}", file=sys.stderr)
+    
     if current_user.is_authenticated:
+        print("User already authenticated, redirecting to dashboard", file=sys.stderr)
         return redirect(url_for('main.dashboard'))
     
     if request.method == 'POST':
         username = request.form.get('username')
         password = request.form.get('password')
+        print(f"Login attempt for username: '{username}'", file=sys.stderr)
         
         if not username or not password:
             flash('Please enter both username and password', 'error')
             return render_template('auth/login.html')
         
         user = User.query.filter_by(username=username).first()
+        print(f"User found: {user is not None}", file=sys.stderr)
         
         # Auto-create admin user if it doesn't exist (for deployed environment)
         if not user and username == 'admin':
@@ -35,11 +41,16 @@ def login():
             )
             db.session.add(user)
             db.session.commit()
-            print("✅ Auto-created admin user for deployed environment")
+            print("✅ Auto-created admin user for deployed environment", file=sys.stderr)
         
-        if user and user.check_password(password):
-            if user.active:
+        if user:
+            password_ok = user.check_password(password)
+            print(f"Password check result: {password_ok}", file=sys.stderr)
+            print(f"User active: {user.active}", file=sys.stderr)
+            
+            if password_ok and user.active:
                 login_user(user, remember=True)
+                print(f"Login successful for {username}", file=sys.stderr)
                 next_page = request.args.get('next')
                 
                 # Redirect to home page for all users
@@ -47,9 +58,12 @@ def login():
                     return redirect(next_page)
                 else:
                     return redirect(url_for('main.index'))
-            else:
+            elif password_ok and not user.active:
                 flash('Your account has been deactivated. Please contact an administrator.', 'error')
+            else:
+                flash('Invalid username or password', 'error')
         else:
+            print(f"User not found: {username}", file=sys.stderr)
             flash('Invalid username or password', 'error')
     
     return render_template('auth/login.html')
