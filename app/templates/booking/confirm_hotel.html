@@ -402,6 +402,30 @@
     </div>
 </div>
 
+<!-- Customer Selling Price Section - MUST be included in form -->
+<div class="mb-4 mt-4">
+    <h5 class="card-title text-success"><i class="fas fa-dollar-sign me-2"></i>Selling Price (Customer Charge)</h5>
+    <div class="row g-3">
+        <div class="col-md-6">
+            <label for="selling_amount" class="form-label">Selling Amount</label>
+            <div class="input-group">
+                <span class="input-group-text">$</span>
+                <input type="number" class="form-control" id="selling_amount" name="selling_amount" 
+                    value="{{ confirmation_data.selling_amount or service_item.amount or '' }}" step="0.01" placeholder="0.00">
+            </div>
+            <small class="text-muted">Amount to charge the customer for this booking</small>
+        </div>
+        <div class="col-md-6">
+            <label for="selling_currency" class="form-label">Currency</label>
+            <select class="form-select" id="selling_currency" name="selling_currency">
+                <option value="USD" {% if confirmation_data.selling_currency == 'USD' or not confirmation_data.selling_currency %}selected{% endif %}>USD</option>
+                <option value="EUR" {% if confirmation_data.selling_currency == 'EUR' %}selected{% endif %}>EUR</option>
+                <option value="GBP" {% if confirmation_data.selling_currency == 'GBP' %}selected{% endif %}>GBP</option>
+            </select>
+        </div>
+    </div>
+</div>
+
 {% endblock %}
 
 {% block service_script %}
