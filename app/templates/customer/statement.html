@@ -76,7 +76,7 @@
                         </div>
                     </div>
 
-                    <hr style="border-top: 2px solid #FFD700;">
+                    <hr style="border-top: 2px solid #1CA6A6;">
 
                     <!-- Customer Information and Statement Date -->
                     <div class="row mb-4">
@@ -292,7 +292,7 @@
                                             </td>
                                             <td class="text-end">-</td>
                                             <td class="text-end">-</td>
-                                            <td class="text-end" style="color: #E6AC00; font-weight: bold;">${{ "%.2f"|format(memo.total_amount|abs) }}</td>
+                                            <td class="text-end" style="color: #158888; font-weight: bold;">${{ "%.2f"|format(memo.total_amount|abs) }}</td>
                                             <td class="text-end" style="font-weight: bold;">${{ "%.2f"|format(ns.running_balance) }}</td>
                                         </tr>
                                                 {% endif %}
@@ -330,7 +330,7 @@
                                     <th style="color: white;">{% if opening_balance != 0 %}Period {% endif %}Credits:</th>
                                     <td class="text-end" style="color: white;">(${{ "%.2f"|format(total_credits) }})</td>
                                 </tr>
-                                <tr style="background-color: #fff8dc; font-weight: bold; font-size: 1.2rem; border: 2px solid #FFD700;">
+                                <tr style="background-color: #fff8dc; font-weight: bold; font-size: 1.2rem; border: 2px solid #1CA6A6;">
                                     <th style="color: #1e293b;">Balance Due:</th>
                                     <td class="text-end" style="color: {% if balance_due > 0 %}#DC3545{% else %}#28A745{% endif %};">
                                         ${{ "%.2f"|format(balance_due) }}
@@ -341,7 +341,7 @@
                     </div>
 
                     <!-- Footer -->
-                    <div class="mt-5 pt-4" style="border-top: 2px solid #FFD700;">
+                    <div class="mt-5 pt-4" style="border-top: 2px solid #1CA6A6;">
                         <p class="text-center text-muted mb-0">
                             <small>
                                 Thank you for your business | This is a computer-generated statement

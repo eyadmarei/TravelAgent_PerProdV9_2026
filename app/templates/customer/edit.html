@@ -127,7 +127,7 @@
             <div class="card mb-4">
               <div class="card-header d-flex justify-content-between align-items-center">
                 <h6 class="mb-0">Travel Document Information</h6>
-                <button type="button" class="btn btn-sm" style="background-color: #FFD700; color: #000000;" 
+                <button type="button" class="btn btn-sm" style="background-color: #1CA6A6; color: #000000;" 
                         data-bs-toggle="modal" data-bs-target="#passportScanModal">
                   <i class="fas fa-camera me-1"></i>Scan Passport
                 </button>
@@ -171,7 +171,7 @@
             </div>
             
             <div class="form-group">
-              <a href="{{ url_for('customer.list_customers') }}" class="btn" style="background-color: #E6AC00; color: #000000;">Cancel</a>
+              <a href="{{ url_for('customer.list_customers') }}" class="btn" style="background-color: #158888; color: #000000;">Cancel</a>
               {{ form.submit(class="btn", style="background-color: #FFBF00; color: #000000;") }}
             </div>
           </form>
@@ -194,11 +194,11 @@
       <div class="modal-body">
         <div class="text-center mb-4">
           <p class="mb-3">Upload a clear photo or PDF of the passport data page to automatically fill customer details.</p>
-          <div class="upload-area border-dashed p-4 mb-3" style="border: 2px dashed #FFD700; background-color: #FFFEF7;">
+          <div class="upload-area border-dashed p-4 mb-3" style="border: 2px dashed #1CA6A6; background-color: #FFFEF7;">
             <i class="fas fa-upload fa-3x text-warning mb-3"></i>
             <div>
               <input type="file" id="passportImageInput" accept="image/*,application/pdf" style="display: none;">
-              <button type="button" class="btn" style="background-color: #FFD700; color: #000000;" onclick="document.getElementById('passportImageInput').click()">
+              <button type="button" class="btn" style="background-color: #1CA6A6; color: #000000;" onclick="document.getElementById('passportImageInput').click()">
                 Choose Passport File
               </button>
             </div>
@@ -241,7 +241,7 @@
       </div>
       <div class="modal-footer">
         <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
-        <button type="button" id="applyDataBtn" class="btn" style="background-color: #FFD700; color: #000000; display: none;" onclick="applyPassportData()">
+        <button type="button" id="applyDataBtn" class="btn" style="background-color: #1CA6A6; color: #000000; display: none;" onclick="applyPassportData()">
           Apply Data to Form
         </button>
       </div>

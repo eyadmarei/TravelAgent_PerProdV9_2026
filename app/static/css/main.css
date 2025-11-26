@@ -256,6 +256,26 @@ p, span, div, label, td, th {
     font-size: 0.9rem;
 }
 
+/* Override Bootstrap warning classes to use professional teal */
+.bg-warning {
+    background-color: #1CA6A6 !important;
+    color: #ffffff !important;
+}
+
+.text-warning {
+    color: #1CA6A6 !important;
+}
+
+.border-warning {
+    border-color: #1CA6A6 !important;
+}
+
+.alert-warning {
+    background-color: rgba(28, 166, 166, 0.15) !important;
+    border-color: #1CA6A6 !important;
+    color: #158888 !important;
+}
+
 .service-feature {
     margin-bottom: 1.5rem;
 }
