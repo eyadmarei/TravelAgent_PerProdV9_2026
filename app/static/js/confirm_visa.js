@@ -178,4 +178,60 @@ document.addEventListener('DOMContentLoaded', function() {
         'Hidden values': hiddenFields,
         'Current supplier dropdown value': document.querySelector('select[name="supplier"]')?.value
     });
+    
+    // Auto-calculate profit margin
+    const totalClientCost = document.getElementById('total_client_cost');
+    const agencyCost = document.getElementById('agency_cost');
+    const profitMargin = document.getElementById('profit_margin');
+    
+    function calculateProfit() {
+        const clientCost = parseFloat(totalClientCost?.value) || 0;
+        const agency = parseFloat(agencyCost?.value) || 0;
+        const profit = clientCost - agency;
+        
+        if (profitMargin) {
+            profitMargin.value = profit.toFixed(2);
+            
+            // Update styling based on profit
+            if (profit > 0) {
+                profitMargin.style.color = '#198754'; // Green for positive
+            } else if (profit < 0) {
+                profitMargin.style.color = '#dc3545'; // Red for negative
+            } else {
+                profitMargin.style.color = '#6c757d'; // Gray for zero
+            }
+        }
+    }
+    
+    if (totalClientCost) {
+        totalClientCost.addEventListener('input', calculateProfit);
+    }
+    if (agencyCost) {
+        agencyCost.addEventListener('input', calculateProfit);
+    }
+    
+    // Initial calculation on page load
+    calculateProfit();
+    
+    // Insurance date validation
+    const insuranceFrom = document.querySelector('input[name="insurance_from"]');
+    const insuranceTo = document.querySelector('input[name="insurance_to"]');
+    
+    if (insuranceFrom && insuranceTo) {
+        const validateInsuranceDates = () => {
+            if (insuranceFrom.value && insuranceTo.value) {
+                const fromDate = new Date(insuranceFrom.value);
+                const toDate = new Date(insuranceTo.value);
+                
+                if (toDate <= fromDate) {
+                    insuranceTo.setCustomValidity('Insurance end date must be after start date');
+                } else {
+                    insuranceTo.setCustomValidity('');
+                }
+            }
+        };
+        
+        insuranceFrom.addEventListener('change', validateInsuranceDates);
+        insuranceTo.addEventListener('change', validateInsuranceDates);
+    }
 });

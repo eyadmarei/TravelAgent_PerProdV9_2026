@@ -147,9 +147,142 @@
                 <input type="date" name="expected_completion" class="form-control" value="{{ confirmation_data.expected_completion|default('') }}">
             </div>
         </div>
+    </div>
+</div>
+
+<!-- Insurance Details Section -->
+<div class="row mb-4">
+    <div class="col-12">
+        <h5><i class="fas fa-shield-alt me-2" style="color: #1CA6A6;"></i>Insurance Details</h5>
+        <div class="row mb-3">
+            <div class="col-md-6">
+                <label class="form-label">Insurance Coverage From</label>
+                <input type="date" name="insurance_from" class="form-control" value="{{ confirmation_data.insurance_from|default('') }}">
+            </div>
+            <div class="col-md-6">
+                <label class="form-label">Insurance Coverage To</label>
+                <input type="date" name="insurance_to" class="form-control" value="{{ confirmation_data.insurance_to|default('') }}">
+            </div>
+        </div>
         <div class="mb-3">
-            <label class="form-label">Special Notes</label>
-            <textarea name="special_notes" class="form-control" rows="2">{{ confirmation_data.special_notes|default('') }}</textarea>
+            <label class="form-label">Insurance Provider/Notes</label>
+            <input type="text" name="insurance_provider" class="form-control" value="{{ confirmation_data.insurance_provider|default('') }}" placeholder="Insurance company or policy details">
+        </div>
+    </div>
+</div>
+
+<!-- Hotel Information Section (Optional) -->
+<div class="row mb-4">
+    <div class="col-12">
+        <h5><i class="fas fa-hotel me-2" style="color: #1CA6A6;"></i>Hotel Information <span class="badge bg-secondary">Optional</span></h5>
+        <div class="row mb-3">
+            <div class="col-md-6">
+                <label class="form-label">Hotel Name</label>
+                <input type="text" name="hotel_name" class="form-control" value="{{ confirmation_data.hotel_name|default('') }}" placeholder="Enter hotel name">
+            </div>
+            <div class="col-md-6">
+                <label class="form-label">Hotel Confirmation Number</label>
+                <input type="text" name="hotel_confirmation" class="form-control" value="{{ confirmation_data.hotel_confirmation|default('') }}" placeholder="Hotel booking reference">
+            </div>
+        </div>
+        <div class="row mb-3">
+            <div class="col-md-4">
+                <label class="form-label">Booking Date</label>
+                <input type="date" name="hotel_booking_date" class="form-control" value="{{ confirmation_data.hotel_booking_date|default('') }}">
+            </div>
+            <div class="col-md-4">
+                <label class="form-label">Number of Nights</label>
+                <input type="number" name="hotel_nights" class="form-control" value="{{ confirmation_data.hotel_nights|default('') }}" min="1" placeholder="0">
+            </div>
+            <div class="col-md-4">
+                <label class="form-label">Country of Stay</label>
+                <input type="text" name="hotel_country" class="form-control" value="{{ confirmation_data.hotel_country|default('') }}" placeholder="Country">
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Visa Fees & Requirements Section -->
+<div class="row mb-4">
+    <div class="col-md-6">
+        <h5><i class="fas fa-money-bill-wave me-2" style="color: #1CA6A6;"></i>Visa Fees</h5>
+        <div class="mb-3">
+            <label class="form-label">Official Visa Fee</label>
+            <div class="input-group">
+                <span class="input-group-text">$</span>
+                <input type="number" name="visa_fee" class="form-control" value="{{ confirmation_data.visa_fee|default('') }}" step="0.01" placeholder="0.00">
+            </div>
+            <small class="text-muted">Official embassy/consulate visa charges</small>
+        </div>
+        <div class="mb-3">
+            <label class="form-label">Service Fee</label>
+            <div class="input-group">
+                <span class="input-group-text">$</span>
+                <input type="number" name="service_fee" class="form-control" value="{{ confirmation_data.service_fee|default('') }}" step="0.01" placeholder="0.00">
+            </div>
+            <small class="text-muted">Agency service/processing fee</small>
+        </div>
+    </div>
+    <div class="col-md-6">
+        <h5><i class="fas fa-clipboard-list me-2" style="color: #1CA6A6;"></i>Visa Requirements</h5>
+        <div class="mb-3">
+            <label class="form-label">Required Documents</label>
+            <textarea name="visa_requirements" class="form-control" rows="4" placeholder="List required documents (passport, photos, bank statements, etc.)">{{ confirmation_data.visa_requirements|default('') }}</textarea>
+        </div>
+    </div>
+</div>
+
+<!-- Cost Breakdown Section -->
+<div class="row mb-4">
+    <div class="col-12">
+        <h5><i class="fas fa-calculator me-2" style="color: #1CA6A6;"></i>Cost Breakdown</h5>
+        <div class="row">
+            <div class="col-md-4">
+                <div class="card bg-light">
+                    <div class="card-body">
+                        <label class="form-label fw-bold">Total Cost to Client</label>
+                        <div class="input-group">
+                            <span class="input-group-text">$</span>
+                            <input type="number" name="total_client_cost" class="form-control" id="total_client_cost" value="{{ confirmation_data.total_client_cost|default('') }}" step="0.01" placeholder="0.00">
+                        </div>
+                        <small class="text-muted">Final amount charged to customer</small>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="card bg-light">
+                    <div class="card-body">
+                        <label class="form-label fw-bold">Agency Cost</label>
+                        <div class="input-group">
+                            <span class="input-group-text">$</span>
+                            <input type="number" name="agency_cost" class="form-control" id="agency_cost" value="{{ confirmation_data.agency_cost|default('') }}" step="0.01" placeholder="0.00">
+                        </div>
+                        <small class="text-muted">Amount payable by agency</small>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="card bg-light">
+                    <div class="card-body">
+                        <label class="form-label fw-bold">Profit Margin</label>
+                        <div class="input-group">
+                            <span class="input-group-text">$</span>
+                            <input type="number" name="profit_margin" class="form-control" id="profit_margin" value="{{ confirmation_data.profit_margin|default('') }}" step="0.01" placeholder="0.00" readonly>
+                        </div>
+                        <small class="text-muted">Auto-calculated profit</small>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Special Notes/Conditions -->
+<div class="row mb-4">
+    <div class="col-12">
+        <h5><i class="fas fa-sticky-note me-2" style="color: #1CA6A6;"></i>Visa Notes / Special Conditions</h5>
+        <div class="mb-3">
+            <textarea name="special_notes" class="form-control" rows="3" placeholder="Any remarks or extra information needed to determine eligibility or requirements">{{ confirmation_data.special_notes|default('') }}</textarea>
         </div>
     </div>
 </div>
