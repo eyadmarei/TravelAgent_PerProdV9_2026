@@ -79,7 +79,12 @@
                 <option value="Work" {% if confirmation_data.visa_type == 'Work' %}selected{% endif %}>Work</option>
                 <option value="Student" {% if confirmation_data.visa_type == 'Student' %}selected{% endif %}>Student</option>
                 <option value="Transit" {% if confirmation_data.visa_type == 'Transit' %}selected{% endif %}>Transit</option>
+                <option value="Entry" {% if confirmation_data.visa_type == 'Entry' %}selected{% endif %}>Entry Visa</option>
+                <option value="Umrah" {% if confirmation_data.visa_type == 'Umrah' %}selected{% endif %}>Umrah Visa</option>
+                <option value="Hajj" {% if confirmation_data.visa_type == 'Hajj' %}selected{% endif %}>Hajj Visa</option>
                 <option value="Medical" {% if confirmation_data.visa_type == 'Medical' %}selected{% endif %}>Medical</option>
+                <option value="Family" {% if confirmation_data.visa_type == 'Family' %}selected{% endif %}>Family Visit</option>
+                <option value="Employment" {% if confirmation_data.visa_type == 'Employment' %}selected{% endif %}>Employment</option>
                 <option value="Other" {% if confirmation_data.visa_type == 'Other' %}selected{% endif %}>Other</option>
             </select>
         </div>
