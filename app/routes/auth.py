@@ -10,6 +10,8 @@ auth_bp = Blueprint('auth', __name__)
 def login():
     import sys
     print(f"Login route accessed, method: {request.method}", file=sys.stderr)
+    print(f"Session before: {dict(session)}", file=sys.stderr)
+    print(f"Cookies: {request.cookies}", file=sys.stderr)
     
     if current_user.is_authenticated:
         print("User already authenticated, redirecting to dashboard", file=sys.stderr)
@@ -49,8 +51,12 @@ def login():
             print(f"User active: {user.active}", file=sys.stderr)
             
             if password_ok and user.active:
-                login_user(user, remember=True)
+                login_user(user, remember=True, force=True, fresh=True)
+                session['_user_id'] = str(user.id)
+                session.permanent = True
+                session.modified = True
                 print(f"Login successful for {username}", file=sys.stderr)
+                print(f"Session after login: {dict(session)}", file=sys.stderr)
                 next_page = request.args.get('next')
                 
                 # Redirect to home page for all users

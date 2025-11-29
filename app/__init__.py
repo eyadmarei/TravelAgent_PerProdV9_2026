@@ -31,14 +31,20 @@ def create_app():
         "pool_pre_ping": True,
     }
     
-    # Session configuration for proper cookie handling on Replit
-    app.config["SESSION_COOKIE_SECURE"] = False  # Allow non-HTTPS for dev
+    # Session configuration for cross-origin cookie handling on Replit
+    # For embedded webview, we need SameSite=None with Secure=True
+    app.config["SESSION_COOKIE_SECURE"] = True  # Required for SameSite=None
     app.config["SESSION_COOKIE_HTTPONLY"] = True
-    app.config["SESSION_COOKIE_SAMESITE"] = "Lax"
-    app.config["REMEMBER_COOKIE_SECURE"] = False  # Allow non-HTTPS for dev
+    app.config["SESSION_COOKIE_SAMESITE"] = "None"  # Allow cross-site cookies
+    app.config["SESSION_COOKIE_PATH"] = "/"
+    app.config["REMEMBER_COOKIE_SECURE"] = True
     app.config["REMEMBER_COOKIE_HTTPONLY"] = True
-    app.config["REMEMBER_COOKIE_SAMESITE"] = "Lax"
-    app.config["SESSION_COOKIE_NAME"] = "travel_session"
+    app.config["REMEMBER_COOKIE_SAMESITE"] = "None"
+    app.config["SESSION_COOKIE_NAME"] = "session"
+    app.config["PERMANENT_SESSION_LIFETIME"] = 86400 * 30  # 30 days
+    
+    # Ensure preferred URL scheme is https for Replit
+    app.config["PREFERRED_URL_SCHEME"] = "https"
     
     # Initialize extensions
     db.init_app(app)
