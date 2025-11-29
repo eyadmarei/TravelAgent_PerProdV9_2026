@@ -189,8 +189,8 @@ def quick_add(service_type):
         flash('Invalid service type', 'error')
         return redirect(url_for('main.hub'))
     
-    # Get all customers
-    customers = Customer.query.order_by(Customer.name).all()
+    # Get all customers (order by first_name since 'name' is a property)
+    customers = Customer.query.order_by(Customer.first_name).all()
     
     return render_template(
         'booking/quick_add.html',
