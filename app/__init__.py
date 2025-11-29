@@ -27,13 +27,14 @@ def create_app():
         "pool_pre_ping": True,
     }
     
-    # Session configuration for proper cookie handling
-    app.config["SESSION_COOKIE_SECURE"] = True
+    # Session configuration for proper cookie handling on Replit
+    app.config["SESSION_COOKIE_SECURE"] = False  # Allow non-HTTPS for dev
     app.config["SESSION_COOKIE_HTTPONLY"] = True
     app.config["SESSION_COOKIE_SAMESITE"] = "Lax"
-    app.config["REMEMBER_COOKIE_SECURE"] = True
+    app.config["REMEMBER_COOKIE_SECURE"] = False  # Allow non-HTTPS for dev
     app.config["REMEMBER_COOKIE_HTTPONLY"] = True
     app.config["REMEMBER_COOKIE_SAMESITE"] = "Lax"
+    app.config["SESSION_COOKIE_NAME"] = "travel_session"
     
     # Initialize extensions
     db.init_app(app)
