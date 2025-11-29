@@ -177,6 +177,121 @@ def new_booking_detail():
         request_id=request_id
     )
 
+@booking_bp.route('/quick-add/<service_type>', methods=['GET'])
+@login_required
+def quick_add(service_type):
+    """Quick add page for specific service type (flight, hotel, transport)"""
+    from app.models.customer import Customer
+    
+    # Validate service type
+    valid_types = ['flight', 'hotel', 'transport']
+    if service_type.lower() not in valid_types:
+        flash('Invalid service type', 'error')
+        return redirect(url_for('main.hub'))
+    
+    # Get all customers
+    customers = Customer.query.order_by(Customer.name).all()
+    
+    return render_template(
+        'booking/quick_add.html',
+        service_type=service_type.upper(),
+        customers=customers
+    )
+
+@booking_bp.route('/quick-add/submit', methods=['POST'])
+@login_required
+def quick_add_submit():
+    """Process quick add form submission"""
+    from app.models.customer import Customer
+    
+    # Get form data
+    customer_id = request.form.get('customer_id')
+    service_type = request.form.get('service_type', 'FLIGHT')
+    description = request.form.get('description', '')
+    start_date_str = request.form.get('start_date')
+    end_date_str = request.form.get('end_date')
+    amount = request.form.get('amount')
+    notes = request.form.get('notes', '')
+    
+    # Validate customer
+    if not customer_id:
+        flash('Please select a customer', 'error')
+        return redirect(url_for('booking.quick_add', service_type=service_type.lower()))
+    
+    customer = Customer.query.get(int(customer_id))
+    if not customer:
+        flash('Customer not found', 'error')
+        return redirect(url_for('booking.quick_add', service_type=service_type.lower()))
+    
+    # Parse dates
+    try:
+        start_date = datetime.strptime(start_date_str, '%Y-%m-%d').date()
+        end_date = datetime.strptime(end_date_str, '%Y-%m-%d').date()
+    except (ValueError, TypeError):
+        flash('Invalid dates provided', 'error')
+        return redirect(url_for('booking.quick_add', service_type=service_type.lower()))
+    
+    # Parse amount
+    try:
+        amount_value = float(amount) if amount else 0.0
+    except ValueError:
+        amount_value = 0.0
+    
+    # Build description with additional details
+    full_description = description
+    if service_type == 'FLIGHT':
+        passengers = request.form.get('passengers', '1')
+        class_type = request.form.get('class_type', 'Economy')
+        if passengers or class_type:
+            full_description += f" | {passengers} pax, {class_type}"
+    elif service_type == 'HOTEL':
+        rooms = request.form.get('rooms', '1')
+        guests = request.form.get('guests', '2')
+        if rooms or guests:
+            full_description += f" | {rooms} room(s), {guests} guest(s)"
+    elif service_type == 'TRANSPORT':
+        vehicle_type = request.form.get('vehicle_type', 'Sedan')
+        passengers = request.form.get('passengers', '1')
+        if vehicle_type or passengers:
+            full_description += f" | {vehicle_type}, {passengers} pax"
+    
+    if notes:
+        full_description += f" | Notes: {notes}"
+    
+    # Generate reference number
+    reference = f"IR-{str(uuid.uuid4())[:5].upper()}"
+    
+    # Create booking
+    booking = Booking(
+        reference_number=reference,
+        user_id=current_user.id,
+        customer_id=customer.id,
+        status=STATUS_REQUEST,
+        created_at=datetime.utcnow()
+    )
+    db.session.add(booking)
+    db.session.flush()  # Get the booking ID
+    
+    # Create service item
+    service_item = ServiceItem(
+        booking_id=booking.id,
+        service_type=service_type,
+        start_date=start_date,
+        end_date=end_date,
+        description=full_description,
+        amount=amount_value,
+        status=STATUS_REQUEST
+    )
+    db.session.add(service_item)
+    
+    # Update booking total
+    booking.total_amount = amount_value
+    
+    db.session.commit()
+    
+    flash(f'{service_type.title()} booking {reference} created successfully!', 'success')
+    return redirect(url_for('booking.details', booking_id=booking.id))
+
 @booking_bp.route('/new', methods=['GET', 'POST'])
 @login_required
 def new_booking():

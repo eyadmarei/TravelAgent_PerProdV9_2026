@@ -38,7 +38,7 @@
     <div class="row g-3 mb-3">
         <!-- Add Flight Card -->
         <div class="col-6 col-md-3">
-            <a href="{{ url_for('booking.new_booking') }}?service=flight" class="hub-card-link">
+            <a href="{{ url_for('booking.quick_add', service_type='flight') }}" class="hub-card-link">
                 <div class="hub-card hub-card-action">
                     <div class="hub-card-icon-wrapper">
                         <svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
@@ -52,7 +52,7 @@
 
         <!-- Add Hotel Card -->
         <div class="col-6 col-md-3">
-            <a href="{{ url_for('booking.new_booking') }}?service=hotel" class="hub-card-link">
+            <a href="{{ url_for('booking.quick_add', service_type='hotel') }}" class="hub-card-link">
                 <div class="hub-card hub-card-action">
                     <div class="hub-card-icon-wrapper">
                         <svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
@@ -71,7 +71,7 @@
 
         <!-- Add Transport Card -->
         <div class="col-6 col-md-3">
-            <a href="{{ url_for('booking.new_booking') }}?service=transport" class="hub-card-link">
+            <a href="{{ url_for('booking.quick_add', service_type='transport') }}" class="hub-card-link">
                 <div class="hub-card hub-card-action">
                     <div class="hub-card-icon-wrapper">
                         <svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
