@@ -1,6 +1,7 @@
 import os
 from flask import Flask, request
 from flask_sqlalchemy import SQLAlchemy
+from flask_session import Session
 from sqlalchemy.orm import DeclarativeBase
 from flask_login import LoginManager
 from flask_wtf.csrf import CSRFProtect
@@ -31,23 +32,30 @@ def create_app():
         "pool_pre_ping": True,
     }
     
-    # Session configuration for cross-origin cookie handling on Replit
-    # For embedded webview, we need SameSite=None with Secure=True
-    app.config["SESSION_COOKIE_SECURE"] = True  # Required for SameSite=None
-    app.config["SESSION_COOKIE_HTTPONLY"] = True
-    app.config["SESSION_COOKIE_SAMESITE"] = "None"  # Allow cross-site cookies
-    app.config["SESSION_COOKIE_PATH"] = "/"
-    app.config["REMEMBER_COOKIE_SECURE"] = True
-    app.config["REMEMBER_COOKIE_HTTPONLY"] = True
-    app.config["REMEMBER_COOKIE_SAMESITE"] = "None"
-    app.config["SESSION_COOKIE_NAME"] = "session"
+    # Server-side session configuration (stores session data in filesystem)
+    app.config["SESSION_TYPE"] = "filesystem"
+    app.config["SESSION_FILE_DIR"] = "/tmp/flask_session"
+    app.config["SESSION_PERMANENT"] = True
+    app.config["SESSION_USE_SIGNER"] = True
     app.config["PERMANENT_SESSION_LIFETIME"] = 86400 * 30  # 30 days
+    
+    # Cookie settings - minimal for session ID only
+    app.config["SESSION_COOKIE_SECURE"] = False
+    app.config["SESSION_COOKIE_HTTPONLY"] = True
+    app.config["SESSION_COOKIE_SAMESITE"] = "Lax"
+    app.config["SESSION_COOKIE_NAME"] = "session"
+    
+    # Remember me cookie settings
+    app.config["REMEMBER_COOKIE_SECURE"] = False
+    app.config["REMEMBER_COOKIE_HTTPONLY"] = True
+    app.config["REMEMBER_COOKIE_SAMESITE"] = "Lax"
     
     # Ensure preferred URL scheme is https for Replit
     app.config["PREFERRED_URL_SCHEME"] = "https"
     
     # Initialize extensions
     db.init_app(app)
+    Session(app)  # Initialize server-side session
     login_manager.init_app(app)
     login_manager.login_view = 'auth.login'
     login_manager.login_message = 'Please log in to access this page'
