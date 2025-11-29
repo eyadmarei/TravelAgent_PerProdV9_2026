@@ -4,6 +4,7 @@ from flask_sqlalchemy import SQLAlchemy
 from sqlalchemy.orm import DeclarativeBase
 from flask_login import LoginManager
 from flask_wtf.csrf import CSRFProtect
+from werkzeug.middleware.proxy_fix import ProxyFix
 from app.api_exemptions import is_csrf_exempt
 
 # Create the db instance with a model class inheriting from DeclarativeBase
@@ -18,6 +19,9 @@ def create_app():
     """Application factory function"""
     # Create the Flask app
     app = Flask(__name__)
+    
+    # Apply ProxyFix for Replit's reverse proxy (needed for proper cookie handling)
+    app.wsgi_app = ProxyFix(app.wsgi_app, x_for=1, x_proto=1, x_host=1, x_prefix=1)
     
     # Configure secret key and database URI
     app.secret_key = os.environ.get("SESSION_SECRET", "dev-key-for-testing")
