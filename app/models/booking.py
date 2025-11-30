@@ -134,18 +134,30 @@ class Booking(db.Model):
     def generate_b2b_reference_number():
         """Generate B2B booking reference in format B-MONTH-Serial (e.g., B-NOV-001)"""
         from datetime import datetime
+        from sqlalchemy import func
+        import re
         
         month = datetime.now().strftime('%b').upper()  # NOV, DEC, etc.
-        year_month = datetime.now().strftime('%Y-%m')
+        prefix = f'B-{month}-'
         
-        # Get the count of B2B bookings this month
-        count = Booking.query.filter(
-            Booking.booking_source == 'B2B',
-            Booking.reference_number.like(f'B-{month}-%')
-        ).count()
+        # Find the highest existing serial number for this month
+        existing_refs = Booking.query.filter(
+            Booking.reference_number.like(f'{prefix}%')
+        ).with_entities(Booking.reference_number).all()
         
-        serial = str(count + 1).zfill(3)  # 001, 002, etc.
-        return f"B-{month}-{serial}"
+        max_serial = 0
+        for ref_tuple in existing_refs:
+            ref = ref_tuple[0]
+            # Extract the serial number from the reference (e.g., B-NOV-025 -> 25)
+            match = re.search(r'B-[A-Z]+-(\d+)$', ref)
+            if match:
+                serial_num = int(match.group(1))
+                if serial_num > max_serial:
+                    max_serial = serial_num
+        
+        # Use the next serial number
+        next_serial = str(max_serial + 1).zfill(3)
+        return f"{prefix}{next_serial}"
 
 
 class Payment(db.Model):
