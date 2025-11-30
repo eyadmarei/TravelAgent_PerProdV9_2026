@@ -1684,10 +1684,12 @@ def confirm_service(item_id):
             import sys
             print("Processing HOTEL confirmation form submission", file=sys.stderr)
             
+            # Get lead guest name from form field (new field)
+            lead_guest_name = request.form.get('lead_guest_name', '').strip() or None
+            
             # Process room array structure - handle both naming conventions
             rooms_data = []
             room_index = 0
-            lead_guest_name = None  # Track the first room's lead guest
             
             # Check for AI scan format (category, lead_guest) or manual format (room_type, lead_passenger)
             while (f'rooms[{room_index}][room_type]' in request.form or 
@@ -1700,8 +1702,8 @@ def confirm_service(item_id):
                 lead_passenger = (request.form.get(f'rooms[{room_index}][lead_passenger]', '') or 
                                 request.form.get(f'rooms[{room_index}][lead_guest]', ''))
                 
-                # Capture the first room's lead guest name
-                if room_index == 0 and lead_passenger:
+                # If no lead guest name from form field, use first room's lead passenger
+                if room_index == 0 and lead_passenger and not lead_guest_name:
                     lead_guest_name = lead_passenger
                 
                 board_basis = request.form.get(f'rooms[{room_index}][board_basis]', 'Room Only')
@@ -1768,6 +1770,7 @@ def confirm_service(item_id):
             
             hotel_details = {
                 'hotel_name': request.form.get('hotel_name', ''),
+                'lead_guest_name': lead_guest_name or '',
                 'from_date': request.form.get('from_date', ''),
                 'to_date': request.form.get('to_date', ''),
                 'meal_plan': request.form.get('meal_plan', ''),
