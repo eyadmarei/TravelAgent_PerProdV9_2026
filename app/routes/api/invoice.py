@@ -40,7 +40,11 @@ def generate_invoice_pdf(booking_id):
         # Full page width (letter size with 0.5" margins on each side = 7.5")
         page_width = 7.5*inch
         
-        # Professional Company Header with logo and dark blue background
+        # Brand color - Teal
+        TEAL_COLOR = '#1CA6A6'
+        DARK_TEAL = '#158585'
+        
+        # Professional Company Header with logo and teal background
         logo_path = os.path.join(os.path.dirname(__file__), '../../static/arabilogo.jpg')
         
         # Try to load logo, fallback to text-only if not found
@@ -48,11 +52,11 @@ def generate_invoice_pdf(booking_id):
             if os.path.exists(logo_path):
                 logo = Image(logo_path, width=1.2*inch, height=1.2*inch)
                 # Create a table with logo and company name side by side
-                company_para = Paragraph('<para align="center"><b><font size="18" color="white">Arab Travel Group</font></b><br/><font size="14" color="white">INVOICE</font></para>', styles['Normal'])
+                company_para = Paragraph('<para align="center"><b><font size="18" color="white">Arab Office Travel &amp; Tourism</font></b><br/><font size="14" color="white">INVOICE</font></para>', styles['Normal'])
                 header_data = [[logo, company_para]]
                 header_table = Table(header_data, colWidths=[1.5*inch, 6*inch])
                 header_table.setStyle(TableStyle([
-                    ('BACKGROUND', (0, 0), (-1, -1), colors.HexColor('#2c5aa0')),  # Dark blue background
+                    ('BACKGROUND', (0, 0), (-1, -1), colors.HexColor(TEAL_COLOR)),
                     ('ALIGN', (0, 0), (0, 0), 'CENTER'),
                     ('ALIGN', (1, 0), (1, 0), 'CENTER'),
                     ('VALIGN', (0, 0), (-1, -1), 'MIDDLE'),
@@ -63,10 +67,10 @@ def generate_invoice_pdf(booking_id):
                 ]))
             else:
                 # Fallback to text-only header
-                header_data = [['Arab Travel Group'], ['INVOICE']]
+                header_data = [['Arab Office Travel & Tourism'], ['INVOICE']]
                 header_table = Table(header_data, colWidths=[page_width])
                 header_table.setStyle(TableStyle([
-                    ('BACKGROUND', (0, 0), (-1, -1), colors.HexColor('#2c5aa0')),
+                    ('BACKGROUND', (0, 0), (-1, -1), colors.HexColor(TEAL_COLOR)),
                     ('TEXTCOLOR', (0, 0), (-1, -1), colors.white),
                     ('ALIGN', (0, 0), (-1, -1), 'CENTER'),
                     ('FONTNAME', (0, 0), (0, 0), 'Helvetica-Bold'),
@@ -79,10 +83,10 @@ def generate_invoice_pdf(booking_id):
                 ]))
         except Exception as e:
             # If logo loading fails, use text-only header
-            header_data = [['Arab Travel Group'], ['INVOICE']]
+            header_data = [['Arab Office Travel & Tourism'], ['INVOICE']]
             header_table = Table(header_data, colWidths=[page_width])
             header_table.setStyle(TableStyle([
-                ('BACKGROUND', (0, 0), (-1, -1), colors.HexColor('#2c5aa0')),
+                ('BACKGROUND', (0, 0), (-1, -1), colors.HexColor(TEAL_COLOR)),
                 ('TEXTCOLOR', (0, 0), (-1, -1), colors.white),
                 ('ALIGN', (0, 0), (-1, -1), 'CENTER'),
                 ('FONTNAME', (0, 0), (0, 0), 'Helvetica-Bold'),
@@ -97,12 +101,12 @@ def generate_invoice_pdf(booking_id):
         story.append(header_table)
         story.append(Spacer(1, 0.3*inch))
         
-        # Invoice reference with yellow-orange highlight
+        # Invoice reference with light teal highlight
         ref_data = [[f'Invoice #: {booking.invoice_number or booking.reference_number}']]
         ref_table = Table(ref_data, colWidths=[page_width])
         ref_table.setStyle(TableStyle([
-            ('BACKGROUND', (0, 0), (-1, -1), colors.HexColor('#FFB347')),  # Yellow-orange
-            ('TEXTCOLOR', (0, 0), (-1, -1), colors.HexColor('#2c5aa0')),   # Dark blue font
+            ('BACKGROUND', (0, 0), (-1, -1), colors.HexColor('#E0F7F7')),  # Light teal
+            ('TEXTCOLOR', (0, 0), (-1, -1), colors.HexColor(DARK_TEAL)),   # Dark teal font
             ('ALIGN', (0, 0), (-1, -1), 'CENTER'),
             ('FONTNAME', (0, 0), (-1, -1), 'Helvetica-Bold'),
             ('FONTSIZE', (0, 0), (-1, -1), 14),
@@ -187,7 +191,7 @@ def generate_invoice_pdf(booking_id):
         
         service_table = Table(service_data, colWidths=[0.8*inch, 1.1*inch, 2.4*inch, 1.6*inch, 1.1*inch])
         service_table.setStyle(TableStyle([
-            ('BACKGROUND', (0, 0), (-1, 0), colors.HexColor('#223A5E')),  # Dark blue header
+            ('BACKGROUND', (0, 0), (-1, 0), colors.HexColor(TEAL_COLOR)),  # Teal header
             ('TEXTCOLOR', (0, 0), (-1, 0), colors.whitesmoke),
             ('FONTNAME', (0, 0), (-1, 0), 'Helvetica-Bold'),
             ('FONTSIZE', (0, 0), (-1, 0), 10),
@@ -196,7 +200,7 @@ def generate_invoice_pdf(booking_id):
             ('ALIGN', (0, 0), (-1, -1), 'LEFT'),
             ('ALIGN', (-1, 0), (-1, -1), 'RIGHT'),
             ('VALIGN', (0, 0), (-1, -1), 'TOP'),
-            ('GRID', (0, 0), (-1, -1), 1, colors.black),
+            ('GRID', (0, 0), (-1, -1), 1, colors.HexColor('#cccccc')),
             ('TOPPADDING', (0, 0), (-1, -1), 8),
             ('BOTTOMPADDING', (0, 0), (-1, -1), 8),
             ('LEFTPADDING', (0, 0), (-1, -1), 6),
@@ -247,36 +251,93 @@ def generate_invoice_pdf(booking_id):
             ('FONTNAME', (0, 0), (-1, -1), 'Helvetica-Bold'),
             ('FONTSIZE', (0, 0), (-1, -1), 11),
             ('ALIGN', (0, 0), (-1, -1), 'RIGHT'),
-            ('BACKGROUND', (0, last_row), (1, last_row), colors.HexColor('#FFBF00')),  # Dark yellow for net due
-            ('TEXTCOLOR', (0, last_row), (1, last_row), colors.HexColor('#223A5E')),   # Dark blue text
+            ('BACKGROUND', (0, last_row), (1, last_row), colors.HexColor('#E0F7F7')),  # Light teal for net due
+            ('TEXTCOLOR', (0, last_row), (1, last_row), colors.HexColor(DARK_TEAL)),   # Dark teal text
             ('FONTSIZE', (0, last_row), (1, last_row), 14),
-            ('BOX', (0, 0), (-1, -1), 1, colors.black),
-            ('LINEABOVE', (0, last_row), (-1, last_row), 2, colors.HexColor('#223A5E')),
+            ('BOX', (0, 0), (-1, -1), 1, colors.HexColor('#cccccc')),
+            ('LINEABOVE', (0, last_row), (-1, last_row), 2, colors.HexColor(TEAL_COLOR)),
             ('TOPPADDING', (0, 0), (-1, -1), 10),
             ('BOTTOMPADDING', (0, 0), (-1, -1), 10),
             ('LEFTPADDING', (0, 0), (-1, -1), 10),
             ('RIGHTPADDING', (0, 0), (-1, -1), 10),
         ]))
         story.append(summary_table)
-        story.append(Spacer(1, 0.4*inch))
+        story.append(Spacer(1, 0.3*inch))
         
-        # Professional Footer with bilingual company information
-        # Note: Using Latin transliteration of Arabic to avoid ReportLab encoding issues
+        # Bank Details Section
+        bank_header = [['BANK DETAILS']]
+        bank_header_table = Table(bank_header, colWidths=[page_width])
+        bank_header_table.setStyle(TableStyle([
+            ('BACKGROUND', (0, 0), (-1, -1), colors.HexColor(TEAL_COLOR)),
+            ('TEXTCOLOR', (0, 0), (-1, -1), colors.white),
+            ('ALIGN', (0, 0), (-1, -1), 'CENTER'),
+            ('FONTNAME', (0, 0), (-1, -1), 'Helvetica-Bold'),
+            ('FONTSIZE', (0, 0), (-1, -1), 11),
+            ('TOPPADDING', (0, 0), (-1, -1), 8),
+            ('BOTTOMPADDING', (0, 0), (-1, -1), 8),
+        ]))
+        story.append(bank_header_table)
+        
+        # Bank details data - two banks side by side
+        bank_data = [
+            ['Bank Details 1:', '', 'Bank Details 2:', ''],
+            ['Arab Bank', '', 'Bank of Palestine', ''],
+            ['USD ACC:', '9070-142464-510', 'USD ACC:', '2220908'],
+            ['IBAN:', 'PS76 ARAB 0000 0000 9070 1424 6451 0', 'IBAN:', 'PS58 PALS 0458 2220 9080 0130 0000 0'],
+        ]
+        
+        bank_table = Table(bank_data, colWidths=[1.2*inch, 2.55*inch, 1.2*inch, 2.55*inch])
+        bank_table.setStyle(TableStyle([
+            ('FONTNAME', (0, 0), (-1, -1), 'Helvetica'),
+            ('FONTSIZE', (0, 0), (-1, -1), 9),
+            ('FONTNAME', (0, 0), (0, 0), 'Helvetica-Bold'),
+            ('FONTNAME', (2, 0), (2, 0), 'Helvetica-Bold'),
+            ('FONTNAME', (0, 1), (0, 1), 'Helvetica-Bold'),
+            ('FONTNAME', (2, 1), (2, 1), 'Helvetica-Bold'),
+            ('ALIGN', (0, 0), (-1, -1), 'LEFT'),
+            ('VALIGN', (0, 0), (-1, -1), 'TOP'),
+            ('BACKGROUND', (0, 0), (-1, -1), colors.HexColor('#f8f8f8')),
+            ('BOX', (0, 0), (-1, -1), 1, colors.HexColor('#cccccc')),
+            ('TOPPADDING', (0, 0), (-1, -1), 6),
+            ('BOTTOMPADDING', (0, 0), (-1, -1), 6),
+            ('LEFTPADDING', (0, 0), (-1, -1), 8),
+            ('RIGHTPADDING', (0, 0), (-1, -1), 8),
+        ]))
+        story.append(bank_table)
+        story.append(Spacer(1, 0.3*inch))
+        
+        # Thank You Message
+        thank_you_data = [['Thank You for Your Business!']]
+        thank_you_table = Table(thank_you_data, colWidths=[page_width])
+        thank_you_table.setStyle(TableStyle([
+            ('BACKGROUND', (0, 0), (-1, -1), colors.HexColor(TEAL_COLOR)),
+            ('TEXTCOLOR', (0, 0), (-1, -1), colors.white),
+            ('ALIGN', (0, 0), (-1, -1), 'CENTER'),
+            ('FONTNAME', (0, 0), (-1, -1), 'Helvetica-Bold'),
+            ('FONTSIZE', (0, 0), (-1, -1), 14),
+            ('TOPPADDING', (0, 0), (-1, -1), 12),
+            ('BOTTOMPADDING', (0, 0), (-1, -1), 12),
+        ]))
+        story.append(thank_you_table)
+        story.append(Spacer(1, 0.2*inch))
+        
+        # Professional Footer with company information
         footer_data = [
-            ['The Arab Office for Travel and Tourism | Al Arabi Lil Siyaha Wal Safar'],
-            ['Address: Al Zakkah Building, Opposite Al Nijmeh Mall, Al Irsal Street, Ramallah'],
-            ['Thank you for choosing us. Have a pleasant journey!']
+            ['Arab Office Travel & Tourism'],
+            ['Al Zakkah Building, Opposite Al Nijmeh Mall, Al Irsal Street, Ramallah'],
+            ['We look forward to serving you again!']
         ]
         
         footer_table = Table(footer_data, colWidths=[page_width])
         footer_table.setStyle(TableStyle([
-            ('BACKGROUND', (0, 0), (-1, -1), colors.HexColor('#f5f5f5')),  # Light grey background
+            ('BACKGROUND', (0, 0), (-1, -1), colors.HexColor('#f5f5f5')),
             ('ALIGN', (0, 0), (-1, -1), 'CENTER'),
-            ('FONTNAME', (0, 0), (-1, -1), 'Helvetica'),
-            ('FONTSIZE', (0, 0), (-1, -1), 10),
+            ('FONTNAME', (0, 0), (0, 0), 'Helvetica-Bold'),
+            ('FONTNAME', (0, 1), (-1, -1), 'Helvetica'),
+            ('FONTSIZE', (0, 0), (-1, -1), 9),
             ('TEXTCOLOR', (0, 0), (-1, -1), colors.HexColor('#666666')),
-            ('TOPPADDING', (0, 0), (-1, -1), 10),
-            ('BOTTOMPADDING', (0, 0), (-1, -1), 10),
+            ('TOPPADDING', (0, 0), (-1, -1), 8),
+            ('BOTTOMPADDING', (0, 0), (-1, -1), 8),
         ]))
         story.append(footer_table)
         
