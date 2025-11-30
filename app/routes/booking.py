@@ -1758,6 +1758,16 @@ def confirm_service(item_id):
                 service_item.description = " | ".join(description_parts)
                 print(f"Updated service description: {service_item.description}", file=sys.stderr)
             
+            # Update Booking's lead guest fields if not already set (for display in tables)
+            booking = service_item.booking
+            if lead_guest_name and not booking.lead_guest_first_name:
+                # Split the name into first and last name
+                name_parts = lead_guest_name.strip().split(' ', 1)
+                booking.lead_guest_first_name = name_parts[0]
+                if len(name_parts) > 1:
+                    booking.lead_guest_last_name = name_parts[1]
+                print(f"Updated booking lead guest: {booking.lead_guest_name}", file=sys.stderr)
+            
             # Update service item amount with selling price if provided
             if selling_amount is not None:
                 service_item.amount = selling_amount
