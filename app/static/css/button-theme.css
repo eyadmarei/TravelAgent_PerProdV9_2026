@@ -1,4 +1,4 @@
-/* Custom Button Theme - Professional Teal (#1CA6A6) */
+/* Custom Button Theme - Dark Navy Blue (#1e3a5f) */
 
 .btn {
     border-radius: 5px;
@@ -6,7 +6,7 @@
     transition: all 0.3s ease;
 }
 
-/* Primary teal theme for all buttons */
+/* Primary dark navy blue theme for all buttons */
 .btn-primary, 
 .btn-secondary, 
 .btn-success, 
@@ -16,8 +16,8 @@
 .action-button,
 .btn-danger,
 .btn-dark-blue {
-    background-color: #1CA6A6 !important; 
-    border-color: #1CA6A6 !important;
+    background-color: #1e3a5f !important; 
+    border-color: #1e3a5f !important;
     color: #ffffff !important;
 }
 
@@ -39,8 +39,8 @@
 .action-button:focus,
 .btn-danger:focus,
 .btn-dark-blue:focus {
-    background-color: #158888 !important;
-    border-color: #158888 !important;
+    background-color: #16304d !important;
+    border-color: #16304d !important;
     color: #ffffff !important;
     box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
 }
@@ -69,8 +69,8 @@
 .btn-outline-dark,
 .btn-outline-light {
     background-color: transparent !important;
-    border-color: #1CA6A6 !important;
-    color: #1CA6A6 !important;
+    border-color: #1e3a5f !important;
+    color: #1e3a5f !important;
     font-weight: 600;
 }
 
@@ -82,7 +82,7 @@
 .btn-outline-danger:hover,
 .btn-outline-dark:hover,
 .btn-outline-light:hover {
-    background-color: #1CA6A6 !important;
+    background-color: #1e3a5f !important;
     color: #ffffff !important;
-    border-color: #1CA6A6 !important;
+    border-color: #1e3a5f !important;
 }

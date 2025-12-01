@@ -472,7 +472,7 @@ class TourManager {
                     <div class="modal-content">
                         <div class="modal-header">
                             <h5 class="modal-title">
-                                <i class="fas fa-graduation-cap me-2" style="color: #1CA6A6;"></i>
+                                <i class="fas fa-graduation-cap me-2" style="color: #1e3a5f;"></i>
                                 Choose a Tutorial
                             </h5>
                             <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
