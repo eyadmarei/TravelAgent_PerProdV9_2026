@@ -75,7 +75,7 @@
                 
                 <div class="col-lg-3 col-md-6 mb-3">
                     <a href="/dashboard?status=CONFIRMED" class="text-decoration-none">
-                        <div class="card h-100" style="cursor: pointer; border-left: 4px solid #28a745;">
+                        <div class="card h-100" style="cursor: pointer; border-left: 4px solid #1e3a5f;">
                             <div class="card-body">
                                 <div class="d-flex justify-content-between align-items-center">
                                     <div>
@@ -158,7 +158,7 @@
                                             {% if booking.status == 'REQUEST' %}#6c757d
                                             {% elif booking.status == 'BOOKED' %}#007bff
                                             {% elif booking.status == 'IN_PROGRESS' %}#fd7e14
-                                            {% elif booking.status == 'CONFIRMED' %}#28a745
+                                            {% elif booking.status == 'CONFIRMED' %}#1e3a5f
                                             {% else %}#6c757d{% endif %}; color: white;">
                                             {{ booking.status.replace('_', ' ').title() }}
                                         </span>

@@ -285,7 +285,7 @@ class AIChat {
     }
 
     createActionResults(bookingData) {
-        let html = '<div style="margin-top: 15px; padding: 12px; background: #e8f5e8; border-radius: 8px; border-left: 4px solid #28a745;">';
+        let html = '<div style="margin-top: 15px; padding: 12px; background: #e8f5e8; border-radius: 8px; border-left: 4px solid #1e3a5f;">';
         
         html += '<div style="font-weight: 600; color: #155724; margin-bottom: 8px;">✅ Actions Completed:</div>';
         
