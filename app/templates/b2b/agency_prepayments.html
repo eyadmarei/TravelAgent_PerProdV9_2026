@@ -1,0 +1,189 @@
+{% extends "base.html" %}
+
+{% block title %}{{ agency.name }} - Prepayments{% endblock %}
+
+{% block content %}
+<div class="container-fluid mt-4">
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="d-flex justify-content-between align-items-center">
+                <div>
+                    <h2><i class="fas fa-wallet me-2" style="color: #1CA6A6;"></i>{{ agency.name }} - Prepayments</h2>
+                    {% if agency.company_name %}
+                    <p class="text-muted mb-0">{{ agency.company_name }}</p>
+                    {% endif %}
+                </div>
+                <div>
+                    <a href="{{ url_for('b2b.agency_detail', agency_id=agency.id) }}" class="btn btn-outline-secondary me-2">
+                        <i class="fas fa-arrow-left me-2"></i>Back to Agency
+                    </a>
+                    <button type="button" class="btn btn-success" data-bs-toggle="modal" data-bs-target="#addPrepaymentModal">
+                        <i class="fas fa-plus me-2"></i>Add Prepayment
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row mb-4">
+        <div class="col-md-4">
+            <div class="card border-0 shadow-sm">
+                <div class="card-body text-center" style="background: linear-gradient(135deg, #1CA6A6, #158585); color: white; border-radius: 8px;">
+                    <h6 class="mb-2 opacity-75">Available Credit Balance</h6>
+                    <h1 class="mb-0">${{ "%.2f"|format(credit_balance) }}</h1>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="card border-0 shadow-sm">
+                <div class="card-body text-center">
+                    <h6 class="text-muted mb-2">Total Prepayments</h6>
+                    <h2 class="mb-0 text-primary">{{ prepayments|length }}</h2>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="card border-0 shadow-sm">
+                <div class="card-body text-center">
+                    <h6 class="text-muted mb-2">Total Amount Received</h6>
+                    <h2 class="mb-0 text-success">${{ "%.2f"|format(prepayments|sum(attribute='amount')) }}</h2>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="card">
+        <div class="card-header text-white" style="background-color: #1e293b;">
+            <h5 class="mb-0"><i class="fas fa-list me-2"></i>Prepayment History</h5>
+        </div>
+        <div class="card-body">
+            {% if prepayments %}
+            <div class="table-responsive">
+                <table class="table table-hover table-bordered">
+                    <thead class="table-light">
+                        <tr>
+                            <th>Reference</th>
+                            <th>Date</th>
+                            <th>Amount</th>
+                            <th>Method</th>
+                            <th>Allocated</th>
+                            <th>Available</th>
+                            <th>Status</th>
+                            <th>Notes</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for prepayment in prepayments %}
+                        <tr>
+                            <td><strong>{{ prepayment.reference_number }}</strong></td>
+                            <td>{{ prepayment.payment_date.strftime('%b %d, %Y') }}</td>
+                            <td>${{ "%.2f"|format(prepayment.amount) }}</td>
+                            <td>{{ prepayment.payment_method }}</td>
+                            <td>${{ "%.2f"|format(prepayment.get_allocated_amount()) }}</td>
+                            <td>
+                                {% if prepayment.get_available_balance() > 0 %}
+                                <span class="text-success fw-bold">${{ "%.2f"|format(prepayment.get_available_balance()) }}</span>
+                                {% else %}
+                                <span class="text-muted">$0.00</span>
+                                {% endif %}
+                            </td>
+                            <td>
+                                {% if prepayment.is_fully_allocated() %}
+                                <span class="badge bg-secondary">FULLY ALLOCATED</span>
+                                {% elif prepayment.get_allocated_amount() > 0 %}
+                                <span class="badge bg-warning text-dark">PARTIAL</span>
+                                {% else %}
+                                <span class="badge" style="background-color: #1CA6A6;">AVAILABLE</span>
+                                {% endif %}
+                            </td>
+                            <td>{{ prepayment.notes or '-' }}</td>
+                            <td>
+                                {% if prepayment.get_allocated_amount() == 0 %}
+                                <form method="POST" action="{{ url_for('b2b.delete_prepayment', prepayment_id=prepayment.id) }}" class="d-inline" onsubmit="return confirm('Are you sure you want to delete this prepayment?');">
+                                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}"/>
+                                    <button type="submit" class="btn btn-sm btn-outline-danger">
+                                        <i class="fas fa-trash"></i>
+                                    </button>
+                                </form>
+                                {% else %}
+                                <button class="btn btn-sm btn-outline-secondary" disabled title="Cannot delete - has allocations">
+                                    <i class="fas fa-lock"></i>
+                                </button>
+                                {% endif %}
+                            </td>
+                        </tr>
+                        {% if prepayment.allocations %}
+                        <tr class="table-light">
+                            <td colspan="9" class="ps-5">
+                                <small class="text-muted"><i class="fas fa-arrow-right me-2"></i>Applied to:</small>
+                                {% for allocation in prepayment.allocations %}
+                                <span class="badge bg-info me-2">
+                                    {{ allocation.agency_invoice.invoice_number }} - ${{ "%.2f"|format(allocation.amount) }}
+                                    ({{ allocation.payment_date.strftime('%b %d') }})
+                                </span>
+                                {% endfor %}
+                            </td>
+                        </tr>
+                        {% endif %}
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            {% else %}
+            <div class="text-center py-5">
+                <i class="fas fa-wallet fa-3x text-muted mb-3"></i>
+                <p class="text-muted">No prepayments recorded for this agency yet.</p>
+                <button type="button" class="btn btn-success" data-bs-toggle="modal" data-bs-target="#addPrepaymentModal">
+                    <i class="fas fa-plus me-2"></i>Add First Prepayment
+                </button>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+
+<div class="modal fade" id="addPrepaymentModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header text-white" style="background-color: #1CA6A6;">
+                <h5 class="modal-title"><i class="fas fa-wallet me-2"></i>Add Prepayment</h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+            </div>
+            <form method="POST" action="{{ url_for('b2b.add_prepayment', agency_id=agency.id) }}">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}"/>
+                <div class="modal-body">
+                    <div class="mb-3">
+                        <label class="form-label">Amount ($)</label>
+                        <input type="number" step="0.01" min="0.01" class="form-control" name="amount" required>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Payment Date</label>
+                        <input type="date" class="form-control" name="payment_date" value="{{ today }}" required>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Payment Method</label>
+                        <select class="form-select" name="payment_method" required>
+                            <option value="Bank Transfer">Bank Transfer</option>
+                            <option value="Cash">Cash</option>
+                            <option value="Check">Check</option>
+                            <option value="Credit Card">Credit Card</option>
+                            <option value="Wire Transfer">Wire Transfer</option>
+                        </select>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Notes (optional)</label>
+                        <textarea class="form-control" name="notes" rows="3" placeholder="e.g., Bank transfer reference, payment purpose..."></textarea>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                    <button type="submit" class="btn text-white" style="background-color: #1CA6A6;">
+                        <i class="fas fa-check me-2"></i>Record Prepayment
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}

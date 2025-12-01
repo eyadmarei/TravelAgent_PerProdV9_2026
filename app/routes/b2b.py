@@ -275,13 +275,24 @@ def agency_detail(agency_id):
     total_bookings = len(bookings)
     total_revenue = sum(b.total_amount for b in bookings)
     
+    # Get credit balance
+    credit_balance = AgencyPrepayment.get_agency_credit_balance(agency_id)
+    
+    # Check if there's an invoice for this period
+    has_invoice = AgencyInvoice.query.filter_by(
+        agency_id=agency_id,
+        billing_period_id=current_period.id
+    ).first() is not None
+    
     return render_template('b2b/agency_detail.html',
                          agency=agency,
                          bookings=bookings,
                          total_bookings=total_bookings,
                          total_revenue=total_revenue,
                          current_period=current_period,
-                         billing_periods=billing_periods)
+                         billing_periods=billing_periods,
+                         credit_balance=credit_balance,
+                         has_invoice=has_invoice)
 
 
 @b2b_bp.route('/agency/<int:agency_id>/add-service', methods=['POST'])
