@@ -1806,15 +1806,16 @@ def balance_summary():
     }
     
     for agency in agencies:
-        # Get invoice for this period
-        invoice = AgencyInvoice.query.filter_by(
+        # Get ALL invoices for this period (agency may have multiple)
+        invoices = AgencyInvoice.query.filter_by(
             agency_id=agency.id,
             billing_period_id=current_period.id
-        ).first()
+        ).all()
         
-        invoice_amount = invoice.total_amount if invoice else 0
-        paid_amount = invoice.get_total_paid() if invoice else 0
-        invoice_outstanding = invoice.get_outstanding_balance() if invoice else 0
+        # Sum up all invoices for this agency in this period
+        invoice_amount = sum(inv.total_amount for inv in invoices)
+        paid_amount = sum(inv.get_total_paid() for inv in invoices)
+        invoice_outstanding = sum(inv.get_outstanding_balance() for inv in invoices)
         
         # Get previous debit balance
         previous_debit = AgencyDebit.get_agency_debit_balance(agency.id)
@@ -1826,7 +1827,7 @@ def balance_summary():
         if invoice_amount > 0 or previous_debit > 0:
             summary_data.append({
                 'agency': agency,
-                'invoice': invoice,
+                'invoices': invoices,
                 'invoice_amount': invoice_amount,
                 'paid_amount': paid_amount,
                 'invoice_outstanding': invoice_outstanding,
@@ -1869,10 +1870,10 @@ def balance_summary_pdf():
     totals = {'invoice_amount': 0, 'paid_amount': 0, 'invoice_outstanding': 0, 'previous_debit': 0, 'total_due': 0}
     
     for agency in agencies:
-        invoice = AgencyInvoice.query.filter_by(agency_id=agency.id, billing_period_id=current_period.id).first()
-        invoice_amount = invoice.total_amount if invoice else 0
-        paid_amount = invoice.get_total_paid() if invoice else 0
-        invoice_outstanding = invoice.get_outstanding_balance() if invoice else 0
+        invoices = AgencyInvoice.query.filter_by(agency_id=agency.id, billing_period_id=current_period.id).all()
+        invoice_amount = sum(inv.total_amount for inv in invoices)
+        paid_amount = sum(inv.get_total_paid() for inv in invoices)
+        invoice_outstanding = sum(inv.get_outstanding_balance() for inv in invoices)
         previous_debit = AgencyDebit.get_agency_debit_balance(agency.id)
         total_due = invoice_outstanding + previous_debit
         
@@ -2041,10 +2042,10 @@ def balance_summary_excel():
     totals = {'invoice_amount': 0, 'paid_amount': 0, 'invoice_outstanding': 0, 'previous_debit': 0, 'total_due': 0}
     
     for agency in agencies:
-        invoice = AgencyInvoice.query.filter_by(agency_id=agency.id, billing_period_id=current_period.id).first()
-        invoice_amount = invoice.total_amount if invoice else 0
-        paid_amount = invoice.get_total_paid() if invoice else 0
-        invoice_outstanding = invoice.get_outstanding_balance() if invoice else 0
+        invoices = AgencyInvoice.query.filter_by(agency_id=agency.id, billing_period_id=current_period.id).all()
+        invoice_amount = sum(inv.total_amount for inv in invoices)
+        paid_amount = sum(inv.get_total_paid() for inv in invoices)
+        invoice_outstanding = sum(inv.get_outstanding_balance() for inv in invoices)
         previous_debit = AgencyDebit.get_agency_debit_balance(agency.id)
         total_due = invoice_outstanding + previous_debit
         
