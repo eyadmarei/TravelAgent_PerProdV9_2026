@@ -1771,3 +1771,374 @@ def delete_debit(debit_id):
         db.session.rollback()
         flash(f'Error deleting debit: {str(e)}', 'danger')
         return redirect(url_for('b2b.agency_debits', agency_id=debit.agency_id))
+
+
+@b2b_bp.route('/balance-summary')
+@login_required
+def balance_summary():
+    """Agency Balance Summary Report - shows all agencies with outstanding balances"""
+    # Get selected period or default to current
+    period_id = request.args.get('period_id')
+    if period_id:
+        current_period = BillingPeriod.query.get_or_404(period_id)
+    else:
+        current_period = BillingPeriod.get_or_create_current()
+    
+    # Get all billing periods for dropdown
+    billing_periods = BillingPeriod.query.order_by(
+        BillingPeriod.year.desc(),
+        BillingPeriod.month.desc()
+    ).all()
+    
+    # Get all agencies with their balance data
+    agencies = Customer.query.filter(
+        (Customer.customer_type == 'Agency') | (Customer.customer_type == 'Corporate')
+    ).order_by(Customer.first_name).all()
+    
+    # Build summary data for each agency
+    summary_data = []
+    totals = {
+        'invoice_amount': 0,
+        'paid_amount': 0,
+        'invoice_outstanding': 0,
+        'previous_debit': 0,
+        'total_due': 0
+    }
+    
+    for agency in agencies:
+        # Get invoice for this period
+        invoice = AgencyInvoice.query.filter_by(
+            agency_id=agency.id,
+            billing_period_id=current_period.id
+        ).first()
+        
+        invoice_amount = invoice.total_amount if invoice else 0
+        paid_amount = invoice.get_total_paid() if invoice else 0
+        invoice_outstanding = invoice.get_outstanding_balance() if invoice else 0
+        
+        # Get previous debit balance
+        previous_debit = AgencyDebit.get_agency_debit_balance(agency.id)
+        
+        # Total amount due
+        total_due = invoice_outstanding + previous_debit
+        
+        # Only include agencies with invoices or debits
+        if invoice_amount > 0 or previous_debit > 0:
+            summary_data.append({
+                'agency': agency,
+                'invoice': invoice,
+                'invoice_amount': invoice_amount,
+                'paid_amount': paid_amount,
+                'invoice_outstanding': invoice_outstanding,
+                'previous_debit': previous_debit,
+                'total_due': total_due
+            })
+            
+            # Update totals
+            totals['invoice_amount'] += invoice_amount
+            totals['paid_amount'] += paid_amount
+            totals['invoice_outstanding'] += invoice_outstanding
+            totals['previous_debit'] += previous_debit
+            totals['total_due'] += total_due
+    
+    return render_template('b2b/balance_summary.html',
+                         summary_data=summary_data,
+                         totals=totals,
+                         current_period=current_period,
+                         billing_periods=billing_periods)
+
+
+@b2b_bp.route('/balance-summary/pdf')
+@login_required
+def balance_summary_pdf():
+    """Download Agency Balance Summary as PDF"""
+    # Get selected period
+    period_id = request.args.get('period_id')
+    if period_id:
+        current_period = BillingPeriod.query.get_or_404(period_id)
+    else:
+        current_period = BillingPeriod.get_or_create_current()
+    
+    # Get all agencies with their balance data
+    agencies = Customer.query.filter(
+        (Customer.customer_type == 'Agency') | (Customer.customer_type == 'Corporate')
+    ).order_by(Customer.first_name).all()
+    
+    # Build summary data
+    summary_data = []
+    totals = {'invoice_amount': 0, 'paid_amount': 0, 'invoice_outstanding': 0, 'previous_debit': 0, 'total_due': 0}
+    
+    for agency in agencies:
+        invoice = AgencyInvoice.query.filter_by(agency_id=agency.id, billing_period_id=current_period.id).first()
+        invoice_amount = invoice.total_amount if invoice else 0
+        paid_amount = invoice.get_total_paid() if invoice else 0
+        invoice_outstanding = invoice.get_outstanding_balance() if invoice else 0
+        previous_debit = AgencyDebit.get_agency_debit_balance(agency.id)
+        total_due = invoice_outstanding + previous_debit
+        
+        if invoice_amount > 0 or previous_debit > 0:
+            summary_data.append({
+                'agency': agency,
+                'invoice_amount': invoice_amount,
+                'paid_amount': paid_amount,
+                'invoice_outstanding': invoice_outstanding,
+                'previous_debit': previous_debit,
+                'total_due': total_due
+            })
+            totals['invoice_amount'] += invoice_amount
+            totals['paid_amount'] += paid_amount
+            totals['invoice_outstanding'] += invoice_outstanding
+            totals['previous_debit'] += previous_debit
+            totals['total_due'] += total_due
+    
+    # Create PDF
+    buffer = io.BytesIO()
+    doc = SimpleDocTemplate(buffer, pagesize=letter, topMargin=0.5*inch, bottomMargin=0.5*inch,
+                           leftMargin=0.5*inch, rightMargin=0.5*inch)
+    styles = getSampleStyleSheet()
+    story = []
+    
+    page_width = 7.5*inch
+    teal_primary = colors.HexColor('#1CA6A6')
+    teal_dark = colors.HexColor('#158585')
+    teal_light = colors.HexColor('#E8F6F6')
+    warning_red = colors.HexColor('#DC3545')
+    
+    # Header
+    logo_path = os.path.join(os.path.dirname(__file__), '../static/arabilogo.jpg')
+    try:
+        if os.path.exists(logo_path):
+            logo = Image(logo_path, width=1.2*inch, height=1.2*inch)
+            company_para = Paragraph('<para align="center"><b><font size="18" color="white">Arab Travel Group</font></b><br/><font size="14" color="white">AGENCY BALANCE SUMMARY</font></para>', styles['Normal'])
+            header_data = [[logo, company_para]]
+            header_table = Table(header_data, colWidths=[1.5*inch, 6*inch])
+            header_table.setStyle(TableStyle([
+                ('BACKGROUND', (0, 0), (-1, -1), teal_primary),
+                ('ALIGN', (0, 0), (0, 0), 'CENTER'),
+                ('ALIGN', (1, 0), (1, 0), 'CENTER'),
+                ('VALIGN', (0, 0), (-1, -1), 'MIDDLE'),
+                ('TOPPADDING', (0, 0), (-1, -1), 15),
+                ('BOTTOMPADDING', (0, 0), (-1, -1), 15),
+            ]))
+        else:
+            header_data = [['Arab Travel Group'], ['AGENCY BALANCE SUMMARY']]
+            header_table = Table(header_data, colWidths=[page_width])
+            header_table.setStyle(TableStyle([
+                ('BACKGROUND', (0, 0), (-1, -1), teal_primary),
+                ('TEXTCOLOR', (0, 0), (-1, -1), colors.white),
+                ('ALIGN', (0, 0), (-1, -1), 'CENTER'),
+                ('FONTNAME', (0, 0), (0, 0), 'Helvetica-Bold'),
+                ('FONTSIZE', (0, 0), (0, 0), 18),
+            ]))
+    except:
+        header_data = [['Arab Travel Group'], ['AGENCY BALANCE SUMMARY']]
+        header_table = Table(header_data, colWidths=[page_width])
+        header_table.setStyle(TableStyle([
+            ('BACKGROUND', (0, 0), (-1, -1), teal_primary),
+            ('TEXTCOLOR', (0, 0), (-1, -1), colors.white),
+            ('ALIGN', (0, 0), (-1, -1), 'CENTER'),
+        ]))
+    
+    story.append(header_table)
+    story.append(Spacer(1, 0.3*inch))
+    
+    # Period info
+    period_data = [[f'Period: {current_period.period_name}', f'Generated: {datetime.now().strftime("%B %d, %Y")}']]
+    period_table = Table(period_data, colWidths=[3.75*inch, 3.75*inch])
+    period_table.setStyle(TableStyle([
+        ('BACKGROUND', (0, 0), (-1, -1), teal_light),
+        ('TEXTCOLOR', (0, 0), (-1, -1), teal_dark),
+        ('ALIGN', (0, 0), (0, 0), 'LEFT'),
+        ('ALIGN', (1, 0), (1, 0), 'RIGHT'),
+        ('FONTNAME', (0, 0), (-1, -1), 'Helvetica-Bold'),
+        ('FONTSIZE', (0, 0), (-1, -1), 11),
+        ('TOPPADDING', (0, 0), (-1, -1), 8),
+        ('BOTTOMPADDING', (0, 0), (-1, -1), 8),
+        ('LEFTPADDING', (0, 0), (-1, -1), 10),
+        ('RIGHTPADDING', (0, 0), (-1, -1), 10),
+    ]))
+    story.append(period_table)
+    story.append(Spacer(1, 0.3*inch))
+    
+    # Data table
+    table_data = [['Agency', 'Invoice Amount', 'Paid', 'Outstanding', 'Prev. Debit', 'Total Due']]
+    
+    for item in summary_data:
+        table_data.append([
+            item['agency'].name,
+            f"${item['invoice_amount']:.2f}",
+            f"${item['paid_amount']:.2f}",
+            f"${item['invoice_outstanding']:.2f}",
+            f"${item['previous_debit']:.2f}" if item['previous_debit'] > 0 else '-',
+            f"${item['total_due']:.2f}"
+        ])
+    
+    # Totals row
+    table_data.append([
+        'TOTALS',
+        f"${totals['invoice_amount']:.2f}",
+        f"${totals['paid_amount']:.2f}",
+        f"${totals['invoice_outstanding']:.2f}",
+        f"${totals['previous_debit']:.2f}",
+        f"${totals['total_due']:.2f}"
+    ])
+    
+    data_table = Table(table_data, colWidths=[2.0*inch, 1.1*inch, 1.1*inch, 1.1*inch, 1.1*inch, 1.1*inch])
+    data_table.setStyle(TableStyle([
+        ('BACKGROUND', (0, 0), (-1, 0), teal_primary),
+        ('TEXTCOLOR', (0, 0), (-1, 0), colors.white),
+        ('ALIGN', (0, 0), (-1, 0), 'CENTER'),
+        ('FONTNAME', (0, 0), (-1, 0), 'Helvetica-Bold'),
+        ('FONTSIZE', (0, 0), (-1, 0), 10),
+        ('BOTTOMPADDING', (0, 0), (-1, 0), 10),
+        ('TOPPADDING', (0, 0), (-1, 0), 10),
+        ('GRID', (0, 0), (-1, -1), 1, colors.HexColor('#CCCCCC')),
+        ('FONTSIZE', (0, 1), (-1, -1), 9),
+        ('ALIGN', (1, 1), (-1, -1), 'RIGHT'),
+        ('ALIGN', (0, 1), (0, -1), 'LEFT'),
+        # Totals row styling
+        ('BACKGROUND', (0, -1), (-1, -1), teal_light),
+        ('FONTNAME', (0, -1), (-1, -1), 'Helvetica-Bold'),
+        ('TEXTCOLOR', (0, -1), (-1, -1), teal_dark),
+    ]))
+    story.append(data_table)
+    story.append(Spacer(1, 0.3*inch))
+    
+    # Footer
+    footer_text = Paragraph(
+        '<para align="center"><font size="8" color="#666666">'
+        'For any inquiries, please contact us at info@arabtravelgroup.com'
+        '</font></para>',
+        styles['Normal']
+    )
+    story.append(footer_text)
+    
+    doc.build(story)
+    buffer.seek(0)
+    
+    filename = f'Balance_Summary_{current_period.period_name.replace(" ", "_")}.pdf'
+    return send_file(buffer, as_attachment=True, download_name=filename, mimetype='application/pdf')
+
+
+@b2b_bp.route('/balance-summary/excel')
+@login_required
+def balance_summary_excel():
+    """Download Agency Balance Summary as Excel"""
+    # Get selected period
+    period_id = request.args.get('period_id')
+    if period_id:
+        current_period = BillingPeriod.query.get_or_404(period_id)
+    else:
+        current_period = BillingPeriod.get_or_create_current()
+    
+    # Get all agencies with their balance data
+    agencies = Customer.query.filter(
+        (Customer.customer_type == 'Agency') | (Customer.customer_type == 'Corporate')
+    ).order_by(Customer.first_name).all()
+    
+    # Build summary data
+    summary_data = []
+    totals = {'invoice_amount': 0, 'paid_amount': 0, 'invoice_outstanding': 0, 'previous_debit': 0, 'total_due': 0}
+    
+    for agency in agencies:
+        invoice = AgencyInvoice.query.filter_by(agency_id=agency.id, billing_period_id=current_period.id).first()
+        invoice_amount = invoice.total_amount if invoice else 0
+        paid_amount = invoice.get_total_paid() if invoice else 0
+        invoice_outstanding = invoice.get_outstanding_balance() if invoice else 0
+        previous_debit = AgencyDebit.get_agency_debit_balance(agency.id)
+        total_due = invoice_outstanding + previous_debit
+        
+        if invoice_amount > 0 or previous_debit > 0:
+            summary_data.append({
+                'agency': agency,
+                'invoice_amount': invoice_amount,
+                'paid_amount': paid_amount,
+                'invoice_outstanding': invoice_outstanding,
+                'previous_debit': previous_debit,
+                'total_due': total_due
+            })
+            totals['invoice_amount'] += invoice_amount
+            totals['paid_amount'] += paid_amount
+            totals['invoice_outstanding'] += invoice_outstanding
+            totals['previous_debit'] += previous_debit
+            totals['total_due'] += total_due
+    
+    # Create Excel workbook
+    wb = Workbook()
+    ws = wb.active
+    ws.title = "Balance Summary"
+    
+    # Styles
+    teal_fill = PatternFill(start_color="1CA6A6", end_color="1CA6A6", fill_type="solid")
+    light_teal_fill = PatternFill(start_color="E8F6F6", end_color="E8F6F6", fill_type="solid")
+    header_font = Font(bold=True, color="FFFFFF", size=11)
+    title_font = Font(bold=True, size=14)
+    totals_font = Font(bold=True, color="158585")
+    thin_border = Border(
+        left=Side(style='thin'),
+        right=Side(style='thin'),
+        top=Side(style='thin'),
+        bottom=Side(style='thin')
+    )
+    
+    # Title
+    ws.merge_cells('A1:F1')
+    ws['A1'] = f"Agency Balance Summary - {current_period.period_name}"
+    ws['A1'].font = title_font
+    ws['A1'].alignment = Alignment(horizontal='center')
+    
+    ws.merge_cells('A2:F2')
+    ws['A2'] = f"Generated: {datetime.now().strftime('%B %d, %Y')}"
+    ws['A2'].alignment = Alignment(horizontal='center')
+    
+    # Headers
+    headers = ['Agency', 'Invoice Amount', 'Paid', 'Outstanding', 'Previous Debit', 'Total Due']
+    for col, header in enumerate(headers, 1):
+        cell = ws.cell(row=4, column=col, value=header)
+        cell.fill = teal_fill
+        cell.font = header_font
+        cell.alignment = Alignment(horizontal='center')
+        cell.border = thin_border
+    
+    # Data rows
+    row = 5
+    for item in summary_data:
+        ws.cell(row=row, column=1, value=item['agency'].name).border = thin_border
+        ws.cell(row=row, column=2, value=item['invoice_amount']).border = thin_border
+        ws.cell(row=row, column=2).number_format = '$#,##0.00'
+        ws.cell(row=row, column=3, value=item['paid_amount']).border = thin_border
+        ws.cell(row=row, column=3).number_format = '$#,##0.00'
+        ws.cell(row=row, column=4, value=item['invoice_outstanding']).border = thin_border
+        ws.cell(row=row, column=4).number_format = '$#,##0.00'
+        ws.cell(row=row, column=5, value=item['previous_debit'] if item['previous_debit'] > 0 else 0).border = thin_border
+        ws.cell(row=row, column=5).number_format = '$#,##0.00'
+        ws.cell(row=row, column=6, value=item['total_due']).border = thin_border
+        ws.cell(row=row, column=6).number_format = '$#,##0.00'
+        row += 1
+    
+    # Totals row
+    totals_row = row
+    ws.cell(row=totals_row, column=1, value='TOTALS').font = totals_font
+    ws.cell(row=totals_row, column=1).fill = light_teal_fill
+    ws.cell(row=totals_row, column=1).border = thin_border
+    
+    for col, key in enumerate(['invoice_amount', 'paid_amount', 'invoice_outstanding', 'previous_debit', 'total_due'], 2):
+        cell = ws.cell(row=totals_row, column=col, value=totals[key])
+        cell.font = totals_font
+        cell.fill = light_teal_fill
+        cell.border = thin_border
+        cell.number_format = '$#,##0.00'
+    
+    # Adjust column widths
+    ws.column_dimensions['A'].width = 25
+    for col in ['B', 'C', 'D', 'E', 'F']:
+        ws.column_dimensions[col].width = 15
+    
+    # Save to buffer
+    buffer = io.BytesIO()
+    wb.save(buffer)
+    buffer.seek(0)
+    
+    filename = f'Balance_Summary_{current_period.period_name.replace(" ", "_")}.xlsx'
+    return send_file(buffer, as_attachment=True, download_name=filename, 
+                    mimetype='application/vnd.openxmlformats-officedocument.spreadsheetml.sheet')
