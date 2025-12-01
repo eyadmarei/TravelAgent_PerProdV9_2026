@@ -682,6 +682,9 @@ def download_invoice_pdf(invoice_id):
         bookings = invoice.get_bookings()
         agency = invoice.agency
         
+        # Get outstanding debit balance for this agency
+        debit_balance = AgencyDebit.get_agency_debit_balance(invoice.agency_id)
+        
         # Create PDF in memory
         buffer = io.BytesIO()
         doc = SimpleDocTemplate(buffer, pagesize=letter, 
@@ -697,6 +700,8 @@ def download_invoice_pdf(invoice_id):
         teal_primary = colors.HexColor('#1CA6A6')
         teal_dark = colors.HexColor('#158585')
         teal_light = colors.HexColor('#E8F6F6')
+        warning_red = colors.HexColor('#DC3545')
+        warning_red_light = colors.HexColor('#FFF3F3')
         
         # Professional Company Header with logo and teal background
         logo_path = os.path.join(os.path.dirname(__file__), '../static/arabilogo.jpg')
@@ -812,8 +817,8 @@ def download_invoice_pdf(invoice_id):
         # Track where service items end for styling
         service_items_count = len(table_data)
         
-        # Add totals
-        table_data.append(['', '', '', '', 'TOTAL:', f'${invoice.total_amount:.2f}'])
+        # Add totals - changed "TOTAL:" to "Current Period Charges:"
+        table_data.append(['', '', '', '', 'Current Period Charges:', f'${invoice.total_amount:.2f}'])
         
         # Show payments breakdown (cash payments vs credit applications)
         cash_payments = sum(p.amount for p in invoice.payments if not p.prepayment_id)
@@ -826,10 +831,24 @@ def download_invoice_pdf(invoice_id):
         table_data.append(['', '', '', '', 'Total Paid:', f'${invoice.get_total_paid():.2f}'])
         table_data.append(['', '', '', '', 'Balance Due:', f'${invoice.get_outstanding_balance():.2f}'])
         
+        # Track position for debit row styling
+        debit_row_index = None
+        total_due_row_index = None
+        
+        # Add Previous Balance (Debit) and TOTAL AMOUNT DUE if there's outstanding debit
+        if debit_balance > 0:
+            debit_row_index = len(table_data)
+            table_data.append(['', '', '', '', 'Previous Balance (Debit):', f'${debit_balance:.2f}'])
+            total_due_row_index = len(table_data)
+            total_amount_due = invoice.total_amount + debit_balance - invoice.get_total_paid()
+            table_data.append(['', '', '', '', 'TOTAL AMOUNT DUE:', f'${total_amount_due:.2f}'])
+        
         totals_start_row = service_items_count  # First row of totals section
         
         items_table = Table(table_data, colWidths=[0.8*inch, 1.2*inch, 0.8*inch, 2.3*inch, 1.2*inch, 1.2*inch])
-        items_table.setStyle(TableStyle([
+        
+        # Base table styling
+        table_style = [
             ('BACKGROUND', (0, 0), (-1, 0), teal_primary),
             ('TEXTCOLOR', (0, 0), (-1, 0), colors.white),
             ('ALIGN', (0, 0), (-1, 0), 'CENTER'),
@@ -844,7 +863,23 @@ def download_invoice_pdf(invoice_id):
             ('FONTNAME', (4, totals_start_row), (-1, -1), 'Helvetica-Bold'),
             ('BACKGROUND', (4, totals_start_row), (-1, -1), teal_light),
             ('TEXTCOLOR', (4, totals_start_row), (-1, -1), teal_dark),
-        ]))
+        ]
+        
+        # Add red/warning styling for debit row if it exists
+        if debit_row_index is not None:
+            table_style.extend([
+                ('BACKGROUND', (4, debit_row_index), (-1, debit_row_index), warning_red_light),
+                ('TEXTCOLOR', (4, debit_row_index), (-1, debit_row_index), warning_red),
+            ])
+        
+        # Add emphasis styling for TOTAL AMOUNT DUE row if it exists
+        if total_due_row_index is not None:
+            table_style.extend([
+                ('BACKGROUND', (4, total_due_row_index), (-1, total_due_row_index), teal_primary),
+                ('TEXTCOLOR', (4, total_due_row_index), (-1, total_due_row_index), colors.white),
+            ])
+        
+        items_table.setStyle(TableStyle(table_style))
         story.append(items_table)
         story.append(Spacer(1, 0.4*inch))
         
@@ -927,6 +962,9 @@ def download_invoice_word(invoice_id):
         invoice = AgencyInvoice.query.get_or_404(invoice_id)
         bookings = invoice.get_bookings()
         agency = invoice.agency
+        
+        # Get outstanding debit balance for this agency
+        debit_balance = AgencyDebit.get_agency_debit_balance(invoice.agency_id)
         
         # Brand colors - Teal theme (RGB values)
         teal_primary_hex = '1CA6A6'
@@ -1112,22 +1150,53 @@ def download_invoice_word(invoice_id):
         
         # Add totals (now in columns 5 and 6 due to added Supplier Ref column)
         row_cells = items_table.add_row().cells
-        row_cells[5].text = 'TOTAL:'
+        row_cells[5].text = 'Current Period Charges:'
         row_cells[6].text = f'${invoice.total_amount:.2f}'
         row_cells[5].paragraphs[0].runs[0].font.bold = True
         row_cells[6].paragraphs[0].runs[0].font.bold = True
         
         row_cells = items_table.add_row().cells
-        row_cells[5].text = 'Paid:'
+        row_cells[5].text = 'Payments:'
         row_cells[6].text = f'${invoice.get_total_paid():.2f}'
         row_cells[5].paragraphs[0].runs[0].font.bold = True
         row_cells[6].paragraphs[0].runs[0].font.bold = True
         
+        # Calculate current balance due
+        current_balance = invoice.get_outstanding_balance()
+        
         row_cells = items_table.add_row().cells
-        row_cells[5].text = 'Balance:'
-        row_cells[6].text = f'${invoice.get_outstanding_balance():.2f}'
+        row_cells[5].text = 'Balance Due:'
+        row_cells[6].text = f'${current_balance:.2f}'
         row_cells[5].paragraphs[0].runs[0].font.bold = True
         row_cells[6].paragraphs[0].runs[0].font.bold = True
+        
+        # Add Balance Summary section if there's outstanding debit
+        if debit_balance > 0:
+            # Add Previous Balance row with red styling
+            row_cells = items_table.add_row().cells
+            row_cells[5].text = 'Previous Balance (Outstanding Debit):'
+            row_cells[6].text = f'${debit_balance:.2f}'
+            row_cells[5].paragraphs[0].runs[0].font.bold = True
+            row_cells[5].paragraphs[0].runs[0].font.color.rgb = RGBColor(192, 0, 0)
+            row_cells[6].paragraphs[0].runs[0].font.bold = True
+            row_cells[6].paragraphs[0].runs[0].font.color.rgb = RGBColor(192, 0, 0)
+            
+            # Add Total Amount Due row with teal branding
+            total_amount_due = current_balance + debit_balance
+            row_cells = items_table.add_row().cells
+            row_cells[5].text = 'TOTAL AMOUNT DUE:'
+            row_cells[6].text = f'${total_amount_due:.2f}'
+            row_cells[5].paragraphs[0].runs[0].font.bold = True
+            row_cells[5].paragraphs[0].runs[0].font.color.rgb = teal_dark_rgb
+            row_cells[6].paragraphs[0].runs[0].font.bold = True
+            row_cells[6].paragraphs[0].runs[0].font.color.rgb = teal_dark_rgb
+            
+            # Apply teal background to TOTAL AMOUNT DUE cells
+            for cell_idx in [5, 6]:
+                shading_elm = OxmlElement('w:shd')
+                shading_elm.set(qn('w:fill'), teal_primary_hex)
+                row_cells[cell_idx]._element.get_or_add_tcPr().append(shading_elm)
+                row_cells[cell_idx].paragraphs[0].runs[0].font.color.rgb = RGBColor(255, 255, 255)
         
         word_doc.add_paragraph()  # Spacing
         
