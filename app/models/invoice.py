@@ -51,14 +51,24 @@ class AgencyInvoice(db.Model):
     @staticmethod
     def generate_invoice_number():
         """Generate agency invoice reference in format B-MONTH-Serial (e.g., B-NOV-001)"""
+        import re
         month = datetime.now().strftime('%b').upper()  # NOV, DEC, etc.
         
-        # Get the count of agency invoices this month
-        count = AgencyInvoice.query.filter(
+        # Find the highest serial number for this month (not count, to handle deletions)
+        existing_invoices = AgencyInvoice.query.filter(
             AgencyInvoice.invoice_number.like(f'B-{month}-%')
-        ).count()
+        ).all()
         
-        serial = str(count + 1).zfill(3)  # 001, 002, etc.
+        max_serial = 0
+        for inv in existing_invoices:
+            # Extract serial number from invoice_number (e.g., B-DEC-011 -> 11)
+            match = re.search(r'B-[A-Z]+-(\d+)$', inv.invoice_number)
+            if match:
+                serial_num = int(match.group(1))
+                if serial_num > max_serial:
+                    max_serial = serial_num
+        
+        serial = str(max_serial + 1).zfill(3)  # 001, 002, etc.
         return f"B-{month}-{serial}"
     
     def get_bookings(self):
