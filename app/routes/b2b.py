@@ -2175,3 +2175,185 @@ def balance_summary_excel():
     filename = f'Balance_Summary_{current_period.period_name.replace(" ", "_")}.xlsx'
     return send_file(buffer, as_attachment=True, download_name=filename, 
                     mimetype='application/vnd.openxmlformats-officedocument.spreadsheetml.sheet')
+
+
+@b2b_bp.route('/balance-summary/word')
+@login_required
+def balance_summary_word():
+    """Download Agency Balance Summary as Word Document"""
+    from docx import Document
+    from docx.shared import Inches, Pt, RGBColor
+    from docx.enum.text import WD_ALIGN_PARAGRAPH
+    from docx.enum.table import WD_TABLE_ALIGNMENT
+    from docx.oxml.ns import nsdecls
+    from docx.oxml import parse_xml
+    
+    # Get selected period
+    period_id = request.args.get('period_id')
+    if period_id:
+        current_period = BillingPeriod.query.get_or_404(period_id)
+    else:
+        current_period = BillingPeriod.get_or_create_current()
+    
+    # Get all agencies with their balance data
+    agencies = Customer.query.filter(
+        (Customer.customer_type == 'Agency') | (Customer.customer_type == 'Corporate')
+    ).order_by(Customer.first_name).all()
+    
+    # Build summary data
+    summary_data = []
+    totals = {'invoice_amount': 0, 'paid_amount': 0, 'invoice_outstanding': 0, 'previous_debit': 0, 'total_due': 0}
+    
+    for agency in agencies:
+        invoices = AgencyInvoice.query.filter_by(agency_id=agency.id, billing_period_id=current_period.id).all()
+        invoice_amount = sum(inv.total_amount for inv in invoices)
+        paid_amount = sum(inv.get_total_paid() for inv in invoices)
+        invoice_outstanding = sum(inv.get_outstanding_balance() for inv in invoices)
+        previous_debit = AgencyDebit.get_agency_debit_balance(agency.id)
+        total_due = invoice_outstanding + previous_debit
+        
+        if invoice_amount > 0 or previous_debit > 0:
+            summary_data.append({
+                'agency': agency,
+                'invoice_amount': invoice_amount,
+                'paid_amount': paid_amount,
+                'invoice_outstanding': invoice_outstanding,
+                'previous_debit': previous_debit,
+                'total_due': total_due
+            })
+            totals['invoice_amount'] += invoice_amount
+            totals['paid_amount'] += paid_amount
+            totals['invoice_outstanding'] += invoice_outstanding
+            totals['previous_debit'] += previous_debit
+            totals['total_due'] += total_due
+    
+    # Create Word document
+    doc = Document()
+    
+    # Set document margins
+    for section in doc.sections:
+        section.left_margin = Inches(0.75)
+        section.right_margin = Inches(0.75)
+        section.top_margin = Inches(0.5)
+        section.bottom_margin = Inches(0.5)
+    
+    # Add logo if exists
+    logo_path = os.path.join(os.path.dirname(__file__), '../static/arabilogo.jpg')
+    if os.path.exists(logo_path):
+        logo_para = doc.add_paragraph()
+        logo_para.alignment = WD_ALIGN_PARAGRAPH.CENTER
+        run = logo_para.add_run()
+        run.add_picture(logo_path, width=Inches(1.2))
+    
+    # Title
+    title = doc.add_paragraph()
+    title.alignment = WD_ALIGN_PARAGRAPH.CENTER
+    title_run = title.add_run('Arab Travel Group')
+    title_run.bold = True
+    title_run.font.size = Pt(18)
+    title_run.font.color.rgb = RGBColor(0x1C, 0xA6, 0xA6)
+    
+    # Subtitle
+    subtitle = doc.add_paragraph()
+    subtitle.alignment = WD_ALIGN_PARAGRAPH.CENTER
+    subtitle_run = subtitle.add_run('AGENCY BALANCE SUMMARY')
+    subtitle_run.bold = True
+    subtitle_run.font.size = Pt(14)
+    subtitle_run.font.color.rgb = RGBColor(0x1C, 0xA6, 0xA6)
+    
+    # Period info
+    period_para = doc.add_paragraph()
+    period_para.alignment = WD_ALIGN_PARAGRAPH.CENTER
+    period_run = period_para.add_run(f'Period: {current_period.period_name}')
+    period_run.font.size = Pt(11)
+    
+    date_para = doc.add_paragraph()
+    date_para.alignment = WD_ALIGN_PARAGRAPH.CENTER
+    date_run = date_para.add_run(f'Generated: {datetime.now().strftime("%B %d, %Y")}')
+    date_run.font.size = Pt(10)
+    date_run.font.color.rgb = RGBColor(0x66, 0x66, 0x66)
+    
+    doc.add_paragraph()
+    
+    # Create table
+    table = doc.add_table(rows=1, cols=6)
+    table.alignment = WD_TABLE_ALIGNMENT.CENTER
+    
+    # Header row
+    headers = ['Agency', 'Invoice Amount', 'Paid', 'Outstanding', 'Previous Debit', 'Total Due']
+    header_cells = table.rows[0].cells
+    for i, header in enumerate(headers):
+        cell = header_cells[i]
+        cell.text = header
+        cell.paragraphs[0].runs[0].bold = True
+        cell.paragraphs[0].runs[0].font.color.rgb = RGBColor(0xFF, 0xFF, 0xFF)
+        cell.paragraphs[0].runs[0].font.size = Pt(10)
+        cell.paragraphs[0].alignment = WD_ALIGN_PARAGRAPH.CENTER
+        # Set teal background
+        shading_elm = parse_xml(r'<w:shd {} w:fill="1CA6A6"/>'.format(nsdecls('w')))
+        cell._tc.get_or_add_tcPr().append(shading_elm)
+    
+    # Data rows
+    for item in summary_data:
+        row_cells = table.add_row().cells
+        row_cells[0].text = item['agency'].name
+        row_cells[1].text = f"${item['invoice_amount']:,.2f}"
+        row_cells[2].text = f"${item['paid_amount']:,.2f}"
+        row_cells[3].text = f"${item['invoice_outstanding']:,.2f}"
+        row_cells[4].text = f"${item['previous_debit']:,.2f}" if item['previous_debit'] > 0 else "-"
+        row_cells[5].text = f"${item['total_due']:,.2f}"
+        
+        # Set font size and alignment
+        for j, cell in enumerate(row_cells):
+            for para in cell.paragraphs:
+                for run in para.runs:
+                    run.font.size = Pt(10)
+                if j > 0:
+                    para.alignment = WD_ALIGN_PARAGRAPH.RIGHT
+        
+        # Color outstanding in red
+        for run in row_cells[3].paragraphs[0].runs:
+            run.font.color.rgb = RGBColor(0xDC, 0x35, 0x45)
+        
+        # Color total due in red
+        for run in row_cells[5].paragraphs[0].runs:
+            run.font.color.rgb = RGBColor(0xDC, 0x35, 0x45)
+            run.bold = True
+    
+    # Totals row
+    totals_row = table.add_row().cells
+    totals_row[0].text = 'TOTALS'
+    totals_row[1].text = f"${totals['invoice_amount']:,.2f}"
+    totals_row[2].text = f"${totals['paid_amount']:,.2f}"
+    totals_row[3].text = f"${totals['invoice_outstanding']:,.2f}"
+    totals_row[4].text = f"${totals['previous_debit']:,.2f}"
+    totals_row[5].text = f"${totals['total_due']:,.2f}"
+    
+    # Style totals row
+    for j, cell in enumerate(totals_row):
+        shading_elm = parse_xml(r'<w:shd {} w:fill="E8F6F6"/>'.format(nsdecls('w')))
+        cell._tc.get_or_add_tcPr().append(shading_elm)
+        for para in cell.paragraphs:
+            for run in para.runs:
+                run.bold = True
+                run.font.size = Pt(10)
+                run.font.color.rgb = RGBColor(0x15, 0x85, 0x85)
+            if j > 0:
+                para.alignment = WD_ALIGN_PARAGRAPH.RIGHT
+    
+    # Add footer
+    doc.add_paragraph()
+    footer = doc.add_paragraph()
+    footer.alignment = WD_ALIGN_PARAGRAPH.CENTER
+    footer_run = footer.add_run('For any inquiries, please contact us at info@arabtravelgroup.com')
+    footer_run.font.size = Pt(8)
+    footer_run.font.color.rgb = RGBColor(0x66, 0x66, 0x66)
+    
+    # Save to buffer
+    buffer = io.BytesIO()
+    doc.save(buffer)
+    buffer.seek(0)
+    
+    filename = f'Balance_Summary_{current_period.period_name.replace(" ", "_")}.docx'
+    return send_file(buffer, as_attachment=True, download_name=filename, 
+                    mimetype='application/vnd.openxmlformats-officedocument.wordprocessingml.document')

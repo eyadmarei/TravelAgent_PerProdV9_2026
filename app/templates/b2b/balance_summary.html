@@ -25,6 +25,9 @@
                     <a href="{{ url_for('b2b.balance_summary_excel', period_id=current_period.id) }}" class="btn btn-light border">
                         <i class="fas fa-file-excel me-2 text-success"></i>Download Excel
                     </a>
+                    <a href="{{ url_for('b2b.balance_summary_word', period_id=current_period.id) }}" class="btn btn-light border">
+                        <i class="fas fa-file-word me-2 text-primary"></i>Download Word
+                    </a>
                     <a href="{{ url_for('b2b.dashboard') }}" class="btn btn-light border">
                         <i class="fas fa-arrow-left me-2"></i>Back
                     </a>
