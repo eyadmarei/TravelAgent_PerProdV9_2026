@@ -40,23 +40,23 @@
                 <div class="col-md-6">
                     <div class="d-flex gap-2 align-items-center flex-wrap">
                         <span class="me-2"><strong>Add Service:</strong></span>
-                        <button type="button" class="btn btn-outline-primary btn-sm" onclick="addService('FLIGHT')" title="Add Flight">
+                        <button type="button" class="btn btn-sm btn-gold-gradient" onclick="addService('FLIGHT')" title="Add Flight">
                             <i class="fas fa-plane"></i>
                         </button>
-                        <button type="button" class="btn btn-outline-info btn-sm" onclick="addService('HOTEL')" title="Add Hotel">
+                        <button type="button" class="btn btn-sm btn-gold-gradient" onclick="addService('HOTEL')" title="Add Hotel">
                             <i class="fas fa-hotel"></i>
                         </button>
-                        <button type="button" class="btn btn-outline-warning btn-sm" onclick="addService('TRANSPORT')" title="Add Transport">
+                        <button type="button" class="btn btn-sm btn-gold-gradient" onclick="addService('TRANSPORT')" title="Add Transport">
                             <i class="fas fa-car"></i>
                         </button>
-                        <button type="button" class="btn btn-outline-success btn-sm" onclick="addService('VISA')" title="Add Visa">
+                        <button type="button" class="btn btn-sm btn-gold-gradient" onclick="addService('VISA')" title="Add Visa">
                             <i class="fas fa-passport"></i>
                         </button>
-                        <button type="button" class="btn btn-outline-secondary btn-sm" onclick="addService('INSURANCE')" title="Add Insurance">
+                        <button type="button" class="btn btn-sm btn-gold-gradient" onclick="addService('INSURANCE')" title="Add Insurance">
                             <i class="fas fa-shield-alt"></i>
                         </button>
                         {% if bookings %}
-                        <button type="button" class="btn btn-success ms-2" onclick="generateInvoice()" 
+                        <button type="button" class="btn btn-gold-gradient ms-2" onclick="generateInvoice()" 
                                 {% if current_period.status == 'CLOSED' %}disabled title="Cannot generate invoice - period is closed"{% endif %}>
                             <i class="fas fa-file-invoice-dollar me-2"></i>Generate Invoice
                         </button>
@@ -72,6 +72,7 @@
         <div class="col-md-3">
             <div class="card border">
                 <div class="card-body text-center">
+                    <i class="fas fa-clipboard-list fa-2x mb-2 icon-gold-gradient"></i>
                     <h6 class="text-muted">Total Bookings</h6>
                     <h2 class="mb-0" style="color: #1e3a5f;">{{ bookings|length }}</h2>
                 </div>
@@ -80,6 +81,7 @@
         <div class="col-md-3">
             <div class="card border">
                 <div class="card-body text-center">
+                    <i class="fas fa-dollar-sign fa-2x mb-2 icon-gold-gradient"></i>
                     <h6 class="text-muted">Total Revenue</h6>
                     <h2 class="mb-0" style="color: #1e3a5f;">${{ "%.2f"|format(total_revenue) }}</h2>
                 </div>
@@ -88,10 +90,11 @@
         <div class="col-md-3">
             <div class="card border">
                 <div class="card-body text-center">
+                    <i class="fas fa-calendar-check fa-2x mb-2 icon-gold-gradient"></i>
                     <h6 class="text-muted">Period Status</h6>
                     <h3 class="mb-2">
                         {% if current_period.status == 'OPEN' %}
-                        <span class="badge" style="background-color: #f39c12; color: white;">OPEN</span>
+                        <span class="badge" style="background: linear-gradient(135deg, #f39c12, #e67e22); color: white;">OPEN</span>
                         {% else %}
                         <span class="badge" style="background-color: #6c757d; color: white;">CLOSED</span>
                         {% endif %}
@@ -104,7 +107,7 @@
                     {% else %}
                     <form method="POST" action="{{ url_for('b2b.open_period', period_id=current_period.id) }}">
                         <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
-                        <button type="submit" class="btn btn-sm" style="background-color: #f39c12; color: white;"><i class="fas fa-unlock me-1"></i>Reopen Period</button>
+                        <button type="submit" class="btn btn-gold-gradient btn-sm"><i class="fas fa-unlock me-1"></i>Reopen Period</button>
                     </form>
                     {% endif %}
                 </div>
@@ -113,10 +116,11 @@
         <div class="col-md-3">
             <div class="card border">
                 <div class="card-body text-center">
+                    <i class="fas fa-file-invoice fa-2x mb-2 icon-gold-gradient"></i>
                     <h6 class="text-muted">Invoiced</h6>
                     <h3 class="mb-0">
                         {% if has_invoice %}
-                        <span class="badge bg-warning">YES</span>
+                        <span class="badge" style="background: linear-gradient(135deg, #f39c12, #e67e22); color: white;">YES</span>
                         {% else %}
                         <span class="badge bg-secondary">NO</span>
                         {% endif %}
@@ -135,7 +139,7 @@
                         <h6 class="mb-1 opacity-75"><i class="fas fa-wallet me-2"></i>Credit Balance</h6>
                         <h2 class="mb-0">${{ "%.2f"|format(credit_balance) }}</h2>
                     </div>
-                    <a href="{{ url_for('b2b.agency_prepayments', agency_id=agency.id) }}" class="btn btn-light btn-sm">
+                    <a href="{{ url_for('b2b.agency_prepayments', agency_id=agency.id) }}" class="btn btn-gold-gradient btn-sm">
                         <i class="fas fa-wallet me-2"></i>Manage
                     </a>
                 </div>
