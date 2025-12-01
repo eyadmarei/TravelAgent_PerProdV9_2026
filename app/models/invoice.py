@@ -184,3 +184,92 @@ class AgencyPrepayment(db.Model):
         """Get all prepayments with available balance for an agency"""
         prepayments = AgencyPrepayment.query.filter_by(agency_id=agency_id).all()
         return [p for p in prepayments if p.get_available_balance() > 0]
+
+
+class AgencyDebit(db.Model):
+    """Outstanding debits/balances owed by agencies from previous periods"""
+    __tablename__ = 'agency_debit'
+    
+    id = db.Column(db.Integer, primary_key=True)
+    agency_id = db.Column(db.Integer, db.ForeignKey('customer.id'), nullable=False)
+    amount = db.Column(db.Float, nullable=False)
+    debit_date = db.Column(db.Date, nullable=False)
+    reference_number = db.Column(db.String(50), nullable=True)
+    description = db.Column(db.String(200), nullable=True)  # e.g., "Opening Balance - Oct 2025"
+    notes = db.Column(db.Text, nullable=True)
+    created_at = db.Column(db.DateTime, default=datetime.utcnow)
+    created_by_id = db.Column(db.Integer, db.ForeignKey('user.id'), nullable=True)
+    
+    # Relationships
+    agency = db.relationship('Customer', backref='debits', foreign_keys=[agency_id])
+    
+    def __repr__(self):
+        return f'<AgencyDebit {self.id} - ${self.amount} for Agency {self.agency_id}>'
+    
+    @staticmethod
+    def generate_reference_number():
+        """Generate debit reference in format DB-MONTH-Serial (e.g., DB-DEC-001)"""
+        import re
+        month = datetime.now().strftime('%b').upper()
+        prefix = f'DB-{month}-'
+        
+        existing_refs = AgencyDebit.query.filter(
+            AgencyDebit.reference_number.like(f'{prefix}%')
+        ).with_entities(AgencyDebit.reference_number).all()
+        
+        max_serial = 0
+        for ref_tuple in existing_refs:
+            ref = ref_tuple[0]
+            if ref:
+                match = re.search(r'DB-[A-Z]+-(\d+)$', ref)
+                if match:
+                    serial_num = int(match.group(1))
+                    if serial_num > max_serial:
+                        max_serial = serial_num
+        
+        next_serial = str(max_serial + 1).zfill(3)
+        return f"{prefix}{next_serial}"
+    
+    def get_paid_amount(self):
+        """Get total amount paid toward this debit"""
+        return sum(payment.amount for payment in self.payments) if self.payments else 0
+    
+    def get_outstanding_balance(self):
+        """Get remaining unpaid balance"""
+        return self.amount - self.get_paid_amount()
+    
+    def is_fully_paid(self):
+        """Check if debit is fully paid"""
+        return self.get_outstanding_balance() <= 0
+    
+    @staticmethod
+    def get_agency_debit_balance(agency_id):
+        """Get total outstanding debit balance for an agency"""
+        debits = AgencyDebit.query.filter_by(agency_id=agency_id).all()
+        return sum(d.get_outstanding_balance() for d in debits)
+    
+    @staticmethod
+    def get_agency_debits_with_balance(agency_id):
+        """Get all debits with outstanding balance for an agency"""
+        debits = AgencyDebit.query.filter_by(agency_id=agency_id).all()
+        return [d for d in debits if d.get_outstanding_balance() > 0]
+
+
+class AgencyDebitPayment(db.Model):
+    """Payment records for agency debits"""
+    __tablename__ = 'agency_debit_payment'
+    
+    id = db.Column(db.Integer, primary_key=True)
+    agency_debit_id = db.Column(db.Integer, db.ForeignKey('agency_debit.id'), nullable=False)
+    amount = db.Column(db.Float, nullable=False)
+    payment_date = db.Column(db.Date, nullable=False)
+    payment_method = db.Column(db.String(50), nullable=False)
+    notes = db.Column(db.Text, nullable=True)
+    created_at = db.Column(db.DateTime, default=datetime.utcnow)
+    created_by_id = db.Column(db.Integer, db.ForeignKey('user.id'), nullable=True)
+    
+    # Relationships
+    agency_debit = db.relationship('AgencyDebit', backref='payments', foreign_keys=[agency_debit_id])
+    
+    def __repr__(self):
+        return f'<AgencyDebitPayment {self.id} - ${self.amount} for Debit {self.agency_debit_id}>'
