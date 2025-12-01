@@ -350,23 +350,23 @@ p, span, div, label, td, th {
 
 /* Gold Gradient Button */
 .btn-gold-gradient {
-    background: linear-gradient(135deg, #f39c12, #e67e22, #d68910);
+    background: linear-gradient(135deg, #c9a961, #b8956a);
     border: none;
     color: white !important;
     font-weight: 500;
-    box-shadow: 0 2px 4px rgba(243, 156, 18, 0.3);
+    box-shadow: 0 2px 4px rgba(201, 169, 97, 0.3);
     transition: all 0.3s ease;
 }
 
 .btn-gold-gradient:hover {
-    background: linear-gradient(135deg, #e67e22, #d68910, #b9770e);
+    background: linear-gradient(135deg, #b8956a, #a67c52);
     color: white !important;
-    box-shadow: 0 4px 8px rgba(243, 156, 18, 0.4);
+    box-shadow: 0 4px 8px rgba(201, 169, 97, 0.4);
     transform: translateY(-1px);
 }
 
 .btn-gold-gradient:active {
-    background: linear-gradient(135deg, #d68910, #b9770e, #9a5f0a);
+    background: linear-gradient(135deg, #a67c52, #8f6839);
     transform: translateY(0);
 }
 
@@ -378,7 +378,7 @@ p, span, div, label, td, th {
 
 /* Gold Gradient Icon */
 .icon-gold-gradient {
-    background: linear-gradient(135deg, #f39c12, #e67e22);
+    background: linear-gradient(135deg, #c9a961, #b8956a);
     -webkit-background-clip: text;
     -webkit-text-fill-color: transparent;
     background-clip: text;
