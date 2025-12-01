@@ -5,7 +5,7 @@ from app.models.booking import Booking
 from app.models import STATUS_CONFIRMED, STATUS_IN_PROGRESS
 from app.models.customer import Customer
 from app.models.service import ServiceItem
-from app.models.invoice import AgencyInvoice, AgencyInvoicePayment, AgencyPrepayment
+from app.models.invoice import AgencyInvoice, AgencyInvoicePayment, AgencyPrepayment, AgencyDebit, AgencyDebitPayment
 from app.models.billing_period import BillingPeriod
 from datetime import datetime, timedelta
 from dateutil.relativedelta import relativedelta
@@ -1554,3 +1554,143 @@ def delete_prepayment(prepayment_id):
         db.session.rollback()
         flash(f'Error deleting prepayment: {str(e)}', 'danger')
         return redirect(url_for('b2b.agency_prepayments', agency_id=prepayment.agency_id))
+
+
+# ============================================
+# AGENCY DEBIT / OUTSTANDING BALANCE ROUTES
+# ============================================
+
+@b2b_bp.route('/agency/<int:agency_id>/debits')
+@login_required
+def agency_debits(agency_id):
+    """View all debits for an agency"""
+    agency = Customer.query.get_or_404(agency_id)
+    debits = AgencyDebit.query.filter_by(agency_id=agency_id).order_by(AgencyDebit.debit_date.desc()).all()
+    
+    # Calculate outstanding debit balance
+    debit_balance = AgencyDebit.get_agency_debit_balance(agency_id)
+    
+    return render_template('b2b/agency_debits.html',
+                         agency=agency,
+                         debits=debits,
+                         debit_balance=debit_balance,
+                         today=datetime.now().strftime('%Y-%m-%d'))
+
+
+@b2b_bp.route('/agency/<int:agency_id>/debit/add', methods=['POST'])
+@login_required
+def add_debit(agency_id):
+    """Record a new debit/outstanding balance for an agency"""
+    try:
+        agency = Customer.query.get_or_404(agency_id)
+        
+        amount = float(request.form.get('amount', 0))
+        debit_date_str = request.form.get('debit_date')
+        description = request.form.get('description', '')
+        notes = request.form.get('notes', '')
+        
+        if amount <= 0:
+            flash('Debit amount must be greater than 0', 'danger')
+            return redirect(url_for('b2b.agency_debits', agency_id=agency_id))
+        
+        # Parse debit date
+        debit_date = datetime.strptime(debit_date_str, '%Y-%m-%d').date()
+        
+        # Generate reference number
+        reference_number = AgencyDebit.generate_reference_number()
+        
+        # Create debit record
+        created_by_id = current_user.id if current_user.is_authenticated else None
+        debit = AgencyDebit(
+            agency_id=agency_id,
+            amount=amount,
+            debit_date=debit_date,
+            reference_number=reference_number,
+            description=description,
+            notes=notes,
+            created_by_id=created_by_id
+        )
+        
+        db.session.add(debit)
+        db.session.commit()
+        
+        flash(f'Debit of ${amount:.2f} recorded successfully! Reference: {reference_number}', 'success')
+        return redirect(url_for('b2b.agency_debits', agency_id=agency_id))
+        
+    except Exception as e:
+        db.session.rollback()
+        flash(f'Error recording debit: {str(e)}', 'danger')
+        return redirect(url_for('b2b.agency_debits', agency_id=agency_id))
+
+
+@b2b_bp.route('/debit/<int:debit_id>/payment', methods=['POST'])
+@login_required
+def record_debit_payment(debit_id):
+    """Record a payment against an outstanding debit"""
+    try:
+        debit = AgencyDebit.query.get_or_404(debit_id)
+        
+        amount = float(request.form.get('amount', 0))
+        payment_date_str = request.form.get('payment_date')
+        payment_method = request.form.get('payment_method')
+        notes = request.form.get('notes', '')
+        
+        if amount <= 0:
+            flash('Payment amount must be greater than 0', 'danger')
+            return redirect(url_for('b2b.agency_debits', agency_id=debit.agency_id))
+        
+        # Validate amount doesn't exceed outstanding balance
+        outstanding = debit.get_outstanding_balance()
+        if amount > outstanding:
+            flash(f'Payment amount exceeds outstanding balance (${outstanding:.2f})', 'danger')
+            return redirect(url_for('b2b.agency_debits', agency_id=debit.agency_id))
+        
+        # Parse payment date
+        payment_date = datetime.strptime(payment_date_str, '%Y-%m-%d').date()
+        
+        # Create payment record
+        created_by_id = current_user.id if current_user.is_authenticated else None
+        payment = AgencyDebitPayment(
+            agency_debit_id=debit.id,
+            amount=amount,
+            payment_date=payment_date,
+            payment_method=payment_method,
+            notes=notes,
+            created_by_id=created_by_id
+        )
+        
+        db.session.add(payment)
+        db.session.commit()
+        
+        flash(f'Payment of ${amount:.2f} recorded against debit {debit.reference_number}', 'success')
+        return redirect(url_for('b2b.agency_debits', agency_id=debit.agency_id))
+        
+    except Exception as e:
+        db.session.rollback()
+        flash(f'Error recording payment: {str(e)}', 'danger')
+        return redirect(url_for('b2b.agency_debits', agency_id=debit.agency_id))
+
+
+@b2b_bp.route('/debit/<int:debit_id>/delete', methods=['POST'])
+@login_required
+def delete_debit(debit_id):
+    """Delete a debit (only if no payments recorded)"""
+    try:
+        debit = AgencyDebit.query.get_or_404(debit_id)
+        agency_id = debit.agency_id
+        
+        # Check if debit has payments
+        if debit.get_paid_amount() > 0:
+            flash('Cannot delete debit that has payments recorded', 'danger')
+            return redirect(url_for('b2b.agency_debits', agency_id=agency_id))
+        
+        db.session.delete(debit)
+        db.session.commit()
+        
+        flash('Debit deleted successfully', 'success')
+        return redirect(url_for('b2b.agency_debits', agency_id=agency_id))
+        
+    except Exception as e:
+        db.session.rollback()
+        flash(f'Error deleting debit: {str(e)}', 'danger')
+        return redirect(url_for('b2b.agency_debits', agency_id=debit.agency_id))
