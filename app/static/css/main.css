@@ -331,8 +331,21 @@ p, span, div, label, td, th {
 
 /* Custom Colors */
 .bg-orange {
-    background-color: var(--secondary-color);
-    color: white;
+    background-color: #f39c12 !important;
+    color: white !important;
+}
+
+.text-orange {
+    color: #f39c12 !important;
+}
+
+.bg-navy {
+    background-color: #1e3a5f !important;
+    color: white !important;
+}
+
+.text-navy {
+    color: #1e3a5f !important;
 }
 
 .bg-dark-blue {

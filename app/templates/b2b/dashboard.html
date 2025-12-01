@@ -104,7 +104,7 @@
                                 </div>
                                 <div>
                                     <div class="text-muted small">Revenue</div>
-                                    <h4 class="mb-0 text-success">${{ "%.0f"|format(stat.total_revenue) }}</h4>
+                                    <h4 class="mb-0 text-navy">${{ "%.0f"|format(stat.total_revenue) }}</h4>
                                 </div>
                             </div>
                         </div>
@@ -165,7 +165,7 @@
                                     <td>${{ "%.2f"|format(booking.total_amount) }}</td>
                                     <td>
                                         {% if booking.status == 'CONFIRMED' %}
-                                            <span class="badge bg-success">{{ booking.status }}</span>
+                                            <span class="badge bg-navy">{{ booking.status }}</span>
                                         {% else %}
                                             <span class="badge bg-warning">{{ booking.status }}</span>
                                         {% endif %}
@@ -222,7 +222,7 @@
                                     <td>{{ invoice.agency.name }}</td>
                                     <td>{{ invoice.period_start.strftime('%b %d') }} - {{ invoice.period_end.strftime('%b %d, %Y') }}</td>
                                     <td>${{ "%.2f"|format(invoice.total_amount) }}</td>
-                                    <td><span class="badge bg-danger">UNPAID</span></td>
+                                    <td><span class="badge bg-orange">UNPAID</span></td>
                                     <td>
                                         <a href="{{ url_for('b2b.invoice_details', invoice_id=invoice.id) }}" class="btn btn-sm btn-outline-primary">
                                             <i class="fas fa-eye"></i> View
@@ -369,7 +369,7 @@ h4 {
     font-weight: 700;
 }
 
-.text-success {
+.text-navy {
     color: #48bb78 !important;
     font-weight: 700;
 }

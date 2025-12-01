@@ -89,17 +89,17 @@
                                     <td>{{ invoice.period_start.strftime('%b %d') }} - {{ invoice.period_end.strftime('%b %d, %Y') }}</td>
                                     <td>{{ invoice.invoice_date.strftime('%B %d, %Y') }}</td>
                                     <td>${{ "%.2f"|format(invoice.total_amount) }}</td>
-                                    <td class="text-success">${{ "%.2f"|format(invoice.get_total_paid()) }}</td>
-                                    <td class="{% if invoice.get_outstanding_balance() > 0 %}text-danger{% else %}text-muted{% endif %}">
+                                    <td class="text-navy">${{ "%.2f"|format(invoice.get_total_paid()) }}</td>
+                                    <td class="{% if invoice.get_outstanding_balance() > 0 %}text-orange{% else %}text-muted{% endif %}">
                                         ${{ "%.2f"|format(invoice.get_outstanding_balance()) }}
                                     </td>
                                     <td>
                                         {% if invoice.payment_status == 'PAID' %}
-                                            <span class="badge bg-success">PAID</span>
+                                            <span class="badge bg-navy">PAID</span>
                                         {% elif invoice.payment_status == 'PARTIAL' %}
                                             <span class="badge bg-warning text-dark">PARTIAL</span>
                                         {% else %}
-                                            <span class="badge bg-danger">UNPAID</span>
+                                            <span class="badge bg-orange">UNPAID</span>
                                         {% endif %}
                                     </td>
                                     <td>

@@ -26,7 +26,7 @@
             <div class="card-body">
                 <div class="row">
                     <div class="col-md-4">
-                        <label class="form-label"><strong>Billing Period <span class="text-danger">*</span></strong></label>
+                        <label class="form-label"><strong>Billing Period <span class="text-orange">*</span></strong></label>
                         <select class="form-select" name="billing_period_id" id="billing_period_id" required>
                             {% for period in billing_periods %}
                             <option value="{{ period.id }}" {% if selected_period_id and period.id == selected_period_id|int %}selected{% elif not selected_period_id and period.id == current_period.id %}selected{% endif %}>
@@ -37,7 +37,7 @@
                         <small class="text-muted">Defaults to current month</small>
                     </div>
                     <div class="col-md-8">
-                        <label class="form-label"><strong>Agency <span class="text-danger">*</span></strong></label>
+                        <label class="form-label"><strong>Agency <span class="text-orange">*</span></strong></label>
                         <select class="form-select" name="agency_id" id="agency_id" required>
                             <option value="">Select Agency...</option>
                             {% for agency in agencies %}
@@ -60,12 +60,12 @@
                         <thead class="table-light">
                             <tr>
                                 <th style="width: 5%;">#</th>
-                                <th style="width: 20%;">Lead Guest <span class="text-danger">*</span></th>
-                                <th style="width: 12%;">Service <span class="text-danger">*</span></th>
-                                <th style="width: 28%;">Description <span class="text-danger">*</span></th>
+                                <th style="width: 20%;">Lead Guest <span class="text-orange">*</span></th>
+                                <th style="width: 12%;">Service <span class="text-orange">*</span></th>
+                                <th style="width: 28%;">Description <span class="text-orange">*</span></th>
                                 <th style="width: 12%;">Travel Date</th>
                                 <th style="width: 10%;">Return Date</th>
-                                <th style="width: 10%;">Amount ($) <span class="text-danger">*</span></th>
+                                <th style="width: 10%;">Amount ($) <span class="text-orange">*</span></th>
                                 <th style="width: 3%;"></th>
                             </tr>
                         </thead>
