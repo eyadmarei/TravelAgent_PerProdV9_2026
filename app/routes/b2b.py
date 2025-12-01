@@ -278,6 +278,9 @@ def agency_detail(agency_id):
     # Get credit balance
     credit_balance = AgencyPrepayment.get_agency_credit_balance(agency_id)
     
+    # Get debit balance
+    debit_balance = AgencyDebit.get_agency_debit_balance(agency_id)
+    
     # Check if there's an invoice for this period
     has_invoice = AgencyInvoice.query.filter_by(
         agency_id=agency_id,
@@ -292,6 +295,7 @@ def agency_detail(agency_id):
                          current_period=current_period,
                          billing_periods=billing_periods,
                          credit_balance=credit_balance,
+                         debit_balance=debit_balance,
                          has_invoice=has_invoice)
 
 
