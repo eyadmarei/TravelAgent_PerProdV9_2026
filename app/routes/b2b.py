@@ -5,7 +5,7 @@ from app.models.booking import Booking
 from app.models import STATUS_CONFIRMED, STATUS_IN_PROGRESS
 from app.models.customer import Customer
 from app.models.service import ServiceItem
-from app.models.invoice import AgencyInvoice, AgencyInvoicePayment
+from app.models.invoice import AgencyInvoice, AgencyInvoicePayment, AgencyPrepayment
 from app.models.billing_period import BillingPeriod
 from datetime import datetime, timedelta
 from dateutil.relativedelta import relativedelta
@@ -1248,3 +1248,160 @@ def download_invoice_excel(invoice_id):
     except Exception as e:
         flash(f'Error generating Excel file: {str(e)}', 'danger')
         return redirect(url_for('b2b.invoice_details', invoice_id=invoice_id))
+
+
+# ============================================
+# PREPAYMENT / CREDIT BALANCE ROUTES
+# ============================================
+
+@b2b_bp.route('/agency/<int:agency_id>/prepayments')
+@login_required
+def agency_prepayments(agency_id):
+    """View all prepayments for an agency"""
+    agency = Customer.query.get_or_404(agency_id)
+    prepayments = AgencyPrepayment.query.filter_by(agency_id=agency_id).order_by(AgencyPrepayment.payment_date.desc()).all()
+    
+    # Calculate credit balance
+    credit_balance = AgencyPrepayment.get_agency_credit_balance(agency_id)
+    
+    return render_template('b2b/agency_prepayments.html',
+                         agency=agency,
+                         prepayments=prepayments,
+                         credit_balance=credit_balance,
+                         today=datetime.now().strftime('%Y-%m-%d'))
+
+
+@b2b_bp.route('/agency/<int:agency_id>/prepayment/add', methods=['POST'])
+@login_required
+def add_prepayment(agency_id):
+    """Record a new prepayment for an agency"""
+    try:
+        agency = Customer.query.get_or_404(agency_id)
+        
+        amount = float(request.form.get('amount', 0))
+        payment_date_str = request.form.get('payment_date')
+        payment_method = request.form.get('payment_method')
+        notes = request.form.get('notes', '')
+        
+        if amount <= 0:
+            flash('Prepayment amount must be greater than 0', 'danger')
+            return redirect(url_for('b2b.agency_prepayments', agency_id=agency_id))
+        
+        # Parse payment date
+        payment_date = datetime.strptime(payment_date_str, '%Y-%m-%d').date()
+        
+        # Generate reference number
+        reference_number = AgencyPrepayment.generate_reference_number()
+        
+        # Create prepayment record
+        created_by_id = current_user.id if current_user.is_authenticated else None
+        prepayment = AgencyPrepayment(
+            agency_id=agency_id,
+            amount=amount,
+            payment_date=payment_date,
+            payment_method=payment_method,
+            reference_number=reference_number,
+            notes=notes,
+            created_by_id=created_by_id
+        )
+        
+        db.session.add(prepayment)
+        db.session.commit()
+        
+        flash(f'Prepayment of ${amount:.2f} recorded successfully! Reference: {reference_number}', 'success')
+        return redirect(url_for('b2b.agency_prepayments', agency_id=agency_id))
+        
+    except Exception as e:
+        db.session.rollback()
+        flash(f'Error recording prepayment: {str(e)}', 'danger')
+        return redirect(url_for('b2b.agency_prepayments', agency_id=agency_id))
+
+
+@b2b_bp.route('/invoice/<int:invoice_id>/apply-credit', methods=['POST'])
+@login_required
+def apply_credit_to_invoice(invoice_id):
+    """Apply prepayment credit to an invoice"""
+    try:
+        invoice = AgencyInvoice.query.get_or_404(invoice_id)
+        
+        prepayment_id = request.form.get('prepayment_id')
+        amount = float(request.form.get('amount', 0))
+        
+        if not prepayment_id:
+            flash('Please select a prepayment to apply', 'danger')
+            return redirect(url_for('b2b.invoice_details', invoice_id=invoice_id))
+        
+        prepayment = AgencyPrepayment.query.get_or_404(prepayment_id)
+        
+        # Validate prepayment belongs to same agency
+        if prepayment.agency_id != invoice.agency_id:
+            flash('Prepayment does not belong to this agency', 'danger')
+            return redirect(url_for('b2b.invoice_details', invoice_id=invoice_id))
+        
+        # Validate amount
+        available_balance = prepayment.get_available_balance()
+        outstanding_balance = invoice.get_outstanding_balance()
+        
+        if amount <= 0:
+            flash('Amount must be greater than 0', 'danger')
+            return redirect(url_for('b2b.invoice_details', invoice_id=invoice_id))
+        
+        if amount > available_balance:
+            flash(f'Amount exceeds available prepayment balance (${available_balance:.2f})', 'danger')
+            return redirect(url_for('b2b.invoice_details', invoice_id=invoice_id))
+        
+        if amount > outstanding_balance:
+            flash(f'Amount exceeds invoice outstanding balance (${outstanding_balance:.2f})', 'danger')
+            return redirect(url_for('b2b.invoice_details', invoice_id=invoice_id))
+        
+        # Create payment record linked to prepayment
+        created_by_id = current_user.id if current_user.is_authenticated else None
+        payment = AgencyInvoicePayment(
+            agency_invoice_id=invoice.id,
+            amount=amount,
+            payment_date=datetime.now().date(),
+            payment_method='Credit Applied',
+            notes=f'Applied from prepayment {prepayment.reference_number}',
+            created_by_id=created_by_id,
+            prepayment_id=prepayment.id
+        )
+        
+        db.session.add(payment)
+        
+        # Update invoice payment status
+        invoice.update_payment_status()
+        
+        db.session.commit()
+        
+        flash(f'Credit of ${amount:.2f} applied from prepayment {prepayment.reference_number}', 'success')
+        return redirect(url_for('b2b.invoice_details', invoice_id=invoice_id))
+        
+    except Exception as e:
+        db.session.rollback()
+        flash(f'Error applying credit: {str(e)}', 'danger')
+        return redirect(url_for('b2b.invoice_details', invoice_id=invoice_id))
+
+
+@b2b_bp.route('/prepayment/<int:prepayment_id>/delete', methods=['POST'])
+@login_required
+def delete_prepayment(prepayment_id):
+    """Delete a prepayment (only if not allocated)"""
+    try:
+        prepayment = AgencyPrepayment.query.get_or_404(prepayment_id)
+        agency_id = prepayment.agency_id
+        
+        # Check if prepayment has allocations
+        if prepayment.get_allocated_amount() > 0:
+            flash('Cannot delete prepayment that has been applied to invoices', 'danger')
+            return redirect(url_for('b2b.agency_prepayments', agency_id=agency_id))
+        
+        db.session.delete(prepayment)
+        db.session.commit()
+        
+        flash('Prepayment deleted successfully', 'success')
+        return redirect(url_for('b2b.agency_prepayments', agency_id=agency_id))
+        
+    except Exception as e:
+        db.session.rollback()
+        flash(f'Error deleting prepayment: {str(e)}', 'danger')
+        return redirect(url_for('b2b.agency_prepayments', agency_id=prepayment.agency_id))
