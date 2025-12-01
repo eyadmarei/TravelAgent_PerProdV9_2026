@@ -1777,6 +1777,9 @@ def delete_debit(debit_id):
 @login_required
 def balance_summary():
     """Agency Balance Summary Report - shows all agencies with outstanding balances"""
+    from sqlalchemy import func
+    from sqlalchemy.orm import joinedload
+    
     # Get selected period or default to current
     period_id = request.args.get('period_id')
     if period_id:
@@ -1790,7 +1793,25 @@ def balance_summary():
         BillingPeriod.month.desc()
     ).all()
     
-    # Get all agencies with their balance data
+    # Get invoice totals by agency using SQL aggregation (much faster)
+    invoice_totals = db.session.query(
+        AgencyInvoice.agency_id,
+        func.sum(AgencyInvoice.total_amount).label('invoice_amount'),
+        func.sum(AgencyInvoice.paid_amount).label('paid_amount')
+    ).filter(
+        AgencyInvoice.billing_period_id == current_period.id
+    ).group_by(AgencyInvoice.agency_id).all()
+    
+    # Convert to dict for easy lookup
+    invoice_dict = {row.agency_id: {
+        'invoice_amount': float(row.invoice_amount or 0),
+        'paid_amount': float(row.paid_amount or 0)
+    } for row in invoice_totals}
+    
+    # Get agencies that have invoices for this period
+    agency_ids_with_invoices = set(invoice_dict.keys())
+    
+    # Get all agencies
     agencies = Customer.query.filter(
         (Customer.customer_type == 'Agency') | (Customer.customer_type == 'Corporate')
     ).order_by(Customer.first_name).all()
@@ -1806,16 +1827,11 @@ def balance_summary():
     }
     
     for agency in agencies:
-        # Get ALL invoices for this period (agency may have multiple)
-        invoices = AgencyInvoice.query.filter_by(
-            agency_id=agency.id,
-            billing_period_id=current_period.id
-        ).all()
-        
-        # Sum up all invoices for this agency in this period
-        invoice_amount = sum(inv.total_amount for inv in invoices)
-        paid_amount = sum(inv.get_total_paid() for inv in invoices)
-        invoice_outstanding = sum(inv.get_outstanding_balance() for inv in invoices)
+        # Get invoice data from pre-computed dict
+        inv_data = invoice_dict.get(agency.id, {'invoice_amount': 0, 'paid_amount': 0})
+        invoice_amount = inv_data['invoice_amount']
+        paid_amount = inv_data['paid_amount']
+        invoice_outstanding = invoice_amount - paid_amount
         
         # Get previous debit balance
         previous_debit = AgencyDebit.get_agency_debit_balance(agency.id)
@@ -1825,6 +1841,12 @@ def balance_summary():
         
         # Only include agencies with invoices or debits
         if invoice_amount > 0 or previous_debit > 0:
+            # Get invoices for this agency (for action buttons)
+            invoices = AgencyInvoice.query.filter_by(
+                agency_id=agency.id,
+                billing_period_id=current_period.id
+            ).all() if agency.id in agency_ids_with_invoices else []
+            
             summary_data.append({
                 'agency': agency,
                 'invoices': invoices,
