@@ -549,9 +549,15 @@ def invoice_details(invoice_id):
                 'item': item
             })
     
+    # Get available prepayments for this agency
+    available_prepayments = AgencyPrepayment.get_agency_prepayments_with_balance(invoice.agency_id)
+    credit_balance = AgencyPrepayment.get_agency_credit_balance(invoice.agency_id)
+    
     return render_template('b2b/invoice_details.html',
                          invoice=invoice,
                          service_items=service_items,
+                         available_prepayments=available_prepayments,
+                         credit_balance=credit_balance,
                          today=datetime.now().strftime('%Y-%m-%d'))
 
 
