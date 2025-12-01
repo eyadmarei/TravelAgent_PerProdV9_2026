@@ -8,7 +8,7 @@
         <div class="col-12">
             <div class="d-flex justify-content-between align-items-center">
                 <div>
-                    <h2><i class="fas fa-file-invoice-dollar me-2" style="color: #c9a961;"></i>{{ agency.name }} - Outstanding Debits</h2>
+                    <h2><i class="fas fa-file-invoice-dollar me-2" style="color: #E89B5B;"></i>{{ agency.name }} - Outstanding Debits</h2>
                     {% if agency.company_name %}
                     <p class="text-muted mb-0">{{ agency.company_name }}</p>
                     {% endif %}
@@ -28,7 +28,7 @@
     <div class="row mb-4">
         <div class="col-md-4">
             <div class="card border-0 shadow-sm">
-                <div class="card-body text-center" style="background: linear-gradient(135deg, #c9a961, #a67c52); color: white; border-radius: 8px;">
+                <div class="card-body text-center" style="background: linear-gradient(135deg, #E89B5B, #E67E22); color: white; border-radius: 8px;">
                     <h6 class="mb-2 opacity-75">Outstanding Debit Balance</h6>
                     <h1 class="mb-0">${{ "%.2f"|format(debit_balance) }}</h1>
                 </div>
