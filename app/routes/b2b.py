@@ -1796,16 +1796,26 @@ def balance_summary():
     # Get invoice totals by agency using SQL aggregation (much faster)
     invoice_totals = db.session.query(
         AgencyInvoice.agency_id,
-        func.sum(AgencyInvoice.total_amount).label('invoice_amount'),
-        func.sum(AgencyInvoice.paid_amount).label('paid_amount')
+        func.sum(AgencyInvoice.total_amount).label('invoice_amount')
     ).filter(
         AgencyInvoice.billing_period_id == current_period.id
     ).group_by(AgencyInvoice.agency_id).all()
     
-    # Convert to dict for easy lookup
+    # Get payment totals by agency using a subquery
+    payment_totals = db.session.query(
+        AgencyInvoice.agency_id,
+        func.sum(AgencyInvoicePayment.amount).label('paid_amount')
+    ).join(
+        AgencyInvoicePayment, AgencyInvoice.id == AgencyInvoicePayment.agency_invoice_id
+    ).filter(
+        AgencyInvoice.billing_period_id == current_period.id
+    ).group_by(AgencyInvoice.agency_id).all()
+    
+    # Convert to dicts for easy lookup
+    payment_dict = {row.agency_id: float(row.paid_amount or 0) for row in payment_totals}
     invoice_dict = {row.agency_id: {
         'invoice_amount': float(row.invoice_amount or 0),
-        'paid_amount': float(row.paid_amount or 0)
+        'paid_amount': payment_dict.get(row.agency_id, 0)
     } for row in invoice_totals}
     
     # Get agencies that have invoices for this period
