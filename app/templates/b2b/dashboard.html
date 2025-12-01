@@ -9,6 +9,9 @@
             <h1 class="modern-title"><i class="fas fa-building me-3"></i>B2B Dashboard</h1>
         </div>
         <div class="col-md-6 text-end">
+            <a href="{{ url_for('b2b.balance_summary', period_id=current_period.id) }}" class="btn btn-outline-primary me-2">
+                <i class="fas fa-chart-bar me-2"></i>Balance Summary
+            </a>
             <form method="GET" action="{{ url_for('b2b.dashboard') }}" class="d-inline-block">
                 <label class="form-label me-2"><strong>Period:</strong></label>
                 <select class="form-select d-inline-block w-auto" name="period_id" onchange="this.form.submit()">
