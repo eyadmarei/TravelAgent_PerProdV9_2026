@@ -1,88 +1,234 @@
-/* Custom Button Theme - Dark Navy Blue (#1e3a5f) */
+/* ============================================
+   Button Theme - Orange & Charcoal
+   Consistent button styling across the app
+   ============================================ */
 
+/* Base button styling */
 .btn {
-    border-radius: 5px;
-    font-weight: 500;
-    transition: all 0.3s ease;
+  border-radius: 0.375rem;
+  font-weight: 600;
+  transition: all 0.2s ease;
 }
 
-/* Primary dark navy blue theme for all buttons */
-.btn-primary, 
-.btn-secondary, 
-.btn-success, 
-.btn-info, 
+/* Primary button - Dark charcoal */
+.btn-primary {
+  background-color: #34495e !important;
+  border-color: #34495e !important;
+  color: #ffffff !important;
+}
+
+.btn-primary:hover,
+.btn-primary:focus {
+  background-color: #2c3e50 !important;
+  border-color: #2c3e50 !important;
+  color: #ffffff !important;
+  box-shadow: 0 4px 12px rgba(52, 73, 94, 0.25);
+  transform: translateY(-1px);
+}
+
+/* Secondary/Warning button - Golden Orange */
+.btn-secondary,
 .btn-warning,
-.btn-dark,
-.action-button,
-.btn-danger,
-.btn-dark-blue {
-    background-color: #1e3a5f !important; 
-    border-color: #1e3a5f !important;
-    color: #ffffff !important;
+.btn-orange,
+.btn-filter {
+  background-color: #ffa500 !important;
+  border-color: #ffa500 !important;
+  color: #ffffff !important;
 }
 
-.btn-primary:hover, 
-.btn-secondary:hover, 
-.btn-success:hover, 
-.btn-info:hover, 
+.btn-secondary:hover,
+.btn-secondary:focus,
 .btn-warning:hover,
-.btn-dark:hover,
-.action-button:hover,
-.btn-danger:hover,
-.btn-dark-blue:hover,
-.btn-primary:focus, 
-.btn-secondary:focus, 
-.btn-success:focus, 
-.btn-info:focus, 
 .btn-warning:focus,
-.btn-dark:focus,
-.action-button:focus,
-.btn-danger:focus,
-.btn-dark-blue:focus {
-    background-color: #16304d !important;
-    border-color: #16304d !important;
-    color: #ffffff !important;
-    box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+.btn-orange:hover,
+.btn-orange:focus,
+.btn-filter:hover,
+.btn-filter:focus {
+  background-color: #e69500 !important;
+  border-color: #e69500 !important;
+  color: #ffffff !important;
+  box-shadow: 0 4px 12px rgba(255, 165, 0, 0.3);
+  transform: translateY(-1px);
 }
 
-/* Light grey buttons - excluded from yellow theme */
+/* Success button - Green */
+.btn-success {
+  background-color: #10b981 !important;
+  border-color: #10b981 !important;
+  color: #ffffff !important;
+}
+
+.btn-success:hover,
+.btn-success:focus {
+  background-color: #059669 !important;
+  border-color: #059669 !important;
+  color: #ffffff !important;
+  box-shadow: 0 4px 12px rgba(16, 185, 129, 0.3);
+}
+
+/* Info button - Blue */
+.btn-info {
+  background-color: #3b82f6 !important;
+  border-color: #3b82f6 !important;
+  color: #ffffff !important;
+}
+
+.btn-info:hover,
+.btn-info:focus {
+  background-color: #2563eb !important;
+  border-color: #2563eb !important;
+  color: #ffffff !important;
+  box-shadow: 0 4px 12px rgba(59, 130, 246, 0.3);
+}
+
+/* Danger button - Red */
+.btn-danger {
+  background-color: #ef4444 !important;
+  border-color: #ef4444 !important;
+  color: #ffffff !important;
+}
+
+.btn-danger:hover,
+.btn-danger:focus {
+  background-color: #dc2626 !important;
+  border-color: #dc2626 !important;
+  color: #ffffff !important;
+  box-shadow: 0 4px 12px rgba(239, 68, 68, 0.3);
+}
+
+/* Dark button - Charcoal */
+.btn-dark,
+.btn-dark-blue {
+  background-color: #34495e !important;
+  border-color: #34495e !important;
+  color: #ffffff !important;
+}
+
+.btn-dark:hover,
+.btn-dark:focus,
+.btn-dark-blue:hover,
+.btn-dark-blue:focus {
+  background-color: #2c3e50 !important;
+  border-color: #2c3e50 !important;
+  color: #ffffff !important;
+  box-shadow: 0 4px 12px rgba(52, 73, 94, 0.25);
+}
+
+/* Light button */
 .btn-light {
-    background-color: #f8f9fa !important;
-    border-color: #dee2e6 !important;
-    color: #212529 !important;
+  background-color: #f8f9fa !important;
+  border-color: #e2e8f0 !important;
+  color: #1a1a1a !important;
 }
 
 .btn-light:hover,
 .btn-light:focus {
-    background-color: #e9ecef !important;
-    border-color: #dee2e6 !important;
-    color: #212529 !important;
+  background-color: #e9ecef !important;
+  border-color: #dee2e6 !important;
+  color: #1a1a1a !important;
 }
 
-/* Outline buttons - improved contrast for accessibility (WCAG AA compliant) */
-.btn-outline-primary,
-.btn-outline-secondary,
-.btn-outline-success,
-.btn-outline-info,
-.btn-outline-warning,
-.btn-outline-danger,
-.btn-outline-dark,
-.btn-outline-light {
-    background-color: transparent !important;
-    border-color: #1e3a5f !important;
-    color: #1e3a5f !important;
-    font-weight: 600;
+/* Outline buttons */
+.btn-outline-primary {
+  background-color: transparent !important;
+  border: 2px solid #34495e !important;
+  color: #34495e !important;
 }
 
 .btn-outline-primary:hover,
+.btn-outline-primary:focus {
+  background-color: #34495e !important;
+  color: #ffffff !important;
+}
+
+.btn-outline-secondary,
+.btn-outline-warning {
+  background-color: transparent !important;
+  border: 2px solid #ffa500 !important;
+  color: #ffa500 !important;
+}
+
 .btn-outline-secondary:hover,
-.btn-outline-success:hover,
-.btn-outline-info:hover,
+.btn-outline-secondary:focus,
 .btn-outline-warning:hover,
+.btn-outline-warning:focus {
+  background-color: #ffa500 !important;
+  color: #ffffff !important;
+}
+
+.btn-outline-success {
+  background-color: transparent !important;
+  border: 2px solid #10b981 !important;
+  color: #10b981 !important;
+}
+
+.btn-outline-success:hover,
+.btn-outline-success:focus {
+  background-color: #10b981 !important;
+  color: #ffffff !important;
+}
+
+.btn-outline-info {
+  background-color: transparent !important;
+  border: 2px solid #3b82f6 !important;
+  color: #3b82f6 !important;
+}
+
+.btn-outline-info:hover,
+.btn-outline-info:focus {
+  background-color: #3b82f6 !important;
+  color: #ffffff !important;
+}
+
+.btn-outline-danger {
+  background-color: transparent !important;
+  border: 2px solid #ef4444 !important;
+  color: #ef4444 !important;
+}
+
 .btn-outline-danger:hover,
+.btn-outline-danger:focus {
+  background-color: #ef4444 !important;
+  color: #ffffff !important;
+}
+
+.btn-outline-dark,
+.btn-outline-light {
+  background-color: transparent !important;
+  border: 2px solid #34495e !important;
+  color: #34495e !important;
+}
+
 .btn-outline-dark:hover,
-.btn-outline-light:hover {
-    background-color: #1e3a5f !important;
-    color: #ffffff !important;
-    border-color: #1e3a5f !important;
+.btn-outline-dark:focus,
+.btn-outline-light:hover,
+.btn-outline-light:focus {
+  background-color: #34495e !important;
+  color: #ffffff !important;
+}
+
+/* Action buttons */
+.action-button {
+  background-color: #34495e !important;
+  border-color: #34495e !important;
+  color: #ffffff !important;
+}
+
+.action-button:hover,
+.action-button:focus {
+  background-color: #2c3e50 !important;
+  border-color: #2c3e50 !important;
+  color: #ffffff !important;
+}
+
+/* Small buttons */
+.btn-sm {
+  padding: 0.375rem 0.75rem;
+  font-size: 0.8rem;
+}
+
+/* Large buttons */
+.btn-lg {
+  padding: 0.75rem 1.5rem;
+  font-size: 1rem;
 }
