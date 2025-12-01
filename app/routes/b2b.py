@@ -795,10 +795,24 @@ def download_invoice_pdf(invoice_id):
                     f'${item.amount:.2f}'
                 ])
         
+        # Track where service items end for styling
+        service_items_count = len(table_data)
+        
         # Add totals
         table_data.append(['', '', '', '', 'TOTAL:', f'${invoice.total_amount:.2f}'])
-        table_data.append(['', '', '', '', 'Paid:', f'${invoice.get_total_paid():.2f}'])
-        table_data.append(['', '', '', '', 'Balance:', f'${invoice.get_outstanding_balance():.2f}'])
+        
+        # Show payments breakdown (cash payments vs credit applications)
+        cash_payments = sum(p.amount for p in invoice.payments if not p.prepayment_id)
+        credit_payments = sum(p.amount for p in invoice.payments if p.prepayment_id)
+        
+        if credit_payments > 0:
+            table_data.append(['', '', '', '', 'Credits Applied:', f'${credit_payments:.2f}'])
+        if cash_payments > 0:
+            table_data.append(['', '', '', '', 'Payments:', f'${cash_payments:.2f}'])
+        table_data.append(['', '', '', '', 'Total Paid:', f'${invoice.get_total_paid():.2f}'])
+        table_data.append(['', '', '', '', 'Balance Due:', f'${invoice.get_outstanding_balance():.2f}'])
+        
+        totals_start_row = service_items_count  # First row of totals section
         
         items_table = Table(table_data, colWidths=[0.8*inch, 1.2*inch, 0.8*inch, 2.3*inch, 1.2*inch, 1.2*inch])
         items_table.setStyle(TableStyle([
@@ -812,9 +826,9 @@ def download_invoice_pdf(invoice_id):
             ('GRID', (0, 0), (-1, -1), 1, colors.grey),
             ('FONTSIZE', (0, 1), (-1, -1), 9),
             ('ALIGN', (-1, 1), (-1, -1), 'RIGHT'),
-            ('ALIGN', (4, -3), (4, -1), 'RIGHT'),
-            ('FONTNAME', (4, -3), (-1, -1), 'Helvetica-Bold'),
-            ('BACKGROUND', (4, -3), (-1, -1), colors.HexColor('#f0f0f0')),
+            ('ALIGN', (4, totals_start_row), (4, -1), 'RIGHT'),
+            ('FONTNAME', (4, totals_start_row), (-1, -1), 'Helvetica-Bold'),
+            ('BACKGROUND', (4, totals_start_row), (-1, -1), colors.HexColor('#f0f0f0')),
         ]))
         story.append(items_table)
         
