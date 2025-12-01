@@ -2251,7 +2251,7 @@ def balance_summary_word():
     title_run = title.add_run('Arab Travel Group')
     title_run.bold = True
     title_run.font.size = Pt(18)
-    title_run.font.color.rgb = RGBColor(0x1C, 0xA6, 0xA6)
+    title_run.font.color.rgb = RGBColor(0x1E, 0x3A, 0x5F)  # Dark blue
     
     # Subtitle
     subtitle = doc.add_paragraph()
@@ -2259,7 +2259,7 @@ def balance_summary_word():
     subtitle_run = subtitle.add_run('AGENCY BALANCE SUMMARY')
     subtitle_run.bold = True
     subtitle_run.font.size = Pt(14)
-    subtitle_run.font.color.rgb = RGBColor(0x1C, 0xA6, 0xA6)
+    subtitle_run.font.color.rgb = RGBColor(0xF5, 0x8C, 0x3D)  # Light orange
     
     # Period info
     period_para = doc.add_paragraph()
@@ -2289,8 +2289,8 @@ def balance_summary_word():
         cell.paragraphs[0].runs[0].font.color.rgb = RGBColor(0xFF, 0xFF, 0xFF)
         cell.paragraphs[0].runs[0].font.size = Pt(10)
         cell.paragraphs[0].alignment = WD_ALIGN_PARAGRAPH.CENTER
-        # Set teal background
-        shading_elm = parse_xml(r'<w:shd {} w:fill="1CA6A6"/>'.format(nsdecls('w')))
+        # Set dark blue background
+        shading_elm = parse_xml(r'<w:shd {} w:fill="1E3A5F"/>'.format(nsdecls('w')))
         cell._tc.get_or_add_tcPr().append(shading_elm)
     
     # Data rows
@@ -2311,13 +2311,13 @@ def balance_summary_word():
                 if j > 0:
                     para.alignment = WD_ALIGN_PARAGRAPH.RIGHT
         
-        # Color outstanding in red
+        # Color outstanding in coral/orange-red
         for run in row_cells[3].paragraphs[0].runs:
-            run.font.color.rgb = RGBColor(0xDC, 0x35, 0x45)
+            run.font.color.rgb = RGBColor(0xE8, 0x5D, 0x3D)  # Coral orange
         
-        # Color total due in red
+        # Color total due in vibrant orange
         for run in row_cells[5].paragraphs[0].runs:
-            run.font.color.rgb = RGBColor(0xDC, 0x35, 0x45)
+            run.font.color.rgb = RGBColor(0xF5, 0x6B, 0x2A)  # Vibrant orange
             run.bold = True
     
     # Totals row
@@ -2329,15 +2329,15 @@ def balance_summary_word():
     totals_row[4].text = f"${totals['previous_debit']:,.2f}"
     totals_row[5].text = f"${totals['total_due']:,.2f}"
     
-    # Style totals row
+    # Style totals row - light orange background with dark blue text
     for j, cell in enumerate(totals_row):
-        shading_elm = parse_xml(r'<w:shd {} w:fill="E8F6F6"/>'.format(nsdecls('w')))
+        shading_elm = parse_xml(r'<w:shd {} w:fill="FFE4C4"/>'.format(nsdecls('w')))  # Light orange/peach
         cell._tc.get_or_add_tcPr().append(shading_elm)
         for para in cell.paragraphs:
             for run in para.runs:
                 run.bold = True
                 run.font.size = Pt(10)
-                run.font.color.rgb = RGBColor(0x15, 0x85, 0x85)
+                run.font.color.rgb = RGBColor(0x1E, 0x3A, 0x5F)  # Dark blue
             if j > 0:
                 para.alignment = WD_ALIGN_PARAGRAPH.RIGHT
     
@@ -2347,7 +2347,7 @@ def balance_summary_word():
     footer.alignment = WD_ALIGN_PARAGRAPH.CENTER
     footer_run = footer.add_run('For any inquiries, please contact us at info@arabtravelgroup.com')
     footer_run.font.size = Pt(8)
-    footer_run.font.color.rgb = RGBColor(0x66, 0x66, 0x66)
+    footer_run.font.color.rgb = RGBColor(0x1E, 0x3A, 0x5F)  # Dark blue
     
     # Save to buffer
     buffer = io.BytesIO()
