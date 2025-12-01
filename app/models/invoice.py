@@ -107,9 +107,80 @@ class AgencyInvoicePayment(db.Model):
     notes = db.Column(db.Text, nullable=True)
     created_at = db.Column(db.DateTime, default=datetime.utcnow)
     created_by_id = db.Column(db.Integer, db.ForeignKey('user.id'), nullable=True)
+    prepayment_id = db.Column(db.Integer, db.ForeignKey('agency_prepayment.id'), nullable=True)
     
     # Relationships
     agency_invoice = db.relationship('AgencyInvoice', backref='payments', foreign_keys=[agency_invoice_id])
+    prepayment = db.relationship('AgencyPrepayment', backref='allocations', foreign_keys=[prepayment_id])
     
     def __repr__(self):
         return f'<AgencyInvoicePayment {self.id} - ${self.amount} for Invoice {self.agency_invoice_id}>'
+
+
+class AgencyPrepayment(db.Model):
+    """Prepayments/credits received from agencies before invoices are created"""
+    __tablename__ = 'agency_prepayment'
+    
+    id = db.Column(db.Integer, primary_key=True)
+    agency_id = db.Column(db.Integer, db.ForeignKey('customer.id'), nullable=False)
+    amount = db.Column(db.Float, nullable=False)
+    payment_date = db.Column(db.Date, nullable=False)
+    payment_method = db.Column(db.String(50), nullable=False)
+    reference_number = db.Column(db.String(50), nullable=True)
+    notes = db.Column(db.Text, nullable=True)
+    created_at = db.Column(db.DateTime, default=datetime.utcnow)
+    created_by_id = db.Column(db.Integer, db.ForeignKey('user.id'), nullable=True)
+    
+    # Relationships
+    agency = db.relationship('Customer', backref='prepayments', foreign_keys=[agency_id])
+    
+    def __repr__(self):
+        return f'<AgencyPrepayment {self.id} - ${self.amount} for Agency {self.agency_id}>'
+    
+    @staticmethod
+    def generate_reference_number():
+        """Generate prepayment reference in format PP-MONTH-Serial (e.g., PP-DEC-001)"""
+        import re
+        month = datetime.now().strftime('%b').upper()
+        prefix = f'PP-{month}-'
+        
+        existing_refs = AgencyPrepayment.query.filter(
+            AgencyPrepayment.reference_number.like(f'{prefix}%')
+        ).with_entities(AgencyPrepayment.reference_number).all()
+        
+        max_serial = 0
+        for ref_tuple in existing_refs:
+            ref = ref_tuple[0]
+            if ref:
+                match = re.search(r'PP-[A-Z]+-(\d+)$', ref)
+                if match:
+                    serial_num = int(match.group(1))
+                    if serial_num > max_serial:
+                        max_serial = serial_num
+        
+        next_serial = str(max_serial + 1).zfill(3)
+        return f"{prefix}{next_serial}"
+    
+    def get_allocated_amount(self):
+        """Get total amount allocated to invoices"""
+        return sum(allocation.amount for allocation in self.allocations) if self.allocations else 0
+    
+    def get_available_balance(self):
+        """Get remaining unallocated balance"""
+        return self.amount - self.get_allocated_amount()
+    
+    def is_fully_allocated(self):
+        """Check if prepayment is fully allocated"""
+        return self.get_available_balance() <= 0
+    
+    @staticmethod
+    def get_agency_credit_balance(agency_id):
+        """Get total available credit balance for an agency"""
+        prepayments = AgencyPrepayment.query.filter_by(agency_id=agency_id).all()
+        return sum(p.get_available_balance() for p in prepayments)
+    
+    @staticmethod
+    def get_agency_prepayments_with_balance(agency_id):
+        """Get all prepayments with available balance for an agency"""
+        prepayments = AgencyPrepayment.query.filter_by(agency_id=agency_id).all()
+        return [p for p in prepayments if p.get_available_balance() > 0]
