@@ -685,7 +685,12 @@ def download_invoice_pdf(invoice_id):
         # Full page width (letter size with 0.5" margins on each side = 7.5")
         page_width = 7.5*inch
         
-        # Professional Company Header with logo and dark blue background
+        # Brand colors - Teal theme
+        teal_primary = colors.HexColor('#1CA6A6')
+        teal_dark = colors.HexColor('#158585')
+        teal_light = colors.HexColor('#E8F6F6')
+        
+        # Professional Company Header with logo and teal background
         logo_path = os.path.join(os.path.dirname(__file__), '../static/arabilogo.jpg')
         
         # Try to load logo, fallback to text-only if not found
@@ -697,7 +702,7 @@ def download_invoice_pdf(invoice_id):
                 header_data = [[logo, company_para]]
                 header_table = Table(header_data, colWidths=[1.5*inch, 6*inch])
                 header_table.setStyle(TableStyle([
-                    ('BACKGROUND', (0, 0), (-1, -1), colors.HexColor('#2c5aa0')),  # Dark blue background
+                    ('BACKGROUND', (0, 0), (-1, -1), teal_primary),
                     ('ALIGN', (0, 0), (0, 0), 'CENTER'),
                     ('ALIGN', (1, 0), (1, 0), 'CENTER'),
                     ('VALIGN', (0, 0), (-1, -1), 'MIDDLE'),
@@ -711,7 +716,7 @@ def download_invoice_pdf(invoice_id):
                 header_data = [['Arab Travel Group'], ['INVOICE']]
                 header_table = Table(header_data, colWidths=[page_width])
                 header_table.setStyle(TableStyle([
-                    ('BACKGROUND', (0, 0), (-1, -1), colors.HexColor('#2c5aa0')),
+                    ('BACKGROUND', (0, 0), (-1, -1), teal_primary),
                     ('TEXTCOLOR', (0, 0), (-1, -1), colors.white),
                     ('ALIGN', (0, 0), (-1, -1), 'CENTER'),
                     ('FONTNAME', (0, 0), (0, 0), 'Helvetica-Bold'),
@@ -727,7 +732,7 @@ def download_invoice_pdf(invoice_id):
             header_data = [['Arab Travel Group'], ['INVOICE']]
             header_table = Table(header_data, colWidths=[page_width])
             header_table.setStyle(TableStyle([
-                ('BACKGROUND', (0, 0), (-1, -1), colors.HexColor('#2c5aa0')),
+                ('BACKGROUND', (0, 0), (-1, -1), teal_primary),
                 ('TEXTCOLOR', (0, 0), (-1, -1), colors.white),
                 ('ALIGN', (0, 0), (-1, -1), 'CENTER'),
                 ('FONTNAME', (0, 0), (0, 0), 'Helvetica-Bold'),
@@ -742,12 +747,12 @@ def download_invoice_pdf(invoice_id):
         story.append(header_table)
         story.append(Spacer(1, 0.3*inch))
         
-        # Invoice reference with yellow-orange highlight
+        # Invoice reference with light teal highlight
         ref_data = [[f'Invoice #: {invoice.invoice_number}']]
         ref_table = Table(ref_data, colWidths=[page_width])
         ref_table.setStyle(TableStyle([
-            ('BACKGROUND', (0, 0), (-1, -1), colors.HexColor('#FFB347')),  # Yellow-orange
-            ('TEXTCOLOR', (0, 0), (-1, -1), colors.HexColor('#2c5aa0')),   # Dark blue font
+            ('BACKGROUND', (0, 0), (-1, -1), teal_light),
+            ('TEXTCOLOR', (0, 0), (-1, -1), teal_dark),
             ('ALIGN', (0, 0), (-1, -1), 'CENTER'),
             ('FONTNAME', (0, 0), (-1, -1), 'Helvetica-Bold'),
             ('FONTSIZE', (0, 0), (-1, -1), 14),
@@ -769,6 +774,7 @@ def download_invoice_pdf(invoice_id):
         info_table = Table(info_data, colWidths=[2*inch, 5.5*inch])
         info_table.setStyle(TableStyle([
             ('FONTNAME', (0, 0), (0, -1), 'Helvetica-Bold'),
+            ('TEXTCOLOR', (0, 0), (0, -1), teal_dark),
             ('FONTSIZE', (0, 0), (-1, -1), 10),
             ('VALIGN', (0, 0), (-1, -1), 'TOP'),
             ('TOPPADDING', (0, 0), (-1, -1), 3),
@@ -816,21 +822,77 @@ def download_invoice_pdf(invoice_id):
         
         items_table = Table(table_data, colWidths=[0.8*inch, 1.2*inch, 0.8*inch, 2.3*inch, 1.2*inch, 1.2*inch])
         items_table.setStyle(TableStyle([
-            ('BACKGROUND', (0, 0), (-1, 0), colors.HexColor('#2c5aa0')),
+            ('BACKGROUND', (0, 0), (-1, 0), teal_primary),
             ('TEXTCOLOR', (0, 0), (-1, 0), colors.white),
             ('ALIGN', (0, 0), (-1, 0), 'CENTER'),
             ('FONTNAME', (0, 0), (-1, 0), 'Helvetica-Bold'),
             ('FONTSIZE', (0, 0), (-1, 0), 10),
             ('BOTTOMPADDING', (0, 0), (-1, 0), 10),
             ('TOPPADDING', (0, 0), (-1, 0), 10),
-            ('GRID', (0, 0), (-1, -1), 1, colors.grey),
+            ('GRID', (0, 0), (-1, -1), 1, colors.HexColor('#CCCCCC')),
             ('FONTSIZE', (0, 1), (-1, -1), 9),
             ('ALIGN', (-1, 1), (-1, -1), 'RIGHT'),
             ('ALIGN', (4, totals_start_row), (4, -1), 'RIGHT'),
             ('FONTNAME', (4, totals_start_row), (-1, -1), 'Helvetica-Bold'),
-            ('BACKGROUND', (4, totals_start_row), (-1, -1), colors.HexColor('#f0f0f0')),
+            ('BACKGROUND', (4, totals_start_row), (-1, -1), teal_light),
+            ('TEXTCOLOR', (4, totals_start_row), (-1, -1), teal_dark),
         ]))
         story.append(items_table)
+        story.append(Spacer(1, 0.4*inch))
+        
+        # Bank Payment Information Section
+        bank_title = Paragraph('<b><font color="#1CA6A6">PAYMENT INFORMATION</font></b>', styles['Normal'])
+        story.append(bank_title)
+        story.append(Spacer(1, 0.15*inch))
+        
+        bank_info_data = [
+            ['Arab Bank (USD)', 'Bank of Palestine (USD)'],
+            ['Account: 9070-142464-510', 'Account: 2220908'],
+            ['IBAN: PS76 ARAB 0000 0000 9070 1424 6451 0', 'IBAN: PS58 PALS 0458 2220 9080 0130 0000 0'],
+        ]
+        
+        bank_table = Table(bank_info_data, colWidths=[3.75*inch, 3.75*inch])
+        bank_table.setStyle(TableStyle([
+            ('BACKGROUND', (0, 0), (-1, 0), teal_light),
+            ('FONTNAME', (0, 0), (-1, 0), 'Helvetica-Bold'),
+            ('TEXTCOLOR', (0, 0), (-1, 0), teal_dark),
+            ('FONTSIZE', (0, 0), (-1, -1), 9),
+            ('ALIGN', (0, 0), (-1, -1), 'LEFT'),
+            ('VALIGN', (0, 0), (-1, -1), 'TOP'),
+            ('TOPPADDING', (0, 0), (-1, -1), 6),
+            ('BOTTOMPADDING', (0, 0), (-1, -1), 6),
+            ('LEFTPADDING', (0, 0), (-1, -1), 8),
+            ('RIGHTPADDING', (0, 0), (-1, -1), 8),
+            ('BOX', (0, 0), (-1, -1), 1, teal_primary),
+            ('LINEBELOW', (0, 0), (-1, 0), 1, teal_primary),
+            ('LINEBEFORE', (1, 0), (1, -1), 1, teal_primary),
+        ]))
+        story.append(bank_table)
+        story.append(Spacer(1, 0.4*inch))
+        
+        # Thank You Message
+        thank_you_data = [['Thank you for your business!']]
+        thank_you_table = Table(thank_you_data, colWidths=[page_width])
+        thank_you_table.setStyle(TableStyle([
+            ('BACKGROUND', (0, 0), (-1, -1), teal_primary),
+            ('TEXTCOLOR', (0, 0), (-1, -1), colors.white),
+            ('ALIGN', (0, 0), (-1, -1), 'CENTER'),
+            ('FONTNAME', (0, 0), (-1, -1), 'Helvetica-Bold'),
+            ('FONTSIZE', (0, 0), (-1, -1), 12),
+            ('TOPPADDING', (0, 0), (-1, -1), 12),
+            ('BOTTOMPADDING', (0, 0), (-1, -1), 12),
+        ]))
+        story.append(thank_you_table)
+        story.append(Spacer(1, 0.15*inch))
+        
+        # Contact footer
+        footer_text = Paragraph(
+            '<para align="center"><font size="8" color="#666666">'
+            'For any inquiries, please contact us at info@arabtravelgroup.com'
+            '</font></para>',
+            styles['Normal']
+        )
+        story.append(footer_text)
         
         # Build PDF
         doc.build(story)
@@ -857,6 +919,10 @@ def download_invoice_word(invoice_id):
         invoice = AgencyInvoice.query.get_or_404(invoice_id)
         bookings = invoice.get_bookings()
         agency = invoice.agency
+        
+        # Brand colors - Teal theme (RGB values)
+        teal_primary_hex = '1CA6A6'
+        teal_dark_rgb = RGBColor(21, 133, 133)
         
         # Create Word document
         word_doc = Document()
@@ -896,10 +962,10 @@ def download_invoice_word(invoice_id):
                 invoice_run.font.size = Pt(16)
                 invoice_run.font.color.rgb = RGBColor(255, 255, 255)
                 
-                # Apply blue background to table
+                # Apply teal background to table
                 for cell in header_table.rows[0].cells:
                     shading_elm = OxmlElement('w:shd')
-                    shading_elm.set(qn('w:fill'), '2c5aa0')
+                    shading_elm.set(qn('w:fill'), teal_primary_hex)
                     cell._element.get_or_add_tcPr().append(shading_elm)
                 
             except Exception as e:
@@ -917,13 +983,13 @@ def download_invoice_word(invoice_id):
         
         word_doc.add_paragraph()  # Spacing
         
-        # Invoice number with yellow-orange highlight
+        # Invoice number with teal highlight
         inv_para = word_doc.add_paragraph()
         inv_para.alignment = WD_ALIGN_PARAGRAPH.CENTER
         inv_run = inv_para.add_run(f'Invoice #: {invoice.invoice_number}')
         inv_run.font.size = Pt(14)
         inv_run.font.bold = True
-        inv_run.font.color.rgb = RGBColor(44, 90, 160)  # Dark blue
+        inv_run.font.color.rgb = teal_dark_rgb
         
         word_doc.add_paragraph()  # Spacing
         
@@ -1054,6 +1120,58 @@ def download_invoice_word(invoice_id):
         row_cells[6].text = f'${invoice.get_outstanding_balance():.2f}'
         row_cells[5].paragraphs[0].runs[0].font.bold = True
         row_cells[6].paragraphs[0].runs[0].font.bold = True
+        
+        word_doc.add_paragraph()  # Spacing
+        
+        # Bank Payment Information Section
+        bank_title = word_doc.add_paragraph()
+        bank_title_run = bank_title.add_run('PAYMENT INFORMATION')
+        bank_title_run.font.bold = True
+        bank_title_run.font.size = Pt(12)
+        bank_title_run.font.color.rgb = teal_dark_rgb
+        
+        # Bank details table
+        bank_table = word_doc.add_table(rows=3, cols=2)
+        bank_table.style = 'Light Grid'
+        
+        # Arab Bank column
+        bank_table.rows[0].cells[0].text = 'Arab Bank (USD)'
+        bank_table.rows[1].cells[0].text = 'Account: 9070-142464-510'
+        bank_table.rows[2].cells[0].text = 'IBAN: PS76 ARAB 0000 0000 9070 1424 6451 0'
+        
+        # Bank of Palestine column
+        bank_table.rows[0].cells[1].text = 'Bank of Palestine (USD)'
+        bank_table.rows[1].cells[1].text = 'Account: 2220908'
+        bank_table.rows[2].cells[1].text = 'IBAN: PS58 PALS 0458 2220 9080 0130 0000 0'
+        
+        # Make bank names bold
+        for cell in bank_table.rows[0].cells:
+            for paragraph in cell.paragraphs:
+                for run in paragraph.runs:
+                    run.font.bold = True
+                    run.font.color.rgb = teal_dark_rgb
+        
+        word_doc.add_paragraph()  # Spacing
+        
+        # Thank You Message
+        thank_you_para = word_doc.add_paragraph()
+        thank_you_para.alignment = WD_ALIGN_PARAGRAPH.CENTER
+        thank_you_run = thank_you_para.add_run('Thank you for your business!')
+        thank_you_run.font.bold = True
+        thank_you_run.font.size = Pt(14)
+        thank_you_run.font.color.rgb = RGBColor(255, 255, 255)
+        
+        # Add teal background to thank you paragraph
+        shading_elm = OxmlElement('w:shd')
+        shading_elm.set(qn('w:fill'), teal_primary_hex)
+        thank_you_para._element.get_or_add_pPr().append(shading_elm)
+        
+        # Contact footer
+        footer_para = word_doc.add_paragraph()
+        footer_para.alignment = WD_ALIGN_PARAGRAPH.CENTER
+        footer_run = footer_para.add_run('For any inquiries, please contact us at info@arabtravelgroup.com')
+        footer_run.font.size = Pt(9)
+        footer_run.font.color.rgb = RGBColor(102, 102, 102)
         
         # Save to buffer
         buffer = io.BytesIO()
