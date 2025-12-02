@@ -1668,10 +1668,12 @@ def confirm_service(item_id):
                     'ticket_numbers': segment_ticket_numbers,
                 }
                 
-                # Only add segment if it has essential data
-                if segment_data['airline'] and segment_data['flight_number']:
+                # Add segment if it has essential data (route or flight info)
+                has_route = segment_data['departure_airport'] or segment_data['arrival_airport']
+                has_flight = segment_data['airline'] or segment_data['flight_number']
+                if has_route or has_flight:
                     segments.append(segment_data)
-                    print(f"Added segment {segment_index + 1}: {segment_data['airline']} {segment_data['flight_number']} with {len(segment_passenger_names)} passengers", file=sys.stderr)
+                    print(f"Added segment {segment_index + 1}: {segment_data['departure_airport']}-{segment_data['arrival_airport']} ({segment_data.get('airline', '')} {segment_data.get('flight_number', '')}) with {len(segment_passenger_names)} passengers", file=sys.stderr)
                 
                 segment_index += 1
             
@@ -1788,28 +1790,50 @@ def confirm_service(item_id):
             print(f"Flight details JSON length: {len(json.dumps(flight_details))}", file=sys.stderr)
             
             # Update service item description with detailed flight info
-            if flight_details.get('passenger_names') and len(flight_details['passenger_names']) > 0:
-                # Build airline list from all segments
-                airlines = []
-                routes = []
-                for seg in segments:
-                    airline = seg.get('airline', '')
-                    if airline and airline not in airlines:
-                        airlines.append(airline)
+            # Build airline list from all segments
+            airlines = []
+            routes = []
+            for seg in segments:
+                airline = seg.get('airline', '')
+                if airline and airline not in airlines:
+                    airlines.append(airline)
+                
+                # Build route from segments
+                dep = seg.get('departure_code', seg.get('departure_airport', ''))
+                arr = seg.get('arrival_code', seg.get('arrival_airport', ''))
+                if dep and arr:
+                    routes.append(f"{dep}-{arr}")
+                elif dep:
+                    routes.append(dep)
+                elif arr:
+                    routes.append(arr)
+            
+            # Format: "Airline(s) | X Passengers | Route | First Passenger"
+            airline_str = "/".join(airlines) if airlines else "Flight"
+            route_str = " → ".join(routes) if routes else ""
+            
+            passenger_names = flight_details.get('passenger_names', [])
+            if passenger_names and len(passenger_names) > 0:
+                num_passengers = len(passenger_names)
+                first_passenger = passenger_names[0]
+                
+                if route_str:
+                    service_item.description = f"{airline_str} | {num_passengers} PAX | {route_str} | {first_passenger}"
+                else:
+                    service_item.description = f"{airline_str} | {num_passengers} PAX | {first_passenger}"
                     
-                    # Build route from segments
-                    dep = seg.get('departure_code', seg.get('departure_airport', ''))
-                    arr = seg.get('arrival_code', seg.get('arrival_airport', ''))
-                    if dep and arr:
-                        routes.append(f"{dep}-{arr}")
-                
-                # Format: "Airline(s) | X Passengers | Route"
-                airline_str = "/".join(airlines) if airlines else "Flight"
-                num_passengers = len(flight_details['passenger_names'])
-                route_str = " → ".join(routes) if routes else ""
-                first_passenger = flight_details['passenger_names'][0]
-                
-                service_item.description = f"{airline_str} | {num_passengers} PAX | {route_str} | {first_passenger}"
+                # Update booking lead guest if not already set
+                if not service_item.booking.lead_guest:
+                    service_item.booking.lead_guest = first_passenger
+                    print(f"Updated booking lead guest: {first_passenger}", file=sys.stderr)
+            elif route_str:
+                # No passengers but we have route info
+                service_item.description = f"{airline_str} | {route_str}"
+            elif airline_str != "Flight":
+                # At least we have airline info
+                service_item.description = f"{airline_str}"
+            
+            if service_item.description != "To be confirmed":
                 print(f"Updated flight service description: {service_item.description}", file=sys.stderr)
             
             # Update service item amount with selling price if provided
