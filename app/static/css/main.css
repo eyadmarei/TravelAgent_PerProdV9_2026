@@ -338,6 +338,15 @@ a:hover {
   color: #ffffff !important;
 }
 
+/* Orange text utility */
+.text-orange {
+  color: #ffa500 !important;
+}
+
+.text-info {
+  color: #ffa500 !important;
+}
+
 /* Status Badges */
 .badge.status-request,
 .status-REQUEST {
