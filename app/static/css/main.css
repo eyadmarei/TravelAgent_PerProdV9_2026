@@ -1,52 +1,52 @@
 /* ============================================
-   TravelPulse Pro - Dark Professional Theme
+   TravelPulse Pro - Light Professional Theme
    Modern, Clean, Professional Design
    ============================================ */
 
 /* Color Variables */
 :root {
-  /* Primary Colors - Dark Theme */
-  --primary-color: #121212;
+  /* Primary Colors - Light Theme */
+  --primary-color: #ffffff;
   --secondary-color: #FFBF00;
-  --secondary-hover: #d9a300;
+  --secondary-hover: #e6ac00;
   
-  /* Backgrounds - Dark Theme */
-  --bg-main: #121212;
-  --bg-main-solid: #121212;
-  --bg-card: #1e1e1e;
-  --bg-light: #2a2a2a;
-  --bg-muted: #252525;
+  /* Backgrounds - Light Theme */
+  --bg-main: #f5f5f5;
+  --bg-main-solid: #f5f5f5;
+  --bg-card: #ffffff;
+  --bg-light: #f8f9fa;
+  --bg-muted: #e9ecef;
   
-  /* Text Colors - High Contrast */
-  --text-dark: #f8f9fa;
-  --text-muted: #adb5bd;
-  --text-light: #6c757d;
+  /* Text Colors */
+  --text-dark: #1a1a1a;
+  --text-muted: #6c757d;
+  --text-light: #adb5bd;
   
   /* Borders & Shadows */
-  --border-color: rgba(255, 255, 255, 0.1);
-  --shadow-sm: 0 2px 8px rgba(0, 0, 0, 0.3);
-  --shadow-md: 0 4px 16px rgba(0, 0, 0, 0.4);
-  --shadow-lg: 0 8px 30px rgba(0, 0, 0, 0.5);
-  --glow-amber: 0 0 20px rgba(255, 191, 0, 0.3);
+  --border-color: #dee2e6;
+  --shadow-sm: 0 2px 8px rgba(0, 0, 0, 0.08);
+  --shadow-md: 0 4px 16px rgba(0, 0, 0, 0.1);
+  --shadow-lg: 0 8px 30px rgba(0, 0, 0, 0.12);
+  --glow-amber: 0 0 20px rgba(255, 191, 0, 0.2);
   
-  /* Table - Dark Theme */
-  --table-header: #000000;
-  --table-header-text: #FFBF00;
+  /* Table - Light Theme with Amber Accents */
+  --table-header: #f8f9fa;
+  --table-header-text: #1a1a1a;
   
-  /* Sidebar - Dark Theme */
-  --sidebar-bg: #1e1e1e;
-  --sidebar-text: #f8f9fa;
+  /* Sidebar - Light Theme */
+  --sidebar-bg: #ffffff;
+  --sidebar-text: #1a1a1a;
   --sidebar-hover: rgba(255, 191, 0, 0.1);
   --sidebar-accent: #FFBF00;
   --sidebar-active-bg: #FFBF00;
   --sidebar-active-text: #000000;
   
-  /* Status Colors - Neon Style */
+  /* Status Colors */
   --status-request: #FFBF00;
-  --status-booked: #00bfff;
-  --status-progress: #ff6b6b;
-  --status-confirmed: #00ff88;
-  --status-completed: #a855f7;
+  --status-booked: #3b82f6;
+  --status-progress: #f59e0b;
+  --status-confirmed: #22c55e;
+  --status-completed: #8b5cf6;
 }
 
 /* ============================================
@@ -66,31 +66,6 @@ body {
   font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', 'Oxygen', 'Ubuntu', sans-serif;
   font-size: 14px;
   line-height: 1.6;
-}
-
-/* Ambient background blobs for depth */
-body::before {
-  content: '';
-  position: fixed;
-  top: -200px;
-  right: -200px;
-  width: 600px;
-  height: 600px;
-  background: radial-gradient(circle, rgba(255, 191, 0, 0.08) 0%, transparent 70%);
-  pointer-events: none;
-  z-index: 0;
-}
-
-body::after {
-  content: '';
-  position: fixed;
-  bottom: -300px;
-  left: -200px;
-  width: 700px;
-  height: 700px;
-  background: radial-gradient(circle, rgba(255, 191, 0, 0.05) 0%, transparent 70%);
-  pointer-events: none;
-  z-index: 0;
 }
 
 #content {
