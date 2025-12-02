@@ -293,30 +293,39 @@ a:hover {
   overflow: hidden;
 }
 
-.table thead {
-  background-color: var(--table-header);
+.table thead,
+.table thead.table-light,
+.table-light thead {
+  background-color: var(--table-header) !important;
 }
 
-.table thead tr {
-  background-color: var(--table-header);
+.table thead tr,
+.table thead.table-light tr,
+.table-light thead tr {
+  background-color: var(--table-header) !important;
   border-radius: 8px;
 }
 
-.table thead th {
-  color: var(--table-header-text);
+.table thead th,
+.table thead.table-light th,
+.table-light thead th {
+  color: var(--table-header-text) !important;
+  background-color: var(--table-header) !important;
   padding: 16px 20px;
   font-weight: 700;
   font-size: 0.8rem;
   text-transform: uppercase;
   letter-spacing: 1px;
-  border: none;
+  border: none !important;
 }
 
-.table thead th:first-child {
+.table thead th:first-child,
+.table thead.table-light th:first-child {
   border-radius: 8px 0 0 8px;
 }
 
-.table thead th:last-child {
+.table thead th:last-child,
+.table thead.table-light th:last-child {
   border-radius: 0 8px 8px 0;
 }
 
