@@ -1,7 +1,7 @@
 {% extends 'base.html' %}
 
 {% block content %}
-<!-- Modern Status Flow Header - Light Theme -->
+<!-- Modern Status Flow Header -->
 <!-- Always show status flow - for new bookings show "Request" as active -->
 {% if booking or true %}
 <div style="background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%); padding: 20px; margin: -20px -20px 20px -20px; border-bottom: 1px solid #dee2e6;">
@@ -76,11 +76,11 @@
             
             <!-- Customer Selection Section - Only show for new requests -->
             {% if not booking %}
-            <div class="p-3 mb-4" style="background-color: #1e1e1e; border-radius: 8px; border: 1px solid rgba(255, 255, 255, 0.1);">
+            <div class="p-3 mb-4" style="background-color: #f8f9fa; border-radius: 8px; border: 1px solid #dee2e6;">
                 <div class="d-flex align-items-center justify-content-between">
                     <div>
-                        <h6 class="mb-1" style="color: #f8f9fa;"><i class="fas fa-user me-2" style="color: #FFBF00;"></i>Customer Selection</h6>
-                        <small style="color: #adb5bd;">Choose a customer to start the booking</small>
+                        <h6 class="mb-1" style="color: #495057;"><i class="fas fa-user me-2"></i>Customer Selection</h6>
+                        <small class="text-muted">Choose a customer to start the booking</small>
                     </div>
                     <button type="button" class="btn custom-arrow-button" data-bs-toggle="modal" data-bs-target="#customerSelectionModal">
                         <i class="fas fa-search me-2"></i>Choose Customer
@@ -155,9 +155,8 @@
 <style>
     .action-box {
         border-radius: 10px;
-        box-shadow: 0 4px 6px rgba(0, 0, 0, 0.3);
+        box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
         height: 100%;
-        background: #1e1e1e;
     }
     .action-button {
         margin-right: 8px;
@@ -166,22 +165,20 @@
         font-size: 0.9rem;
     }
     .info-section {
-        background-color: #1e1e1e;
+        background-color: #f9f9f9;
         margin-bottom: 20px;
         padding: 15px;
         border-radius: 5px;
-        border: 1px solid rgba(255, 255, 255, 0.1);
     }
     .action-toolbar {
-        background-color: #1e1e1e;
+        background-color: #f5f5f5;
         padding: 10px;
         border-radius: 5px;
         margin-bottom: 20px;
-        border: 1px solid rgba(255, 255, 255, 0.1);
     }
     .header-bar {
-        background-color: #000000;
-        color: #FFBF00;
+        background-color: #000080;
+        color: white;
         padding: 15px;
         margin-bottom: 15px;
         border-radius: 5px;
@@ -194,68 +191,11 @@
         border-radius: 20px;
         font-size: 0.8rem;
         font-weight: 500;
-        background-color: rgba(255, 191, 0, 0.2);
-        color: #FFBF00;
+        background-color: #f8f9fa;
     }
     .service-icon-table {
         font-size: 1.2rem;
-        color: #FFBF00;
-    }
-    /* Dark theme status flow */
-    .status-flow {
-        display: flex;
-        align-items: center;
-        gap: 10px;
-    }
-    .status-step {
-        display: flex;
-        flex-direction: column;
-        align-items: center;
-        gap: 8px;
-    }
-    .status-circle {
-        width: 50px;
-        height: 50px;
-        border-radius: 50%;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        background: #2d2d2d;
-        color: #6c757d;
-        border: 2px solid #3d3d3d;
-        transition: all 0.3s ease;
-    }
-    .status-step.active .status-circle {
-        background: linear-gradient(135deg, #FFBF00, #e6ac00);
-        color: #000000;
-        border-color: #FFBF00;
-        box-shadow: 0 0 15px rgba(255, 191, 0, 0.5);
-    }
-    .status-step.completed .status-circle {
-        background: #22c55e;
-        color: white;
-        border-color: #22c55e;
-    }
-    .status-label {
-        text-align: center;
-    }
-    .status-title {
-        font-weight: 600;
-        color: #f8f9fa;
-        font-size: 0.9rem;
-    }
-    .status-subtitle {
-        font-size: 0.75rem;
-        color: #adb5bd;
-    }
-    .status-connector {
-        width: 60px;
-        height: 3px;
-        background: #3d3d3d;
-        margin-bottom: 30px;
-    }
-    .status-connector.active {
-        background: linear-gradient(90deg, #22c55e, #FFBF00);
+        color: #ffa500;
     }
     .custom-arrow-button {
         background: linear-gradient(145deg, #ffa500, #e69500);
@@ -329,17 +269,23 @@
         border: 1px solid transparent;
     }
     .status-badge.status-active {
-        background: linear-gradient(145deg, #FFBF00, #e6ac00);
-        color: #000000;
-        text-shadow: none;
-        box-shadow: 0 0 10px rgba(255, 191, 0, 0.4);
-        border-color: #FFBF00;
+        background: linear-gradient(145deg, #ffa500, #e69500);
+        color: #ffffff;
+        text-shadow: 0 1px 2px rgba(0, 0, 0, 0.3);
+        box-shadow: 
+            inset 0 1px 2px rgba(255, 255, 255, 0.3),
+            inset 0 -1px 2px rgba(0, 0, 0, 0.15),
+            0 2px 4px rgba(0, 0, 0, 0.1);
+        border-color: #e69500;
     }
     .status-badge.status-inactive {
-        background: #2d2d2d;
+        background: linear-gradient(145deg, #f8f9fa, #e9ecef);
         color: #6c757d;
-        box-shadow: none;
-        border-color: #3d3d3d;
+        box-shadow: 
+            inset 0 1px 2px rgba(255, 255, 255, 0.8),
+            inset 0 -1px 2px rgba(0, 0, 0, 0.05),
+            0 1px 2px rgba(0, 0, 0, 0.05);
+        border-color: #dee2e6;
     }
     .status-badge::before {
         content: '';
@@ -364,43 +310,53 @@
         border-bottom: 6px solid transparent;
     }
     .status-badge.status-active::before {
-        border-right: 6px solid #FFBF00;
+        border-right: 6px solid #ffa500;
     }
     .status-badge.status-active::after {
-        border-left: 6px solid #FFBF00;
+        border-left: 6px solid #ffa500;
     }
     .status-badge.status-inactive::before {
-        border-right: 6px solid #2d2d2d;
+        border-right: 6px solid #e9ecef;
     }
     .status-badge.status-inactive::after {
-        border-left: 6px solid #2d2d2d;
+        border-left: 6px solid #e9ecef;
     }
     .action-arrow-button {
-        background: linear-gradient(145deg, #FFBF00, #e6ac00);
-        color: #000000;
+        background: linear-gradient(145deg, #ffa500, #e69500);
+        color: #ffffff;
         border: none;
         padding: 8px 16px;
         font-size: 0.8rem;
         font-weight: 600;
         border-radius: 5px;
         position: relative;
-        box-shadow: 0 2px 4px rgba(0, 0, 0, 0.3);
+        box-shadow: 
+            inset 0 1px 2px rgba(255, 255, 255, 0.3),
+            inset 0 -1px 2px rgba(0, 0, 0, 0.15),
+            0 2px 4px rgba(0, 0, 0, 0.1);
         transition: all 0.3s ease;
+        text-shadow: 0 1px 2px rgba(0, 0, 0, 0.2);
         margin: 0 4px 4px 0;
-        border: 1px solid #e6ac00;
+        border: 1px solid #e69500;
         text-decoration: none;
         display: inline-block;
     }
     .action-arrow-button:hover {
-        background: linear-gradient(145deg, #e6ac00, #FFBF00);
+        background: linear-gradient(145deg, #20bfbf, #ffa500);
         transform: translateY(-1px);
-        box-shadow: 0 0 15px rgba(255, 191, 0, 0.5);
-        color: #000000;
+        box-shadow: 
+            inset 0 1px 2px rgba(255, 255, 255, 0.4),
+            inset 0 -1px 2px rgba(0, 0, 0, 0.1),
+            0 4px 6px rgba(0, 0, 0, 0.15);
+        color: #ffffff;
         text-decoration: none;
     }
     .action-arrow-button:active {
         transform: translateY(0);
-        box-shadow: 0 1px 2px rgba(0, 0, 0, 0.2);
+        box-shadow: 
+            inset 0 1px 2px rgba(0, 0, 0, 0.2),
+            inset 0 -1px 2px rgba(255, 255, 255, 0.1),
+            0 1px 2px rgba(0, 0, 0, 0.1);
     }
     .action-arrow-button::before {
         content: '';
@@ -412,7 +368,7 @@
         height: 0;
         border-top: 4px solid transparent;
         border-bottom: 4px solid transparent;
-        border-right: 4px solid #FFBF00;
+        border-right: 4px solid #ffa500;
     }
     .action-arrow-button::after {
         content: '';
@@ -424,7 +380,7 @@
         height: 0;
         border-top: 4px solid transparent;
         border-bottom: 4px solid transparent;
-        border-left: 4px solid #FFBF00;
+        border-left: 4px solid #ffa500;
     }
 </style>
 
@@ -444,29 +400,29 @@
                 <div class="row">
                     <div class="col-md-6">
                         <div class="d-flex align-items-center mb-2">
-                            <i class="fas fa-user me-2" style="color: #FFBF00;"></i>
-                            <h5 class="mb-0" style="color: #f8f9fa; font-weight: bold;">Customer Information</h5>
+                            <i class="fas fa-user me-2" style="color: #ffa500;"></i>
+                            <h5 class="mb-0" style="color: #000000; font-weight: bold;">Customer Information</h5>
                         </div>
                         <div class="ms-4" id="customer-info-section">
-                            <p class="mb-1" style="color: #e9ecef;"><strong style="color: #adb5bd;">Name:</strong> <span id="customerName">{{ booking.customer.name if booking.customer else 'Not selected' }}</span></p>
-                            <p class="mb-1" style="color: #e9ecef;"><strong style="color: #adb5bd;">Email:</strong> <span id="customerEmail">{{ booking.customer.email if booking.customer else 'N/A' }}</span></p>
-                            <p class="mb-0" style="color: #e9ecef;"><strong style="color: #adb5bd;">ID:</strong> <span id="customerId">{{ booking.customer.id if booking.customer else 'N/A' }}</span></p>
+                            <p class="mb-1" style="color: #000000;"><strong>Name:</strong> <span id="customerName">{{ booking.customer.name if booking.customer else 'Not selected' }}</span></p>
+                            <p class="mb-1" style="color: #000000;"><strong>Email:</strong> <span id="customerEmail">{{ booking.customer.email if booking.customer else 'N/A' }}</span></p>
+                            <p class="mb-0" style="color: #000000;"><strong>ID:</strong> <span id="customerId">{{ booking.customer.id if booking.customer else 'N/A' }}</span></p>
                         </div>
                     </div>
                     <div class="col-md-6">
                         <div class="d-flex align-items-center mb-2">
-                            <i class="fas fa-info-circle me-2" style="color: #FFBF00;"></i>
-                            <h5 class="mb-0" style="color: #f8f9fa; font-weight: bold;">Booking Details</h5>
+                            <i class="fas fa-info-circle me-2" style="color: #ffa500;"></i>
+                            <h5 class="mb-0" style="color: #000000; font-weight: bold;">Booking Details</h5>
                         </div>
                         <div class="ms-4">
-                            <p class="mb-1" style="color: #e9ecef;"><strong style="color: #adb5bd;">Reference:</strong> {{ booking.reference_number }}</p>
-                            <p class="mb-1" style="color: #e9ecef;"><strong style="color: #adb5bd;">Created:</strong> {{ booking.created_at.strftime('%d %b %Y, %H:%M') if booking.created_at else 'N/A' }}</p>
-                            <p class="mb-1" style="color: #e9ecef;"><strong style="color: #adb5bd;">Updated:</strong> {{ booking.updated_at.strftime('%d %b %Y, %H:%M') if booking.updated_at else 'N/A' }}</p>
-                            <p class="mb-0" style="color: #e9ecef;"><strong style="color: #adb5bd;">Invoice Status:</strong> 
+                            <p class="mb-1" style="color: #000000;"><strong>Reference:</strong> {{ booking.reference_number }}</p>
+                            <p class="mb-1" style="color: #000000;"><strong>Created:</strong> {{ booking.created_at.strftime('%d %b %Y, %H:%M') if booking.created_at else 'N/A' }}</p>
+                            <p class="mb-1" style="color: #000000;"><strong>Updated:</strong> {{ booking.updated_at.strftime('%d %b %Y, %H:%M') if booking.updated_at else 'N/A' }}</p>
+                            <p class="mb-0" style="color: #000000;"><strong>Invoice Status:</strong> 
                                 {% if booking.invoice_number %}
-                                    <span class="badge" style="background-color: rgba(34, 197, 94, 0.2); color: #22c55e;">Invoiced ({{ booking.invoice_number }})</span>
+                                    <span class="badge" style="background-color: #ffa500; color: white;">Invoiced ({{ booking.invoice_number }})</span>
                                 {% else %}
-                                    <span class="badge" style="background-color: rgba(255, 191, 0, 0.2); color: #FFBF00;">Not Invoiced</span>
+                                    <span class="badge" style="background-color: #ffa500; color: white;">Not Invoiced</span>
                                 {% endif %}
                             </p>
                         </div>
@@ -541,108 +497,108 @@
 
            
 
-            <!-- Service Items List - Dark Theme -->
-            <div class="card mb-4" style="background: #1e1e1e; border: 1px solid rgba(255, 255, 255, 0.1);">
-                <div class="card-header d-flex justify-content-between align-items-center py-2" style="background-color: #000000; color: #FFBF00;">
+            <!-- Service Items List -->
+            <div class="card mb-4">
+                <div class="card-header d-flex justify-content-between align-items-center py-2" style="background-color: #f2f2f2; color: #333333;">
                     <div class="d-flex align-items-center">
-                        <h5 class="mb-0 me-4" style="color: #FFBF00;"><i class="fas fa-list me-2" style="color: #FFBF00;"></i>Service Items</h5>
+                        <h5 class="mb-0 me-4"><i class="fas fa-list me-2" style="color: #ffa500;"></i>Service Items</h5>
                         {% if booking and not booking.invoice_number %}
                         <div class="d-flex align-items-center">
-                            <strong class="me-2" style="color: #f8f9fa;">Quick Add:</strong>
+                            <strong class="me-2">Quick Add:</strong>
                             <button type="button" class="btn btn-sm mx-1 icon-popup-trigger" data-service-type="FLIGHT" data-bs-toggle="modal" data-bs-target="#addServiceModal" 
-                                   style="background-color: #FFBF00; border: none; color: #000000;">
+                                   style="background-color: #ffa500; border: none; color: white;">
                                 <i class="fas fa-plane"></i>
                             </button>
                             <button type="button" class="btn btn-sm mx-1 icon-popup-trigger" data-service-type="HOTEL" data-bs-toggle="modal" data-bs-target="#addServiceModal"
-                                   style="background-color: #FFBF00; border: none; color: #000000;">
+                                   style="background-color: #ffa500; border: none; color: white;">
                                 <i class="fas fa-hotel"></i>
                             </button>
                             <button type="button" class="btn btn-sm mx-1 icon-popup-trigger" data-service-type="TRANSPORT" data-bs-toggle="modal" data-bs-target="#addServiceModal"
-                                   style="background-color: #FFBF00; border: none; color: #000000;">
+                                   style="background-color: #ffa500; border: none; color: white;">
                                 <i class="fas fa-taxi"></i>
                             </button>
                             <button type="button" class="btn btn-sm mx-1 icon-popup-trigger" data-service-type="VISA" data-bs-toggle="modal" data-bs-target="#addServiceModal"
-                                   style="background-color: #FFBF00; border: none; color: #000000;">
+                                   style="background-color: #ffa500; border: none; color: white;">
                                 <i class="fas fa-passport"></i>
                             </button>
                             <button type="button" class="btn btn-sm mx-1 icon-popup-trigger" data-service-type="INSURANCE" data-bs-toggle="modal" data-bs-target="#addServiceModal"
-                                   style="background-color: #FFBF00; border: none; color: #000000;">
+                                   style="background-color: #ffa500; border: none; color: white;">
                                 <i class="fas fa-shield-alt"></i>
                             </button>
                             <button type="button" class="btn btn-sm mx-1 icon-popup-trigger" data-service-type="SPORTS_TICKET" data-bs-toggle="modal" data-bs-target="#addServiceModal"
-                                   style="background-color: #FFBF00; border: none; color: #000000;">
+                                   style="background-color: #ffa500; border: none; color: white;">
                                 <i class="fas fa-ticket-alt"></i>
                             </button>
                         </div>
                         {% elif booking and booking.invoice_number %}
                         <div class="d-flex align-items-center">
-                            <span class="badge" style="background-color: rgba(255, 191, 0, 0.2); color: #FFBF00;">
+                            <span class="badge" style="background-color: #ffa500; color: white;">
                                 <i class="fas fa-file-invoice me-1"></i>Invoiced - No new services allowed
                             </span>
                         </div>
                         {% endif %}
                     </div>
                 </div>
-                <div class="card-body p-0" style="background: #1e1e1e;">
+                <div class="card-body p-0">
                     <div class="table-responsive">
-                        <table class="table mb-0" style="border-collapse: separate; border-spacing: 0; color: #f8f9fa;">
+                        <table class="table mb-0" style="border-collapse: separate; border-spacing: 0;">
                             <thead>
-                                <tr style="background-color: #000000; color: #FFBF00;">
-                                    <th style="width: 12%; color: #FFBF00;">Service</th>
-                                    <th style="width: 15%; color: #FFBF00;">Dates</th>
-                                    <th style="width: 25%; color: #FFBF00;">Description</th>
+                                <tr style="background-color: #f2f2f2; color: #333333;">
+                                    <th style="width: 12%">Service</th>
+                                    <th style="width: 15%">Dates</th>
+                                    <th style="width: 25%">Description</th>
                                     {% if not (booking and booking.is_package_pricing) %}
-                                    <th style="width: 8%; color: #FFBF00;">Amount</th>
+                                    <th style="width: 8%">Amount</th>
                                     {% endif %}
-                                    <th style="width: 12%; color: #FFBF00;">Status</th>
-                                    <th style="width: 12%; color: #FFBF00;">Invoice Status</th>
-                                    <th style="width: 16%; color: #FFBF00;">Actions</th>
+                                    <th style="width: 12%">Status</th>
+                                    <th style="width: 12%">Invoice Status</th>
+                                    <th style="width: 16%">Actions</th>
                                 </tr>
                             </thead>
-                            <tbody style="background: #1e1e1e;">
+                            <tbody>
                                 {% if booking and booking.service_items %}
                                     {% for item in booking.service_items %}
-                                    <tr style="border-bottom: 1px solid rgba(255, 255, 255, 0.1);">
-                                    <td style="color: #f8f9fa;">
+                                    <tr class="border-bottom">
+                                    <td>
                                         <div class="d-flex align-items-center">
                                             {% if item.service_type == 'FLIGHT' %}
-                                                <div class="service-icon-badge me-2" style="background-color: #FFBF00; color: #000000;">
+                                                <div class="service-icon-badge me-2" style="background-color: #ffa500; color: white;">
                                                     <i class="fas fa-plane"></i>
                                                 </div>
                                                 <span class="fw-semibold">Flight</span>
                                             {% elif item.service_type == 'HOTEL' %}
-                                                <div class="service-icon-badge me-2" style="background-color: #FFBF00; color: #000000;">
+                                                <div class="service-icon-badge me-2" style="background-color: #ffa500; color: white;">
                                                     <i class="fas fa-bed"></i>
                                                 </div>
                                                 <span class="fw-semibold">Hotel</span>
                                             {% elif item.service_type == 'TRANSPORT' %}
-                                                <div class="service-icon-badge me-2" style="background-color: #FFBF00; color: #000000;">
+                                                <div class="service-icon-badge me-2" style="background-color: #ffa500; color: white;">
                                                     <i class="fas fa-car"></i>
                                                 </div>
                                                 <span class="fw-semibold">Transport</span>
                                             {% elif item.service_type == 'VISA' %}
-                                                <div class="service-icon-badge me-2" style="background-color: #FFBF00; color: #000000;">
+                                                <div class="service-icon-badge me-2" style="background-color: #ffa500; color: white;">
                                                     <i class="fas fa-passport"></i>
                                                 </div>
                                                 <span class="fw-semibold">Visa</span>
                                             {% elif item.service_type == 'INSURANCE' %}
-                                                <div class="service-icon-badge me-2" style="background-color: #FFBF00; color: #000000;">
+                                                <div class="service-icon-badge me-2" style="background-color: #ffa500; color: white;">
                                                     <i class="fas fa-shield-alt"></i>
                                                 </div>
                                                 <span class="fw-semibold">Insurance</span>
                                             {% elif item.service_type == 'SPORTS_TICKET' %}
-                                                <div class="service-icon-badge me-2" style="background-color: #FFBF00; color: #000000;">
+                                                <div class="service-icon-badge me-2" style="background-color: #ffa500; color: white;">
                                                     <i class="fas fa-ticket-alt"></i>
                                                 </div>
                                                 <span class="fw-semibold">Sports Ticket</span>
                                             {% endif %}
                                         </div>
                                     </td>
-                                    <td style="color: #f8f9fa;">
+                                    <td>
                                         {% if item.start_date %}
                                             {{ item.start_date.strftime('%d %b %Y') }}
                                             {% if item.end_date and item.start_date != item.end_date %}
-                                                <br><small style="color: #adb5bd;">to {{ item.end_date.strftime('%d %b %Y') }}</small>
+                                                <br><small class="text-muted">to {{ item.end_date.strftime('%d %b %Y') }}</small>
                                             {% endif %}
                                         {% else %}
                                             <span class="text-muted">Not set</span>

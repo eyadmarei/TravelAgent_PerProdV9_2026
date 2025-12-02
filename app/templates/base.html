@@ -108,17 +108,17 @@
         
         #sidebar {
             width: 260px;
-            background-color: var(--sidebar-bg, #1e1e1e);
-            color: var(--sidebar-text, #f8f9fa);
+            background-color: var(--sidebar-bg, #f5f6fa);
+            color: var(--sidebar-text, #2c3e50);
             position: fixed;
             left: 0;
-            top: 0;
+            top: 0; /* Start from the top */
             bottom: 0;
             z-index: 1050;
             transition: transform 0.3s ease;
-            box-shadow: 3px 0 15px rgba(0, 0, 0, 0.4);
+            box-shadow: 3px 0 10px rgba(0, 0, 0, 0.08);
             transform: translateX(0);
-            border-right: 1px solid rgba(255, 255, 255, 0.1);
+            border-right: 1px solid rgba(0, 0, 0, 0.08);
         }
         
         #sidebar.collapsed {
@@ -143,7 +143,7 @@
             display: flex;
             align-items: center;
             justify-content: space-between;
-            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+            border-bottom: 1px solid rgba(0, 0, 0, 0.08);
             flex-direction: column;
             gap: 15px;
         }
@@ -154,13 +154,13 @@
             gap: 10px;
             width: 100%;
             padding: 10px;
-            background: rgba(255, 255, 255, 0.05);
+            background: rgba(0, 0, 0, 0.04);
             border-radius: 8px;
         }
         
         .user-avatar i {
             font-size: 2rem;
-            color: var(--sidebar-accent, #FFBF00);
+            color: var(--sidebar-accent, #e67e22);
         }
         
         .user-details {
@@ -169,7 +169,7 @@
         
         .user-name {
             font-weight: bold;
-            color: var(--sidebar-text, #f8f9fa);
+            color: var(--sidebar-text, #2c3e50);
             font-size: 0.9rem;
         }
         
@@ -182,14 +182,14 @@
         }
         
         .sidebar-brand {
-            color: var(--sidebar-text, #f8f9fa);
+            color: var(--sidebar-text, #2c3e50);
             font-size: 1.5rem;
             font-weight: bold;
             text-decoration: none;
         }
         
         .sidebar-brand:hover {
-            color: var(--sidebar-accent, #FFBF00);
+            color: var(--sidebar-accent, #e67e22);
             text-decoration: none;
         }
         
@@ -204,32 +204,23 @@
         }
         
         .sidebar-nav a {
-            padding: 12px 15px;
-            color: var(--sidebar-text, #f8f9fa);
+            padding: 10px 15px;
+            color: var(--sidebar-text, #2c3e50);
             text-decoration: none;
             display: block;
             transition: all 0.3s;
             border-left: 4px solid transparent;
-            border-radius: 0 8px 8px 0;
-            margin-right: 10px;
         }
         
         .sidebar-nav .submenu a {
-            padding: 8px 15px;
+            padding: 6px 10px;
             font-size: 0.9rem;
         }
         
-        .sidebar-nav a:hover {
-            background-color: rgba(255, 191, 0, 0.1);
-            color: var(--sidebar-accent, #FFBF00);
-            border-left-color: var(--sidebar-accent, #FFBF00);
-        }
-        
-        .sidebar-nav a.active {
-            background-color: var(--sidebar-accent, #FFBF00);
-            color: #000000;
-            border-left-color: var(--sidebar-accent, #FFBF00);
-            font-weight: 700;
+        .sidebar-nav a:hover, .sidebar-nav a.active {
+            background-color: rgba(0, 0, 0, 0.05);
+            color: var(--sidebar-accent, #e67e22);
+            border-left-color: var(--sidebar-accent, #e67e22);
         }
         
         .sidebar-nav a i {
@@ -243,13 +234,13 @@
             position: absolute;
             bottom: 0;
             width: 100%;
-            border-top: 1px solid rgba(255, 255, 255, 0.1);
+            border-top: 1px solid rgba(0, 0, 0, 0.08);
         }
         
         #toggle-sidebar {
             background: none;
             border: none;
-            color: var(--sidebar-text, #f8f9fa);
+            color: var(--sidebar-text, #2c3e50);
             font-size: 1.5rem;
             cursor: pointer;
         }
@@ -322,15 +313,15 @@
 <body>
     <!-- Top bar removed as requested -->
     
-    <!-- Burger Menu Toggle - Dark Theme -->
+    <!-- Burger Menu Toggle -->
     <div class="burger-toggle-container">
-        <button class="burger-menu-btn" id="main-sidebar-toggle" style="color: #f8f9fa;">
+        <button class="burger-menu-btn" id="main-sidebar-toggle">
             <i class="fas fa-bars"></i>
         </button>
-        <button onclick="window.tourManager?.showTourSelection()" class="help-btn" style="background: none; border: none; color: #FFBF00; text-decoration: none; margin-left: 10px; font-size: 14px; font-weight: 500; cursor: pointer;" data-tour="help-button">
+        <button onclick="window.tourManager?.showTourSelection()" class="help-btn" style="background: none; border: none; color: var(--secondary-color, #f5a623); text-decoration: none; margin-left: 10px; font-size: 14px; font-weight: 500; cursor: pointer;" data-tour="help-button">
             <i class="fas fa-question-circle"></i> Help
         </button>
-        <a href="{{ url_for('auth.logout') }}" class="logout-btn" style="color: #ef4444; text-decoration: none; margin-left: 10px; font-size: 14px; font-weight: 500;">
+        <a href="{{ url_for('auth.logout') }}" class="logout-btn" style="color: #dc3545; text-decoration: none; margin-left: 10px; font-size: 14px; font-weight: 500;">
             <i class="fas fa-sign-out-alt"></i> Logout
         </a>
     </div>
@@ -415,9 +406,9 @@
             <div class="sidebar-footer">
                 <div class="text-center">
                     <a href="{{ url_for('main.index') }}" class="sidebar-brand">
-                        <i class="fas fa-plane-departure" style="color: #FFBF00; font-size: 2rem;"></i>
-                        <div style="color: #f8f9fa; font-weight: bold; font-size: 0.9rem; margin-top: 5px;">TravelPulse Pro</div>
-                        <div style="color: #adb5bd; font-size: 0.7rem;">Arab Office for Travel</div>
+                        <i class="fas fa-plane-departure" style="color: var(--sidebar-accent, #e67e22); font-size: 2rem;"></i>
+                        <div style="color: var(--sidebar-text, #2c3e50); font-weight: bold; font-size: 0.9rem; margin-top: 5px;">TravelPulse Pro</div>
+                        <div style="color: #666; font-size: 0.7rem;">Arab Office for Travel</div>
                     </a>
                 </div>
             </div>
@@ -448,12 +439,12 @@
                 {% block content %}{% endblock %}
             </main>
             
-            <!-- Minimal Footer - Dark Theme -->
+            <!-- Minimal Footer -->
             <footer style="background: transparent; padding: 20px 0; margin-top: auto;">
                 <div class="container-fluid">
                     <div class="text-center">
-                        <p style="color: #adb5bd; margin: 0; font-size: 0.85rem;">
-                            <i class="fas fa-plane-departure" style="color: #FFBF00; margin-right: 8px;"></i>
+                        <p style="color: #666; margin: 0; font-size: 0.85rem;">
+                            <i class="fas fa-plane-departure" style="color: #f5a623; margin-right: 8px;"></i>
                             TravelPulse Pro &copy; 2025
                         </p>
                     </div>

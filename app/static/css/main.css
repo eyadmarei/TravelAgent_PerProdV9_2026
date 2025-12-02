@@ -1,52 +1,49 @@
 /* ============================================
-   TravelPulse Pro - Light Professional Theme
+   TravelPulse Pro - Unified Light Theme CSS
    Modern, Clean, Professional Design
    ============================================ */
 
 /* Color Variables */
 :root {
-  /* Primary Colors - Light Theme */
-  --primary-color: #ffffff;
-  --secondary-color: #FFBF00;
-  --secondary-hover: #e6ac00;
+  /* Primary Colors */
+  --primary-color: #1a1a2e;
+  --secondary-color: #f5a623;
+  --secondary-hover: #e09000;
   
-  /* Backgrounds - Light Theme */
-  --bg-main: #f5f5f5;
-  --bg-main-solid: #f5f5f5;
+  /* Backgrounds */
+  --bg-main: linear-gradient(135deg, #fef9e7 0%, #fdebd0 50%, #f9e79f 100%);
+  --bg-main-solid: #fef9e7;
   --bg-card: #ffffff;
   --bg-light: #f8f9fa;
-  --bg-muted: #e9ecef;
+  --bg-muted: #f1f5f9;
   
   /* Text Colors */
-  --text-dark: #1a1a1a;
-  --text-muted: #6c757d;
-  --text-light: #adb5bd;
+  --text-dark: #1a1a2e;
+  --text-muted: #666666;
+  --text-light: #999999;
   
   /* Borders & Shadows */
-  --border-color: #dee2e6;
-  --shadow-sm: 0 2px 8px rgba(0, 0, 0, 0.08);
-  --shadow-md: 0 4px 16px rgba(0, 0, 0, 0.1);
+  --border-color: rgba(0, 0, 0, 0.08);
+  --shadow-sm: 0 2px 8px rgba(0, 0, 0, 0.04);
+  --shadow-md: 0 4px 16px rgba(0, 0, 0, 0.08);
   --shadow-lg: 0 8px 30px rgba(0, 0, 0, 0.12);
-  --glow-amber: 0 0 20px rgba(255, 191, 0, 0.2);
   
-  /* Table - Light Theme with Amber Accents */
-  --table-header: #f8f9fa;
-  --table-header-text: #1a1a1a;
+  /* Table */
+  --table-header: #5d6d7e;
+  --table-header-text: #ffffff;
   
-  /* Sidebar - Light Theme */
-  --sidebar-bg: #ffffff;
-  --sidebar-text: #1a1a1a;
-  --sidebar-hover: rgba(255, 191, 0, 0.1);
-  --sidebar-accent: #FFBF00;
-  --sidebar-active-bg: #FFBF00;
-  --sidebar-active-text: #000000;
+  /* Sidebar - Light Grey Theme */
+  --sidebar-bg: #f5f6fa;
+  --sidebar-text: #2c3e50;
+  --sidebar-hover: rgba(0, 0, 0, 0.05);
+  --sidebar-accent: #e67e22;
   
   /* Status Colors */
-  --status-request: #FFBF00;
-  --status-booked: #3b82f6;
-  --status-progress: #f59e0b;
-  --status-confirmed: #22c55e;
-  --status-completed: #8b5cf6;
+  --status-request: #f5a623;
+  --status-booked: #1976d2;
+  --status-progress: #666666;
+  --status-confirmed: #388e3c;
+  --status-completed: #1a1a2e;
 }
 
 /* ============================================
@@ -62,6 +59,7 @@
 body {
   background: var(--bg-main);
   background-color: var(--bg-main-solid);
+  background-attachment: fixed;
   color: var(--text-dark);
   font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', 'Oxygen', 'Ubuntu', sans-serif;
   font-size: 14px;
@@ -69,10 +67,9 @@ body {
 }
 
 #content {
-  background: transparent;
+  background: var(--bg-main);
+  background-attachment: fixed;
   min-height: 100vh;
-  position: relative;
-  z-index: 1;
 }
 
 h1, h2, h3, h4, h5, h6 {
@@ -103,7 +100,7 @@ a:hover {
   padding: 10px 20px;
   border-radius: 8px;
   border: none;
-  font-weight: 700;
+  font-weight: 600;
   font-size: 0.9rem;
   cursor: pointer;
   transition: all 0.25s ease;
@@ -112,19 +109,19 @@ a:hover {
   justify-content: center;
   gap: 8px;
   text-decoration: none;
-  box-shadow: var(--shadow-sm);
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
 }
 
 .btn-primary {
-  background-color: var(--secondary-color);
-  color: #000000;
+  background-color: var(--primary-color);
+  color: #ffffff;
 }
 
 .btn-primary:hover {
-  background-color: var(--secondary-hover);
+  background-color: #2d2d4a;
   transform: translateY(-2px);
-  box-shadow: var(--glow-amber);
-  color: #000000;
+  box-shadow: var(--shadow-md);
+  color: #ffffff;
 }
 
 .btn-secondary,
@@ -132,8 +129,7 @@ a:hover {
 .btn-orange {
   background-color: var(--secondary-color) !important;
   border-color: var(--secondary-color) !important;
-  color: #000000 !important;
-  font-weight: 700;
+  color: #ffffff !important;
 }
 
 .btn-secondary:hover,
@@ -142,8 +138,8 @@ a:hover {
   background-color: var(--secondary-hover) !important;
   border-color: var(--secondary-hover) !important;
   transform: translateY(-1px);
-  box-shadow: var(--glow-amber);
-  color: #000000 !important;
+  box-shadow: var(--shadow-md);
+  color: #ffffff !important;
 }
 
 .btn-success {
