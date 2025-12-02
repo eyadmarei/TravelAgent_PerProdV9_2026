@@ -13,7 +13,7 @@ from weasyprint import HTML
 from app import db
 from app.models.supplier import Supplier, SupplierPayment, SupplierPrepaymentLine, SupplierService
 from app.models.booking import Booking
-from app.models.service import ServiceItem, Document
+from app.models.service import ServiceItem, Document, ServiceConfirmation
 from app.forms.supplier import SupplierForm, SupplierPaymentForm, SupplierStatementForm, SupplierDocumentForm
 
 supplier_bp = Blueprint('supplier', __name__, url_prefix='/suppliers')
@@ -192,6 +192,26 @@ def supplier_statement(supplier_id):
     
     prepayment_lines = prepayment_query.order_by(SupplierPrepaymentLine.created_at).all()
     
+    # Also get ServiceConfirmation records for this supplier (includes B2B bookings)
+    confirmation_query = ServiceConfirmation.query.filter(
+        ServiceConfirmation.supplier_id == supplier_id
+    )
+    if from_date:
+        confirmation_query = confirmation_query.filter(ServiceConfirmation.created_at >= from_date)
+    if to_date:
+        to_date_end = datetime.combine(to_date, datetime.max.time())
+        confirmation_query = confirmation_query.filter(ServiceConfirmation.created_at <= to_date_end)
+    if status and status != 'ALL':
+        if status == 'PAID':
+            confirmation_query = confirmation_query.filter(ServiceConfirmation.is_paid == True)
+        elif status == 'UNPAID':
+            confirmation_query = confirmation_query.filter(ServiceConfirmation.is_paid == False)
+    
+    service_confirmations = confirmation_query.order_by(ServiceConfirmation.created_at).all()
+    
+    # Get service_item_ids that already have prepayment lines
+    prepayment_service_item_ids = set(line.service_item_id for line in prepayment_lines if line.service_item_id)
+    
     supplier_payments_query = SupplierPayment.query.filter_by(supplier_id=supplier_id)
     if from_date:
         supplier_payments_query = supplier_payments_query.filter(SupplierPayment.payment_date >= from_date)
@@ -206,13 +226,23 @@ def supplier_statement(supplier_id):
             SupplierPrepaymentLine.supplier_name == supplier.name,
             SupplierPrepaymentLine.created_at < from_date
         ).all()
+        # Also include prior ServiceConfirmation costs
+        prior_confirmations = ServiceConfirmation.query.filter(
+            ServiceConfirmation.supplier_id == supplier_id,
+            ServiceConfirmation.created_at < from_date
+        ).all()
+        prior_confirmation_service_item_ids = set(line.service_item_id for line in prior_costs if line.service_item_id)
+        prior_confirmation_costs = sum(
+            conf.cost_amount or 0 for conf in prior_confirmations 
+            if conf.service_item_id not in prior_confirmation_service_item_ids
+        )
         prior_payments = SupplierPayment.query.filter(
             SupplierPayment.supplier_id == supplier_id,
             SupplierPayment.payment_date < from_date,
             SupplierPayment.status == 'PAID'
         ).all()
         
-        opening_balance = sum(line.amount for line in prior_costs) - sum(p.amount for p in prior_payments)
+        opening_balance = sum(line.amount for line in prior_costs) + prior_confirmation_costs - sum(p.amount for p in prior_payments)
     
     transactions = []
     
@@ -229,6 +259,23 @@ def supplier_statement(supplier_id):
             'payment_status': line.payment_status,
             'line': line
         })
+    
+    # Add ServiceConfirmation records that don't have prepayment lines (typically B2B bookings)
+    for conf in service_confirmations:
+        if conf.service_item_id not in prepayment_service_item_ids:
+            service_item = conf.service_item
+            booking = service_item.booking if service_item else None
+            transactions.append({
+                'type': 'cost',
+                'date': conf.created_at.date() if conf.created_at else date.today(),
+                'reference': conf.confirmation_reference or 'N/A',
+                'booking_ref': booking.reference_number if booking else 'N/A',
+                'service_type': service_item.service_type if service_item else 'N/A',
+                'description': f"{service_item.service_type if service_item else 'Service'} - {booking.reference_number if booking else 'N/A'}",
+                'amount': conf.cost_amount or 0,
+                'payment_status': 'PAID' if conf.is_paid else 'PENDING',
+                'confirmation': conf
+            })
     
     for payment in supplier_payments:
         if payment.status == 'PAID':
@@ -254,7 +301,13 @@ def supplier_statement(supplier_id):
             running_balance -= txn['amount']
         txn['balance'] = running_balance
     
-    total_costs = sum(line.amount for line in prepayment_lines)
+    # Calculate total costs including prepayment lines and ServiceConfirmation records
+    prepayment_costs = sum(line.amount for line in prepayment_lines)
+    confirmation_costs = sum(
+        conf.cost_amount or 0 for conf in service_confirmations 
+        if conf.service_item_id not in prepayment_service_item_ids
+    )
+    total_costs = prepayment_costs + confirmation_costs
     total_payments = sum(p.amount for p in supplier_payments if p.status == 'PAID')
     balance_due = opening_balance + total_costs - total_payments
     
@@ -316,6 +369,26 @@ def supplier_statement_pdf(supplier_id):
     
     prepayment_lines = prepayment_query.order_by(SupplierPrepaymentLine.created_at).all()
     
+    # Also get ServiceConfirmation records for this supplier (includes B2B bookings)
+    confirmation_query = ServiceConfirmation.query.filter(
+        ServiceConfirmation.supplier_id == supplier_id
+    )
+    if from_date:
+        confirmation_query = confirmation_query.filter(ServiceConfirmation.created_at >= from_date)
+    if to_date:
+        to_date_end = datetime.combine(to_date, datetime.max.time())
+        confirmation_query = confirmation_query.filter(ServiceConfirmation.created_at <= to_date_end)
+    if status and status != 'ALL':
+        if status == 'PAID':
+            confirmation_query = confirmation_query.filter(ServiceConfirmation.is_paid == True)
+        elif status == 'UNPAID':
+            confirmation_query = confirmation_query.filter(ServiceConfirmation.is_paid == False)
+    
+    service_confirmations = confirmation_query.order_by(ServiceConfirmation.created_at).all()
+    
+    # Get service_item_ids that already have prepayment lines
+    prepayment_service_item_ids = set(line.service_item_id for line in prepayment_lines if line.service_item_id)
+    
     supplier_payments_query = SupplierPayment.query.filter_by(supplier_id=supplier_id)
     if from_date:
         supplier_payments_query = supplier_payments_query.filter(SupplierPayment.payment_date >= from_date)
@@ -330,13 +403,23 @@ def supplier_statement_pdf(supplier_id):
             SupplierPrepaymentLine.supplier_name == supplier.name,
             SupplierPrepaymentLine.created_at < from_date
         ).all()
+        # Also include prior ServiceConfirmation costs
+        prior_confirmations = ServiceConfirmation.query.filter(
+            ServiceConfirmation.supplier_id == supplier_id,
+            ServiceConfirmation.created_at < from_date
+        ).all()
+        prior_confirmation_service_item_ids = set(line.service_item_id for line in prior_costs if line.service_item_id)
+        prior_confirmation_costs = sum(
+            conf.cost_amount or 0 for conf in prior_confirmations 
+            if conf.service_item_id not in prior_confirmation_service_item_ids
+        )
         prior_payments = SupplierPayment.query.filter(
             SupplierPayment.supplier_id == supplier_id,
             SupplierPayment.payment_date < from_date,
             SupplierPayment.status == 'PAID'
         ).all()
         
-        opening_balance = sum(line.amount for line in prior_costs) - sum(p.amount for p in prior_payments)
+        opening_balance = sum(line.amount for line in prior_costs) + prior_confirmation_costs - sum(p.amount for p in prior_payments)
     
     transactions = []
     
@@ -352,6 +435,22 @@ def supplier_statement_pdf(supplier_id):
             'amount': line.amount,
             'payment_status': line.payment_status
         })
+    
+    # Add ServiceConfirmation records that don't have prepayment lines (typically B2B bookings)
+    for conf in service_confirmations:
+        if conf.service_item_id not in prepayment_service_item_ids:
+            service_item = conf.service_item
+            booking = service_item.booking if service_item else None
+            transactions.append({
+                'type': 'cost',
+                'date': conf.created_at.date() if conf.created_at else date.today(),
+                'reference': conf.confirmation_reference or 'N/A',
+                'booking_ref': booking.reference_number if booking else 'N/A',
+                'service_type': service_item.service_type if service_item else 'N/A',
+                'description': f"{service_item.service_type if service_item else 'Service'} - {booking.reference_number if booking else 'N/A'}",
+                'amount': conf.cost_amount or 0,
+                'payment_status': 'PAID' if conf.is_paid else 'PENDING'
+            })
     
     for payment in supplier_payments:
         if payment.status == 'PAID':
@@ -376,7 +475,13 @@ def supplier_statement_pdf(supplier_id):
             running_balance -= txn['amount']
         txn['balance'] = running_balance
     
-    total_costs = sum(line.amount for line in prepayment_lines)
+    # Calculate total costs including prepayment lines and ServiceConfirmation records
+    prepayment_costs = sum(line.amount for line in prepayment_lines)
+    confirmation_costs = sum(
+        conf.cost_amount or 0 for conf in service_confirmations 
+        if conf.service_item_id not in prepayment_service_item_ids
+    )
+    total_costs = prepayment_costs + confirmation_costs
     total_payments = sum(p.amount for p in supplier_payments if p.status == 'PAID')
     balance_due = opening_balance + total_costs - total_payments
     
@@ -454,6 +559,26 @@ def supplier_statement_excel(supplier_id):
     
     prepayment_lines = prepayment_query.order_by(SupplierPrepaymentLine.created_at).all()
     
+    # Also get ServiceConfirmation records for this supplier (includes B2B bookings)
+    confirmation_query = ServiceConfirmation.query.filter(
+        ServiceConfirmation.supplier_id == supplier_id
+    )
+    if from_date:
+        confirmation_query = confirmation_query.filter(ServiceConfirmation.created_at >= from_date)
+    if to_date:
+        to_date_end = datetime.combine(to_date, datetime.max.time())
+        confirmation_query = confirmation_query.filter(ServiceConfirmation.created_at <= to_date_end)
+    if status and status != 'ALL':
+        if status == 'PAID':
+            confirmation_query = confirmation_query.filter(ServiceConfirmation.is_paid == True)
+        elif status == 'UNPAID':
+            confirmation_query = confirmation_query.filter(ServiceConfirmation.is_paid == False)
+    
+    service_confirmations = confirmation_query.order_by(ServiceConfirmation.created_at).all()
+    
+    # Get service_item_ids that already have prepayment lines
+    prepayment_service_item_ids = set(line.service_item_id for line in prepayment_lines if line.service_item_id)
+    
     supplier_payments_query = SupplierPayment.query.filter_by(supplier_id=supplier_id)
     if from_date:
         supplier_payments_query = supplier_payments_query.filter(SupplierPayment.payment_date >= from_date)
@@ -468,13 +593,23 @@ def supplier_statement_excel(supplier_id):
             SupplierPrepaymentLine.supplier_name == supplier.name,
             SupplierPrepaymentLine.created_at < from_date
         ).all()
+        # Also include prior ServiceConfirmation costs
+        prior_confirmations = ServiceConfirmation.query.filter(
+            ServiceConfirmation.supplier_id == supplier_id,
+            ServiceConfirmation.created_at < from_date
+        ).all()
+        prior_confirmation_service_item_ids = set(line.service_item_id for line in prior_costs if line.service_item_id)
+        prior_confirmation_costs = sum(
+            conf.cost_amount or 0 for conf in prior_confirmations 
+            if conf.service_item_id not in prior_confirmation_service_item_ids
+        )
         prior_payments = SupplierPayment.query.filter(
             SupplierPayment.supplier_id == supplier_id,
             SupplierPayment.payment_date < from_date,
             SupplierPayment.status == 'PAID'
         ).all()
         
-        opening_balance = sum(line.amount for line in prior_costs) - sum(p.amount for p in prior_payments)
+        opening_balance = sum(line.amount for line in prior_costs) + prior_confirmation_costs - sum(p.amount for p in prior_payments)
     
     transactions = []
     
@@ -490,6 +625,22 @@ def supplier_statement_excel(supplier_id):
             'amount': line.amount,
             'payment_status': line.payment_status
         })
+    
+    # Add ServiceConfirmation records that don't have prepayment lines (typically B2B bookings)
+    for conf in service_confirmations:
+        if conf.service_item_id not in prepayment_service_item_ids:
+            service_item = conf.service_item
+            booking = service_item.booking if service_item else None
+            transactions.append({
+                'type': 'cost',
+                'date': conf.created_at.date() if conf.created_at else date.today(),
+                'reference': conf.confirmation_reference or 'N/A',
+                'booking_ref': booking.reference_number if booking else 'N/A',
+                'service_type': service_item.service_type if service_item else 'N/A',
+                'description': f"{service_item.service_type if service_item else 'Service'} - {booking.reference_number if booking else 'N/A'}",
+                'amount': conf.cost_amount or 0,
+                'payment_status': 'PAID' if conf.is_paid else 'PENDING'
+            })
     
     for payment in supplier_payments:
         if payment.status == 'PAID':
@@ -514,7 +665,13 @@ def supplier_statement_excel(supplier_id):
             running_balance -= txn['amount']
         txn['balance'] = running_balance
     
-    total_costs = sum(line.amount for line in prepayment_lines)
+    # Calculate total costs including prepayment lines and ServiceConfirmation records
+    prepayment_costs = sum(line.amount for line in prepayment_lines)
+    confirmation_costs = sum(
+        conf.cost_amount or 0 for conf in service_confirmations 
+        if conf.service_item_id not in prepayment_service_item_ids
+    )
+    total_costs = prepayment_costs + confirmation_costs
     total_payments = sum(p.amount for p in supplier_payments if p.status == 'PAID')
     balance_due = opening_balance + total_costs - total_payments
     
