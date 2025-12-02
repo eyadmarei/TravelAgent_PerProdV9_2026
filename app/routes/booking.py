@@ -1546,9 +1546,9 @@ def confirm_service(item_id):
             if service_item.status == STATUS_CONFIRMED:
                 service_item.status = STATUS_IN_PROGRESS
                 print(f"Moving service item {service_item.id} from CONFIRMED back to IN_PROGRESS for re-confirmation", file=sys.stderr)
-        elif action == 'confirm':
+        elif action == 'confirm' or action == 'save_and_invoice':
             # Full confirmation with validation
-            print("Full confirmation mode - applying validation", file=sys.stderr)
+            print(f"Confirmation mode ({action}) - applying validation", file=sys.stderr)
             
             # CRITICAL BUSINESS RULE: Service items can only be confirmed if booking is IN_PROGRESS or CONFIRMED (for B2B)
             # B2B bookings can be confirmed even if already CONFIRMED to allow adding more services
@@ -2138,8 +2138,8 @@ def confirm_service(item_id):
             flash(f'Failed to save confirmation: {e}', 'danger')
             return redirect(url_for('booking.confirm_service', item_id=item_id))
         
-        # Only mark as CONFIRMED if action is 'confirm', not for 'save_request'
-        if action == 'confirm':
+        # Only mark as CONFIRMED if action is 'confirm' or 'save_and_invoice', not for 'save_request'
+        if action == 'confirm' or action == 'save_and_invoice':
             print(f"🔄 CONFIRMING: Marking service item {service_item.id} as CONFIRMED (was {service_item.status})", file=sys.stderr)
             service_item.status = STATUS_CONFIRMED
         else:
@@ -2244,7 +2244,7 @@ def confirm_service(item_id):
             db.session.rollback()
         
         # Create a supplier payment record based on the confirmation document (only for confirmed items)
-        if action == 'confirm':
+        if action == 'confirm' or action == 'save_and_invoice':
             try:
                 from app.models.supplier import SupplierPayment, Supplier
                 from datetime import datetime
@@ -2337,6 +2337,10 @@ def confirm_service(item_id):
             flash(f'{service_item.service_type} additional details saved as request', 'success')
         elif action == 'confirm':
             flash(f'{service_item.service_type} confirmation details saved and confirmed', 'success')
+        elif action == 'save_and_invoice':
+            flash(f'{service_item.service_type} confirmation details saved', 'success')
+            # Generate invoice and redirect to invoice page
+            return redirect(url_for('booking.generate_quick_invoice', item_id=service_item.id))
         else:
             flash(f'{service_item.service_type} details saved', 'success')
         
