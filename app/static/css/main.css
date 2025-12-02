@@ -1,49 +1,49 @@
 /* ============================================
-   TravelPulse Pro - Unified Light Theme CSS
+   TravelPulse Pro - Grey Hub Theme with Orange Accents
    Modern, Clean, Professional Design
    ============================================ */
 
 /* Color Variables */
 :root {
   /* Primary Colors */
-  --primary-color: #1a1a2e;
-  --secondary-color: #f5a623;
-  --secondary-hover: #e09000;
+  --primary-color: #2d3436;
+  --secondary-color: #ff6b35;
+  --secondary-hover: #e55a2b;
   
-  /* Backgrounds */
-  --bg-main: linear-gradient(135deg, #fef9e7 0%, #fdebd0 50%, #f9e79f 100%);
-  --bg-main-solid: #fef9e7;
+  /* Backgrounds - Grey Theme */
+  --bg-main: linear-gradient(135deg, #f5f6f7 0%, #e8eaed 50%, #dfe3e6 100%);
+  --bg-main-solid: #f0f2f5;
   --bg-card: #ffffff;
   --bg-light: #f8f9fa;
-  --bg-muted: #f1f5f9;
+  --bg-muted: #e9ecef;
   
   /* Text Colors */
-  --text-dark: #1a1a2e;
-  --text-muted: #666666;
-  --text-light: #999999;
+  --text-dark: #2d3436;
+  --text-muted: #636e72;
+  --text-light: #95a5a6;
   
   /* Borders & Shadows */
   --border-color: rgba(0, 0, 0, 0.08);
-  --shadow-sm: 0 2px 8px rgba(0, 0, 0, 0.04);
-  --shadow-md: 0 4px 16px rgba(0, 0, 0, 0.08);
-  --shadow-lg: 0 8px 30px rgba(0, 0, 0, 0.12);
+  --shadow-sm: 0 2px 8px rgba(0, 0, 0, 0.06);
+  --shadow-md: 0 4px 16px rgba(0, 0, 0, 0.1);
+  --shadow-lg: 0 8px 30px rgba(0, 0, 0, 0.15);
   
   /* Table */
-  --table-header: #5d6d7e;
+  --table-header: #4a5568;
   --table-header-text: #ffffff;
   
-  /* Sidebar - Light Grey Theme */
-  --sidebar-bg: #f5f6fa;
-  --sidebar-text: #2c3e50;
-  --sidebar-hover: rgba(0, 0, 0, 0.05);
-  --sidebar-accent: #e67e22;
+  /* Sidebar - Grey Theme with Orange Accent */
+  --sidebar-bg: #2d3436;
+  --sidebar-text: #ffffff;
+  --sidebar-hover: rgba(255, 107, 53, 0.15);
+  --sidebar-accent: #ff6b35;
   
   /* Status Colors */
-  --status-request: #f5a623;
-  --status-booked: #1976d2;
-  --status-progress: #666666;
-  --status-confirmed: #388e3c;
-  --status-completed: #1a1a2e;
+  --status-request: #ff6b35;
+  --status-booked: #3498db;
+  --status-progress: #7f8c8d;
+  --status-confirmed: #27ae60;
+  --status-completed: #2d3436;
 }
 
 /* ============================================
