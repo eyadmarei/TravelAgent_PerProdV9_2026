@@ -38,12 +38,12 @@
   --sidebar-hover: rgba(255, 153, 102, 0.15);
   --sidebar-accent: #ff9966;
   
-  /* Status Colors */
-  --status-request: #ff9966;
-  --status-booked: #3498db;
-  --status-progress: #7f8c8d;
-  --status-confirmed: #27ae60;
-  --status-completed: #2d3436;
+  /* Status Colors - Booking Flow */
+  --status-request: #ff9966;      /* Orange - Initial submission */
+  --status-booked: #3498db;       /* Blue - Booked */
+  --status-progress: #9b59b6;     /* Purple - Processing */
+  --status-confirmed: #27ae60;    /* Green - Service ready */
+  --status-completed: #1a2744;    /* Navy - Delivered */
 }
 
 /* ============================================
@@ -408,35 +408,47 @@ a:hover {
   color: #ffa500 !important;
 }
 
-/* Status Badges */
+/* Status Badges - Booking Flow Styling */
 .badge.status-request,
 .status-REQUEST {
-  background-color: var(--status-request);
-  color: #ffffff;
+  background: linear-gradient(135deg, rgba(255, 153, 102, 0.15) 0%, rgba(255, 153, 102, 0.25) 100%);
+  color: var(--status-request);
+  border: 1px solid rgba(255, 153, 102, 0.3);
 }
 
 .badge.status-booked,
 .status-BOOKED {
-  background-color: var(--status-booked);
-  color: #ffffff;
+  background: linear-gradient(135deg, rgba(52, 152, 219, 0.15) 0%, rgba(52, 152, 219, 0.25) 100%);
+  color: var(--status-booked);
+  border: 1px solid rgba(52, 152, 219, 0.3);
 }
 
 .badge.status-in-progress,
 .status-IN-PROGRESS {
-  background-color: var(--status-progress);
-  color: #ffffff;
+  background: linear-gradient(135deg, rgba(155, 89, 182, 0.15) 0%, rgba(155, 89, 182, 0.25) 100%);
+  color: var(--status-progress);
+  border: 1px solid rgba(155, 89, 182, 0.3);
 }
 
 .badge.status-confirmed,
 .status-CONFIRMED {
-  background-color: var(--status-confirmed);
-  color: #ffffff;
+  background: linear-gradient(135deg, rgba(39, 174, 96, 0.15) 0%, rgba(39, 174, 96, 0.25) 100%);
+  color: var(--status-confirmed);
+  border: 1px solid rgba(39, 174, 96, 0.3);
 }
 
 .badge.status-completed,
 .status-COMPLETED {
-  background-color: var(--status-completed);
-  color: #ffffff;
+  background: linear-gradient(135deg, rgba(26, 39, 68, 0.15) 0%, rgba(26, 39, 68, 0.25) 100%);
+  color: var(--status-completed);
+  border: 1px solid rgba(26, 39, 68, 0.3);
+}
+
+.badge.status-cancelled,
+.status-CANCELLED {
+  background: linear-gradient(135deg, rgba(231, 76, 60, 0.15) 0%, rgba(231, 76, 60, 0.25) 100%);
+  color: #e74c3c;
+  border: 1px solid rgba(231, 76, 60, 0.3);
 }
 
 /* ============================================

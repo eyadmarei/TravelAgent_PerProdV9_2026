@@ -560,33 +560,39 @@
 }
 
 .status-request {
-    background: rgba(255, 153, 102, 0.1);
+    background: linear-gradient(135deg, rgba(255, 153, 102, 0.15) 0%, rgba(255, 153, 102, 0.25) 100%);
     color: #ff9966;
+    border: 1px solid rgba(255, 153, 102, 0.3);
 }
 
 .status-booked {
-    background: #e3f2fd;
-    color: #1976d2;
+    background: linear-gradient(135deg, rgba(52, 152, 219, 0.15) 0%, rgba(52, 152, 219, 0.25) 100%);
+    color: #3498db;
+    border: 1px solid rgba(52, 152, 219, 0.3);
 }
 
 .status-in-progress {
-    background: #f5f5f5;
-    color: #666;
+    background: linear-gradient(135deg, rgba(155, 89, 182, 0.15) 0%, rgba(155, 89, 182, 0.25) 100%);
+    color: #9b59b6;
+    border: 1px solid rgba(155, 89, 182, 0.3);
 }
 
 .status-confirmed {
-    background: #e8f5e9;
-    color: #388e3c;
+    background: linear-gradient(135deg, rgba(39, 174, 96, 0.15) 0%, rgba(39, 174, 96, 0.25) 100%);
+    color: #27ae60;
+    border: 1px solid rgba(39, 174, 96, 0.3);
 }
 
 .status-completed {
-    background: #e0f2f1;
-    color: #00796b;
+    background: linear-gradient(135deg, rgba(26, 39, 68, 0.15) 0%, rgba(26, 39, 68, 0.25) 100%);
+    color: #1a2744;
+    border: 1px solid rgba(26, 39, 68, 0.3);
 }
 
 .status-cancelled {
-    background: #ffebee;
-    color: #c62828;
+    background: linear-gradient(135deg, rgba(231, 76, 60, 0.15) 0%, rgba(231, 76, 60, 0.25) 100%);
+    color: #e74c3c;
+    border: 1px solid rgba(231, 76, 60, 0.3);
 }
 
 /* Navigation Cards Section */
@@ -681,16 +687,16 @@
 }
 
 .stat-requests .stat-number { color: #ff9966; }
-.stat-requests:hover { border-color: #ff9966; }
+.stat-requests:hover { border-color: #ff9966; background: linear-gradient(135deg, rgba(255, 153, 102, 0.05) 0%, rgba(255, 153, 102, 0.1) 100%); }
 
-.stat-booked .stat-number { color: #1976d2; }
-.stat-booked:hover { border-color: #1976d2; }
+.stat-booked .stat-number { color: #3498db; }
+.stat-booked:hover { border-color: #3498db; background: linear-gradient(135deg, rgba(52, 152, 219, 0.05) 0%, rgba(52, 152, 219, 0.1) 100%); }
 
-.stat-progress .stat-number { color: #666; }
-.stat-progress:hover { border-color: #666; }
+.stat-progress .stat-number { color: #9b59b6; }
+.stat-progress:hover { border-color: #9b59b6; background: linear-gradient(135deg, rgba(155, 89, 182, 0.05) 0%, rgba(155, 89, 182, 0.1) 100%); }
 
-.stat-confirmed .stat-number { color: #388e3c; }
-.stat-confirmed:hover { border-color: #388e3c; }
+.stat-confirmed .stat-number { color: #27ae60; }
+.stat-confirmed:hover { border-color: #27ae60; background: linear-gradient(135deg, rgba(39, 174, 96, 0.05) 0%, rgba(39, 174, 96, 0.1) 100%); }
 
 /* Responsive Design */
 @media (max-width: 1200px) {
