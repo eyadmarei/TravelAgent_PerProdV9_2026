@@ -292,6 +292,101 @@ def quick_add_submit():
     flash(f'{service_type.title()} booking {reference} created successfully!', 'success')
     return redirect(url_for('booking.details', booking_id=booking.id))
 
+@booking_bp.route('/quick-confirm/<service_type>', methods=['GET'])
+@login_required
+def quick_confirm(service_type):
+    """Quick confirm page - creates booking and goes directly to confirmation"""
+    from app.models.customer import Customer
+    
+    # Validate service type
+    valid_types = ['flight', 'hotel', 'transport']
+    if service_type.lower() not in valid_types:
+        flash('Invalid service type', 'error')
+        return redirect(url_for('main.hub'))
+    
+    # Get all customers
+    customers = Customer.query.order_by(Customer.first_name).all()
+    
+    return render_template(
+        'booking/quick_confirm.html',
+        service_type=service_type.upper(),
+        customers=customers
+    )
+
+@booking_bp.route('/quick-confirm/submit', methods=['POST'])
+@login_required
+def quick_confirm_submit():
+    """Process quick confirm form and redirect to confirmation page"""
+    from app.models.customer import Customer
+    
+    # Get form data
+    customer_id = request.form.get('customer_id')
+    service_type = request.form.get('service_type', 'FLIGHT')
+    description = request.form.get('description', '')
+    start_date_str = request.form.get('start_date')
+    end_date_str = request.form.get('end_date')
+    amount = request.form.get('amount')
+    
+    # Validate customer
+    if not customer_id:
+        flash('Please select a customer', 'error')
+        return redirect(url_for('booking.quick_confirm', service_type=service_type.lower()))
+    
+    customer = Customer.query.get(int(customer_id))
+    if not customer:
+        flash('Customer not found', 'error')
+        return redirect(url_for('booking.quick_confirm', service_type=service_type.lower()))
+    
+    # Parse dates
+    try:
+        start_date = datetime.strptime(start_date_str, '%Y-%m-%d').date() if start_date_str else datetime.now().date()
+        end_date = datetime.strptime(end_date_str, '%Y-%m-%d').date() if end_date_str else datetime.now().date()
+    except (ValueError, TypeError):
+        start_date = datetime.now().date()
+        end_date = datetime.now().date()
+    
+    # Parse amount
+    try:
+        amount_value = float(amount) if amount else 0.0
+    except ValueError:
+        amount_value = 0.0
+    
+    # Generate reference number
+    reference = f"IR-{str(uuid.uuid4())[:5].upper()}"
+    
+    # Create booking with IN_PROGRESS status (skipping REQUEST status)
+    booking = Booking(
+        reference_number=reference,
+        user_id=current_user.id,
+        customer_id=customer.id,
+        status='IN_PROGRESS',
+        created_at=datetime.utcnow()
+    )
+    db.session.add(booking)
+    db.session.flush()
+    
+    # Create service item with IN_PROGRESS status
+    service_item = ServiceItem(
+        booking_id=booking.id,
+        service_type=service_type.upper(),
+        start_date=start_date,
+        end_date=end_date,
+        description=description,
+        amount=amount_value,
+        status='IN_PROGRESS'
+    )
+    db.session.add(service_item)
+    db.session.flush()
+    
+    # Update booking total
+    booking.total_amount = amount_value
+    
+    db.session.commit()
+    
+    flash(f'{service_type.title()} item created - now add supplier confirmation', 'info')
+    # Redirect directly to confirmation page
+    return redirect(url_for('confirmation.add_supplier_confirmation', item_id=service_item.id))
+
 @booking_bp.route('/new', methods=['GET', 'POST'])
 @login_required
 def new_booking():
