@@ -45,6 +45,9 @@ def hub():
     total_customers = Customer.query.count()
     total_suppliers = Supplier.query.count()
     
+    # Get recent bookings for the Operations Hub table
+    recent_bookings = Booking.query.order_by(Booking.created_at.desc()).limit(10).all()
+    
     return render_template(
         'hub.html',
         request_count=request_count,
@@ -52,7 +55,8 @@ def hub():
         in_progress_count=in_progress_count,
         confirmed_count=confirmed_count,
         total_customers=total_customers,
-        total_suppliers=total_suppliers
+        total_suppliers=total_suppliers,
+        recent_bookings=recent_bookings
     )
 
 @main_bp.route('/dashboard')

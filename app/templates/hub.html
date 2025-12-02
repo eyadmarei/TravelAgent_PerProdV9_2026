@@ -1,372 +1,652 @@
 {% extends 'base.html' %}
 
 {% block content %}
-<div class="container-fluid hub-container">
-    <!-- Header -->
-    <div class="row mb-4">
-        <div class="col-12">
-            <h1 class="hub-title">Hub</h1>
+<div class="operations-hub">
+    <!-- Header Section -->
+    <div class="hub-header">
+        <div class="hub-header-content">
+            <div class="hub-title-section">
+                <h1 class="hub-main-title">Operations Hub</h1>
+                <p class="hub-subtitle">Manage your bookings and requests efficiently.</p>
+            </div>
+            <a href="{{ url_for('main.search_and_history') }}" class="filter-view-btn">
+                <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <polygon points="22 3 2 3 10 12.46 10 19 14 21 14 12.46 22 3"/>
+                </svg>
+                Filter View
+            </a>
         </div>
     </div>
 
-    <!-- Unified Comprehensive Search Bar -->
-    <div class="row mb-5">
-        <div class="col-12">
-            <div class="unified-search-container">
-                <div class="search-input-wrapper">
-                    <svg class="search-icon" xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                        <circle cx="11" cy="11" r="8"></circle>
-                        <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
-                    </svg>
-                    <input type="text" 
-                           id="unifiedSearchInput" 
-                           class="form-control unified-search-input" 
-                           placeholder="Search customers, bookings, invoices, suppliers..."
-                           autocomplete="off">
-                    <div class="search-spinner d-none" id="searchSpinner">
-                        <div class="spinner-border spinner-border-sm text-orange" role="status">
-                            <span class="visually-hidden">Loading...</span>
-                        </div>
-                    </div>
+    <!-- Search Bar -->
+    <div class="hub-search-section">
+        <div class="hub-search-container">
+            <svg class="hub-search-icon" xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="11" cy="11" r="8"></circle>
+                <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+            </svg>
+            <input type="text" 
+                   id="unifiedSearchInput" 
+                   class="hub-search-input" 
+                   placeholder="Search customers, bookings, invoices..."
+                   autocomplete="off">
+            <div class="search-spinner d-none" id="searchSpinner">
+                <div class="spinner-border spinner-border-sm" role="status">
+                    <span class="visually-hidden">Loading...</span>
                 </div>
-                <div class="unified-search-results" id="unifiedSearchResults"></div>
             </div>
         </div>
+        <div class="unified-search-results" id="unifiedSearchResults"></div>
     </div>
 
-    <!-- Quick Actions - First Row -->
-    <div class="row g-3 mb-3">
-        <!-- Add Flight Card -->
-        <div class="col-6 col-md-3">
-            <a href="{{ url_for('booking.quick_add', service_type='flight') }}" class="hub-card-link">
-                <div class="hub-card hub-card-action">
-                    <div class="hub-card-icon-wrapper">
-                        <svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                            <path d="M17.8 19.2 16 11l3.5-3.5C21 6 21.5 4 21 3c-1-.5-3 0-4.5 1.5L13 8 4.8 6.2c-.5-.1-.9.1-1.1.5l-.3.5c-.2.5-.1 1 .3 1.3L9 12l-2 3H4l-1 1 3 2 2 3 1-1v-3l3-2 3.5 5.3c.3.4.8.5 1.3.3l.5-.2c.4-.3.6-.7.5-1.2z"/>
-                        </svg>
-                    </div>
-                    <div class="hub-card-label">Add Flight</div>
-                </div>
-            </a>
-        </div>
+    <!-- Quick Actions Grid -->
+    <div class="quick-actions-grid">
+        <!-- Add Flight -->
+        <a href="{{ url_for('booking.quick_add', service_type='flight') }}" class="quick-action-card">
+            <div class="quick-action-icon flight-icon">
+                <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M17.8 19.2 16 11l3.5-3.5C21 6 21.5 4 21 3c-1-.5-3 0-4.5 1.5L13 8 4.8 6.2c-.5-.1-.9.1-1.1.5l-.3.5c-.2.5-.1 1 .3 1.3L9 12l-2 3H4l-1 1 3 2 2 3 1-1v-3l3-2 3.5 5.3c.3.4.8.5 1.3.3l.5-.2c.4-.3.6-.7.5-1.2z"/>
+                </svg>
+            </div>
+            <div class="quick-action-content">
+                <span class="quick-action-title">Add Flight</span>
+                <span class="quick-action-label">QUICK ACTION</span>
+            </div>
+        </a>
 
-        <!-- Add Hotel Card -->
-        <div class="col-6 col-md-3">
-            <a href="{{ url_for('booking.quick_add', service_type='hotel') }}" class="hub-card-link">
-                <div class="hub-card hub-card-action">
-                    <div class="hub-card-icon-wrapper">
-                        <svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                            <path d="M18 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V4a2 2 0 0 0-2-2Z"/>
-                            <path d="m9 16 .348-.24c1.465-1.013 3.84-1.013 5.304 0L15 16"/>
-                            <path d="M8 7h.01"/><path d="M16 7h.01"/>
-                            <path d="M12 7h.01"/><path d="M12 11h.01"/>
-                            <path d="M16 11h.01"/><path d="M8 11h.01"/>
-                            <path d="M10 22v-6.5m4 0V22"/>
-                        </svg>
-                    </div>
-                    <div class="hub-card-label">Add Hotel</div>
-                </div>
-            </a>
-        </div>
+        <!-- Add Hotel -->
+        <a href="{{ url_for('booking.quick_add', service_type='hotel') }}" class="quick-action-card">
+            <div class="quick-action-icon hotel-icon">
+                <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M18 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V4a2 2 0 0 0-2-2Z"/>
+                    <path d="m9 16 .348-.24c1.465-1.013 3.84-1.013 5.304 0L15 16"/>
+                    <path d="M8 7h.01"/><path d="M16 7h.01"/>
+                    <path d="M12 7h.01"/><path d="M12 11h.01"/>
+                    <path d="M16 11h.01"/><path d="M8 11h.01"/>
+                </svg>
+            </div>
+            <div class="quick-action-content">
+                <span class="quick-action-title">Add Hotel</span>
+                <span class="quick-action-label">QUICK ACTION</span>
+            </div>
+        </a>
 
-        <!-- Add Transport Card -->
-        <div class="col-6 col-md-3">
-            <a href="{{ url_for('booking.quick_add', service_type='transport') }}" class="hub-card-link">
-                <div class="hub-card hub-card-action">
-                    <div class="hub-card-icon-wrapper">
-                        <svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                            <path d="M19 17h2c.6 0 1-.4 1-1v-3c0-.9-.7-1.7-1.5-1.9C18.7 10.6 16 10 16 10s-1.3-1.4-2.2-2.3c-.5-.4-1.1-.7-1.8-.7H5c-.6 0-1.1.4-1.4.9l-1.4 2.9A3.7 3.7 0 0 0 2 12v4c0 .6.4 1 1 1h2"/>
-                            <circle cx="7" cy="17" r="2"/>
-                            <path d="M9 17h6"/>
-                            <circle cx="17" cy="17" r="2"/>
-                        </svg>
-                    </div>
-                    <div class="hub-card-label">Add Transport</div>
-                </div>
-            </a>
-        </div>
+        <!-- Add Transport -->
+        <a href="{{ url_for('booking.quick_add', service_type='transport') }}" class="quick-action-card">
+            <div class="quick-action-icon transport-icon">
+                <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M19 17h2c.6 0 1-.4 1-1v-3c0-.9-.7-1.7-1.5-1.9C18.7 10.6 16 10 16 10s-1.3-1.4-2.2-2.3c-.5-.4-1.1-.7-1.8-.7H5c-.6 0-1.1.4-1.4.9l-1.4 2.9A3.7 3.7 0 0 0 2 12v4c0 .6.4 1 1 1h2"/>
+                    <circle cx="7" cy="17" r="2"/>
+                    <path d="M9 17h6"/>
+                    <circle cx="17" cy="17" r="2"/>
+                </svg>
+            </div>
+            <div class="quick-action-content">
+                <span class="quick-action-title">Add Transport</span>
+                <span class="quick-action-label">QUICK ACTION</span>
+            </div>
+        </a>
 
-        <!-- B2B Card -->
-        <div class="col-6 col-md-3">
-            <a href="{{ url_for('b2b.dashboard') }}" class="hub-card-link">
-                <div class="hub-card hub-card-action">
-                    <div class="hub-card-icon-wrapper">
-                        <svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                            <rect width="8" height="12" x="2" y="10" rx="2"/>
-                            <path d="M4 10V6a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v4"/>
-                            <rect width="8" height="12" x="14" y="10" rx="2"/>
-                            <path d="M8 10v12"/><path d="M16 10v12"/>
-                        </svg>
-                    </div>
-                    <div class="hub-card-label">B2B</div>
-                </div>
-            </a>
-        </div>
+        <!-- B2B Portal -->
+        <a href="{{ url_for('b2b.dashboard') }}" class="quick-action-card">
+            <div class="quick-action-icon b2b-icon">
+                <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <rect width="16" height="20" x="4" y="2" rx="2"/>
+                    <path d="M9 22v-4h6v4"/>
+                    <path d="M8 6h.01"/>
+                    <path d="M16 6h.01"/>
+                    <path d="M12 6h.01"/>
+                    <path d="M12 10h.01"/>
+                    <path d="M12 14h.01"/>
+                    <path d="M16 10h.01"/>
+                    <path d="M16 14h.01"/>
+                    <path d="M8 10h.01"/>
+                    <path d="M8 14h.01"/>
+                </svg>
+            </div>
+            <div class="quick-action-content">
+                <span class="quick-action-title">B2B Portal</span>
+                <span class="quick-action-label">QUICK ACTION</span>
+            </div>
+        </a>
     </div>
 
-    <!-- Navigation Cards - Second Row -->
-    <div class="row g-3 mb-3">
-        <!-- Bookings Card -->
-        <div class="col-6 col-md-3">
-            <a href="{{ url_for('main.search_and_history') }}" class="hub-card-link">
-                <div class="hub-card">
-                    <div class="hub-card-icon-wrapper">
-                        <svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                            <rect width="18" height="18" x="3" y="4" rx="2" ry="2"/>
-                            <line x1="16" x2="16" y1="2" y2="6"/><line x1="8" x2="8" y1="2" y2="6"/>
-                            <line x1="3" x2="21" y1="10" y2="10"/>
-                            <path d="m9 16 2 2 4-4"/>
-                        </svg>
-                    </div>
-                    <div class="hub-card-label">Bookings</div>
-                </div>
-            </a>
+    <!-- Recent Bookings Section -->
+    <div class="recent-bookings-section">
+        <div class="section-header">
+            <h2 class="section-title">Recent Bookings</h2>
+            <a href="{{ url_for('main.search_and_history') }}" class="view-all-link">View All</a>
         </div>
-
-        <!-- Run-Down Card -->
-        <div class="col-6 col-md-3">
-            <a href="{{ url_for('main.operations_dashboard') }}" class="hub-card-link">
-                <div class="hub-card">
-                    <div class="hub-card-icon-wrapper">
-                        <svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                            <path d="M8 2v4"/><path d="M16 2v4"/>
-                            <rect width="18" height="18" x="3" y="4" rx="2"/>
-                            <path d="M3 10h18"/>
-                            <path d="M8 14h.01"/><path d="M12 14h.01"/><path d="M16 14h.01"/>
-                            <path d="M8 18h.01"/><path d="M12 18h.01"/><path d="M16 18h.01"/>
-                        </svg>
-                    </div>
-                    <div class="hub-card-label">Run-Down</div>
-                </div>
-            </a>
-        </div>
-
-        <!-- Customers Card -->
-        <div class="col-6 col-md-3">
-            <a href="{{ url_for('customer.list_customers') }}" class="hub-card-link">
-                <div class="hub-card">
-                    <div class="hub-card-icon-wrapper">
-                        <svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                            <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/>
-                            <circle cx="9" cy="7" r="4"/>
-                            <path d="M22 21v-2a4 4 0 0 0-3-3.87"/>
-                            <path d="M16 3.13a4 4 0 0 1 0 7.75"/>
-                        </svg>
-                    </div>
-                    <div class="hub-card-label">Customers</div>
-                </div>
-            </a>
-        </div>
-
-        <!-- Finance Card -->
-        <div class="col-6 col-md-3">
-            <a href="{{ url_for('finance.index') }}" class="hub-card-link">
-                <div class="hub-card">
-                    <div class="hub-card-icon-wrapper">
-                        <svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                            <line x1="12" x2="12" y1="2" y2="22"/>
-                            <path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/>
-                        </svg>
-                    </div>
-                    <div class="hub-card-label">Finance</div>
-                </div>
-            </a>
+        
+        <div class="bookings-table-container">
+            <table class="bookings-table">
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>CUSTOMER</th>
+                        <th>TYPE</th>
+                        <th>DATE</th>
+                        <th>STATUS</th>
+                        <th>AMOUNT</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for booking in recent_bookings %}
+                    <tr onclick="window.location='{{ url_for('booking.details', booking_id=booking.id) }}'">
+                        <td class="booking-id">{{ booking.reference_number }}</td>
+                        <td class="customer-name">{{ booking.customer.name if booking.customer else 'N/A' }}</td>
+                        <td class="service-type">
+                            {% set ns = namespace(types=[]) %}
+                            {% for item in booking.service_items %}
+                                {% if item.service_type not in ns.types %}
+                                    {% set ns.types = ns.types + [item.service_type] %}
+                                {% endif %}
+                            {% endfor %}
+                            {{ ns.types|join(' + ') if ns.types else 'N/A' }}
+                        </td>
+                        <td class="booking-date">{{ booking.created_at.strftime('%b %d, %Y') if booking.created_at else 'N/A' }}</td>
+                        <td>
+                            <span class="status-badge status-{{ booking.status|lower|replace(' ', '-') }}">
+                                {{ booking.status }}
+                            </span>
+                        </td>
+                        <td class="booking-amount">${{ '{:,.0f}'.format(booking.total_amount or 0) }}</td>
+                    </tr>
+                    {% else %}
+                    <tr>
+                        <td colspan="6" class="no-bookings">No recent bookings found</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
         </div>
     </div>
 
-    <!-- Navigation Cards - Third Row -->
-    <div class="row g-3 mb-5">
-        <!-- Suppliers Card -->
-        <div class="col-6 col-md-3">
-            <a href="{{ url_for('finance.list_suppliers') }}" class="hub-card-link">
-                <div class="hub-card">
-                    <div class="hub-card-icon-wrapper">
-                        <svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                            <path d="M3 9h18v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V9Z"/>
-                            <path d="m3 9 2.45-4.9A2 2 0 0 1 7.24 3h9.52a2 2 0 0 1 1.8 1.1L21 9"/>
-                            <path d="M12 3v6"/>
-                        </svg>
-                    </div>
-                    <div class="hub-card-label">Suppliers</div>
+    <!-- Quick Navigation Cards -->
+    <div class="nav-cards-section">
+        <div class="nav-cards-grid">
+            <a href="{{ url_for('main.search_and_history') }}" class="nav-card">
+                <div class="nav-card-icon">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <rect width="18" height="18" x="3" y="4" rx="2" ry="2"/>
+                        <line x1="16" x2="16" y1="2" y2="6"/><line x1="8" x2="8" y1="2" y2="6"/>
+                        <line x1="3" x2="21" y1="10" y2="10"/>
+                    </svg>
                 </div>
+                <span>Bookings</span>
             </a>
-        </div>
-
-        <!-- Documents Card -->
-        <div class="col-6 col-md-3">
-            <a href="{{ url_for('tools.ticket_scanner') }}" class="hub-card-link">
-                <div class="hub-card">
-                    <div class="hub-card-icon-wrapper">
-                        <svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                            <path d="M14.5 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7.5L14.5 2z"/>
-                            <polyline points="14 2 14 8 20 8"/>
-                            <line x1="16" x2="8" y1="13" y2="13"/>
-                            <line x1="16" x2="8" y1="17" y2="17"/>
-                            <line x1="10" x2="8" y1="9" y2="9"/>
-                        </svg>
-                    </div>
-                    <div class="hub-card-label">Documents</div>
+            <a href="{{ url_for('customer.list_customers') }}" class="nav-card">
+                <div class="nav-card-icon">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/>
+                        <circle cx="9" cy="7" r="4"/>
+                        <path d="M22 21v-2a4 4 0 0 0-3-3.87"/>
+                        <path d="M16 3.13a4 4 0 0 1 0 7.75"/>
+                    </svg>
                 </div>
+                <span>Customers</span>
             </a>
-        </div>
-
-        <!-- Reports Card -->
-        <div class="col-6 col-md-3">
-            <a href="{{ url_for('finance.reports') }}" class="hub-card-link">
-                <div class="hub-card">
-                    <div class="hub-card-icon-wrapper">
-                        <svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                            <line x1="18" x2="18" y1="20" y2="10"/>
-                            <line x1="12" x2="12" y1="20" y2="4"/>
-                            <line x1="6" x2="6" y1="20" y2="14"/>
-                        </svg>
-                    </div>
-                    <div class="hub-card-label">Reports</div>
+            <a href="{{ url_for('finance.index') }}" class="nav-card">
+                <div class="nav-card-icon">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <line x1="12" x2="12" y1="2" y2="22"/>
+                        <path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/>
+                    </svg>
                 </div>
+                <span>Finance</span>
             </a>
-        </div>
-
-        <!-- Settings/Users Card -->
-        <div class="col-6 col-md-3">
-            <a href="{{ url_for('auth.admin_users') }}" class="hub-card-link">
-                <div class="hub-card">
-                    <div class="hub-card-icon-wrapper">
-                        <svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                            <path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/>
-                            <circle cx="12" cy="12" r="3"/>
-                        </svg>
-                    </div>
-                    <div class="hub-card-label">Settings</div>
+            <a href="{{ url_for('finance.list_suppliers') }}" class="nav-card">
+                <div class="nav-card-icon">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M3 9h18v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V9Z"/>
+                        <path d="m3 9 2.45-4.9A2 2 0 0 1 7.24 3h9.52a2 2 0 0 1 1.8 1.1L21 9"/>
+                        <path d="M12 3v6"/>
+                    </svg>
                 </div>
+                <span>Suppliers</span>
+            </a>
+            <a href="{{ url_for('finance.reports') }}" class="nav-card">
+                <div class="nav-card-icon">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <line x1="18" x2="18" y1="20" y2="10"/>
+                        <line x1="12" x2="12" y1="20" y2="4"/>
+                        <line x1="6" x2="6" y1="20" y2="14"/>
+                    </svg>
+                </div>
+                <span>Reports</span>
+            </a>
+            <a href="{{ url_for('main.operations_dashboard') }}" class="nav-card">
+                <div class="nav-card-icon">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M8 2v4"/><path d="M16 2v4"/>
+                        <rect width="18" height="18" x="3" y="4" rx="2"/>
+                        <path d="M3 10h18"/>
+                    </svg>
+                </div>
+                <span>Run-Down</span>
             </a>
         </div>
     </div>
 
-    <!-- Statistics Section -->
-    <div class="row g-3">
-        <div class="col-6 col-md-3">
-            <a href="{{ url_for('main.search_and_history') }}?status=REQUEST" class="stat-card-link">
-                <div class="stat-card stat-request">
-                    <div class="stat-number">{{ request_count }}</div>
-                    <div class="stat-label">REQUESTS</div>
-                </div>
+    <!-- Statistics Cards -->
+    <div class="stats-section">
+        <div class="stats-grid">
+            <a href="{{ url_for('main.search_and_history') }}?status=REQUEST" class="stat-card stat-requests">
+                <div class="stat-number">{{ request_count }}</div>
+                <div class="stat-label">REQUESTS</div>
             </a>
-        </div>
-        <div class="col-6 col-md-3">
-            <a href="{{ url_for('main.search_and_history') }}?status=BOOKED" class="stat-card-link">
-                <div class="stat-card stat-booked">
-                    <div class="stat-number">{{ booked_count }}</div>
-                    <div class="stat-label">BOOKED</div>
-                </div>
+            <a href="{{ url_for('main.search_and_history') }}?status=BOOKED" class="stat-card stat-booked">
+                <div class="stat-number">{{ booked_count }}</div>
+                <div class="stat-label">BOOKED</div>
             </a>
-        </div>
-        <div class="col-6 col-md-3">
-            <a href="{{ url_for('main.search_and_history') }}?status=IN-PROGRESS" class="stat-card-link">
-                <div class="stat-card stat-progress">
-                    <div class="stat-number">{{ in_progress_count }}</div>
-                    <div class="stat-label">IN PROGRESS</div>
-                </div>
+            <a href="{{ url_for('main.search_and_history') }}?status=IN-PROGRESS" class="stat-card stat-progress">
+                <div class="stat-number">{{ in_progress_count }}</div>
+                <div class="stat-label">IN PROGRESS</div>
             </a>
-        </div>
-        <div class="col-6 col-md-3">
-            <a href="{{ url_for('main.search_and_history') }}?status=CONFIRMED" class="stat-card-link">
-                <div class="stat-card stat-confirmed">
-                    <div class="stat-number">{{ confirmed_count }}</div>
-                    <div class="stat-label">CONFIRMED</div>
-                </div>
+            <a href="{{ url_for('main.search_and_history') }}?status=CONFIRMED" class="stat-card stat-confirmed">
+                <div class="stat-number">{{ confirmed_count }}</div>
+                <div class="stat-label">CONFIRMED</div>
             </a>
         </div>
     </div>
 </div>
 
 <style>
-:root {
-    --teal-primary: #1e3a5f;
-    --teal-dark: #16304d;
-    --teal-light: #e8eef5;
+/* Operations Hub Styles */
+.operations-hub {
+    background: linear-gradient(135deg, #fef9e7 0%, #fdebd0 50%, #f9e79f 100%);
+    min-height: 100vh;
+    padding: 30px 40px;
 }
 
-.hub-container {
-    padding: 30px 20px;
-    max-width: 1200px;
-    margin: 0 auto;
+/* Header */
+.hub-header {
+    margin-bottom: 30px;
 }
 
-.hub-title {
-    font-size: 2.5rem;
+.hub-header-content {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+}
+
+.hub-main-title {
+    font-size: 2rem;
     font-weight: 700;
-    color: #1e293b;
-    margin-bottom: 0;
+    color: #1a1a2e;
+    margin: 0 0 8px 0;
 }
 
-/* Hub Cards */
-.hub-card-link {
+.hub-subtitle {
+    font-size: 1rem;
+    color: #666;
+    margin: 0;
+}
+
+.filter-view-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    background: #f5a623;
+    color: white;
+    padding: 10px 20px;
+    border-radius: 8px;
     text-decoration: none;
+    font-weight: 600;
+    font-size: 0.9rem;
+    transition: all 0.2s ease;
+    box-shadow: 0 2px 8px rgba(245, 166, 35, 0.3);
+}
+
+.filter-view-btn:hover {
+    background: #e09000;
+    color: white;
+    transform: translateY(-1px);
+    box-shadow: 0 4px 12px rgba(245, 166, 35, 0.4);
+}
+
+/* Search Section */
+.hub-search-section {
+    position: relative;
+    margin-bottom: 30px;
+}
+
+.hub-search-container {
+    position: relative;
+    background: white;
+    border-radius: 12px;
+    box-shadow: 0 2px 12px rgba(0, 0, 0, 0.08);
+    display: flex;
+    align-items: center;
+    padding: 0 20px;
+}
+
+.hub-search-icon {
+    color: #999;
+    flex-shrink: 0;
+}
+
+.hub-search-input {
+    flex: 1;
+    border: none;
+    padding: 18px 15px;
+    font-size: 1rem;
+    background: transparent;
+    outline: none;
+}
+
+.hub-search-input::placeholder {
+    color: #aaa;
+}
+
+.search-spinner {
+    color: #f5a623;
+}
+
+/* Unified Search Results */
+.unified-search-results {
+    position: absolute;
+    top: calc(100% + 8px);
+    left: 0;
+    right: 0;
+    background: white;
+    border-radius: 12px;
+    box-shadow: 0 8px 30px rgba(0, 0, 0, 0.15);
+    max-height: 400px;
+    overflow-y: auto;
+    z-index: 1000;
+    display: none;
+}
+
+.unified-search-results.show {
     display: block;
 }
 
-.hub-card {
-    background: #f1f5f9;
+/* Quick Actions Grid */
+.quick-actions-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 20px;
+    margin-bottom: 40px;
+}
+
+.quick-action-card {
+    background: white;
     border-radius: 16px;
-    padding: 24px 16px;
-    text-align: center;
+    padding: 24px;
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    text-decoration: none;
     transition: all 0.25s ease;
+    border: 1px solid rgba(0, 0, 0, 0.05);
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04);
+}
+
+.quick-action-card:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 8px 25px rgba(0, 0, 0, 0.1);
+    border-color: rgba(245, 166, 35, 0.3);
+}
+
+.quick-action-icon {
+    width: 50px;
+    height: 50px;
+    border-radius: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+}
+
+.flight-icon {
+    background: #fff3e0;
+    color: #f5a623;
+}
+
+.hotel-icon {
+    background: #e3f2fd;
+    color: #1976d2;
+}
+
+.transport-icon {
+    background: #f3e5f5;
+    color: #7b1fa2;
+}
+
+.b2b-icon {
+    background: #e8f5e9;
+    color: #388e3c;
+}
+
+.quick-action-content {
+    display: flex;
+    flex-direction: column;
+}
+
+.quick-action-title {
+    font-size: 1.1rem;
+    font-weight: 600;
+    color: #1a1a2e;
+}
+
+.quick-action-label {
+    font-size: 0.75rem;
+    color: #999;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    margin-top: 4px;
+}
+
+/* Recent Bookings Section */
+.recent-bookings-section {
+    background: white;
+    border-radius: 16px;
+    padding: 24px;
+    margin-bottom: 30px;
+    box-shadow: 0 2px 12px rgba(0, 0, 0, 0.06);
+}
+
+.section-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 20px;
+}
+
+.section-title {
+    font-size: 1.25rem;
+    font-weight: 700;
+    color: #1a1a2e;
+    margin: 0;
+}
+
+.view-all-link {
+    color: #f5a623;
+    text-decoration: none;
+    font-weight: 600;
+    font-size: 0.9rem;
+}
+
+.view-all-link:hover {
+    color: #e09000;
+    text-decoration: underline;
+}
+
+/* Bookings Table */
+.bookings-table-container {
+    overflow-x: auto;
+}
+
+.bookings-table {
+    width: 100%;
+    border-collapse: collapse;
+}
+
+.bookings-table thead {
+    background: #1a1a2e;
+}
+
+.bookings-table th {
+    padding: 14px 16px;
+    text-align: left;
+    font-size: 0.8rem;
+    font-weight: 600;
+    color: white;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+}
+
+.bookings-table th:first-child {
+    border-radius: 8px 0 0 8px;
+}
+
+.bookings-table th:last-child {
+    border-radius: 0 8px 8px 0;
+}
+
+.bookings-table tbody tr {
+    border-bottom: 1px solid #f0f0f0;
     cursor: pointer;
-    height: 120px;
+    transition: background 0.2s ease;
+}
+
+.bookings-table tbody tr:hover {
+    background: #fef9e7;
+}
+
+.bookings-table td {
+    padding: 16px;
+    font-size: 0.95rem;
+    color: #333;
+}
+
+.booking-id {
+    font-weight: 600;
+    color: #1a1a2e;
+}
+
+.customer-name {
+    font-weight: 500;
+}
+
+.service-type {
+    color: #666;
+}
+
+.booking-date {
+    color: #666;
+}
+
+.booking-amount {
+    font-weight: 600;
+    color: #1a1a2e;
+}
+
+.no-bookings {
+    text-align: center;
+    color: #999;
+    padding: 40px !important;
+}
+
+/* Status Badges */
+.status-badge {
+    display: inline-block;
+    padding: 6px 12px;
+    border-radius: 20px;
+    font-size: 0.75rem;
+    font-weight: 600;
+    text-transform: uppercase;
+}
+
+.status-request {
+    background: #fff3e0;
+    color: #f5a623;
+}
+
+.status-booked {
+    background: #e3f2fd;
+    color: #1976d2;
+}
+
+.status-in-progress {
+    background: #f5f5f5;
+    color: #666;
+}
+
+.status-confirmed {
+    background: #e8f5e9;
+    color: #388e3c;
+}
+
+.status-completed {
+    background: #e0f2f1;
+    color: #00796b;
+}
+
+.status-cancelled {
+    background: #ffebee;
+    color: #c62828;
+}
+
+/* Navigation Cards Section */
+.nav-cards-section {
+    margin-bottom: 30px;
+}
+
+.nav-cards-grid {
+    display: grid;
+    grid-template-columns: repeat(6, 1fr);
+    gap: 15px;
+}
+
+.nav-card {
+    background: white;
+    border-radius: 12px;
+    padding: 20px 16px;
     display: flex;
     flex-direction: column;
     align-items: center;
-    justify-content: center;
-    border: 2px solid transparent;
+    gap: 10px;
+    text-decoration: none;
+    transition: all 0.2s ease;
+    border: 1px solid rgba(0, 0, 0, 0.05);
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.04);
 }
 
-.hub-card:hover {
-    transform: translateY(-4px);
-    box-shadow: 0 12px 24px rgba(30, 58, 95, 0.15);
-    border-color: var(--teal-primary);
-    background: white;
+.nav-card:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 6px 20px rgba(0, 0, 0, 0.1);
+    border-color: rgba(245, 166, 35, 0.3);
 }
 
-.hub-card-action {
-    background: white;
-    border: 2px solid #e2e8f0;
-}
-
-.hub-card-action:hover {
-    background: var(--teal-light);
-    border-color: var(--teal-primary);
-}
-
-.hub-card-icon-wrapper {
-    width: 50px;
-    height: 50px;
+.nav-card-icon {
+    width: 44px;
+    height: 44px;
+    border-radius: 10px;
+    background: #f8f9fa;
     display: flex;
     align-items: center;
     justify-content: center;
-    margin-bottom: 10px;
-    color: #475569;
-    transition: color 0.25s ease;
+    color: #1a1a2e;
 }
 
-.hub-card:hover .hub-card-icon-wrapper {
-    color: var(--teal-primary);
-}
-
-.hub-card-label {
-    font-size: 0.95rem;
+.nav-card span {
+    font-size: 0.85rem;
     font-weight: 600;
-    color: #334155;
-    transition: color 0.25s ease;
+    color: #1a1a2e;
+    text-align: center;
 }
 
-.hub-card:hover .hub-card-label {
-    color: var(--teal-dark);
+/* Statistics Section */
+.stats-section {
+    margin-top: 20px;
 }
 
-/* Statistics Cards */
-.stat-card-link {
-    text-decoration: none;
-    display: block;
+.stats-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 20px;
 }
 
 .stat-card {
@@ -374,357 +654,220 @@
     border-radius: 16px;
     padding: 28px 20px;
     text-align: center;
-    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
+    text-decoration: none;
     transition: all 0.25s ease;
     border: 2px solid transparent;
+    box-shadow: 0 2px 10px rgba(0, 0, 0, 0.05);
 }
 
 .stat-card:hover {
-    transform: translateY(-4px);
-    box-shadow: 0 12px 24px rgba(0, 0, 0, 0.1);
+    transform: translateY(-3px);
+    box-shadow: 0 8px 25px rgba(0, 0, 0, 0.1);
 }
 
 .stat-number {
-    font-size: 2.75rem;
+    font-size: 2.5rem;
     font-weight: 700;
-    margin-bottom: 6px;
     line-height: 1;
+    margin-bottom: 8px;
 }
 
 .stat-label {
     font-size: 0.75rem;
     font-weight: 700;
-    color: #64748b;
-    letter-spacing: 1.5px;
-    text-transform: uppercase;
-}
-
-.stat-request .stat-number { color: #f39c12; }
-.stat-request:hover { border-color: #f39c12; }
-
-.stat-booked .stat-number { color: #1e3a5f; }
-.stat-booked:hover { border-color: #1e3a5f; }
-
-.stat-progress .stat-number { color: #6c757d; }
-.stat-progress:hover { border-color: #6c757d; }
-
-.stat-confirmed .stat-number { color: #1e3a5f; }
-.stat-confirmed:hover { border-color: #1e3a5f; }
-
-/* Search Styles */
-.unified-search-container {
-    position: relative;
-    max-width: 700px;
-    margin: 0 auto;
-}
-
-.search-input-wrapper {
-    position: relative;
-    display: flex;
-    align-items: center;
-}
-
-.search-icon {
-    position: absolute;
-    left: 20px;
-    color: #94a3b8;
-    z-index: 2;
-}
-
-.unified-search-input {
-    width: 100%;
-    padding: 16px 50px 16px 55px;
-    border: 2px solid #e2e8f0;
-    border-radius: 50px;
-    font-size: 1rem;
-    transition: all 0.3s ease;
-    background: white;
-    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04);
-}
-
-.unified-search-input:focus {
-    outline: none;
-    border-color: var(--teal-primary);
-    box-shadow: 0 4px 16px rgba(30, 58, 95, 0.15);
-}
-
-.unified-search-input::placeholder {
-    color: #94a3b8;
-}
-
-.search-spinner {
-    position: absolute;
-    right: 20px;
-}
-
-.text-orange {
-    color: var(--teal-primary) !important;
-}
-
-.unified-search-results {
-    position: absolute;
-    top: calc(100% + 8px);
-    left: 0;
-    right: 0;
-    background: white;
-    border-radius: 16px;
-    box-shadow: 0 12px 40px rgba(0, 0, 0, 0.15);
-    max-height: 500px;
-    overflow-y: auto;
-    z-index: 1000;
-    display: none;
-    border: 1px solid #e2e8f0;
-}
-
-.unified-search-results.show {
-    display: block;
-}
-
-.search-results-section {
-    padding: 16px 20px;
-}
-
-.search-results-section:not(:last-child) {
-    border-bottom: 1px solid #f1f5f9;
-}
-
-.search-section-title {
-    font-size: 0.75rem;
-    font-weight: 700;
-    color: #64748b;
+    color: #666;
     text-transform: uppercase;
     letter-spacing: 1px;
-    margin-bottom: 12px;
-    display: flex;
-    align-items: center;
-    gap: 8px;
 }
 
-.search-result-item {
-    padding: 12px 16px;
-    border-radius: 10px;
-    margin-bottom: 6px;
-    cursor: pointer;
-    transition: all 0.2s ease;
-    background: #f8fafc;
-    border-left: 3px solid transparent;
+.stat-requests .stat-number { color: #f5a623; }
+.stat-requests:hover { border-color: #f5a623; }
+
+.stat-booked .stat-number { color: #1976d2; }
+.stat-booked:hover { border-color: #1976d2; }
+
+.stat-progress .stat-number { color: #666; }
+.stat-progress:hover { border-color: #666; }
+
+.stat-confirmed .stat-number { color: #388e3c; }
+.stat-confirmed:hover { border-color: #388e3c; }
+
+/* Responsive Design */
+@media (max-width: 1200px) {
+    .nav-cards-grid {
+        grid-template-columns: repeat(3, 1fr);
+    }
 }
 
-.search-result-item:hover {
-    background: var(--teal-light);
-    border-left-color: var(--teal-primary);
-    transform: translateX(4px);
+@media (max-width: 992px) {
+    .operations-hub {
+        padding: 20px;
+    }
+    
+    .quick-actions-grid {
+        grid-template-columns: 1fr;
+    }
+    
+    .stats-grid {
+        grid-template-columns: repeat(2, 1fr);
+    }
+    
+    .nav-cards-grid {
+        grid-template-columns: repeat(3, 1fr);
+    }
 }
 
-.search-result-item:last-child {
-    margin-bottom: 0;
-}
-
-.search-result-title {
-    font-weight: 600;
-    color: #1e293b;
-    margin-bottom: 4px;
-    display: flex;
-    align-items: center;
-    gap: 8px;
-}
-
-.search-result-meta {
-    font-size: 0.85rem;
-    color: #64748b;
-    padding-left: 26px;
-}
-
-.search-result-icon {
-    color: var(--teal-primary);
-    flex-shrink: 0;
-}
-
-.search-no-results {
-    padding: 40px;
-    text-align: center;
-    color: #94a3b8;
-}
-
-.search-no-results svg {
-    margin-bottom: 12px;
-    opacity: 0.5;
-}
-
-/* Responsive */
 @media (max-width: 768px) {
-    .hub-container {
-        padding: 20px 15px;
+    .hub-header-content {
+        flex-direction: column;
+        gap: 20px;
     }
     
-    .hub-title {
-        font-size: 2rem;
+    .filter-view-btn {
+        width: 100%;
+        justify-content: center;
     }
     
-    .hub-card {
-        height: 110px;
-        padding: 20px 12px;
+    .hub-main-title {
+        font-size: 1.6rem;
     }
     
-    .hub-card-icon-wrapper {
-        width: 40px;
-        height: 40px;
+    .nav-cards-grid {
+        grid-template-columns: repeat(2, 1fr);
     }
     
-    .hub-card-icon-wrapper svg {
-        width: 24px;
-        height: 24px;
-    }
-    
-    .hub-card-label {
-        font-size: 0.85rem;
+    .stats-grid {
+        grid-template-columns: repeat(2, 1fr);
     }
     
     .stat-number {
-        font-size: 2.25rem;
+        font-size: 2rem;
     }
     
-    .stat-label {
-        font-size: 0.7rem;
+    .bookings-table th,
+    .bookings-table td {
+        padding: 12px 10px;
+        font-size: 0.85rem;
+    }
+}
+
+@media (max-width: 480px) {
+    .operations-hub {
+        padding: 15px;
+    }
+    
+    .quick-action-card {
+        padding: 18px;
+    }
+    
+    .quick-action-icon {
+        width: 44px;
+        height: 44px;
+    }
+    
+    .quick-action-title {
+        font-size: 1rem;
+    }
+    
+    .nav-cards-grid {
+        grid-template-columns: repeat(2, 1fr);
+        gap: 10px;
+    }
+    
+    .nav-card {
+        padding: 16px 12px;
     }
     
     .stat-card {
         padding: 20px 15px;
     }
+    
+    .stat-number {
+        font-size: 1.75rem;
+    }
 }
 </style>
 
 <script>
+// Search functionality
 let searchTimeout;
 const searchInput = document.getElementById('unifiedSearchInput');
 const searchResults = document.getElementById('unifiedSearchResults');
 const searchSpinner = document.getElementById('searchSpinner');
 
-searchInput.addEventListener('input', function() {
-    clearTimeout(searchTimeout);
-    const query = this.value.trim();
-    
-    if (query.length === 0) {
-        searchResults.classList.remove('show');
-        searchSpinner.classList.add('d-none');
-        return;
-    }
-    
-    searchSpinner.classList.remove('d-none');
-    
-    searchTimeout = setTimeout(() => {
-        fetch(`/api/search?q=${encodeURIComponent(query)}`)
-            .then(response => response.json())
-            .then(data => {
-                searchSpinner.classList.add('d-none');
-                displayResults(data);
-            })
-            .catch(error => {
-                console.error('Search error:', error);
-                searchSpinner.classList.add('d-none');
-            });
-    }, 300);
-});
+if (searchInput) {
+    searchInput.addEventListener('input', function() {
+        clearTimeout(searchTimeout);
+        const query = this.value.trim();
+        
+        if (query.length === 0) {
+            searchResults.classList.remove('show');
+            searchSpinner.classList.add('d-none');
+            return;
+        }
+        
+        searchSpinner.classList.remove('d-none');
+        
+        searchTimeout = setTimeout(() => {
+            fetch(`/api/search?q=${encodeURIComponent(query)}`)
+                .then(response => response.json())
+                .then(data => {
+                    searchSpinner.classList.add('d-none');
+                    displayResults(data);
+                })
+                .catch(error => {
+                    console.error('Search error:', error);
+                    searchSpinner.classList.add('d-none');
+                });
+        }, 300);
+    });
+}
 
 function displayResults(data) {
     let html = '';
     
     if (data.total_results === 0) {
         html = `
-            <div class="search-no-results">
-                <svg xmlns="http://www.w3.org/2000/svg" width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+            <div style="padding: 40px; text-align: center; color: #999;">
+                <svg xmlns="http://www.w3.org/2000/svg" width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" style="opacity: 0.5; margin-bottom: 12px;">
                     <circle cx="11" cy="11" r="8"></circle>
                     <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
                 </svg>
-                <p class="mb-0">No results found</p>
+                <p style="margin: 0;">No results found</p>
             </div>`;
     } else {
         if (data.bookings && data.bookings.length > 0) {
-            html += '<div class="search-results-section">';
-            html += '<div class="search-section-title"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect width="18" height="18" x="3" y="4" rx="2"/><line x1="16" x2="16" y1="2" y2="6"/><line x1="8" x2="8" y1="2" y2="6"/><line x1="3" x2="21" y1="10" y2="10"/></svg>Bookings</div>';
+            html += '<div style="padding: 16px 20px; border-bottom: 1px solid #f0f0f0;">';
+            html += '<div style="font-size: 0.75rem; font-weight: 700; color: #666; text-transform: uppercase; margin-bottom: 12px;">Bookings</div>';
             data.bookings.forEach(booking => {
-                html += `
-                    <div class="search-result-item" onclick="window.location.href='/booking/${booking.id}'">
-                        <div class="search-result-title">
-                            <svg class="search-result-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 9a3 3 0 0 1 0 6v2a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-2a3 3 0 0 1 0-6V7a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2Z"/><path d="M13 5v2"/><path d="M13 17v2"/><path d="M13 11v2"/></svg>
-                            ${booking.reference_number}
-                        </div>
-                        <div class="search-result-meta">
-                            ${booking.customer_name} • ${booking.status} • $${booking.total_amount.toFixed(2)}
-                        </div>
-                    </div>`;
+                html += `<a href="/booking/${booking.id}" style="display: block; padding: 12px; background: #f8f9fa; border-radius: 8px; margin-bottom: 8px; text-decoration: none; transition: background 0.2s;">
+                    <div style="font-weight: 600; color: #1a1a2e;">${booking.reference}</div>
+                    <div style="font-size: 0.85rem; color: #666;">${booking.customer || 'No customer'} - ${booking.status}</div>
+                </a>`;
             });
             html += '</div>';
         }
         
         if (data.customers && data.customers.length > 0) {
-            html += '<div class="search-results-section">';
-            html += '<div class="search-section-title"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>Customers</div>';
+            html += '<div style="padding: 16px 20px; border-bottom: 1px solid #f0f0f0;">';
+            html += '<div style="font-size: 0.75rem; font-weight: 700; color: #666; text-transform: uppercase; margin-bottom: 12px;">Customers</div>';
             data.customers.forEach(customer => {
-                html += `
-                    <div class="search-result-item" onclick="window.location.href='/customers/${customer.id}'">
-                        <div class="search-result-title">
-                            <svg class="search-result-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
-                            ${customer.name}
-                        </div>
-                        <div class="search-result-meta">
-                            ${customer.email} ${customer.phone ? '• ' + customer.phone : ''}
-                        </div>
-                    </div>`;
-            });
-            html += '</div>';
-        }
-        
-        if (data.invoices && data.invoices.length > 0) {
-            html += '<div class="search-results-section">';
-            html += '<div class="search-section-title"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14.5 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7.5L14.5 2z"/><polyline points="14 2 14 8 20 8"/></svg>Invoices</div>';
-            data.invoices.forEach(invoice => {
-                html += `
-                    <div class="search-result-item" onclick="window.location.href='/finance/invoice/${invoice.id}'">
-                        <div class="search-result-title">
-                            <svg class="search-result-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14.5 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7.5L14.5 2z"/><polyline points="14 2 14 8 20 8"/><line x1="16" x2="8" y1="13" y2="13"/><line x1="16" x2="8" y1="17" y2="17"/></svg>
-                            ${invoice.invoice_number}
-                        </div>
-                        <div class="search-result-meta">
-                            ${invoice.customer_name} ${invoice.booking_ref ? '• Booking: ' + invoice.booking_ref : ''} • $${invoice.total_amount.toFixed(2)}
-                        </div>
-                    </div>`;
+                html += `<a href="/customers/${customer.id}" style="display: block; padding: 12px; background: #f8f9fa; border-radius: 8px; margin-bottom: 8px; text-decoration: none;">
+                    <div style="font-weight: 600; color: #1a1a2e;">${customer.name}</div>
+                    <div style="font-size: 0.85rem; color: #666;">${customer.email || customer.phone || ''}</div>
+                </a>`;
             });
             html += '</div>';
         }
         
         if (data.suppliers && data.suppliers.length > 0) {
-            html += '<div class="search-results-section">';
-            html += '<div class="search-section-title"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 9h18v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V9Z"/><path d="m3 9 2.45-4.9A2 2 0 0 1 7.24 3h9.52a2 2 0 0 1 1.8 1.1L21 9"/><path d="M12 3v6"/></svg>Suppliers</div>';
+            html += '<div style="padding: 16px 20px;">';
+            html += '<div style="font-size: 0.75rem; font-weight: 700; color: #666; text-transform: uppercase; margin-bottom: 12px;">Suppliers</div>';
             data.suppliers.forEach(supplier => {
-                html += `
-                    <div class="search-result-item" onclick="window.location.href='/finance/supplier/${supplier.id}'">
-                        <div class="search-result-title">
-                            <svg class="search-result-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 9h18v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V9Z"/><path d="m3 9 2.45-4.9A2 2 0 0 1 7.24 3h9.52a2 2 0 0 1 1.8 1.1L21 9"/></svg>
-                            ${supplier.name}
-                        </div>
-                        <div class="search-result-meta">
-                            ${supplier.service_type} ${supplier.contact_person ? '• ' + supplier.contact_person : ''}
-                        </div>
-                    </div>`;
-            });
-            html += '</div>';
-        }
-        
-        if (data.services && data.services.length > 0) {
-            html += '<div class="search-results-section">';
-            html += '<div class="search-section-title"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M12 1v6m0 6v10"/><path d="m4.22 4.22 4.24 4.24m7.08 7.08 4.24 4.24"/><path d="M1 12h6m6 0h10"/><path d="m4.22 19.78 4.24-4.24m7.08-7.08 4.24-4.24"/></svg>Services</div>';
-            data.services.forEach(service => {
-                html += `
-                    <div class="search-result-item" onclick="window.location.href='/booking/${service.booking_id}'">
-                        <div class="search-result-title">
-                            <svg class="search-result-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17.8 19.2 16 11l3.5-3.5C21 6 21.5 4 21 3c-1-.5-3 0-4.5 1.5L13 8 4.8 6.2c-.5-.1-.9.1-1.1.5l-.3.5c-.2.5-.1 1 .3 1.3L9 12l-2 3H4l-1 1 3 2 2 3 1-1v-3l3-2 3.5 5.3c.3.4.8.5 1.3.3l.5-.2c.4-.3.6-.7.5-1.2z"/></svg>
-                            ${service.type} - ${service.description.substring(0, 50)}${service.description.length > 50 ? '...' : ''}
-                        </div>
-                        <div class="search-result-meta">
-                            Booking: ${service.booking_ref} ${service.pnr ? '• PNR: ' + service.pnr : ''} ${service.ticket_number ? '• Ticket: ' + service.ticket_number : ''}
-                        </div>
-                    </div>`;
+                html += `<a href="/finance/supplier/${supplier.id}" style="display: block; padding: 12px; background: #f8f9fa; border-radius: 8px; margin-bottom: 8px; text-decoration: none;">
+                    <div style="font-weight: 600; color: #1a1a2e;">${supplier.name}</div>
+                    <div style="font-size: 0.85rem; color: #666;">${supplier.code || ''}</div>
+                </a>`;
             });
             html += '</div>';
         }
@@ -734,15 +877,10 @@ function displayResults(data) {
     searchResults.classList.add('show');
 }
 
-document.addEventListener('click', function(event) {
-    if (!searchInput.contains(event.target) && !searchResults.contains(event.target)) {
+// Close search results when clicking outside
+document.addEventListener('click', function(e) {
+    if (!searchInput.contains(e.target) && !searchResults.contains(e.target)) {
         searchResults.classList.remove('show');
-    }
-});
-
-searchInput.addEventListener('click', function() {
-    if (searchResults.innerHTML && this.value.trim().length > 0) {
-        searchResults.classList.add('show');
     }
 });
 </script>
