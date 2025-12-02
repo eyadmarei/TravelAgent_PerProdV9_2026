@@ -61,8 +61,8 @@
                     </svg>
                 </div>
                 <div class="quick-action-content">
-                    <span class="quick-action-title">Add Flight</span>
-                    <span class="quick-action-label">ITEM QUICK ACTION</span>
+                    <span class="quick-action-title">Flight</span>
+                    <span class="quick-action-label">QUICK ADD</span>
                 </div>
             </button>
 
@@ -78,8 +78,8 @@
                     </svg>
                 </div>
                 <div class="quick-action-content">
-                    <span class="quick-action-title">Add Hotel</span>
-                    <span class="quick-action-label">ITEM QUICK ACTION</span>
+                    <span class="quick-action-title">Hotel</span>
+                    <span class="quick-action-label">QUICK ADD</span>
                 </div>
             </button>
 
@@ -94,8 +94,112 @@
                     </svg>
                 </div>
                 <div class="quick-action-content">
-                    <span class="quick-action-title">Add Transport</span>
-                    <span class="quick-action-label">ITEM QUICK ACTION</span>
+                    <span class="quick-action-title">Transport</span>
+                    <span class="quick-action-label">QUICK ADD</span>
+                </div>
+            </button>
+
+            <!-- Add Train -->
+            <button type="button" class="quick-action-card" onclick="openQuickCustomerModal('TRAIN')">
+                <div class="quick-action-icon train-icon">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <rect x="4" y="3" width="16" height="16" rx="2"/>
+                        <path d="M4 11h16"/><path d="M12 3v8"/>
+                        <circle cx="8" cy="15" r="1"/><circle cx="16" cy="15" r="1"/>
+                        <path d="m8 19-2 3"/><path d="m18 22-2-3"/>
+                    </svg>
+                </div>
+                <div class="quick-action-content">
+                    <span class="quick-action-title">Train</span>
+                    <span class="quick-action-label">QUICK ADD</span>
+                </div>
+            </button>
+
+            <!-- Add Car Rental -->
+            <button type="button" class="quick-action-card" onclick="openQuickCustomerModal('CAR_RENTAL')">
+                <div class="quick-action-icon car-rental-icon">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M14 16H9m10 0h3v-3.15a1 1 0 0 0-.84-.99L16 11l-2.7-3.6a1 1 0 0 0-.8-.4H5.24a2 2 0 0 0-1.8 1.1l-.8 1.63A6 6 0 0 0 2 12.42V16h2"/>
+                        <circle cx="6.5" cy="16.5" r="2.5"/><circle cx="16.5" cy="16.5" r="2.5"/>
+                    </svg>
+                </div>
+                <div class="quick-action-content">
+                    <span class="quick-action-title">Car Rental</span>
+                    <span class="quick-action-label">QUICK ADD</span>
+                </div>
+            </button>
+
+            <!-- Add Cruise -->
+            <button type="button" class="quick-action-card" onclick="openQuickCustomerModal('CRUISE')">
+                <div class="quick-action-icon cruise-icon">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M2 21c.6.5 1.2 1 2.5 1 2.5 0 2.5-2 5-2 1.3 0 1.9.5 2.5 1 .6.5 1.2 1 2.5 1 2.5 0 2.5-2 5-2 1.3 0 1.9.5 2.5 1"/>
+                        <path d="M19.38 20A11.6 11.6 0 0 0 21 14l-9-4-9 4c0 2.9.94 5.34 2.81 7.76"/>
+                        <path d="M19 13V7a2 2 0 0 0-2-2H7a2 2 0 0 0-2 2v6"/>
+                        <path d="M12 10v4"/><path d="M12 2v3"/>
+                    </svg>
+                </div>
+                <div class="quick-action-content">
+                    <span class="quick-action-title">Cruise</span>
+                    <span class="quick-action-label">QUICK ADD</span>
+                </div>
+            </button>
+
+            <!-- Add Tour -->
+            <button type="button" class="quick-action-card" onclick="openQuickCustomerModal('TOUR')">
+                <div class="quick-action-icon tour-icon">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <circle cx="12" cy="12" r="10"/>
+                        <path d="M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20"/>
+                        <path d="M2 12h20"/>
+                    </svg>
+                </div>
+                <div class="quick-action-content">
+                    <span class="quick-action-title">Tour</span>
+                    <span class="quick-action-label">QUICK ADD</span>
+                </div>
+            </button>
+
+            <!-- Add Visa -->
+            <button type="button" class="quick-action-card" onclick="openQuickCustomerModal('VISA')">
+                <div class="quick-action-icon visa-icon">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <rect x="3" y="4" width="18" height="16" rx="2"/>
+                        <circle cx="9" cy="10" r="2"/>
+                        <path d="M15 8h2"/><path d="M15 12h2"/>
+                        <path d="M7 16h10"/>
+                    </svg>
+                </div>
+                <div class="quick-action-content">
+                    <span class="quick-action-title">Visa</span>
+                    <span class="quick-action-label">QUICK ADD</span>
+                </div>
+            </button>
+
+            <!-- Add Insurance -->
+            <button type="button" class="quick-action-card" onclick="openQuickCustomerModal('INSURANCE')">
+                <div class="quick-action-icon insurance-icon">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+                        <path d="m9 12 2 2 4-4"/>
+                    </svg>
+                </div>
+                <div class="quick-action-content">
+                    <span class="quick-action-title">Insurance</span>
+                    <span class="quick-action-label">QUICK ADD</span>
+                </div>
+            </button>
+
+            <!-- Add Other -->
+            <button type="button" class="quick-action-card" onclick="openQuickCustomerModal('OTHER')">
+                <div class="quick-action-icon other-icon">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/><circle cx="5" cy="12" r="1"/>
+                    </svg>
+                </div>
+                <div class="quick-action-content">
+                    <span class="quick-action-title">Other</span>
+                    <span class="quick-action-label">QUICK ADD</span>
                 </div>
             </button>
         </div>
@@ -476,12 +580,30 @@
 
 .item-quick-actions-grid {
     display: grid;
-    grid-template-columns: repeat(3, 1fr);
-    gap: 16px;
-    padding: 24px;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 12px;
+    padding: 20px;
     transition: max-height 0.3s ease, padding 0.3s ease, opacity 0.3s ease;
-    max-height: 500px;
+    max-height: 600px;
     opacity: 1;
+}
+
+@media (max-width: 1200px) {
+    .item-quick-actions-grid {
+        grid-template-columns: repeat(4, 1fr);
+    }
+}
+
+@media (max-width: 992px) {
+    .item-quick-actions-grid {
+        grid-template-columns: repeat(3, 1fr);
+    }
+}
+
+@media (max-width: 768px) {
+    .item-quick-actions-grid {
+        grid-template-columns: repeat(2, 1fr);
+    }
 }
 
 .item-quick-actions-grid.collapsed {
@@ -513,15 +635,16 @@
 
 .quick-action-card {
     background: white;
-    border-radius: 16px;
-    padding: 24px;
+    border-radius: 12px;
+    padding: 16px;
     display: flex;
     align-items: center;
-    gap: 16px;
+    gap: 12px;
     text-decoration: none;
     transition: all 0.25s ease;
     border: 1px solid rgba(0, 0, 0, 0.05);
     box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04);
+    cursor: pointer;
 }
 
 .quick-action-card:hover {
@@ -531,13 +654,23 @@
 }
 
 .quick-action-icon {
-    width: 50px;
-    height: 50px;
-    border-radius: 12px;
+    width: 40px;
+    height: 40px;
+    border-radius: 10px;
     display: flex;
     align-items: center;
     justify-content: center;
     flex-shrink: 0;
+}
+
+.item-quick-actions-grid .quick-action-icon {
+    width: 36px;
+    height: 36px;
+}
+
+.item-quick-actions-grid .quick-action-icon svg {
+    width: 20px;
+    height: 20px;
 }
 
 .flight-icon {
@@ -553,6 +686,41 @@
 .transport-icon {
     background: #f3e5f5;
     color: #7b1fa2;
+}
+
+.train-icon {
+    background: #fff3e0;
+    color: #e65100;
+}
+
+.car-rental-icon {
+    background: #e0f7fa;
+    color: #00838f;
+}
+
+.cruise-icon {
+    background: #e8eaf6;
+    color: #3f51b5;
+}
+
+.tour-icon {
+    background: #fce4ec;
+    color: #c2185b;
+}
+
+.visa-icon {
+    background: #f1f8e9;
+    color: #558b2f;
+}
+
+.insurance-icon {
+    background: #e0f2f1;
+    color: #00796b;
+}
+
+.other-icon {
+    background: #eceff1;
+    color: #546e7a;
 }
 
 .b2b-icon {
@@ -1054,7 +1222,15 @@ function openQuickCustomerModal(serviceType) {
     const titles = {
         'FLIGHT': 'Select Customer for Flight',
         'HOTEL': 'Select Customer for Hotel',
-        'TRANSPORT': 'Select Customer for Transport'
+        'TRANSPORT': 'Select Customer for Transport',
+        'TRAIN': 'Select Customer for Train Ticket',
+        'CAR_RENTAL': 'Select Customer for Car Rental',
+        'CRUISE': 'Select Customer for Cruise',
+        'TOUR': 'Select Customer for Tour',
+        'VISA': 'Select Customer for Visa',
+        'INSURANCE': 'Select Customer for Insurance',
+        'SPORTS_TICKET': 'Select Customer for Sports Ticket',
+        'OTHER': 'Select Customer for Service'
     };
     document.getElementById('quickModalTitle').textContent = titles[serviceType] || 'Select Customer';
     

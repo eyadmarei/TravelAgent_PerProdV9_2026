@@ -184,7 +184,7 @@ def quick_add(service_type):
     from app.models.customer import Customer
     
     # Validate service type
-    valid_types = ['flight', 'hotel', 'transport']
+    valid_types = ['flight', 'hotel', 'transport', 'train', 'car_rental', 'cruise', 'tour', 'visa', 'insurance', 'sports_ticket', 'other']
     if service_type.lower() not in valid_types:
         flash('Invalid service type', 'error')
         return redirect(url_for('main.hub'))
@@ -299,7 +299,7 @@ def quick_confirm(service_type):
     from app.models.customer import Customer
     
     # Validate service type
-    valid_types = ['flight', 'hotel', 'transport']
+    valid_types = ['flight', 'hotel', 'transport', 'train', 'car_rental', 'cruise', 'tour', 'visa', 'insurance', 'sports_ticket', 'other']
     if service_type.lower() not in valid_types:
         flash('Invalid service type', 'error')
         return redirect(url_for('main.hub'))
@@ -2582,6 +2582,14 @@ def confirm_service(item_id):
         legacy_suppliers = [s for s in all_suppliers if s.supplier_type == 'INSURANCE']
     elif service_item.service_type == 'SPORTS_TICKET':
         legacy_suppliers = [s for s in all_suppliers if s.supplier_type == 'SPORTS_TICKET']
+    elif service_item.service_type == 'TRAIN':
+        legacy_suppliers = [s for s in all_suppliers if s.supplier_type == 'TRAIN']
+    elif service_item.service_type == 'CAR_RENTAL':
+        legacy_suppliers = [s for s in all_suppliers if s.supplier_type == 'CAR_RENTAL']
+    elif service_item.service_type == 'CRUISE':
+        legacy_suppliers = [s for s in all_suppliers if s.supplier_type == 'CRUISE']
+    elif service_item.service_type == 'TOUR':
+        legacy_suppliers = [s for s in all_suppliers if s.supplier_type == 'TOUR']
     else:
         legacy_suppliers = []
     
