@@ -527,7 +527,7 @@ def generate_invoice():
         
         db.session.commit()
         
-        flash(f'Invoice {invoice_number} generated for {billing_period.period_name}! Total: ${total_amount:.2f} ({len(bookings)} bookings)', 'success')
+        flash(f'Invoice {agency_invoice.invoice_number} generated for {billing_period.period_name}! Total: ${total_amount:.2f} ({len(bookings)} bookings)', 'success')
         return redirect(url_for('b2b.invoice_details', invoice_id=agency_invoice.id))
         
     except Exception as e:
