@@ -29,14 +29,14 @@
   --shadow-lg: 0 8px 30px rgba(0, 0, 0, 0.12);
   
   /* Table */
-  --table-header: #1a1a2e;
+  --table-header: #5d6d7e;
   --table-header-text: #ffffff;
   
-  /* Sidebar */
-  --sidebar-bg: #1a1a2e;
-  --sidebar-text: #ffffff;
-  --sidebar-hover: rgba(255, 255, 255, 0.1);
-  --sidebar-accent: #f5a623;
+  /* Sidebar - Light Grey Theme */
+  --sidebar-bg: #f5f6fa;
+  --sidebar-text: #2c3e50;
+  --sidebar-hover: rgba(0, 0, 0, 0.05);
+  --sidebar-accent: #e67e22;
   
   /* Status Colors */
   --status-request: #f5a623;

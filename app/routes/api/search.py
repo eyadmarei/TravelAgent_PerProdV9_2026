@@ -102,7 +102,7 @@ def quick_search():
                 'id': supplier.id,
                 'name': supplier.name,
                 'contact_person': supplier.contact_person if supplier.contact_person else '',
-                'service_type': supplier.service_type if supplier.service_type else ''
+                'code': supplier.code if supplier.code else ''
             })
         
         # Format invoice results
@@ -131,9 +131,7 @@ def quick_search():
                 'booking_id': service.booking_id,
                 'booking_ref': booking_ref,
                 'type': service.service_type,
-                'description': service.description if service.description else '',
-                'pnr': service.pnr if service.pnr else '',
-                'ticket_number': service.ticket_number if service.ticket_number else ''
+                'description': service.description if service.description else ''
             })
         
         return jsonify({
