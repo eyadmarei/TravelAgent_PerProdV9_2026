@@ -145,6 +145,16 @@
                     </div>
                 </div>
             </form>
+            
+            <!-- Print Invoice Button (Outside Form) -->
+            <div class="mt-4 pt-3 border-top">
+                <div class="d-flex justify-content-end">
+                    <a href="{{ url_for('booking.generate_quick_invoice', item_id=service_item.id) }}" 
+                       class="btn btn-outline-primary" target="_blank">
+                        <i class="fas fa-file-invoice me-2"></i>Generate & Print Invoice
+                    </a>
+                </div>
+            </div>
         </div>
     </div>
 </div>

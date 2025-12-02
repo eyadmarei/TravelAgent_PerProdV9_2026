@@ -39,13 +39,22 @@
         <div class="unified-search-results" id="unifiedSearchResults"></div>
     </div>
 
-    <!-- Item Quick Actions Section -->
+    <!-- Item Quick Actions Section - Collapsible -->
     <div class="item-quick-actions-section">
-        <h3 class="section-label">Item Quick Actions</h3>
-        <p class="section-sublabel">Create items and go directly to supplier confirmation</p>
-        <div class="item-quick-actions-grid">
+        <div class="collapsible-header" onclick="toggleQuickActions()">
+            <div class="header-left">
+                <h3 class="section-label">Item Quick Actions</h3>
+                <p class="section-sublabel">Select customer and go directly to confirmation</p>
+            </div>
+            <div class="collapse-toggle" id="collapseToggle">
+                <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <polyline points="6 9 12 15 18 9"></polyline>
+                </svg>
+            </div>
+        </div>
+        <div class="item-quick-actions-grid" id="quickActionsContent">
             <!-- Add Flight -->
-            <a href="{{ url_for('booking.quick_confirm', service_type='flight') }}" class="quick-action-card">
+            <button type="button" class="quick-action-card" onclick="openQuickCustomerModal('FLIGHT')">
                 <div class="quick-action-icon flight-icon">
                     <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                         <path d="M17.8 19.2 16 11l3.5-3.5C21 6 21.5 4 21 3c-1-.5-3 0-4.5 1.5L13 8 4.8 6.2c-.5-.1-.9.1-1.1.5l-.3.5c-.2.5-.1 1 .3 1.3L9 12l-2 3H4l-1 1 3 2 2 3 1-1v-3l3-2 3.5 5.3c.3.4.8.5 1.3.3l.5-.2c.4-.3.6-.7.5-1.2z"/>
@@ -55,10 +64,10 @@
                     <span class="quick-action-title">Add Flight</span>
                     <span class="quick-action-label">ITEM QUICK ACTION</span>
                 </div>
-            </a>
+            </button>
 
             <!-- Add Hotel -->
-            <a href="{{ url_for('booking.quick_confirm', service_type='hotel') }}" class="quick-action-card">
+            <button type="button" class="quick-action-card" onclick="openQuickCustomerModal('HOTEL')">
                 <div class="quick-action-icon hotel-icon">
                     <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                         <path d="M18 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V4a2 2 0 0 0-2-2Z"/>
@@ -72,10 +81,10 @@
                     <span class="quick-action-title">Add Hotel</span>
                     <span class="quick-action-label">ITEM QUICK ACTION</span>
                 </div>
-            </a>
+            </button>
 
             <!-- Add Transport -->
-            <a href="{{ url_for('booking.quick_confirm', service_type='transport') }}" class="quick-action-card">
+            <button type="button" class="quick-action-card" onclick="openQuickCustomerModal('TRANSPORT')">
                 <div class="quick-action-icon transport-icon">
                     <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                         <path d="M19 17h2c.6 0 1-.4 1-1v-3c0-.9-.7-1.7-1.5-1.9C18.7 10.6 16 10 16 10s-1.3-1.4-2.2-2.3c-.5-.4-1.1-.7-1.8-.7H5c-.6 0-1.1.4-1.4.9l-1.4 2.9A3.7 3.7 0 0 0 2 12v4c0 .6.4 1 1 1h2"/>
@@ -88,7 +97,46 @@
                     <span class="quick-action-title">Add Transport</span>
                     <span class="quick-action-label">ITEM QUICK ACTION</span>
                 </div>
-            </a>
+            </button>
+        </div>
+    </div>
+
+    <!-- Quick Customer Selection Modal -->
+    <div class="modal fade" id="quickCustomerModal" tabindex="-1">
+        <div class="modal-dialog modal-lg">
+            <div class="modal-content">
+                <div class="modal-header" style="background: linear-gradient(135deg, #ffa85c, #ff9540); color: white;">
+                    <h5 class="modal-title" id="quickModalTitle">Select Customer for Flight</h5>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <form id="quickCustomerForm" method="POST" action="{{ url_for('booking.quick_create_and_confirm') }}">
+                        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                        <input type="hidden" name="service_type" id="quickServiceType" value="">
+                        
+                        <div class="mb-3">
+                            <label class="form-label fw-bold">Search Customer</label>
+                            <input type="text" id="quickCustomerSearch" class="form-control" placeholder="Type to search customers...">
+                        </div>
+                        
+                        <div class="customer-list-container" style="max-height: 300px; overflow-y: auto;">
+                            {% for customer in customers %}
+                            <div class="customer-option" onclick="selectQuickCustomer({{ customer.id }}, '{{ customer.name }}')" data-name="{{ customer.name|lower }}" data-email="{{ customer.email|lower if customer.email else '' }}">
+                                <div class="d-flex align-items-center justify-content-between p-3 border-bottom" style="cursor: pointer;">
+                                    <div>
+                                        <div class="fw-bold">{{ customer.name }}</div>
+                                        <small class="text-muted">{{ customer.email or 'No email' }}</small>
+                                    </div>
+                                    <i class="fas fa-chevron-right text-muted"></i>
+                                </div>
+                            </div>
+                            {% endfor %}
+                        </div>
+                        
+                        <input type="hidden" name="customer_id" id="quickCustomerId" required>
+                    </form>
+                </div>
+            </div>
         </div>
     </div>
 
@@ -370,13 +418,77 @@
 }
 
 /* Quick Actions Grid */
-/* Item Quick Actions Section */
+/* Item Quick Actions Section - Collapsible */
 .item-quick-actions-section {
     background: white;
     border-radius: 16px;
-    padding: 24px;
     margin-bottom: 24px;
     box-shadow: 0 2px 12px rgba(0, 0, 0, 0.06);
+    overflow: hidden;
+}
+
+.collapsible-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 20px 24px;
+    cursor: pointer;
+    transition: background 0.2s ease;
+    background: linear-gradient(135deg, #ffa85c 0%, #ff9540 100%);
+}
+
+.collapsible-header:hover {
+    background: linear-gradient(135deg, #ff9540 0%, #ffa85c 100%);
+}
+
+.collapsible-header .header-left {
+    flex: 1;
+}
+
+.collapsible-header .section-label {
+    color: white;
+    margin: 0 0 2px 0;
+}
+
+.collapsible-header .section-sublabel {
+    color: rgba(255, 255, 255, 0.85);
+    margin: 0;
+}
+
+.collapse-toggle {
+    width: 32px;
+    height: 32px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: rgba(255, 255, 255, 0.2);
+    border-radius: 8px;
+    transition: transform 0.3s ease, background 0.2s ease;
+}
+
+.collapse-toggle svg {
+    stroke: white;
+}
+
+.collapse-toggle.collapsed {
+    transform: rotate(-180deg);
+}
+
+.item-quick-actions-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 16px;
+    padding: 24px;
+    transition: max-height 0.3s ease, padding 0.3s ease, opacity 0.3s ease;
+    max-height: 500px;
+    opacity: 1;
+}
+
+.item-quick-actions-grid.collapsed {
+    max-height: 0;
+    padding: 0 24px;
+    opacity: 0;
+    overflow: hidden;
 }
 
 .section-label {
@@ -390,12 +502,6 @@
     font-size: 0.85rem;
     color: #666;
     margin: 0 0 20px 0;
-}
-
-.item-quick-actions-grid {
-    display: grid;
-    grid-template-columns: repeat(3, 1fr);
-    gap: 16px;
 }
 
 .quick-actions-grid {
@@ -928,6 +1034,64 @@ function displayResults(data) {
 document.addEventListener('click', function(e) {
     if (!searchInput.contains(e.target) && !searchResults.contains(e.target)) {
         searchResults.classList.remove('show');
+    }
+});
+
+// Toggle Quick Actions Collapsible Section
+function toggleQuickActions() {
+    const content = document.getElementById('quickActionsContent');
+    const toggle = document.getElementById('collapseToggle');
+    
+    content.classList.toggle('collapsed');
+    toggle.classList.toggle('collapsed');
+}
+
+// Open Quick Customer Selection Modal
+function openQuickCustomerModal(serviceType) {
+    const modal = new bootstrap.Modal(document.getElementById('quickCustomerModal'));
+    document.getElementById('quickServiceType').value = serviceType;
+    
+    const titles = {
+        'FLIGHT': 'Select Customer for Flight',
+        'HOTEL': 'Select Customer for Hotel',
+        'TRANSPORT': 'Select Customer for Transport'
+    };
+    document.getElementById('quickModalTitle').textContent = titles[serviceType] || 'Select Customer';
+    
+    // Reset search and selection
+    document.getElementById('quickCustomerSearch').value = '';
+    document.getElementById('quickCustomerId').value = '';
+    
+    // Show all customers
+    document.querySelectorAll('.customer-option').forEach(option => {
+        option.style.display = 'block';
+    });
+    
+    modal.show();
+}
+
+// Select Customer and Submit
+function selectQuickCustomer(customerId, customerName) {
+    document.getElementById('quickCustomerId').value = customerId;
+    document.getElementById('quickCustomerForm').submit();
+}
+
+// Customer Search Filter
+document.addEventListener('DOMContentLoaded', function() {
+    const quickSearch = document.getElementById('quickCustomerSearch');
+    if (quickSearch) {
+        quickSearch.addEventListener('input', function() {
+            const query = this.value.toLowerCase();
+            document.querySelectorAll('.customer-option').forEach(option => {
+                const name = option.getAttribute('data-name') || '';
+                const email = option.getAttribute('data-email') || '';
+                if (name.includes(query) || email.includes(query)) {
+                    option.style.display = 'block';
+                } else {
+                    option.style.display = 'none';
+                }
+            });
+        });
     }
 });
 </script>

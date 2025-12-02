@@ -387,6 +387,59 @@ def quick_confirm_submit():
     # Redirect directly to the service confirmation page
     return redirect(url_for('booking.confirm_service', item_id=service_item.id))
 
+@booking_bp.route('/quick-create-confirm', methods=['POST'])
+@login_required
+def quick_create_and_confirm():
+    """Create booking with just customer selection and go directly to confirmation"""
+    from app.models.customer import Customer
+    
+    # Get form data
+    customer_id = request.form.get('customer_id')
+    service_type = request.form.get('service_type', 'FLIGHT').upper()
+    
+    # Validate customer
+    if not customer_id:
+        flash('Please select a customer', 'error')
+        return redirect(url_for('main.hub'))
+    
+    customer = Customer.query.get(int(customer_id))
+    if not customer:
+        flash('Customer not found', 'error')
+        return redirect(url_for('main.hub'))
+    
+    # Generate reference number
+    reference = f"IR-{str(uuid.uuid4())[:5].upper()}"
+    
+    # Create booking with IN_PROGRESS status (skipping REQUEST)
+    booking = Booking(
+        reference_number=reference,
+        user_id=current_user.id,
+        customer_id=customer.id,
+        status='IN_PROGRESS',
+        created_at=datetime.utcnow()
+    )
+    db.session.add(booking)
+    db.session.flush()
+    
+    # Create service item with IN_PROGRESS status
+    service_item = ServiceItem(
+        booking_id=booking.id,
+        service_type=service_type,
+        start_date=datetime.now().date(),
+        end_date=datetime.now().date(),
+        description=f'{service_type.title()} - To be confirmed',
+        amount=0.0,
+        status='IN_PROGRESS'
+    )
+    db.session.add(service_item)
+    db.session.flush()
+    
+    db.session.commit()
+    
+    flash(f'{service_type.title()} created for {customer.name} - now add the details', 'info')
+    # Redirect directly to the service confirmation page
+    return redirect(url_for('booking.confirm_service', item_id=service_item.id))
+
 @booking_bp.route('/new', methods=['GET', 'POST'])
 @login_required
 def new_booking():
@@ -2610,6 +2663,38 @@ def confirm_service(item_id):
                           all_suppliers=all_suppliers,
                           room_rows=room_rows,
                           room_data=room_data)
+
+@booking_bp.route('/quick-invoice/<int:item_id>', methods=['GET'])
+@login_required
+def generate_quick_invoice(item_id):
+    """Generate invoice quickly from a service item confirmation page"""
+    import sys
+    
+    service_item = ServiceItem.query.get_or_404(item_id)
+    booking = service_item.booking
+    
+    # Generate invoice if not already generated
+    if not booking.invoice_number:
+        # Calculate total from service items
+        calculated_total = sum(item.amount for item in booking.service_items if item.amount)
+        if calculated_total > 0:
+            booking.total_amount = calculated_total
+        
+        # Generate invoice number
+        booking.generate_invoice_number()
+        
+        # Mark all service items as invoiced
+        for item in booking.service_items:
+            item.is_invoiced = True
+            item.invoice_number = booking.invoice_number
+            item.invoice_date = booking.invoice_date
+        
+        db.session.commit()
+        print(f"Quick invoice generated: {booking.invoice_number} for booking {booking.id}", file=sys.stderr)
+        flash(f'Invoice {booking.invoice_number} generated successfully', 'success')
+    
+    # Redirect to invoice details page for printing
+    return redirect(url_for('booking.invoice_details', booking_id=booking.id))
 
 @booking_bp.route('/<int:booking_id>/generate_invoice', methods=['GET', 'POST'])
 @login_required
