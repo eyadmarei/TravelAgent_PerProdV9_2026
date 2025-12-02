@@ -1566,7 +1566,11 @@ def apply_credit_to_invoice(invoice_id):
         
         # Validate amount
         available_balance = prepayment.get_available_balance()
-        outstanding_balance = invoice.get_outstanding_balance()
+        invoice_outstanding = invoice.get_outstanding_balance()
+        
+        # Include previous debits in the total due calculation
+        previous_debit = AgencyDebit.get_agency_debit_balance(invoice.agency_id)
+        total_due = invoice_outstanding + previous_debit
         
         if amount <= 0:
             flash('Amount must be greater than 0', 'danger')
@@ -1576,8 +1580,8 @@ def apply_credit_to_invoice(invoice_id):
             flash(f'Amount exceeds available prepayment balance (${available_balance:.2f})', 'danger')
             return redirect(url_for('b2b.invoice_details', invoice_id=invoice_id))
         
-        if amount > outstanding_balance:
-            flash(f'Amount exceeds invoice outstanding balance (${outstanding_balance:.2f})', 'danger')
+        if amount > total_due:
+            flash(f'Amount exceeds total outstanding balance (${total_due:.2f})', 'danger')
             return redirect(url_for('b2b.invoice_details', invoice_id=invoice_id))
         
         # Create payment record linked to prepayment
