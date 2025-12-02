@@ -297,13 +297,18 @@ a:hover {
   background-color: var(--table-header);
 }
 
+.table thead tr {
+  background-color: var(--table-header);
+  border-radius: 8px;
+}
+
 .table thead th {
   color: var(--table-header-text);
-  padding: 14px 16px;
-  font-weight: 600;
+  padding: 16px 20px;
+  font-weight: 700;
   font-size: 0.8rem;
   text-transform: uppercase;
-  letter-spacing: 0.5px;
+  letter-spacing: 1px;
   border: none;
 }
 
