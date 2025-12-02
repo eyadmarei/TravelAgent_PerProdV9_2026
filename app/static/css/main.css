@@ -1,49 +1,52 @@
 /* ============================================
-   TravelPulse Pro - Unified Light Theme CSS
+   TravelPulse Pro - Dark Professional Theme
    Modern, Clean, Professional Design
    ============================================ */
 
 /* Color Variables */
 :root {
-  /* Primary Colors */
-  --primary-color: #1a1a2e;
-  --secondary-color: #f5a623;
-  --secondary-hover: #e09000;
+  /* Primary Colors - Dark Theme */
+  --primary-color: #121212;
+  --secondary-color: #FFBF00;
+  --secondary-hover: #d9a300;
   
-  /* Backgrounds */
-  --bg-main: linear-gradient(135deg, #fef9e7 0%, #fdebd0 50%, #f9e79f 100%);
-  --bg-main-solid: #fef9e7;
-  --bg-card: #ffffff;
-  --bg-light: #f8f9fa;
-  --bg-muted: #f1f5f9;
+  /* Backgrounds - Dark Theme */
+  --bg-main: #121212;
+  --bg-main-solid: #121212;
+  --bg-card: #1e1e1e;
+  --bg-light: #2a2a2a;
+  --bg-muted: #252525;
   
-  /* Text Colors */
-  --text-dark: #1a1a2e;
-  --text-muted: #666666;
-  --text-light: #999999;
+  /* Text Colors - High Contrast */
+  --text-dark: #f8f9fa;
+  --text-muted: #adb5bd;
+  --text-light: #6c757d;
   
   /* Borders & Shadows */
-  --border-color: rgba(0, 0, 0, 0.08);
-  --shadow-sm: 0 2px 8px rgba(0, 0, 0, 0.04);
-  --shadow-md: 0 4px 16px rgba(0, 0, 0, 0.08);
-  --shadow-lg: 0 8px 30px rgba(0, 0, 0, 0.12);
+  --border-color: rgba(255, 255, 255, 0.1);
+  --shadow-sm: 0 2px 8px rgba(0, 0, 0, 0.3);
+  --shadow-md: 0 4px 16px rgba(0, 0, 0, 0.4);
+  --shadow-lg: 0 8px 30px rgba(0, 0, 0, 0.5);
+  --glow-amber: 0 0 20px rgba(255, 191, 0, 0.3);
   
-  /* Table */
-  --table-header: #5d6d7e;
-  --table-header-text: #ffffff;
+  /* Table - Dark Theme */
+  --table-header: #000000;
+  --table-header-text: #FFBF00;
   
-  /* Sidebar - Light Grey Theme */
-  --sidebar-bg: #f5f6fa;
-  --sidebar-text: #2c3e50;
-  --sidebar-hover: rgba(0, 0, 0, 0.05);
-  --sidebar-accent: #e67e22;
+  /* Sidebar - Dark Theme */
+  --sidebar-bg: #1e1e1e;
+  --sidebar-text: #f8f9fa;
+  --sidebar-hover: rgba(255, 191, 0, 0.1);
+  --sidebar-accent: #FFBF00;
+  --sidebar-active-bg: #FFBF00;
+  --sidebar-active-text: #000000;
   
-  /* Status Colors */
-  --status-request: #f5a623;
-  --status-booked: #1976d2;
-  --status-progress: #666666;
-  --status-confirmed: #388e3c;
-  --status-completed: #1a1a2e;
+  /* Status Colors - Neon Style */
+  --status-request: #FFBF00;
+  --status-booked: #00bfff;
+  --status-progress: #ff6b6b;
+  --status-confirmed: #00ff88;
+  --status-completed: #a855f7;
 }
 
 /* ============================================
@@ -59,17 +62,42 @@
 body {
   background: var(--bg-main);
   background-color: var(--bg-main-solid);
-  background-attachment: fixed;
   color: var(--text-dark);
   font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', 'Oxygen', 'Ubuntu', sans-serif;
   font-size: 14px;
   line-height: 1.6;
 }
 
+/* Ambient background blobs for depth */
+body::before {
+  content: '';
+  position: fixed;
+  top: -200px;
+  right: -200px;
+  width: 600px;
+  height: 600px;
+  background: radial-gradient(circle, rgba(255, 191, 0, 0.08) 0%, transparent 70%);
+  pointer-events: none;
+  z-index: 0;
+}
+
+body::after {
+  content: '';
+  position: fixed;
+  bottom: -300px;
+  left: -200px;
+  width: 700px;
+  height: 700px;
+  background: radial-gradient(circle, rgba(255, 191, 0, 0.05) 0%, transparent 70%);
+  pointer-events: none;
+  z-index: 0;
+}
+
 #content {
-  background: var(--bg-main);
-  background-attachment: fixed;
+  background: transparent;
   min-height: 100vh;
+  position: relative;
+  z-index: 1;
 }
 
 h1, h2, h3, h4, h5, h6 {
@@ -100,7 +128,7 @@ a:hover {
   padding: 10px 20px;
   border-radius: 8px;
   border: none;
-  font-weight: 600;
+  font-weight: 700;
   font-size: 0.9rem;
   cursor: pointer;
   transition: all 0.25s ease;
@@ -109,19 +137,19 @@ a:hover {
   justify-content: center;
   gap: 8px;
   text-decoration: none;
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+  box-shadow: var(--shadow-sm);
 }
 
 .btn-primary {
-  background-color: var(--primary-color);
-  color: #ffffff;
+  background-color: var(--secondary-color);
+  color: #000000;
 }
 
 .btn-primary:hover {
-  background-color: #2d2d4a;
+  background-color: var(--secondary-hover);
   transform: translateY(-2px);
-  box-shadow: var(--shadow-md);
-  color: #ffffff;
+  box-shadow: var(--glow-amber);
+  color: #000000;
 }
 
 .btn-secondary,
@@ -129,7 +157,8 @@ a:hover {
 .btn-orange {
   background-color: var(--secondary-color) !important;
   border-color: var(--secondary-color) !important;
-  color: #ffffff !important;
+  color: #000000 !important;
+  font-weight: 700;
 }
 
 .btn-secondary:hover,
@@ -138,8 +167,8 @@ a:hover {
   background-color: var(--secondary-hover) !important;
   border-color: var(--secondary-hover) !important;
   transform: translateY(-1px);
-  box-shadow: var(--shadow-md);
-  color: #ffffff !important;
+  box-shadow: var(--glow-amber);
+  color: #000000 !important;
 }
 
 .btn-success {

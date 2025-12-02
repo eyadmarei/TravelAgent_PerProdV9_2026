@@ -252,9 +252,9 @@
 </div>
 
 <style>
-/* Operations Hub Styles */
+/* Operations Hub Styles - Dark Theme */
 .operations-hub {
-    background: linear-gradient(135deg, #fef9e7 0%, #fdebd0 50%, #f9e79f 100%);
+    background: transparent;
     min-height: 100vh;
     padding: 30px 40px;
 }
@@ -273,13 +273,13 @@
 .hub-main-title {
     font-size: 2rem;
     font-weight: 700;
-    color: #1a1a2e;
+    color: #f8f9fa;
     margin: 0 0 8px 0;
 }
 
 .hub-subtitle {
     font-size: 1rem;
-    color: #666;
+    color: #adb5bd;
     margin: 0;
 }
 
@@ -287,15 +287,14 @@
     display: inline-flex;
     align-items: center;
     gap: 8px;
-    background: #f5a623;
-    color: white;
+    background: #FFBF00;
+    color: #000000;
     padding: 10px 20px;
     border-radius: 8px;
     text-decoration: none;
-    font-weight: 600;
     font-size: 0.9rem;
     transition: all 0.2s ease;
-    box-shadow: 0 2px 8px rgba(245, 166, 35, 0.3);
+    box-shadow: 0 0 15px rgba(255, 191, 0, 0.3);
 }
 
 .filter-view-btn:hover {
@@ -305,7 +304,7 @@
     box-shadow: 0 4px 12px rgba(245, 166, 35, 0.4);
 }
 
-/* Search Section */
+/* Search Section - Dark Theme */
 .hub-search-section {
     position: relative;
     margin-bottom: 30px;
@@ -313,16 +312,17 @@
 
 .hub-search-container {
     position: relative;
-    background: white;
+    background: #1e1e1e;
     border-radius: 12px;
-    box-shadow: 0 2px 12px rgba(0, 0, 0, 0.08);
+    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.3);
     display: flex;
     align-items: center;
     padding: 0 20px;
+    border: 1px solid rgba(255, 255, 255, 0.1);
 }
 
 .hub-search-icon {
-    color: #999;
+    color: #FFBF00;
     flex-shrink: 0;
 }
 
@@ -333,36 +333,38 @@
     font-size: 1rem;
     background: transparent;
     outline: none;
+    color: #f8f9fa;
 }
 
 .hub-search-input::placeholder {
-    color: #aaa;
+    color: #adb5bd;
 }
 
 .search-spinner {
-    color: #f5a623;
+    color: #FFBF00;
 }
 
-/* Unified Search Results */
+/* Unified Search Results - Dark Theme */
 .unified-search-results {
     position: absolute;
     top: calc(100% + 8px);
     left: 0;
     right: 0;
-    background: white;
+    background: #1e1e1e;
     border-radius: 12px;
-    box-shadow: 0 8px 30px rgba(0, 0, 0, 0.15);
+    box-shadow: 0 8px 30px rgba(0, 0, 0, 0.5);
     max-height: 400px;
     overflow-y: auto;
     z-index: 1000;
     display: none;
+    border: 1px solid rgba(255, 255, 255, 0.1);
 }
 
 .unified-search-results.show {
     display: block;
 }
 
-/* Quick Actions Grid */
+/* Quick Actions Grid - Dark Theme */
 .quick-actions-grid {
     display: grid;
     grid-template-columns: repeat(2, 1fr);
@@ -371,7 +373,7 @@
 }
 
 .quick-action-card {
-    background: white;
+    background: #1e1e1e;
     border-radius: 16px;
     padding: 24px;
     display: flex;
@@ -379,14 +381,14 @@
     gap: 16px;
     text-decoration: none;
     transition: all 0.25s ease;
-    border: 1px solid rgba(0, 0, 0, 0.05);
-    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.3);
 }
 
 .quick-action-card:hover {
     transform: translateY(-3px);
-    box-shadow: 0 8px 25px rgba(0, 0, 0, 0.1);
-    border-color: rgba(245, 166, 35, 0.3);
+    box-shadow: 0 0 25px rgba(255, 191, 0, 0.2);
+    border-color: rgba(255, 191, 0, 0.5);
 }
 
 .quick-action-icon {
@@ -400,23 +402,23 @@
 }
 
 .flight-icon {
-    background: #fff3e0;
-    color: #f5a623;
+    background: rgba(255, 191, 0, 0.15);
+    color: #FFBF00;
 }
 
 .hotel-icon {
-    background: #e3f2fd;
-    color: #1976d2;
+    background: rgba(0, 191, 255, 0.15);
+    color: #00bfff;
 }
 
 .transport-icon {
-    background: #f3e5f5;
-    color: #7b1fa2;
+    background: rgba(168, 85, 247, 0.15);
+    color: #a855f7;
 }
 
 .b2b-icon {
-    background: #e8f5e9;
-    color: #388e3c;
+    background: rgba(0, 255, 136, 0.15);
+    color: #00ff88;
 }
 
 .quick-action-content {
@@ -427,24 +429,25 @@
 .quick-action-title {
     font-size: 1.1rem;
     font-weight: 600;
-    color: #1a1a2e;
+    color: #f8f9fa;
 }
 
 .quick-action-label {
     font-size: 0.75rem;
-    color: #999;
+    color: #adb5bd;
     text-transform: uppercase;
     letter-spacing: 0.5px;
     margin-top: 4px;
 }
 
-/* Recent Bookings Section */
+/* Recent Bookings Section - Dark Theme */
 .recent-bookings-section {
-    background: white;
+    background: #1e1e1e;
     border-radius: 16px;
     padding: 24px;
     margin-bottom: 30px;
-    box-shadow: 0 2px 12px rgba(0, 0, 0, 0.06);
+    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.3);
+    border: 1px solid rgba(255, 255, 255, 0.1);
 }
 
 .section-header {
@@ -457,23 +460,23 @@
 .section-title {
     font-size: 1.25rem;
     font-weight: 700;
-    color: #1a1a2e;
+    color: #f8f9fa;
     margin: 0;
 }
 
 .view-all-link {
-    color: #f5a623;
+    color: #FFBF00;
     text-decoration: none;
     font-weight: 600;
     font-size: 0.9rem;
 }
 
 .view-all-link:hover {
-    color: #e09000;
+    color: #d9a300;
     text-decoration: underline;
 }
 
-/* Bookings Table */
+/* Bookings Table - Dark Theme */
 .bookings-table-container {
     overflow-x: auto;
 }
@@ -484,15 +487,15 @@
 }
 
 .bookings-table thead {
-    background: #5d6d7e;
+    background: #000000;
 }
 
 .bookings-table th {
     padding: 14px 16px;
     text-align: left;
     font-size: 0.8rem;
-    font-weight: 600;
-    color: white;
+    font-weight: 700;
+    color: #FFBF00;
     text-transform: uppercase;
     letter-spacing: 0.5px;
 }
@@ -506,24 +509,25 @@
 }
 
 .bookings-table tbody tr {
-    border-bottom: 1px solid #f0f0f0;
+    background: #1e1e1e;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.1);
     cursor: pointer;
-    transition: background 0.2s ease;
+    transition: all 0.2s ease;
 }
 
 .bookings-table tbody tr:hover {
-    background: #fef9e7;
+    background: rgba(255, 191, 0, 0.1);
 }
 
 .bookings-table td {
     padding: 16px;
     font-size: 0.95rem;
-    color: #333;
+    color: #f8f9fa;
 }
 
 .booking-id {
     font-weight: 600;
-    color: #1a1a2e;
+    color: #FFBF00;
 }
 
 .customer-name {
@@ -531,25 +535,25 @@
 }
 
 .service-type {
-    color: #666;
+    color: #adb5bd;
 }
 
 .booking-date {
-    color: #666;
+    color: #adb5bd;
 }
 
 .booking-amount {
     font-weight: 600;
-    color: #1a1a2e;
+    color: #00ff88;
 }
 
 .no-bookings {
     text-align: center;
-    color: #999;
+    color: #adb5bd;
     padding: 40px !important;
 }
 
-/* Status Badges */
+/* Status Badges - Neon Style */
 .status-badge {
     display: inline-block;
     padding: 6px 12px;
@@ -560,36 +564,36 @@
 }
 
 .status-request {
-    background: #fff3e0;
-    color: #f5a623;
+    background: rgba(255, 191, 0, 0.15);
+    color: #FFBF00;
 }
 
 .status-booked {
-    background: #e3f2fd;
-    color: #1976d2;
+    background: rgba(0, 191, 255, 0.15);
+    color: #00bfff;
 }
 
 .status-in-progress {
-    background: #f5f5f5;
-    color: #666;
+    background: rgba(255, 107, 107, 0.15);
+    color: #ff6b6b;
 }
 
 .status-confirmed {
-    background: #e8f5e9;
-    color: #388e3c;
+    background: rgba(0, 255, 136, 0.15);
+    color: #00ff88;
 }
 
 .status-completed {
-    background: #e0f2f1;
-    color: #00796b;
+    background: rgba(168, 85, 247, 0.15);
+    color: #a855f7;
 }
 
 .status-cancelled {
-    background: #ffebee;
-    color: #c62828;
+    background: rgba(239, 68, 68, 0.15);
+    color: #ef4444;
 }
 
-/* Navigation Cards Section */
+/* Navigation Cards Section - Dark Theme */
 .nav-cards-section {
     margin-bottom: 30px;
 }
@@ -601,7 +605,7 @@
 }
 
 .nav-card {
-    background: white;
+    background: #1e1e1e;
     border-radius: 12px;
     padding: 20px 16px;
     display: flex;
@@ -610,35 +614,35 @@
     gap: 10px;
     text-decoration: none;
     transition: all 0.2s ease;
-    border: 1px solid rgba(0, 0, 0, 0.05);
-    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.04);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.3);
 }
 
 .nav-card:hover {
     transform: translateY(-2px);
-    box-shadow: 0 6px 20px rgba(0, 0, 0, 0.1);
-    border-color: rgba(245, 166, 35, 0.3);
+    box-shadow: 0 0 20px rgba(255, 191, 0, 0.2);
+    border-color: rgba(255, 191, 0, 0.5);
 }
 
 .nav-card-icon {
     width: 44px;
     height: 44px;
     border-radius: 10px;
-    background: #f8f9fa;
+    background: rgba(255, 191, 0, 0.15);
     display: flex;
     align-items: center;
     justify-content: center;
-    color: #1a1a2e;
+    color: #FFBF00;
 }
 
 .nav-card span {
     font-size: 0.85rem;
     font-weight: 600;
-    color: #1a1a2e;
+    color: #f8f9fa;
     text-align: center;
 }
 
-/* Statistics Section */
+/* Statistics Section - Dark Theme */
 .stats-section {
     margin-top: 20px;
 }
@@ -650,19 +654,19 @@
 }
 
 .stat-card {
-    background: white;
+    background: #1e1e1e;
     border-radius: 16px;
     padding: 28px 20px;
     text-align: center;
     text-decoration: none;
     transition: all 0.25s ease;
-    border: 2px solid transparent;
-    box-shadow: 0 2px 10px rgba(0, 0, 0, 0.05);
+    border: 2px solid rgba(255, 255, 255, 0.1);
+    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.3);
 }
 
 .stat-card:hover {
     transform: translateY(-3px);
-    box-shadow: 0 8px 25px rgba(0, 0, 0, 0.1);
+    box-shadow: 0 0 25px rgba(255, 191, 0, 0.2);
 }
 
 .stat-number {
@@ -675,22 +679,22 @@
 .stat-label {
     font-size: 0.75rem;
     font-weight: 700;
-    color: #666;
+    color: #adb5bd;
     text-transform: uppercase;
     letter-spacing: 1px;
 }
 
-.stat-requests .stat-number { color: #f5a623; }
-.stat-requests:hover { border-color: #f5a623; }
+.stat-requests .stat-number { color: #FFBF00; }
+.stat-requests:hover { border-color: #FFBF00; box-shadow: 0 0 25px rgba(255, 191, 0, 0.3); }
 
-.stat-booked .stat-number { color: #1976d2; }
-.stat-booked:hover { border-color: #1976d2; }
+.stat-booked .stat-number { color: #00bfff; }
+.stat-booked:hover { border-color: #00bfff; box-shadow: 0 0 25px rgba(0, 191, 255, 0.3); }
 
-.stat-progress .stat-number { color: #666; }
-.stat-progress:hover { border-color: #666; }
+.stat-progress .stat-number { color: #ff6b6b; }
+.stat-progress:hover { border-color: #ff6b6b; box-shadow: 0 0 25px rgba(255, 107, 107, 0.3); }
 
-.stat-confirmed .stat-number { color: #388e3c; }
-.stat-confirmed:hover { border-color: #388e3c; }
+.stat-confirmed .stat-number { color: #00ff88; }
+.stat-confirmed:hover { border-color: #00ff88; box-shadow: 0 0 25px rgba(0, 255, 136, 0.3); }
 
 /* Responsive Design */
 @media (max-width: 1200px) {
