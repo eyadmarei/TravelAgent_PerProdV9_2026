@@ -93,7 +93,7 @@
             <div class="col-md-6">
                 <label class="form-label">Application Date</label>
                 <input type="date" name="application_date" class="form-control" required 
-                       value="{{ confirmation_data.application_date|default(service_item.start_date.strftime('%Y-%m-%d')) }}">
+                       value="{{ confirmation_data.application_date|default(service_item.start_date.strftime('%Y-%m-%d') if service_item.start_date else '') }}">
             </div>
             <div class="col-md-6">
                 <label class="form-label">Status</label>
@@ -115,7 +115,7 @@
             <div class="col-md-6">
                 <label class="form-label">Valid Until</label>
                 <input type="date" name="valid_until" class="form-control" 
-                       value="{{ confirmation_data.valid_until|default(service_item.end_date.strftime('%Y-%m-%d')) }}">
+                       value="{{ confirmation_data.valid_until|default(service_item.end_date.strftime('%Y-%m-%d') if service_item.end_date else '') }}">
             </div>
         </div>
         
