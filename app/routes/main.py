@@ -49,7 +49,7 @@ def hub():
     recent_bookings = Booking.query.order_by(Booking.created_at.desc()).limit(10).all()
     
     # Get all customers for quick action modal
-    customers = Customer.query.order_by(Customer.name).all()
+    customers = Customer.query.order_by(Customer.first_name).all()
     
     return render_template(
         'hub.html',
