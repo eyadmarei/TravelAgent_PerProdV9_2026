@@ -489,33 +489,33 @@ def generate_invoice():
             flash(f'No confirmed bookings found for {billing_period.period_name}', 'warning')
             return redirect(url_for('b2b.agency_detail', agency_id=agency_id, period_id=billing_period.id))
         
-        # Check if there are existing invoices for this agency/period
-        existing_invoices = AgencyInvoice.query.filter(
+        # Check if there's an existing invoice for this agency/period
+        existing_invoice = AgencyInvoice.query.filter(
             AgencyInvoice.agency_id == agency_id,
-            AgencyInvoice.period_start == period_start,
-            AgencyInvoice.period_end == period_end
-        ).all()
+            AgencyInvoice.billing_period_id == billing_period.id
+        ).first()
         
-        # If regenerating, unlink bookings from old invoices
-        if existing_invoices:
+        if existing_invoice:
+            # Update existing invoice instead of creating a new one
+            agency_invoice = existing_invoice
+            # Unlink old bookings first
             for booking in bookings:
                 booking.agency_invoice_id = None
             db.session.flush()
-            flash(f'Regenerating invoice for {billing_period.period_name}. Previous invoice(s) will be kept as archived documents.', 'info')
-        
-        # Create new agency invoice
-        invoice_number = AgencyInvoice.generate_invoice_number()
-        agency_invoice = AgencyInvoice(
-            invoice_number=invoice_number,
-            agency_id=agency_id,
-            billing_period_id=billing_period.id,
-            period_start=period_start,
-            period_end=period_end,
-            payment_status='UNPAID'
-        )
-        
-        db.session.add(agency_invoice)
-        db.session.flush()  # Get invoice ID
+            flash(f'Updating existing invoice {agency_invoice.invoice_number} for {billing_period.period_name}', 'info')
+        else:
+            # Create new agency invoice only if none exists
+            invoice_number = AgencyInvoice.generate_invoice_number()
+            agency_invoice = AgencyInvoice(
+                invoice_number=invoice_number,
+                agency_id=agency_id,
+                billing_period_id=billing_period.id,
+                period_start=period_start,
+                period_end=period_end,
+                payment_status='UNPAID'
+            )
+            db.session.add(agency_invoice)
+            db.session.flush()  # Get invoice ID
         
         # Link bookings to this new invoice
         total_amount = 0
