@@ -218,17 +218,27 @@
                         
                         <div class="customer-list-container" style="max-height: 300px; overflow-y: auto;">
                             {% for customer in customers %}
-                            <div class="customer-option" onclick="selectQuickCustomer({{ customer.id }}, '{{ customer.name }}')" data-name="{{ customer.name|lower }}" data-email="{{ customer.email|lower if customer.email else '' }}">
-                                <div class="d-flex align-items-center justify-content-between p-3 border-bottom" style="cursor: pointer;">
+                            <div class="customer-option" onclick="selectQuickCustomer({{ customer.id }}, '{{ customer.name }}')" data-name="{{ customer.name|lower }}" data-email="{{ customer.email|lower if customer.email else '' }}" style="cursor: pointer; transition: background 0.2s ease;">
+                                <div class="d-flex align-items-center justify-content-between p-3 border-bottom customer-row">
                                     <div>
                                         <div class="fw-bold">{{ customer.name }}</div>
                                         <small class="text-muted">{{ customer.email or 'No email' }}</small>
                                     </div>
-                                    <i class="fas fa-chevron-right text-muted"></i>
+                                    <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="text-muted">
+                                        <polyline points="9 18 15 12 9 6"></polyline>
+                                    </svg>
                                 </div>
                             </div>
                             {% endfor %}
                         </div>
+                        <style>
+                            .customer-option:hover {
+                                background: #fff3e0;
+                            }
+                            .customer-option:hover .customer-row {
+                                background: #fff3e0;
+                            }
+                        </style>
                         
                         <input type="hidden" name="customer_id" id="quickCustomerId" required>
                     </form>
