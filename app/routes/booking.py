@@ -383,9 +383,9 @@ def quick_confirm_submit():
     
     db.session.commit()
     
-    flash(f'{service_type.title()} item created - now add supplier confirmation', 'info')
-    # Redirect directly to confirmation page
-    return redirect(url_for('confirmation.add_supplier_confirmation', item_id=service_item.id))
+    flash(f'{service_type.title()} item created - now confirm the details', 'info')
+    # Redirect directly to the service confirmation page
+    return redirect(url_for('booking.confirm_service', item_id=service_item.id))
 
 @booking_bp.route('/new', methods=['GET', 'POST'])
 @login_required
