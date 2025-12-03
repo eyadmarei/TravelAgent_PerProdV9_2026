@@ -861,3 +861,87 @@
 [data-theme="dark"] [style*="color:black"] {
   color: var(--text-dark) !important;
 }
+
+/* ============================================
+   STATUS BADGES - ALL GOLDEN MONOCHROMATIC
+   ============================================ */
+
+[data-theme="dark"] .status-badge,
+[data-theme="dark"] [class*="badge-status"],
+[data-theme="dark"] [class*="status-"] {
+  background: linear-gradient(135deg, rgba(255, 184, 0, 0.2) 0%, rgba(255, 184, 0, 0.35) 100%) !important;
+  color: #FFB800 !important;
+  border: 1px solid rgba(255, 184, 0, 0.5) !important;
+}
+
+[data-theme="dark"] .status-request,
+[data-theme="dark"] [class*="status-request"] {
+  background: linear-gradient(135deg, rgba(255, 184, 0, 0.15) 0%, rgba(255, 184, 0, 0.25) 100%) !important;
+  color: #FFB800 !important;
+  border: 1px solid rgba(255, 184, 0, 0.4) !important;
+}
+
+[data-theme="dark"] .status-booked,
+[data-theme="dark"] [class*="status-booked"] {
+  background: linear-gradient(135deg, rgba(230, 166, 0, 0.15) 0%, rgba(230, 166, 0, 0.25) 100%) !important;
+  color: #E6A600 !important;
+  border: 1px solid rgba(230, 166, 0, 0.4) !important;
+}
+
+[data-theme="dark"] .status-in-progress,
+[data-theme="dark"] .status-in_progress,
+[data-theme="dark"] [class*="in-progress"],
+[data-theme="dark"] [class*="in_progress"] {
+  background: linear-gradient(135deg, rgba(255, 213, 79, 0.15) 0%, rgba(255, 213, 79, 0.25) 100%) !important;
+  color: #FFD54F !important;
+  border: 1px solid rgba(255, 213, 79, 0.4) !important;
+}
+
+[data-theme="dark"] .status-confirmed,
+[data-theme="dark"] [class*="status-confirmed"] {
+  background: linear-gradient(135deg, rgba(255, 184, 0, 0.2) 0%, rgba(255, 184, 0, 0.35) 100%) !important;
+  color: #FFB800 !important;
+  border: 1px solid rgba(255, 184, 0, 0.5) !important;
+}
+
+[data-theme="dark"] .status-completed,
+[data-theme="dark"] [class*="status-completed"] {
+  background: linear-gradient(135deg, rgba(204, 148, 0, 0.15) 0%, rgba(204, 148, 0, 0.25) 100%) !important;
+  color: #CC9400 !important;
+  border: 1px solid rgba(204, 148, 0, 0.4) !important;
+}
+
+[data-theme="dark"] .status-cancelled,
+[data-theme="dark"] [class*="status-cancelled"] {
+  background: linear-gradient(135deg, rgba(139, 105, 20, 0.15) 0%, rgba(139, 105, 20, 0.25) 100%) !important;
+  color: #B38600 !important;
+  border: 1px solid rgba(139, 105, 20, 0.4) !important;
+}
+
+/* Badge overrides for Bootstrap badges */
+[data-theme="dark"] .badge[class*="bg-"] {
+  background: var(--gold-200) !important;
+  color: #FFB800 !important;
+  border: 1px solid var(--gold-300) !important;
+}
+
+[data-theme="dark"] span.badge {
+  background: var(--gold-200) !important;
+  color: #FFB800 !important;
+}
+
+/* Service type badges */
+[data-theme="dark"] .service-badge,
+[data-theme="dark"] .type-badge {
+  background: var(--gold-200) !important;
+  color: #FFB800 !important;
+  border: 1px solid var(--gold-300) !important;
+}
+
+/* Booking status in tables */
+[data-theme="dark"] td .badge,
+[data-theme="dark"] td span[class*="status"] {
+  background: linear-gradient(135deg, rgba(255, 184, 0, 0.2) 0%, rgba(255, 184, 0, 0.35) 100%) !important;
+  color: #FFB800 !important;
+  border: 1px solid rgba(255, 184, 0, 0.4) !important;
+}
