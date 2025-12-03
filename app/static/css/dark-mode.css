@@ -1350,3 +1350,185 @@
 [data-theme="dark"] a:not(.btn):not(.nav-link):not(.dropdown-item):hover {
   color: var(--secondary-hover);
 }
+
+/* ============================================
+   CALENDAR / DATE PICKER DARK MODE
+   ============================================ */
+
+/* Flatpickr Dark Mode */
+[data-theme="dark"] .flatpickr-calendar {
+  background: var(--bg-card) !important;
+  border-color: var(--border-subtle) !important;
+  box-shadow: var(--shadow-lg) !important;
+}
+
+[data-theme="dark"] .flatpickr-month {
+  background: var(--bg-light) !important;
+  color: var(--text-dark) !important;
+}
+
+[data-theme="dark"] .flatpickr-current-month {
+  color: var(--text-dark) !important;
+}
+
+[data-theme="dark"] .flatpickr-current-month .flatpickr-monthDropdown-months {
+  background: var(--bg-light) !important;
+  color: var(--text-dark) !important;
+}
+
+[data-theme="dark"] .flatpickr-weekdays {
+  background: var(--bg-light) !important;
+}
+
+[data-theme="dark"] .flatpickr-weekday {
+  color: var(--secondary-color) !important;
+  font-weight: 600;
+}
+
+[data-theme="dark"] .flatpickr-day {
+  color: var(--text-dark) !important;
+  border-color: transparent !important;
+}
+
+[data-theme="dark"] .flatpickr-day:hover {
+  background: var(--secondary-color) !important;
+  color: #000 !important;
+  border-color: var(--secondary-color) !important;
+}
+
+[data-theme="dark"] .flatpickr-day.selected,
+[data-theme="dark"] .flatpickr-day.startRange,
+[data-theme="dark"] .flatpickr-day.endRange {
+  background: var(--secondary-color) !important;
+  color: #000 !important;
+  border-color: var(--secondary-color) !important;
+}
+
+[data-theme="dark"] .flatpickr-day.today {
+  border-color: var(--secondary-color) !important;
+}
+
+[data-theme="dark"] .flatpickr-day.inRange {
+  background: rgba(255, 184, 0, 0.3) !important;
+  color: var(--text-dark) !important;
+}
+
+[data-theme="dark"] .flatpickr-day.disabled,
+[data-theme="dark"] .flatpickr-day.prevMonthDay,
+[data-theme="dark"] .flatpickr-day.nextMonthDay {
+  color: var(--text-light) !important;
+}
+
+[data-theme="dark"] .flatpickr-months .flatpickr-prev-month,
+[data-theme="dark"] .flatpickr-months .flatpickr-next-month {
+  fill: var(--text-dark) !important;
+  color: var(--text-dark) !important;
+}
+
+[data-theme="dark"] .flatpickr-months .flatpickr-prev-month:hover,
+[data-theme="dark"] .flatpickr-months .flatpickr-next-month:hover {
+  fill: var(--secondary-color) !important;
+  color: var(--secondary-color) !important;
+}
+
+[data-theme="dark"] .numInputWrapper:hover {
+  background: var(--bg-muted) !important;
+}
+
+[data-theme="dark"] .flatpickr-time {
+  border-top-color: var(--border-subtle) !important;
+}
+
+[data-theme="dark"] .flatpickr-time input {
+  color: var(--text-dark) !important;
+}
+
+[data-theme="dark"] .flatpickr-time .flatpickr-am-pm {
+  color: var(--text-dark) !important;
+}
+
+/* Native HTML5 Date Input Dark Mode */
+[data-theme="dark"] input[type="date"],
+[data-theme="dark"] input[type="datetime-local"],
+[data-theme="dark"] input[type="time"],
+[data-theme="dark"] input[type="month"],
+[data-theme="dark"] input[type="week"] {
+  background-color: var(--bg-light) !important;
+  border-color: var(--border-subtle) !important;
+  color: var(--text-dark) !important;
+  color-scheme: dark;
+}
+
+[data-theme="dark"] input[type="date"]:focus,
+[data-theme="dark"] input[type="datetime-local"]:focus,
+[data-theme="dark"] input[type="time"]:focus {
+  border-color: var(--secondary-color) !important;
+  box-shadow: 0 0 0 3px rgba(255, 184, 0, 0.15) !important;
+}
+
+/* Calendar icon styling */
+[data-theme="dark"] input[type="date"]::-webkit-calendar-picker-indicator,
+[data-theme="dark"] input[type="datetime-local"]::-webkit-calendar-picker-indicator,
+[data-theme="dark"] input[type="time"]::-webkit-calendar-picker-indicator {
+  filter: invert(1);
+  cursor: pointer;
+}
+
+/* Bootstrap Datepicker Dark Mode */
+[data-theme="dark"] .datepicker {
+  background: var(--bg-card) !important;
+  border-color: var(--border-subtle) !important;
+}
+
+[data-theme="dark"] .datepicker table {
+  background: var(--bg-card) !important;
+}
+
+[data-theme="dark"] .datepicker table tr td,
+[data-theme="dark"] .datepicker table tr th {
+  color: var(--text-dark) !important;
+  background: transparent !important;
+}
+
+[data-theme="dark"] .datepicker table tr td.day:hover,
+[data-theme="dark"] .datepicker table tr td.focused {
+  background: var(--secondary-color) !important;
+  color: #000 !important;
+}
+
+[data-theme="dark"] .datepicker table tr td.active,
+[data-theme="dark"] .datepicker table tr td.active:hover {
+  background: var(--secondary-color) !important;
+  color: #000 !important;
+}
+
+[data-theme="dark"] .datepicker table tr td.today {
+  background: rgba(255, 184, 0, 0.3) !important;
+  color: var(--text-dark) !important;
+}
+
+[data-theme="dark"] .datepicker table tr td.old,
+[data-theme="dark"] .datepicker table tr td.new {
+  color: var(--text-light) !important;
+}
+
+[data-theme="dark"] .datepicker .datepicker-switch,
+[data-theme="dark"] .datepicker .prev,
+[data-theme="dark"] .datepicker .next {
+  color: var(--text-dark) !important;
+}
+
+[data-theme="dark"] .datepicker .datepicker-switch:hover,
+[data-theme="dark"] .datepicker .prev:hover,
+[data-theme="dark"] .datepicker .next:hover {
+  background: var(--bg-muted) !important;
+  color: var(--secondary-color) !important;
+}
+
+[data-theme="dark"] .datepicker thead tr:first-child th {
+  color: var(--secondary-color) !important;
+}
+
+[data-theme="dark"] .datepicker thead tr:last-child th {
+  color: var(--text-muted) !important;
+}
