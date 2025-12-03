@@ -437,8 +437,8 @@ def quick_create_and_confirm():
     db.session.commit()
     
     flash(f'{service_type.title()} created for {customer.name} - now add the details', 'info')
-    # Redirect directly to the service confirmation page
-    return redirect(url_for('booking.confirm_service', item_id=service_item.id))
+    # Redirect directly to the service confirmation page with quick_confirm flag
+    return redirect(url_for('booking.confirm_service', item_id=service_item.id, quick_confirm='1'))
 
 @booking_bp.route('/new', methods=['GET', 'POST'])
 @login_required
@@ -1314,11 +1314,20 @@ def confirm_service(item_id):
         # Get the action type (save_request, confirm, next, complete)
         action = request.form.get('action', 'confirm')
         
+        # Check if this is a quick confirm flow (from hub quick add)
+        is_quick_confirm = request.form.get('quick_confirm') == '1' or request.args.get('quick_confirm') == '1'
+        
+        # For quick confirm, always treat 'save' as 'confirm' to go directly to confirmed status
+        if is_quick_confirm and action == 'save':
+            action = 'confirm'
+            print(f"🚀 Quick confirm mode - upgrading 'save' to 'confirm'", file=sys.stderr)
+        
         print(f"Action: {action}", file=sys.stderr)
         print(f"confirmation_reference: {confirmation_reference}", file=sys.stderr)
         print(f"supplier_code: {supplier_code}", file=sys.stderr)
         print(f"form_notes: {form_notes}", file=sys.stderr)
         print(f"service_type: {service_type}, actual service type: {service_item.service_type}", file=sys.stderr)
+        print(f"is_quick_confirm: {is_quick_confirm}", file=sys.stderr)
         
         # Look up the supplier object by code if provided
         from app.models.supplier import Supplier
