@@ -282,10 +282,15 @@ def agency_detail(agency_id):
     debit_balance = AgencyDebit.get_agency_debit_balance(agency_id)
     
     # Check if there's an invoice for this period
-    has_invoice = AgencyInvoice.query.filter_by(
+    period_invoice = AgencyInvoice.query.filter_by(
         agency_id=agency_id,
         billing_period_id=current_period.id
-    ).first() is not None
+    ).first()
+    has_invoice = period_invoice is not None
+    
+    # Get today's date for payment form
+    from datetime import datetime
+    today = datetime.now().strftime('%Y-%m-%d')
     
     return render_template('b2b/agency_detail.html',
                          agency=agency,
@@ -296,7 +301,9 @@ def agency_detail(agency_id):
                          billing_periods=billing_periods,
                          credit_balance=credit_balance,
                          debit_balance=debit_balance,
-                         has_invoice=has_invoice)
+                         has_invoice=has_invoice,
+                         period_invoice=period_invoice,
+                         today=today)
 
 
 @b2b_bp.route('/agency/<int:agency_id>/add-service', methods=['POST'])
