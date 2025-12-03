@@ -261,11 +261,17 @@ def quick_add_submit():
     # Generate reference number
     reference = f"IR-{str(uuid.uuid4())[:5].upper()}"
     
+    # Determine booking source based on customer type
+    booking_source = 'Retail'
+    if customer.customer_type in ['Agency', 'Corporate']:
+        booking_source = 'B2B'
+    
     # Create booking
     booking = Booking(
         reference_number=reference,
         user_id=current_user.id,
         customer_id=customer.id,
+        booking_source=booking_source,
         status=STATUS_REQUEST,
         created_at=datetime.utcnow()
     )
@@ -354,11 +360,17 @@ def quick_confirm_submit():
     # Generate reference number
     reference = f"IR-{str(uuid.uuid4())[:5].upper()}"
     
+    # Determine booking source based on customer type
+    booking_source = 'Retail'
+    if customer.customer_type in ['Agency', 'Corporate']:
+        booking_source = 'B2B'
+    
     # Create booking with IN_PROGRESS status (skipping REQUEST status)
     booking = Booking(
         reference_number=reference,
         user_id=current_user.id,
         customer_id=customer.id,
+        booking_source=booking_source,
         status='IN_PROGRESS',
         created_at=datetime.utcnow()
     )
@@ -410,11 +422,17 @@ def quick_create_and_confirm():
     # Generate reference number
     reference = f"IR-{str(uuid.uuid4())[:5].upper()}"
     
+    # Determine booking source based on customer type
+    booking_source = 'Retail'
+    if customer.customer_type in ['Agency', 'Corporate']:
+        booking_source = 'B2B'
+    
     # Create booking with IN_PROGRESS status (skipping REQUEST)
     booking = Booking(
         reference_number=reference,
         user_id=current_user.id,
         customer_id=customer.id,
+        booking_source=booking_source,
         status='IN_PROGRESS',
         created_at=datetime.utcnow()
     )

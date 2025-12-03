@@ -99,6 +99,7 @@
                                 <tr>
                                     <th style="font-weight: 600; padding: 12px;">Reference</th>
                                     <th style="font-weight: 600; padding: 12px;">Customer</th>
+                                    <th style="font-weight: 600; padding: 12px;">Service</th>
                                     <th style="font-weight: 600; padding: 12px;">Created Date</th>
                                     <th style="font-weight: 600; padding: 12px;">Status</th>
                                     <th style="font-weight: 600; padding: 12px;">Payment</th>
@@ -117,6 +118,40 @@
                                             {{ booking.customer.name }}
                                         {% else %}
                                             {{ booking.requester.username }}
+                                        {% endif %}
+                                    </td>
+                                    <td>
+                                        {% if booking.service_items %}
+                                            {% for item in booking.service_items[:2] %}
+                                                {% if item.service_type == 'FLIGHT' %}
+                                                    <span class="badge me-1" style="background-color: #ffa500;"><i class="fas fa-plane"></i> Flight</span>
+                                                {% elif item.service_type == 'HOTEL' %}
+                                                    <span class="badge me-1" style="background-color: #ffa500;"><i class="fas fa-bed"></i> Hotel</span>
+                                                {% elif item.service_type == 'TRANSPORT' %}
+                                                    <span class="badge me-1" style="background-color: #ffa500;"><i class="fas fa-car"></i> Transport</span>
+                                                {% elif item.service_type == 'TRAIN' %}
+                                                    <span class="badge me-1" style="background-color: #ffa500;"><i class="fas fa-train"></i> Train</span>
+                                                {% elif item.service_type == 'VISA' %}
+                                                    <span class="badge me-1" style="background-color: #ffa500;"><i class="fas fa-passport"></i> Visa</span>
+                                                {% elif item.service_type == 'INSURANCE' %}
+                                                    <span class="badge me-1" style="background-color: #ffa500;"><i class="fas fa-shield-alt"></i> Insurance</span>
+                                                {% elif item.service_type == 'CRUISE' %}
+                                                    <span class="badge me-1" style="background-color: #ffa500;"><i class="fas fa-ship"></i> Cruise</span>
+                                                {% elif item.service_type == 'TOUR' %}
+                                                    <span class="badge me-1" style="background-color: #ffa500;"><i class="fas fa-hiking"></i> Tour</span>
+                                                {% elif item.service_type == 'CAR_RENTAL' %}
+                                                    <span class="badge me-1" style="background-color: #ffa500;"><i class="fas fa-car-side"></i> Car Rental</span>
+                                                {% elif item.service_type == 'SPORTS_TICKET' %}
+                                                    <span class="badge me-1" style="background-color: #ffa500;"><i class="fas fa-ticket-alt"></i> Sports</span>
+                                                {% else %}
+                                                    <span class="badge me-1" style="background-color: #ffa500;">{{ item.service_type|title }}</span>
+                                                {% endif %}
+                                            {% endfor %}
+                                            {% if booking.service_items|length > 2 %}
+                                                <span class="text-muted small">+{{ booking.service_items|length - 2 }}</span>
+                                            {% endif %}
+                                        {% else %}
+                                            <span class="text-muted">-</span>
                                         {% endif %}
                                     </td>
                                     <td>{{ booking.created_at.strftime('%d %b %Y') }}</td>
