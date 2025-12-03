@@ -863,84 +863,137 @@
 }
 
 /* ============================================
-   STATUS BADGES - ALL GOLDEN MONOCHROMATIC
+   ALL BADGES - GOLDEN MONOCHROMATIC THEME
+   Every badge uses golden/amber colors ONLY
    ============================================ */
 
+/* Universal Badge Reset - ALL badges golden */
+[data-theme="dark"] .badge,
+[data-theme="dark"] span.badge,
+[data-theme="dark"] [class*="badge"] {
+  background: linear-gradient(135deg, rgba(255, 184, 0, 0.2) 0%, rgba(255, 184, 0, 0.35) 100%) !important;
+  color: #FFB800 !important;
+  border: 1px solid rgba(255, 184, 0, 0.4) !important;
+}
+
+/* Bootstrap bg-* badge overrides - ALL golden */
+[data-theme="dark"] .badge.bg-primary,
+[data-theme="dark"] .badge.bg-secondary,
+[data-theme="dark"] .badge.bg-success,
+[data-theme="dark"] .badge.bg-danger,
+[data-theme="dark"] .badge.bg-warning,
+[data-theme="dark"] .badge.bg-info,
+[data-theme="dark"] .badge.bg-light,
+[data-theme="dark"] .badge.bg-dark,
+[data-theme="dark"] .bg-primary.badge,
+[data-theme="dark"] .bg-secondary.badge,
+[data-theme="dark"] .bg-success.badge,
+[data-theme="dark"] .bg-danger.badge,
+[data-theme="dark"] .bg-warning.badge,
+[data-theme="dark"] .bg-info.badge {
+  background: linear-gradient(135deg, rgba(255, 184, 0, 0.2) 0%, rgba(255, 184, 0, 0.35) 100%) !important;
+  color: #FFB800 !important;
+  border: 1px solid rgba(255, 184, 0, 0.4) !important;
+}
+
+/* Inline styled badges override */
+[data-theme="dark"] .badge[style*="background"],
+[data-theme="dark"] span.badge[style*="background"] {
+  background: linear-gradient(135deg, rgba(255, 184, 0, 0.2) 0%, rgba(255, 184, 0, 0.35) 100%) !important;
+  color: #FFB800 !important;
+  border: 1px solid rgba(255, 184, 0, 0.4) !important;
+}
+
+/* Status badges with specific classes */
 [data-theme="dark"] .status-badge,
-[data-theme="dark"] [class*="badge-status"],
 [data-theme="dark"] [class*="status-"] {
   background: linear-gradient(135deg, rgba(255, 184, 0, 0.2) 0%, rgba(255, 184, 0, 0.35) 100%) !important;
   color: #FFB800 !important;
   border: 1px solid rgba(255, 184, 0, 0.5) !important;
 }
 
-[data-theme="dark"] .status-request,
-[data-theme="dark"] [class*="status-request"] {
+[data-theme="dark"] .status-request {
   background: linear-gradient(135deg, rgba(255, 184, 0, 0.15) 0%, rgba(255, 184, 0, 0.25) 100%) !important;
   color: #FFB800 !important;
   border: 1px solid rgba(255, 184, 0, 0.4) !important;
 }
 
-[data-theme="dark"] .status-booked,
-[data-theme="dark"] [class*="status-booked"] {
+[data-theme="dark"] .status-booked {
   background: linear-gradient(135deg, rgba(230, 166, 0, 0.15) 0%, rgba(230, 166, 0, 0.25) 100%) !important;
   color: #E6A600 !important;
   border: 1px solid rgba(230, 166, 0, 0.4) !important;
 }
 
 [data-theme="dark"] .status-in-progress,
-[data-theme="dark"] .status-in_progress,
-[data-theme="dark"] [class*="in-progress"],
-[data-theme="dark"] [class*="in_progress"] {
+[data-theme="dark"] .status-in_progress {
   background: linear-gradient(135deg, rgba(255, 213, 79, 0.15) 0%, rgba(255, 213, 79, 0.25) 100%) !important;
   color: #FFD54F !important;
   border: 1px solid rgba(255, 213, 79, 0.4) !important;
 }
 
-[data-theme="dark"] .status-confirmed,
-[data-theme="dark"] [class*="status-confirmed"] {
+[data-theme="dark"] .status-confirmed {
   background: linear-gradient(135deg, rgba(255, 184, 0, 0.2) 0%, rgba(255, 184, 0, 0.35) 100%) !important;
   color: #FFB800 !important;
   border: 1px solid rgba(255, 184, 0, 0.5) !important;
 }
 
-[data-theme="dark"] .status-completed,
-[data-theme="dark"] [class*="status-completed"] {
+[data-theme="dark"] .status-completed {
   background: linear-gradient(135deg, rgba(204, 148, 0, 0.15) 0%, rgba(204, 148, 0, 0.25) 100%) !important;
   color: #CC9400 !important;
   border: 1px solid rgba(204, 148, 0, 0.4) !important;
 }
 
-[data-theme="dark"] .status-cancelled,
-[data-theme="dark"] [class*="status-cancelled"] {
+[data-theme="dark"] .status-cancelled {
   background: linear-gradient(135deg, rgba(139, 105, 20, 0.15) 0%, rgba(139, 105, 20, 0.25) 100%) !important;
   color: #B38600 !important;
   border: 1px solid rgba(139, 105, 20, 0.4) !important;
 }
 
-/* Badge overrides for Bootstrap badges */
-[data-theme="dark"] .badge[class*="bg-"] {
-  background: var(--gold-200) !important;
-  color: #FFB800 !important;
-  border: 1px solid var(--gold-300) !important;
-}
-
-[data-theme="dark"] span.badge {
-  background: var(--gold-200) !important;
-  color: #FFB800 !important;
-}
-
 /* Service type badges */
 [data-theme="dark"] .service-badge,
-[data-theme="dark"] .type-badge {
-  background: var(--gold-200) !important;
+[data-theme="dark"] .type-badge,
+[data-theme="dark"] .badge-service {
+  background: linear-gradient(135deg, rgba(255, 184, 0, 0.2) 0%, rgba(255, 184, 0, 0.35) 100%) !important;
   color: #FFB800 !important;
-  border: 1px solid var(--gold-300) !important;
+  border: 1px solid rgba(255, 184, 0, 0.4) !important;
 }
 
-/* Booking status in tables */
+/* Badges inside tables */
 [data-theme="dark"] td .badge,
-[data-theme="dark"] td span[class*="status"] {
+[data-theme="dark"] td span.badge,
+[data-theme="dark"] table .badge {
+  background: linear-gradient(135deg, rgba(255, 184, 0, 0.2) 0%, rgba(255, 184, 0, 0.35) 100%) !important;
+  color: #FFB800 !important;
+  border: 1px solid rgba(255, 184, 0, 0.4) !important;
+}
+
+/* Orange background badges (common in this app) */
+[data-theme="dark"] .bg-orange,
+[data-theme="dark"] [style*="background-color: #ffa500"],
+[data-theme="dark"] [style*="background-color:#ffa500"] {
+  background: linear-gradient(135deg, rgba(255, 184, 0, 0.2) 0%, rgba(255, 184, 0, 0.35) 100%) !important;
+  color: #FFB800 !important;
+}
+
+/* Period badges */
+[data-theme="dark"] .period-badge,
+[data-theme="dark"] .invoice-badge {
+  background: linear-gradient(135deg, rgba(255, 184, 0, 0.2) 0%, rgba(255, 184, 0, 0.35) 100%) !important;
+  color: #FFB800 !important;
+  border: 1px solid rgba(255, 184, 0, 0.4) !important;
+}
+
+/* Payment status badges */
+[data-theme="dark"] .payment-status,
+[data-theme="dark"] [class*="payment-"] .badge {
+  background: linear-gradient(135deg, rgba(255, 184, 0, 0.2) 0%, rgba(255, 184, 0, 0.35) 100%) !important;
+  color: #FFB800 !important;
+  border: 1px solid rgba(255, 184, 0, 0.4) !important;
+}
+
+/* Document type badges */
+[data-theme="dark"] .document-badge,
+[data-theme="dark"] .doc-type-badge {
   background: linear-gradient(135deg, rgba(255, 184, 0, 0.2) 0%, rgba(255, 184, 0, 0.35) 100%) !important;
   color: #FFB800 !important;
   border: 1px solid rgba(255, 184, 0, 0.4) !important;
