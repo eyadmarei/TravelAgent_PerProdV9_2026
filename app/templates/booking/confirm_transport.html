@@ -39,12 +39,12 @@
             <div class="col-md-6">
                 <label class="form-label">Start Date</label>
                 <input type="date" name="start_date" class="form-control" required 
-                       value="{{ service_item.start_date.strftime('%Y-%m-%d') }}">
+                       value="{{ service_item.start_date.strftime('%Y-%m-%d') if service_item.start_date else '' }}">
             </div>
             <div class="col-md-6">
                 <label class="form-label">End Date</label>
                 <input type="date" name="end_date" class="form-control" required 
-                       value="{{ service_item.end_date.strftime('%Y-%m-%d') }}">
+                       value="{{ service_item.end_date.strftime('%Y-%m-%d') if service_item.end_date else '' }}">
             </div>
         </div>
         
@@ -84,7 +84,7 @@
             <div class="col-md-6">
                 <label class="form-label">Pickup Date</label>
                 <input type="date" name="pickup_date" class="form-control" required 
-                       value="{{ service_item.start_date.strftime('%Y-%m-%d') }}">
+                       value="{{ service_item.start_date.strftime('%Y-%m-%d') if service_item.start_date else '' }}">
             </div>
             <div class="col-md-6">
                 <label class="form-label">Pickup Time</label>
@@ -101,7 +101,7 @@
             <div class="col-md-6">
                 <label class="form-label">Dropoff Date</label>
                 <input type="date" name="dropoff_date" class="form-control" required 
-                       value="{{ service_item.end_date.strftime('%Y-%m-%d') }}">
+                       value="{{ service_item.end_date.strftime('%Y-%m-%d') if service_item.end_date else '' }}">
             </div>
             <div class="col-md-6">
                 <label class="form-label">Dropoff Time</label>
