@@ -591,6 +591,31 @@
                                                     <i class="fas fa-ticket-alt"></i>
                                                 </div>
                                                 <span class="fw-semibold">Sports Ticket</span>
+                                            {% elif item.service_type == 'TRAIN' %}
+                                                <div class="service-icon-badge me-2" style="background-color: #ffa500; color: white;">
+                                                    <i class="fas fa-train"></i>
+                                                </div>
+                                                <span class="fw-semibold">Train</span>
+                                            {% elif item.service_type == 'CAR_RENTAL' %}
+                                                <div class="service-icon-badge me-2" style="background-color: #ffa500; color: white;">
+                                                    <i class="fas fa-car-side"></i>
+                                                </div>
+                                                <span class="fw-semibold">Car Rental</span>
+                                            {% elif item.service_type == 'CRUISE' %}
+                                                <div class="service-icon-badge me-2" style="background-color: #ffa500; color: white;">
+                                                    <i class="fas fa-ship"></i>
+                                                </div>
+                                                <span class="fw-semibold">Cruise</span>
+                                            {% elif item.service_type == 'TOUR' %}
+                                                <div class="service-icon-badge me-2" style="background-color: #ffa500; color: white;">
+                                                    <i class="fas fa-hiking"></i>
+                                                </div>
+                                                <span class="fw-semibold">Tour</span>
+                                            {% else %}
+                                                <div class="service-icon-badge me-2" style="background-color: #ffa500; color: white;">
+                                                    <i class="fas fa-concierge-bell"></i>
+                                                </div>
+                                                <span class="fw-semibold">{{ item.service_type|title|replace('_', ' ') }}</span>
                                             {% endif %}
                                         </div>
                                     </td>

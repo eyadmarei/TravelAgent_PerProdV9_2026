@@ -50,8 +50,18 @@
                                                     <i class="fas fa-shield-alt service-icon-table text-primary me-2"></i>
                                                 {% elif item.service_type == 'SPORTS_TICKET' %}
                                                     <i class="fas fa-ticket-alt service-icon-table text-primary me-2"></i>
+                                                {% elif item.service_type == 'TRAIN' %}
+                                                    <i class="fas fa-train service-icon-table text-primary me-2"></i>
+                                                {% elif item.service_type == 'CAR_RENTAL' %}
+                                                    <i class="fas fa-car-side service-icon-table text-primary me-2"></i>
+                                                {% elif item.service_type == 'CRUISE' %}
+                                                    <i class="fas fa-ship service-icon-table text-primary me-2"></i>
+                                                {% elif item.service_type == 'TOUR' %}
+                                                    <i class="fas fa-hiking service-icon-table text-primary me-2"></i>
+                                                {% else %}
+                                                    <i class="fas fa-concierge-bell service-icon-table text-primary me-2"></i>
                                                 {% endif %}
-                                                {{ item.service_type }}
+                                                {{ item.service_type|title|replace('_', ' ') }}
                                             </div>
                                         </td>
                                         <td>{{ item.description }}</td>
