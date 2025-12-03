@@ -1,14 +1,26 @@
 /* ============================================
    TravelPulse Pro - Dark Mode Theme
-   Warm dark brown with Golden (#FFB800) accents
+   Monochromatic Golden/Amber Color Scheme
+   Warm dark brown with Golden accents ONLY
    ============================================ */
 
-/* Dark Mode Color Variables */
+/* Dark Mode Color Variables - GOLDEN MONOCHROMATIC */
 [data-theme="dark"] {
   /* Primary Colors - Warm Dark Brown */
   --primary-color: #1a1512;
   --secondary-color: #FFB800;
   --secondary-hover: #FFC933;
+  --secondary-light: #FFD54F;
+  --secondary-dark: #E6A600;
+  
+  /* Golden Shades for variety */
+  --gold-100: rgba(255, 184, 0, 0.1);
+  --gold-200: rgba(255, 184, 0, 0.2);
+  --gold-300: rgba(255, 184, 0, 0.3);
+  --gold-400: rgba(255, 184, 0, 0.5);
+  --gold-500: #FFB800;
+  --gold-600: #E6A600;
+  --gold-700: #CC9400;
   
   /* Backgrounds - Warm Dark Theme */
   --bg-main: linear-gradient(180deg, #0d0b09 0%, #1a1512 100%);
@@ -39,12 +51,13 @@
   --sidebar-hover: rgba(255, 184, 0, 0.15);
   --sidebar-accent: #FFB800;
   
-  /* Status Colors */
+  /* ALL Status Colors - Golden Shades ONLY */
   --status-request: #FFB800;
-  --status-booked: #4a90d9;
-  --status-progress: #a86bde;
-  --status-confirmed: #34c77b;
-  --status-completed: #2d4a6e;
+  --status-booked: #E6A600;
+  --status-progress: #CC9400;
+  --status-confirmed: #FFD54F;
+  --status-completed: #B38600;
+  --status-cancelled: #8B6914;
 }
 
 /* Dark Mode Body */
@@ -75,7 +88,7 @@
   color: inherit;
 }
 
-/* Cards - Beautiful dark cards with subtle borders */
+/* Cards */
 [data-theme="dark"] .card {
   background-color: var(--bg-card) !important;
   border: 1px solid var(--border-subtle) !important;
@@ -99,51 +112,6 @@
   border-top: 1px solid var(--border-subtle) !important;
 }
 
-/* Hub Action Cards - Main action buttons */
-[data-theme="dark"] .hub-action-card {
-  background-color: var(--bg-card) !important;
-  border: 1px solid var(--border-subtle) !important;
-  border-radius: 16px !important;
-  transition: all 0.3s ease;
-}
-
-[data-theme="dark"] .hub-action-card:hover {
-  background-color: var(--bg-light) !important;
-  border-color: var(--secondary-color) !important;
-  transform: translateY(-2px);
-  box-shadow: 0 8px 25px rgba(255, 184, 0, 0.15);
-}
-
-[data-theme="dark"] .hub-action-title {
-  color: var(--text-dark) !important;
-  font-weight: 600;
-}
-
-[data-theme="dark"] .hub-action-card .icon-circle {
-  background-color: var(--secondary-color) !important;
-  color: #000 !important;
-}
-
-/* Quick Access Cards */
-[data-theme="dark"] .quick-access-card {
-  background-color: var(--bg-card) !important;
-  border: 1px solid var(--border-subtle) !important;
-  border-radius: 12px !important;
-}
-
-[data-theme="dark"] .quick-access-card:hover {
-  border-color: var(--secondary-color) !important;
-  background-color: var(--bg-light) !important;
-}
-
-/* Section Headers with Orange accent bar */
-[data-theme="dark"] .section-header,
-[data-theme="dark"] .quick-access-header {
-  color: var(--text-dark);
-  border-left: 3px solid var(--secondary-color);
-  padding-left: 12px;
-}
-
 /* Tables */
 [data-theme="dark"] .table {
   color: var(--text-dark);
@@ -165,18 +133,34 @@
   color: var(--text-dark);
 }
 
-[data-theme="dark"] .table-light {
-  --bs-table-bg: var(--bg-light);
-  --bs-table-border-color: var(--border-subtle);
-  color: var(--text-dark);
-}
-
-[data-theme="dark"] .table-bordered {
-  border-color: var(--border-subtle) !important;
-}
-
 [data-theme="dark"] .table > :not(caption) > * > * {
   background-color: transparent;
+}
+
+[data-theme="dark"] table {
+  color: var(--text-dark) !important;
+}
+
+[data-theme="dark"] table th {
+  color: var(--text-muted) !important;
+  background-color: var(--bg-light) !important;
+}
+
+[data-theme="dark"] table td {
+  color: var(--text-dark) !important;
+  background-color: transparent !important;
+}
+
+[data-theme="dark"] table tbody tr {
+  background-color: var(--bg-card) !important;
+}
+
+[data-theme="dark"] table tbody tr:nth-child(odd) {
+  background-color: rgba(255, 255, 255, 0.02) !important;
+}
+
+[data-theme="dark"] table tbody tr:hover {
+  background-color: var(--bg-light) !important;
 }
 
 /* Forms */
@@ -209,38 +193,27 @@
   color: var(--text-dark) !important;
 }
 
-/* Search Box */
-[data-theme="dark"] .search-box,
-[data-theme="dark"] input[type="search"],
-[data-theme="dark"] input[type="text"] {
-  background-color: var(--bg-light) !important;
-  border: 1px solid var(--secondary-color) !important;
-  color: var(--text-dark) !important;
-  border-radius: 8px;
-}
-
-/* Select2 Dark Mode */
-[data-theme="dark"] .select2-container--bootstrap-5 .select2-selection {
+[data-theme="dark"] input,
+[data-theme="dark"] select,
+[data-theme="dark"] textarea {
   background-color: var(--bg-light) !important;
   border-color: var(--border-subtle) !important;
   color: var(--text-dark) !important;
 }
 
-[data-theme="dark"] .select2-container--bootstrap-5 .select2-dropdown {
-  background-color: var(--bg-card) !important;
-  border-color: var(--border-subtle) !important;
+[data-theme="dark"] input:focus,
+[data-theme="dark"] select:focus,
+[data-theme="dark"] textarea:focus {
+  border-color: var(--secondary-color) !important;
+  box-shadow: 0 0 0 3px rgba(255, 184, 0, 0.15) !important;
 }
 
-[data-theme="dark"] .select2-container--bootstrap-5 .select2-results__option {
-  color: var(--text-dark) !important;
+[data-theme="dark"] input::placeholder,
+[data-theme="dark"] textarea::placeholder {
+  color: var(--text-light) !important;
 }
 
-[data-theme="dark"] .select2-container--bootstrap-5 .select2-results__option--highlighted {
-  background-color: var(--secondary-color) !important;
-  color: #000 !important;
-}
-
-/* Buttons */
+/* Buttons - ALL Golden */
 [data-theme="dark"] .btn-primary {
   background-color: var(--secondary-color) !important;
   border-color: var(--secondary-color) !important;
@@ -250,6 +223,42 @@
 [data-theme="dark"] .btn-primary:hover {
   background-color: var(--secondary-hover) !important;
   border-color: var(--secondary-hover) !important;
+}
+
+[data-theme="dark"] .btn-secondary {
+  background-color: var(--bg-muted) !important;
+  border-color: var(--border-subtle) !important;
+  color: var(--text-dark) !important;
+}
+
+[data-theme="dark"] .btn-success {
+  background-color: var(--gold-500) !important;
+  border-color: var(--gold-500) !important;
+  color: #000 !important;
+}
+
+[data-theme="dark"] .btn-info {
+  background-color: var(--gold-600) !important;
+  border-color: var(--gold-600) !important;
+  color: #000 !important;
+}
+
+[data-theme="dark"] .btn-warning {
+  background-color: var(--gold-700) !important;
+  border-color: var(--gold-700) !important;
+  color: #000 !important;
+}
+
+[data-theme="dark"] .btn-danger {
+  background-color: #8B6914 !important;
+  border-color: #8B6914 !important;
+  color: #fff !important;
+}
+
+[data-theme="dark"] .btn-light {
+  background-color: var(--bg-light) !important;
+  border-color: var(--border-subtle) !important;
+  color: var(--text-dark) !important;
 }
 
 [data-theme="dark"] .btn-outline-primary {
@@ -262,18 +271,6 @@
   color: #000 !important;
 }
 
-[data-theme="dark"] .btn-secondary {
-  background-color: var(--bg-muted) !important;
-  border-color: var(--border-subtle) !important;
-  color: var(--text-dark) !important;
-}
-
-[data-theme="dark"] .btn-light {
-  background-color: var(--bg-light) !important;
-  border-color: var(--border-subtle) !important;
-  color: var(--text-dark) !important;
-}
-
 [data-theme="dark"] .btn-outline-secondary {
   border-color: var(--border-subtle) !important;
   color: var(--text-muted) !important;
@@ -282,6 +279,142 @@
 [data-theme="dark"] .btn-outline-secondary:hover {
   background-color: var(--bg-muted) !important;
   color: var(--text-dark) !important;
+}
+
+[data-theme="dark"] .btn-outline-success,
+[data-theme="dark"] .btn-outline-info,
+[data-theme="dark"] .btn-outline-warning {
+  border-color: var(--secondary-color) !important;
+  color: var(--secondary-color) !important;
+}
+
+[data-theme="dark"] .btn-outline-success:hover,
+[data-theme="dark"] .btn-outline-info:hover,
+[data-theme="dark"] .btn-outline-warning:hover {
+  background-color: var(--secondary-color) !important;
+  color: #000 !important;
+}
+
+/* Status Badges - ALL GOLDEN SHADES */
+[data-theme="dark"] .badge {
+  font-weight: 600;
+}
+
+[data-theme="dark"] .badge.bg-primary,
+[data-theme="dark"] .badge.bg-info {
+  background-color: var(--secondary-color) !important;
+  color: #000 !important;
+}
+
+[data-theme="dark"] .badge.bg-success {
+  background-color: var(--gold-500) !important;
+  color: #000 !important;
+}
+
+[data-theme="dark"] .badge.bg-warning {
+  background-color: var(--gold-600) !important;
+  color: #000 !important;
+}
+
+[data-theme="dark"] .badge.bg-danger {
+  background-color: #8B6914 !important;
+  color: #fff !important;
+}
+
+[data-theme="dark"] .badge.bg-secondary {
+  background-color: var(--bg-muted) !important;
+  color: var(--text-dark) !important;
+}
+
+[data-theme="dark"] .badge.bg-light {
+  background-color: var(--bg-light) !important;
+  color: var(--text-dark) !important;
+}
+
+/* Status classes - ALL GOLDEN */
+[data-theme="dark"] .status-request,
+[data-theme="dark"] .badge-request,
+[data-theme="dark"] [class*="status-request"] {
+  background-color: var(--gold-500) !important;
+  color: #000 !important;
+  border-color: var(--gold-500) !important;
+}
+
+[data-theme="dark"] .status-booked,
+[data-theme="dark"] .badge-booked,
+[data-theme="dark"] [class*="status-booked"] {
+  background-color: var(--gold-400) !important;
+  color: #000 !important;
+  border-color: var(--gold-400) !important;
+}
+
+[data-theme="dark"] .status-in_progress,
+[data-theme="dark"] .status-in-progress,
+[data-theme="dark"] .badge-in_progress,
+[data-theme="dark"] [class*="in_progress"],
+[data-theme="dark"] [class*="in-progress"] {
+  background-color: var(--gold-300) !important;
+  color: #000 !important;
+  border-color: var(--gold-300) !important;
+}
+
+[data-theme="dark"] .status-confirmed,
+[data-theme="dark"] .badge-confirmed,
+[data-theme="dark"] [class*="status-confirmed"] {
+  background-color: var(--gold-600) !important;
+  color: #000 !important;
+  border-color: var(--gold-600) !important;
+}
+
+[data-theme="dark"] .status-completed,
+[data-theme="dark"] .badge-completed,
+[data-theme="dark"] [class*="status-completed"] {
+  background-color: var(--gold-700) !important;
+  color: #000 !important;
+  border-color: var(--gold-700) !important;
+}
+
+[data-theme="dark"] .status-cancelled,
+[data-theme="dark"] .badge-cancelled,
+[data-theme="dark"] [class*="status-cancelled"] {
+  background-color: #8B6914 !important;
+  color: #fff !important;
+  border-color: #8B6914 !important;
+}
+
+/* Alerts - ALL GOLDEN SHADES */
+[data-theme="dark"] .alert {
+  border-radius: 8px;
+}
+
+[data-theme="dark"] .alert-success {
+  background-color: var(--gold-100) !important;
+  color: var(--gold-500) !important;
+  border-color: var(--gold-300) !important;
+}
+
+[data-theme="dark"] .alert-danger {
+  background-color: rgba(139, 105, 20, 0.2) !important;
+  color: #D4A84B !important;
+  border-color: rgba(139, 105, 20, 0.4) !important;
+}
+
+[data-theme="dark"] .alert-warning {
+  background-color: var(--gold-100) !important;
+  color: var(--secondary-color) !important;
+  border-color: var(--gold-300) !important;
+}
+
+[data-theme="dark"] .alert-info {
+  background-color: var(--gold-100) !important;
+  color: var(--gold-600) !important;
+  border-color: var(--gold-200) !important;
+}
+
+[data-theme="dark"] .alert-primary {
+  background-color: var(--gold-100) !important;
+  color: var(--secondary-color) !important;
+  border-color: var(--gold-300) !important;
 }
 
 /* Modals */
@@ -331,56 +464,7 @@
   border-color: var(--border-subtle) !important;
 }
 
-/* Alerts */
-[data-theme="dark"] .alert {
-  border-radius: 8px;
-}
-
-[data-theme="dark"] .alert-success {
-  background-color: rgba(52, 199, 123, 0.15) !important;
-  color: #4ade80 !important;
-  border-color: rgba(52, 199, 123, 0.3) !important;
-}
-
-[data-theme="dark"] .alert-danger {
-  background-color: rgba(239, 68, 68, 0.15) !important;
-  color: #f87171 !important;
-  border-color: rgba(239, 68, 68, 0.3) !important;
-}
-
-[data-theme="dark"] .alert-warning {
-  background-color: rgba(255, 184, 0, 0.15) !important;
-  color: var(--secondary-color) !important;
-  border-color: rgba(255, 184, 0, 0.3) !important;
-}
-
-[data-theme="dark"] .alert-info {
-  background-color: rgba(59, 130, 246, 0.15) !important;
-  color: #60a5fa !important;
-  border-color: rgba(59, 130, 246, 0.3) !important;
-}
-
-/* Badges */
-[data-theme="dark"] .badge {
-  font-weight: 600;
-}
-
-[data-theme="dark"] .badge.bg-primary {
-  background-color: var(--secondary-color) !important;
-  color: #000 !important;
-}
-
-[data-theme="dark"] .badge.bg-secondary {
-  background-color: var(--bg-muted) !important;
-  color: var(--text-dark) !important;
-}
-
-[data-theme="dark"] .badge.bg-light {
-  background-color: var(--bg-light) !important;
-  color: var(--text-dark) !important;
-}
-
-/* Sidebar Dark Mode */
+/* Sidebar */
 [data-theme="dark"] #sidebar {
   background-color: var(--sidebar-bg) !important;
   border-right: 1px solid var(--border-subtle) !important;
@@ -396,44 +480,51 @@
   color: var(--secondary-color) !important;
 }
 
-[data-theme="dark"] .sidebar-nav a i {
-  color: inherit;
-}
-
 [data-theme="dark"] .sidebar-footer {
   background-color: transparent !important;
   border-top: 1px solid var(--border-subtle) !important;
 }
 
-[data-theme="dark"] .sidebar-footer .sidebar-brand div {
+/* Pagination - Golden */
+[data-theme="dark"] .page-link {
+  background-color: var(--bg-card) !important;
+  border-color: var(--border-subtle) !important;
   color: var(--text-dark) !important;
 }
 
-/* Top Header Bar */
-[data-theme="dark"] .burger-toggle-container {
-  background-color: var(--sidebar-bg) !important;
-}
-
-[data-theme="dark"] .main-header {
-  background-color: var(--sidebar-bg) !important;
-  border-bottom: 1px solid var(--border-subtle) !important;
-}
-
-/* Breadcrumbs */
-[data-theme="dark"] .breadcrumb {
-  background-color: transparent !important;
-}
-
-[data-theme="dark"] .breadcrumb-item a {
+[data-theme="dark"] .page-link:hover {
+  background-color: var(--bg-light) !important;
   color: var(--secondary-color) !important;
 }
 
-[data-theme="dark"] .breadcrumb-item.active {
+[data-theme="dark"] .page-item.active .page-link {
+  background-color: var(--secondary-color) !important;
+  border-color: var(--secondary-color) !important;
+  color: #000 !important;
+}
+
+/* Nav Pills/Tabs - Golden */
+[data-theme="dark"] .nav-pills .nav-link {
+  color: var(--text-dark) !important;
+}
+
+[data-theme="dark"] .nav-pills .nav-link.active {
+  background-color: var(--secondary-color) !important;
+  color: #000 !important;
+}
+
+[data-theme="dark"] .nav-tabs {
+  border-bottom-color: var(--border-subtle) !important;
+}
+
+[data-theme="dark"] .nav-tabs .nav-link {
   color: var(--text-muted) !important;
 }
 
-[data-theme="dark"] .breadcrumb-item + .breadcrumb-item::before {
-  color: var(--text-light) !important;
+[data-theme="dark"] .nav-tabs .nav-link.active {
+  background-color: var(--bg-card) !important;
+  border-color: var(--border-subtle) var(--border-subtle) var(--bg-card) !important;
+  color: var(--secondary-color) !important;
 }
 
 /* List Groups */
@@ -453,57 +544,139 @@
   color: #000 !important;
 }
 
-/* Pagination */
-[data-theme="dark"] .page-link {
-  background-color: var(--bg-card) !important;
-  border-color: var(--border-subtle) !important;
-  color: var(--text-dark) !important;
-}
-
-[data-theme="dark"] .page-link:hover {
-  background-color: var(--bg-light) !important;
-  color: var(--secondary-color) !important;
-}
-
-[data-theme="dark"] .page-item.active .page-link {
-  background-color: var(--secondary-color) !important;
-  border-color: var(--secondary-color) !important;
-  color: #000 !important;
-}
-
-[data-theme="dark"] .page-item.disabled .page-link {
+/* Progress bars - Golden */
+[data-theme="dark"] .progress {
   background-color: var(--bg-muted) !important;
-  color: var(--text-light) !important;
 }
 
-/* Nav Pills/Tabs */
-[data-theme="dark"] .nav-pills .nav-link {
+[data-theme="dark"] .progress-bar {
+  background-color: var(--secondary-color) !important;
+}
+
+/* Breadcrumbs */
+[data-theme="dark"] .breadcrumb {
+  background-color: transparent !important;
+}
+
+[data-theme="dark"] .breadcrumb-item a {
+  color: var(--secondary-color) !important;
+}
+
+[data-theme="dark"] .breadcrumb-item.active {
+  color: var(--text-muted) !important;
+}
+
+/* Links - Golden */
+[data-theme="dark"] a:not(.btn):not(.nav-link):not(.dropdown-item) {
+  color: var(--secondary-color);
+}
+
+[data-theme="dark"] a:not(.btn):not(.nav-link):not(.dropdown-item):hover {
+  color: var(--secondary-hover);
+}
+
+/* Text utilities */
+[data-theme="dark"] .text-dark,
+[data-theme="dark"] .text-body {
   color: var(--text-dark) !important;
 }
 
-[data-theme="dark"] .nav-pills .nav-link.active {
-  background-color: var(--secondary-color) !important;
-  color: #000 !important;
-}
-
-[data-theme="dark"] .nav-tabs {
-  border-bottom-color: var(--border-subtle) !important;
-}
-
-[data-theme="dark"] .nav-tabs .nav-link {
+[data-theme="dark"] .text-muted {
   color: var(--text-muted) !important;
-  border-color: transparent !important;
 }
 
-[data-theme="dark"] .nav-tabs .nav-link:hover {
+[data-theme="dark"] .text-primary {
+  color: var(--secondary-color) !important;
+}
+
+[data-theme="dark"] .text-success,
+[data-theme="dark"] .text-info {
+  color: var(--gold-500) !important;
+}
+
+[data-theme="dark"] .text-warning {
+  color: var(--gold-600) !important;
+}
+
+[data-theme="dark"] .text-danger {
+  color: #D4A84B !important;
+}
+
+/* Background utilities */
+[data-theme="dark"] .bg-light {
+  background-color: var(--bg-light) !important;
+}
+
+[data-theme="dark"] .bg-white {
+  background-color: var(--bg-card) !important;
+}
+
+[data-theme="dark"] .bg-body {
+  background-color: var(--bg-main-solid) !important;
+}
+
+[data-theme="dark"] .bg-primary {
+  background-color: var(--secondary-color) !important;
+}
+
+[data-theme="dark"] .bg-success,
+[data-theme="dark"] .bg-info {
+  background-color: var(--gold-500) !important;
+}
+
+/* Border utilities */
+[data-theme="dark"] .border {
+  border-color: var(--border-subtle) !important;
+}
+
+[data-theme="dark"] .border-primary {
+  border-color: var(--secondary-color) !important;
+}
+
+/* HR */
+[data-theme="dark"] hr {
+  border-color: var(--border-subtle) !important;
+  opacity: 1;
+}
+
+/* Scrollbar */
+[data-theme="dark"] ::-webkit-scrollbar {
+  width: 10px;
+  height: 10px;
+}
+
+[data-theme="dark"] ::-webkit-scrollbar-track {
+  background: var(--bg-main-solid);
+}
+
+[data-theme="dark"] ::-webkit-scrollbar-thumb {
+  background: var(--bg-muted);
+  border-radius: 5px;
+}
+
+[data-theme="dark"] ::-webkit-scrollbar-thumb:hover {
+  background: var(--secondary-color);
+}
+
+/* Select2 */
+[data-theme="dark"] .select2-container--bootstrap-5 .select2-selection {
+  background-color: var(--bg-light) !important;
   border-color: var(--border-subtle) !important;
   color: var(--text-dark) !important;
 }
 
-[data-theme="dark"] .nav-tabs .nav-link.active {
+[data-theme="dark"] .select2-container--bootstrap-5 .select2-dropdown {
   background-color: var(--bg-card) !important;
-  border-color: var(--border-subtle) var(--border-subtle) var(--bg-card) !important;
-  color: var(--secondary-color) !important;
+  border-color: var(--border-subtle) !important;
+}
+
+[data-theme="dark"] .select2-container--bootstrap-5 .select2-results__option {
+  color: var(--text-dark) !important;
+}
+
+[data-theme="dark"] .select2-container--bootstrap-5 .select2-results__option--highlighted {
+  background-color: var(--secondary-color) !important;
+  color: #000 !important;
 }
 
 /* Accordion */
@@ -531,26 +704,16 @@
   color: var(--text-dark) !important;
 }
 
-/* Custom scrollbar for dark mode */
-[data-theme="dark"] ::-webkit-scrollbar {
-  width: 10px;
-  height: 10px;
+/* Footer */
+[data-theme="dark"] footer {
+  background-color: transparent !important;
 }
 
-[data-theme="dark"] ::-webkit-scrollbar-track {
-  background: var(--bg-main-solid);
+[data-theme="dark"] footer p {
+  color: var(--text-muted) !important;
 }
 
-[data-theme="dark"] ::-webkit-scrollbar-thumb {
-  background: var(--bg-muted);
-  border-radius: 5px;
-}
-
-[data-theme="dark"] ::-webkit-scrollbar-thumb:hover {
-  background: var(--secondary-color);
-}
-
-/* Theme Toggle Button Styles */
+/* Theme Toggle Button */
 .theme-toggle-btn {
   display: flex;
   align-items: center;
@@ -576,789 +739,15 @@
   color: var(--secondary-color);
 }
 
-.theme-toggle-btn span {
-  font-size: 0.9rem;
-}
-
-.theme-toggle-btn i.fa-sun,
-.theme-toggle-btn i.fa-moon {
-  transition: transform 0.3s ease;
-}
-
-.theme-toggle-btn:hover i {
-  transform: rotate(15deg);
-}
-
-/* HR in dark mode */
-[data-theme="dark"] hr {
-  border-color: var(--border-subtle) !important;
-  opacity: 1;
-}
-
-/* Service icon badges */
-[data-theme="dark"] .service-icon-badge {
-  background-color: var(--secondary-color) !important;
-  color: #000 !important;
-}
-
-/* Stat cards */
-[data-theme="dark"] .stat-card {
-  background-color: var(--bg-card) !important;
-  border-color: var(--border-subtle) !important;
-}
-
-/* Progress bars */
-[data-theme="dark"] .progress {
-  background-color: var(--bg-muted) !important;
-}
-
-[data-theme="dark"] .progress-bar {
-  background-color: var(--secondary-color) !important;
-}
-
-/* Code/Pre elements */
-[data-theme="dark"] code,
-[data-theme="dark"] pre {
-  background-color: var(--bg-muted) !important;
-  color: var(--secondary-color) !important;
-}
-
-/* Text utilities */
-[data-theme="dark"] .text-dark {
-  color: var(--text-dark) !important;
-}
-
-[data-theme="dark"] .text-muted {
-  color: var(--text-muted) !important;
-}
-
-[data-theme="dark"] .text-secondary {
-  color: var(--text-muted) !important;
-}
-
-[data-theme="dark"] .text-body {
-  color: var(--text-dark) !important;
-}
-
-/* Background utilities */
-[data-theme="dark"] .bg-light {
-  background-color: var(--bg-light) !important;
-}
-
-[data-theme="dark"] .bg-white {
-  background-color: var(--bg-card) !important;
-}
-
-[data-theme="dark"] .bg-body {
-  background-color: var(--bg-main-solid) !important;
-}
-
-/* Border utilities */
-[data-theme="dark"] .border {
-  border-color: var(--border-subtle) !important;
-}
-
-[data-theme="dark"] .border-bottom,
-[data-theme="dark"] .border-top,
-[data-theme="dark"] .border-start,
-[data-theme="dark"] .border-end {
-  border-color: var(--border-subtle) !important;
-}
-
-/* Footer */
-[data-theme="dark"] footer {
-  background-color: transparent !important;
-}
-
-[data-theme="dark"] footer p {
-  color: var(--text-muted) !important;
-}
-
-/* Tooltips */
-[data-theme="dark"] .tooltip-inner {
-  background-color: var(--bg-light) !important;
-  color: var(--text-dark) !important;
-}
-
-/* Popovers */
-[data-theme="dark"] .popover {
-  background-color: var(--bg-card) !important;
-  border-color: var(--border-subtle) !important;
-}
-
-[data-theme="dark"] .popover-header {
-  background-color: var(--bg-light) !important;
-  border-color: var(--border-subtle) !important;
-  color: var(--text-dark) !important;
-}
-
-[data-theme="dark"] .popover-body {
-  color: var(--text-dark) !important;
-}
-
-/* Links */
-[data-theme="dark"] a {
-  color: var(--secondary-color);
-}
-
-[data-theme="dark"] a:hover {
-  color: var(--secondary-hover);
-}
-
-[data-theme="dark"] a.text-dark,
-[data-theme="dark"] a.text-body {
-  color: var(--text-dark) !important;
-}
-
-/* Toast */
-[data-theme="dark"] .toast {
-  background-color: var(--bg-card) !important;
-  border-color: var(--border-subtle) !important;
-}
-
-[data-theme="dark"] .toast-header {
-  background-color: var(--bg-light) !important;
-  border-color: var(--border-subtle) !important;
-  color: var(--text-dark) !important;
-}
-
-[data-theme="dark"] .toast-body {
-  color: var(--text-dark) !important;
-}
-
-/* AI Chat Widget */
-[data-theme="dark"] .ai-chat-fab {
-  background-color: var(--secondary-color) !important;
-  color: #000 !important;
-}
-
-[data-theme="dark"] .ai-chat-container {
-  background-color: var(--bg-card) !important;
-  border-color: var(--border-subtle) !important;
-}
-
-[data-theme="dark"] .ai-chat-header {
-  background-color: var(--bg-light) !important;
-  border-color: var(--border-subtle) !important;
-}
-
-[data-theme="dark"] .ai-chat-messages {
-  background-color: var(--bg-main-solid) !important;
-}
-
-[data-theme="dark"] .ai-message {
-  background-color: var(--bg-light) !important;
-  color: var(--text-dark) !important;
-}
-
-[data-theme="dark"] .user-message {
-  background-color: var(--secondary-color) !important;
-  color: #000 !important;
-}
-
-/* Filter buttons */
-[data-theme="dark"] .filter-btn,
-[data-theme="dark"] .btn-filter {
-  background-color: var(--bg-light) !important;
-  border-color: var(--border-subtle) !important;
-  color: var(--text-dark) !important;
-}
-
-[data-theme="dark"] .filter-btn:hover,
-[data-theme="dark"] .btn-filter:hover,
-[data-theme="dark"] .filter-btn.active,
-[data-theme="dark"] .btn-filter.active {
-  background-color: var(--secondary-color) !important;
-  border-color: var(--secondary-color) !important;
-  color: #000 !important;
-}
-
-/* Calendar/Date Pickers */
-[data-theme="dark"] .datepicker,
-[data-theme="dark"] .ui-datepicker {
-  background-color: var(--bg-card) !important;
-  border-color: var(--border-subtle) !important;
-}
-
-/* Fix for any remaining white backgrounds */
-[data-theme="dark"] [style*="background: white"],
-[data-theme="dark"] [style*="background-color: white"],
-[data-theme="dark"] [style*="background:#fff"],
-[data-theme="dark"] [style*="background-color:#fff"] {
-  background-color: var(--bg-card) !important;
-}
-
-/* Well/Panel backgrounds */
-[data-theme="dark"] .well,
-[data-theme="dark"] .panel {
-  background-color: var(--bg-card) !important;
-  border-color: var(--border-subtle) !important;
-}
-
-/* Stats/Metrics Cards */
-[data-theme="dark"] .metric-card,
-[data-theme="dark"] .stats-card {
-  background-color: var(--bg-card) !important;
-  border-color: var(--border-subtle) !important;
-}
-
-/* Row striping for tables */
-[data-theme="dark"] .table-striped > tbody > tr:nth-of-type(odd) > * {
-  background-color: rgba(255, 255, 255, 0.02) !important;
-  color: var(--text-dark);
-}
-
-[data-theme="dark"] .table-hover > tbody > tr:hover > * {
-  background-color: var(--bg-muted) !important;
-  color: var(--text-dark);
-}
-
-/* Empty state messages */
-[data-theme="dark"] .empty-state,
-[data-theme="dark"] .no-results {
-  color: var(--text-muted) !important;
-}
-
-/* Loading spinners */
+/* Spinner */
 [data-theme="dark"] .spinner-border {
   color: var(--secondary-color) !important;
 }
 
-/* Dividers */
-[data-theme="dark"] .divider,
-[data-theme="dark"] .separator {
-  border-color: var(--border-subtle) !important;
-}
-
-/* ============================================
-   OPERATIONS HUB PAGE SPECIFIC STYLES
-   ============================================ */
-
-/* Hub Header */
-[data-theme="dark"] .hub-header {
-  background-color: transparent !important;
-}
-
-[data-theme="dark"] .hub-main-title,
-[data-theme="dark"] .hub-title {
-  color: var(--text-dark) !important;
-}
-
-[data-theme="dark"] .hub-subtitle {
-  color: var(--text-muted) !important;
-}
-
-/* Filter View Button */
-[data-theme="dark"] .filter-view-btn {
-  background-color: transparent !important;
-  border: 1px solid var(--secondary-color) !important;
-  color: var(--secondary-color) !important;
-}
-
-[data-theme="dark"] .filter-view-btn:hover {
-  background-color: var(--secondary-color) !important;
-  color: #000 !important;
-}
-
-/* Hub Search */
-[data-theme="dark"] .hub-search-section {
-  background-color: transparent !important;
-}
-
-[data-theme="dark"] .hub-search-container {
-  background-color: var(--bg-light) !important;
-  border: 1px solid var(--secondary-color) !important;
-}
-
-[data-theme="dark"] .hub-search-input {
-  background-color: transparent !important;
-  color: var(--text-dark) !important;
-  border: none !important;
-}
-
-[data-theme="dark"] .hub-search-input::placeholder {
-  color: var(--text-muted) !important;
-}
-
-[data-theme="dark"] .hub-search-icon {
-  color: var(--text-muted) !important;
-}
-
-/* Section Headers */
-[data-theme="dark"] .section-header-simple,
-[data-theme="dark"] .section-label,
-[data-theme="dark"] .section-sublabel {
-  color: var(--text-dark) !important;
-}
-
-[data-theme="dark"] .section-sublabel {
-  color: var(--text-muted) !important;
-}
-
-/* Quick Action Cards */
-[data-theme="dark"] .quick-action-card {
-  background-color: var(--bg-card) !important;
-  border: 1px solid var(--border-subtle) !important;
-  color: var(--text-dark) !important;
-}
-
-[data-theme="dark"] .quick-action-card:hover {
-  background-color: var(--bg-light) !important;
-  border-color: var(--secondary-color) !important;
-}
-
-[data-theme="dark"] .quick-action-title {
-  color: var(--text-dark) !important;
-}
-
-[data-theme="dark"] .quick-action-label {
-  color: var(--text-muted) !important;
-}
-
-[data-theme="dark"] .quick-action-content {
-  color: var(--text-dark) !important;
-}
-
-/* Quick Action Icons - Keep golden background */
-[data-theme="dark"] .quick-action-icon {
-  background-color: var(--secondary-color) !important;
-  color: #000 !important;
-}
-
-[data-theme="dark"] .quick-action-icon svg {
-  stroke: #000 !important;
-}
-
-/* Hub Cards */
-[data-theme="dark"] .hub-card {
-  background-color: var(--bg-card) !important;
-  border-color: var(--border-subtle) !important;
-}
-
-[data-theme="dark"] .hub-card:hover {
-  border-color: var(--secondary-color) !important;
-}
-
-[data-theme="dark"] .hub-card-label {
-  color: var(--text-dark) !important;
-}
-
-[data-theme="dark"] .hub-card-icon-wrapper {
-  background-color: var(--secondary-color) !important;
-  color: #000 !important;
-}
-
-/* B2B Portal Card */
-[data-theme="dark"] .b2b-portal-card {
-  background-color: var(--bg-card) !important;
-  border-color: var(--border-subtle) !important;
-}
-
-[data-theme="dark"] .b2b-portal-title {
-  color: var(--text-dark) !important;
-}
-
-[data-theme="dark"] .b2b-portal-subtitle {
-  color: var(--text-muted) !important;
-}
-
-/* Unified Search Results */
-[data-theme="dark"] .unified-search-results {
-  background-color: var(--bg-card) !important;
-  border-color: var(--border-subtle) !important;
-  box-shadow: var(--shadow-lg);
-}
-
-[data-theme="dark"] .search-result-item {
-  border-color: var(--border-subtle) !important;
-}
-
-[data-theme="dark"] .search-result-item:hover {
-  background-color: var(--bg-light) !important;
-}
-
-/* Recent Bookings Table */
-[data-theme="dark"] .bookings-table-section {
-  background-color: transparent !important;
-}
-
-[data-theme="dark"] .bookings-table-header {
-  color: var(--text-dark) !important;
-}
-
-[data-theme="dark"] .recent-bookings-table {
-  background-color: var(--bg-card) !important;
-}
-
-[data-theme="dark"] .recent-bookings-table thead {
-  background-color: var(--bg-light) !important;
-}
-
-[data-theme="dark"] .recent-bookings-table th {
-  background-color: var(--bg-light) !important;
-  color: var(--text-muted) !important;
-  border-color: var(--border-subtle) !important;
-  font-weight: 600;
-  text-transform: uppercase;
-  font-size: 0.75rem;
-  letter-spacing: 0.5px;
-}
-
-[data-theme="dark"] .recent-bookings-table td {
-  color: var(--text-dark) !important;
-  border-color: var(--border-subtle) !important;
-  background-color: var(--bg-card) !important;
-}
-
-[data-theme="dark"] .recent-bookings-table tbody tr:hover td {
-  background-color: var(--bg-light) !important;
-}
-
-/* View All Link */
-[data-theme="dark"] .view-all-link {
-  color: var(--secondary-color) !important;
-}
-
-/* Quick Access Section */
-[data-theme="dark"] .quick-access-section {
-  background-color: transparent !important;
-}
-
-[data-theme="dark"] .quick-access-header {
-  color: var(--text-dark) !important;
-}
-
-[data-theme="dark"] .quick-access-card {
-  background-color: var(--bg-card) !important;
-  border-color: var(--border-subtle) !important;
-}
-
-[data-theme="dark"] .quick-access-card:hover {
-  border-color: var(--secondary-color) !important;
-  background-color: var(--bg-light) !important;
-}
-
-[data-theme="dark"] .quick-access-icon {
-  color: var(--secondary-color) !important;
-}
-
-[data-theme="dark"] .quick-access-title {
-  color: var(--text-dark) !important;
-}
-
-/* Stat Cards */
-[data-theme="dark"] .stat-card {
-  background-color: var(--bg-card) !important;
-  border-color: var(--border-subtle) !important;
-}
-
-[data-theme="dark"] .stat-card:hover {
-  border-color: var(--secondary-color) !important;
-}
-
-[data-theme="dark"] .stat-number {
-  color: var(--secondary-color) !important;
-}
-
-[data-theme="dark"] .stat-label {
-  color: var(--text-muted) !important;
-}
-
-/* Stat card variants */
-[data-theme="dark"] .stat-request {
-  background-color: rgba(255, 184, 0, 0.1) !important;
-  border-color: rgba(255, 184, 0, 0.3) !important;
-}
-
-[data-theme="dark"] .stat-request .stat-number {
-  color: var(--secondary-color) !important;
-}
-
-[data-theme="dark"] .stat-booked {
-  background-color: rgba(59, 130, 246, 0.1) !important;
-  border-color: rgba(59, 130, 246, 0.3) !important;
-}
-
-[data-theme="dark"] .stat-booked .stat-number {
-  color: #60a5fa !important;
-}
-
-[data-theme="dark"] .stat-progress {
-  background-color: rgba(168, 107, 222, 0.1) !important;
-  border-color: rgba(168, 107, 222, 0.3) !important;
-}
-
-[data-theme="dark"] .stat-progress .stat-number {
-  color: #c084fc !important;
-}
-
-[data-theme="dark"] .stat-confirmed {
-  background-color: rgba(52, 199, 123, 0.1) !important;
-  border-color: rgba(52, 199, 123, 0.3) !important;
-}
-
-[data-theme="dark"] .stat-confirmed .stat-number {
-  color: #4ade80 !important;
-}
-
-/* Status Badges - High contrast for dark mode */
-[data-theme="dark"] .badge {
-  font-weight: 600;
-}
-
-[data-theme="dark"] .status-request,
-[data-theme="dark"] .badge-request {
-  background-color: var(--secondary-color) !important;
-  color: #000 !important;
-}
-
-[data-theme="dark"] .status-booked,
-[data-theme="dark"] .badge-booked {
-  background-color: #3b82f6 !important;
-  color: #fff !important;
-}
-
-[data-theme="dark"] .status-in_progress,
-[data-theme="dark"] .status-in-progress,
-[data-theme="dark"] .badge-in_progress {
-  background-color: #a855f7 !important;
-  color: #fff !important;
-}
-
-[data-theme="dark"] .status-confirmed,
-[data-theme="dark"] .badge-confirmed {
-  background-color: #22c55e !important;
-  color: #fff !important;
-}
-
-[data-theme="dark"] .status-completed,
-[data-theme="dark"] .badge-completed {
-  background-color: #6366f1 !important;
-  color: #fff !important;
-}
-
-[data-theme="dark"] .status-cancelled,
-[data-theme="dark"] .badge-cancelled {
-  background-color: #ef4444 !important;
-  color: #fff !important;
-}
-
-/* Customer Modal */
-[data-theme="dark"] .customer-option {
-  color: var(--text-dark) !important;
-}
-
-[data-theme="dark"] .customer-option:hover {
-  background-color: var(--bg-light) !important;
-}
-
-[data-theme="dark"] .customer-row {
-  border-color: var(--border-subtle) !important;
-}
-
-[data-theme="dark"] .customer-option .fw-bold {
-  color: var(--text-dark) !important;
-}
-
-[data-theme="dark"] .customer-option .text-muted {
-  color: var(--text-muted) !important;
-}
-
-/* Hero Section */
-[data-theme="dark"] .hero-section {
-  background: linear-gradient(135deg, var(--bg-main-solid) 0%, var(--bg-light) 100%) !important;
-}
-
-[data-theme="dark"] .hero-bg {
-  opacity: 0.1 !important;
-}
-
-[data-theme="dark"] .hero-content h1,
-[data-theme="dark"] .professional-title {
-  color: var(--text-dark) !important;
-}
-
-[data-theme="dark"] .hero-content p,
-[data-theme="dark"] .hero-content .lead {
-  color: var(--text-muted) !important;
-}
-
-/* Service Cards */
-[data-theme="dark"] .service-card {
-  background-color: var(--bg-card) !important;
-  border-color: var(--border-subtle) !important;
-}
-
-[data-theme="dark"] .service-card:hover {
-  border-color: var(--secondary-color) !important;
-}
-
-[data-theme="dark"] .service-card .card-title {
-  color: var(--text-dark) !important;
-}
-
-[data-theme="dark"] .service-card .card-text {
-  color: var(--text-muted) !important;
-}
-
-[data-theme="dark"] .service-icon {
-  background-color: var(--secondary-color) !important;
-  color: #000 !important;
-}
-
-/* Operations Dashboard specific */
-[data-theme="dark"] .operations-hub {
-  background-color: transparent !important;
-}
-
-/* All inline style overrides for common patterns */
-[data-theme="dark"] [style*="background-color: white"],
-[data-theme="dark"] [style*="background: white"],
-[data-theme="dark"] [style*="background-color:#fff"],
-[data-theme="dark"] [style*="background:#fff"],
-[data-theme="dark"] [style*="background-color: #fff"],
-[data-theme="dark"] [style*="background: #fff"],
-[data-theme="dark"] [style*="background-color: #ffffff"],
-[data-theme="dark"] [style*="background: #ffffff"] {
-  background-color: var(--bg-card) !important;
-}
-
-[data-theme="dark"] [style*="color: #333"],
-[data-theme="dark"] [style*="color:#333"],
-[data-theme="dark"] [style*="color: #000"],
-[data-theme="dark"] [style*="color:#000"],
-[data-theme="dark"] [style*="color: black"],
-[data-theme="dark"] [style*="color:black"] {
-  color: var(--text-dark) !important;
-}
-
-/* Footer in Dark Mode */
-[data-theme="dark"] .footer-section {
-  background-color: var(--bg-main-solid) !important;
-}
-
-[data-theme="dark"] footer {
-  color: var(--text-muted) !important;
-}
-
-/* FAB Buttons */
-[data-theme="dark"] .fab-action {
-  background-color: var(--bg-card) !important;
-  color: var(--text-dark) !important;
-  border: 1px solid var(--border-subtle) !important;
-}
-
-[data-theme="dark"] .fab-action:hover {
-  background-color: var(--bg-light) !important;
-  color: var(--secondary-color) !important;
-}
-
-/* AI Chat FAB */
-[data-theme="dark"] .ai-chat-fab {
-  background-color: var(--secondary-color) !important;
-  color: #000 !important;
-}
-
-/* Ensure all text is readable */
-[data-theme="dark"] .text-body,
-[data-theme="dark"] .text-dark {
-  color: var(--text-dark) !important;
-}
-
-/* Table specific overrides for dark mode */
-[data-theme="dark"] table {
-  color: var(--text-dark) !important;
-}
-
-[data-theme="dark"] table th {
-  color: var(--text-muted) !important;
-  background-color: var(--bg-light) !important;
-}
-
-[data-theme="dark"] table td {
-  color: var(--text-dark) !important;
-  background-color: transparent !important;
-}
-
-[data-theme="dark"] table tbody tr {
-  background-color: var(--bg-card) !important;
-}
-
-[data-theme="dark"] table tbody tr:nth-child(odd) {
-  background-color: rgba(255, 255, 255, 0.02) !important;
-}
-
-[data-theme="dark"] table tbody tr:hover {
-  background-color: var(--bg-light) !important;
-}
-
-/* Amount displays */
-[data-theme="dark"] .amount,
-[data-theme="dark"] .currency-amount,
-[data-theme="dark"] .price {
-  color: var(--secondary-color) !important;
-}
-
-/* Make sure inputs in dark mode look right */
-[data-theme="dark"] input,
-[data-theme="dark"] select,
-[data-theme="dark"] textarea {
-  background-color: var(--bg-light) !important;
-  border-color: var(--border-subtle) !important;
-  color: var(--text-dark) !important;
-}
-
-[data-theme="dark"] input:focus,
-[data-theme="dark"] select:focus,
-[data-theme="dark"] textarea:focus {
-  border-color: var(--secondary-color) !important;
-  box-shadow: 0 0 0 3px rgba(255, 184, 0, 0.15) !important;
-}
-
-[data-theme="dark"] input::placeholder,
-[data-theme="dark"] textarea::placeholder {
-  color: var(--text-light) !important;
-}
-
-/* Override any remaining light backgrounds */
-[data-theme="dark"] .bg-body {
-  background-color: var(--bg-main-solid) !important;
-}
-
-[data-theme="dark"] .container-fluid,
-[data-theme="dark"] .container {
-  background-color: transparent !important;
-}
-
-/* Make sure modals look good */
-[data-theme="dark"] .modal-backdrop {
-  background-color: rgba(0, 0, 0, 0.7) !important;
-}
-
-/* Icon colors in dark mode */
-[data-theme="dark"] .fas,
-[data-theme="dark"] .fab,
-[data-theme="dark"] .far {
-  color: inherit;
-}
-
-/* Links in dark mode */
-[data-theme="dark"] a:not(.btn):not(.nav-link):not(.dropdown-item) {
-  color: var(--secondary-color);
-}
-
-[data-theme="dark"] a:not(.btn):not(.nav-link):not(.dropdown-item):hover {
-  color: var(--secondary-hover);
-}
-
-/* ============================================
-   CALENDAR / DATE PICKER DARK MODE
-   ============================================ */
-
-/* Flatpickr Dark Mode */
+/* Calendar / Date Picker - Golden */
 [data-theme="dark"] .flatpickr-calendar {
   background: var(--bg-card) !important;
-  border-color: var(--border-subtle) !important;
+  border: 1px solid var(--secondary-color) !important;
   box-shadow: var(--shadow-lg) !important;
 }
 
@@ -1371,182 +760,15 @@
   color: var(--text-dark) !important;
 }
 
-[data-theme="dark"] .flatpickr-current-month .flatpickr-monthDropdown-months {
-  background: var(--bg-light) !important;
-  color: var(--text-dark) !important;
-}
-
-[data-theme="dark"] .flatpickr-weekdays {
-  background: var(--bg-light) !important;
-}
-
 [data-theme="dark"] .flatpickr-weekday {
   color: var(--secondary-color) !important;
   font-weight: 600;
 }
 
 [data-theme="dark"] .flatpickr-day {
-  color: var(--text-dark) !important;
-  border-color: transparent !important;
-}
-
-[data-theme="dark"] .flatpickr-day:hover {
-  background: var(--secondary-color) !important;
-  color: #000 !important;
-  border-color: var(--secondary-color) !important;
-}
-
-[data-theme="dark"] .flatpickr-day.selected,
-[data-theme="dark"] .flatpickr-day.startRange,
-[data-theme="dark"] .flatpickr-day.endRange {
-  background: var(--secondary-color) !important;
-  color: #000 !important;
-  border-color: var(--secondary-color) !important;
-}
-
-[data-theme="dark"] .flatpickr-day.today {
-  border-color: var(--secondary-color) !important;
-}
-
-[data-theme="dark"] .flatpickr-day.inRange {
-  background: rgba(255, 184, 0, 0.3) !important;
-  color: var(--text-dark) !important;
-}
-
-[data-theme="dark"] .flatpickr-day.disabled,
-[data-theme="dark"] .flatpickr-day.prevMonthDay,
-[data-theme="dark"] .flatpickr-day.nextMonthDay {
-  color: var(--text-light) !important;
-}
-
-[data-theme="dark"] .flatpickr-months .flatpickr-prev-month,
-[data-theme="dark"] .flatpickr-months .flatpickr-next-month {
-  fill: var(--text-dark) !important;
-  color: var(--text-dark) !important;
-}
-
-[data-theme="dark"] .flatpickr-months .flatpickr-prev-month:hover,
-[data-theme="dark"] .flatpickr-months .flatpickr-next-month:hover {
-  fill: var(--secondary-color) !important;
-  color: var(--secondary-color) !important;
-}
-
-[data-theme="dark"] .numInputWrapper:hover {
-  background: var(--bg-muted) !important;
-}
-
-[data-theme="dark"] .flatpickr-time {
-  border-top-color: var(--border-subtle) !important;
-}
-
-[data-theme="dark"] .flatpickr-time input {
-  color: var(--text-dark) !important;
-}
-
-[data-theme="dark"] .flatpickr-time .flatpickr-am-pm {
-  color: var(--text-dark) !important;
-}
-
-/* Native HTML5 Date Input Dark Mode */
-[data-theme="dark"] input[type="date"],
-[data-theme="dark"] input[type="datetime-local"],
-[data-theme="dark"] input[type="time"],
-[data-theme="dark"] input[type="month"],
-[data-theme="dark"] input[type="week"] {
-  background-color: var(--bg-light) !important;
-  border-color: var(--border-subtle) !important;
-  color: var(--text-dark) !important;
-  color-scheme: dark;
-}
-
-[data-theme="dark"] input[type="date"]:focus,
-[data-theme="dark"] input[type="datetime-local"]:focus,
-[data-theme="dark"] input[type="time"]:focus {
-  border-color: var(--secondary-color) !important;
-  box-shadow: 0 0 0 3px rgba(255, 184, 0, 0.15) !important;
-}
-
-/* Calendar icon styling */
-[data-theme="dark"] input[type="date"]::-webkit-calendar-picker-indicator,
-[data-theme="dark"] input[type="datetime-local"]::-webkit-calendar-picker-indicator,
-[data-theme="dark"] input[type="time"]::-webkit-calendar-picker-indicator {
-  filter: invert(1);
-  cursor: pointer;
-}
-
-/* Bootstrap Datepicker Dark Mode */
-[data-theme="dark"] .datepicker {
-  background: var(--bg-card) !important;
-  border-color: var(--border-subtle) !important;
-}
-
-[data-theme="dark"] .datepicker table {
-  background: var(--bg-card) !important;
-}
-
-[data-theme="dark"] .datepicker table tr td,
-[data-theme="dark"] .datepicker table tr th {
-  color: var(--text-dark) !important;
-  background: transparent !important;
-}
-
-[data-theme="dark"] .datepicker table tr td.day:hover,
-[data-theme="dark"] .datepicker table tr td.focused {
-  background: var(--secondary-color) !important;
-  color: #000 !important;
-}
-
-[data-theme="dark"] .datepicker table tr td.active,
-[data-theme="dark"] .datepicker table tr td.active:hover {
-  background: var(--secondary-color) !important;
-  color: #000 !important;
-}
-
-[data-theme="dark"] .datepicker table tr td.today {
-  background: rgba(255, 184, 0, 0.3) !important;
-  color: var(--text-dark) !important;
-}
-
-[data-theme="dark"] .datepicker table tr td.old,
-[data-theme="dark"] .datepicker table tr td.new {
-  color: var(--text-light) !important;
-}
-
-[data-theme="dark"] .datepicker .datepicker-switch,
-[data-theme="dark"] .datepicker .prev,
-[data-theme="dark"] .datepicker .next {
-  color: var(--text-dark) !important;
-}
-
-[data-theme="dark"] .datepicker .datepicker-switch:hover,
-[data-theme="dark"] .datepicker .prev:hover,
-[data-theme="dark"] .datepicker .next:hover {
-  background: var(--bg-muted) !important;
-  color: var(--secondary-color) !important;
-}
-
-[data-theme="dark"] .datepicker thead tr:first-child th {
-  color: var(--secondary-color) !important;
-}
-
-[data-theme="dark"] .datepicker thead tr:last-child th {
-  color: var(--text-muted) !important;
-}
-
-/* ============================================
-   INLINE CALENDAR / DATE PICKER VISIBILITY
-   ============================================ */
-
-/* Make flatpickr inline calendar days visible with golden border */
-[data-theme="dark"] .flatpickr-calendar.inline {
-  background: var(--bg-card) !important;
-  border: 1px solid var(--secondary-color) !important;
-}
-
-[data-theme="dark"] .flatpickr-day {
   color: #ffffff !important;
-  background: rgba(255, 184, 0, 0.1) !important;
-  border: 1px solid rgba(255, 184, 0, 0.3) !important;
+  background: var(--gold-100) !important;
+  border: 1px solid var(--gold-200) !important;
   border-radius: 4px !important;
 }
 
@@ -1562,7 +784,7 @@
 }
 
 [data-theme="dark"] .flatpickr-day.today {
-  background: rgba(255, 184, 0, 0.3) !important;
+  background: var(--gold-300) !important;
   border-color: var(--secondary-color) !important;
 }
 
@@ -1570,134 +792,72 @@
 [data-theme="dark"] .flatpickr-day.nextMonthDay {
   color: #7a7068 !important;
   background: rgba(255, 255, 255, 0.03) !important;
-  border-color: rgba(255, 255, 255, 0.1) !important;
 }
 
-/* Flatpickr days container */
 [data-theme="dark"] .flatpickr-days {
   background: var(--bg-card) !important;
 }
 
-[data-theme="dark"] .dayContainer {
-  background: transparent !important;
-}
-
-/* Flatpickr month selector */
-[data-theme="dark"] .flatpickr-monthDropdown-months,
-[data-theme="dark"] .numInputWrapper input,
-[data-theme="dark"] .cur-year {
-  background: var(--bg-light) !important;
-  color: var(--text-dark) !important;
-}
-
-/* Arrow buttons */
 [data-theme="dark"] .flatpickr-prev-month svg,
 [data-theme="dark"] .flatpickr-next-month svg {
   fill: var(--secondary-color) !important;
 }
 
-/* Make sure input calendar popups are styled */
-[data-theme="dark"] .flatpickr-calendar.open {
-  background: var(--bg-card) !important;
-  box-shadow: 0 8px 30px rgba(0, 0, 0, 0.5) !important;
+/* Native Date Input */
+[data-theme="dark"] input[type="date"],
+[data-theme="dark"] input[type="datetime-local"],
+[data-theme="dark"] input[type="time"] {
+  color-scheme: dark;
 }
 
-/* Bootstrap Datepicker inline visible squares */
-[data-theme="dark"] .datepicker-inline {
+[data-theme="dark"] input[type="date"]::-webkit-calendar-picker-indicator {
+  filter: invert(1);
+}
+
+/* Bootstrap Datepicker */
+[data-theme="dark"] .datepicker {
   background: var(--bg-card) !important;
   border: 1px solid var(--secondary-color) !important;
 }
 
-[data-theme="dark"] .datepicker table tr td span,
-[data-theme="dark"] .datepicker table tr td {
-  background: rgba(255, 184, 0, 0.1) !important;
-  color: #ffffff !important;
-  border-radius: 4px !important;
+[data-theme="dark"] .datepicker table tr td,
+[data-theme="dark"] .datepicker table tr th {
+  color: var(--text-dark) !important;
+  background: var(--gold-100) !important;
 }
 
-[data-theme="dark"] .datepicker table tr td:hover,
-[data-theme="dark"] .datepicker table tr td span:hover {
+[data-theme="dark"] .datepicker table tr td:hover {
   background: var(--secondary-color) !important;
   color: #000 !important;
 }
 
-/* jQuery UI Datepicker Dark Mode */
-[data-theme="dark"] .ui-datepicker {
-  background: var(--bg-card) !important;
-  border: 1px solid var(--secondary-color) !important;
-  box-shadow: var(--shadow-lg) !important;
+[data-theme="dark"] .datepicker table tr td.active {
+  background: var(--secondary-color) !important;
+  color: #000 !important;
 }
 
-[data-theme="dark"] .ui-datepicker-header {
-  background: var(--bg-light) !important;
-  color: var(--text-dark) !important;
+/* AI Chat */
+[data-theme="dark"] .ai-chat-fab {
+  background-color: var(--secondary-color) !important;
+  color: #000 !important;
+}
+
+[data-theme="dark"] .ai-chat-container {
+  background-color: var(--bg-card) !important;
   border-color: var(--border-subtle) !important;
 }
 
-[data-theme="dark"] .ui-datepicker-title {
+/* Inline style overrides */
+[data-theme="dark"] [style*="background-color: white"],
+[data-theme="dark"] [style*="background: white"],
+[data-theme="dark"] [style*="background-color:#fff"],
+[data-theme="dark"] [style*="background:#fff"] {
+  background-color: var(--bg-card) !important;
+}
+
+[data-theme="dark"] [style*="color: #333"],
+[data-theme="dark"] [style*="color:#333"],
+[data-theme="dark"] [style*="color: #000"],
+[data-theme="dark"] [style*="color:black"] {
   color: var(--text-dark) !important;
-}
-
-[data-theme="dark"] .ui-datepicker-calendar {
-  background: var(--bg-card) !important;
-}
-
-[data-theme="dark"] .ui-datepicker-calendar th {
-  color: var(--secondary-color) !important;
-}
-
-[data-theme="dark"] .ui-datepicker-calendar td {
-  background: rgba(255, 184, 0, 0.1) !important;
-  border: 1px solid rgba(255, 184, 0, 0.2) !important;
-}
-
-[data-theme="dark"] .ui-datepicker-calendar td a {
-  color: #ffffff !important;
-  background: transparent !important;
-}
-
-[data-theme="dark"] .ui-datepicker-calendar td:hover {
-  background: var(--secondary-color) !important;
-}
-
-[data-theme="dark"] .ui-datepicker-calendar td:hover a {
-  color: #000 !important;
-}
-
-[data-theme="dark"] .ui-state-active,
-[data-theme="dark"] .ui-datepicker-current-day {
-  background: var(--secondary-color) !important;
-}
-
-[data-theme="dark"] .ui-state-active a,
-[data-theme="dark"] .ui-datepicker-current-day a {
-  color: #000 !important;
-}
-
-[data-theme="dark"] .ui-datepicker-prev,
-[data-theme="dark"] .ui-datepicker-next {
-  color: var(--secondary-color) !important;
-}
-
-/* Any generic calendar classes */
-[data-theme="dark"] .calendar-container,
-[data-theme="dark"] .calendar-wrapper {
-  background: var(--bg-card) !important;
-}
-
-[data-theme="dark"] .calendar-month-header {
-  color: var(--text-dark) !important;
-}
-
-[data-theme="dark"] .calendar-day,
-[data-theme="dark"] .calendar-date {
-  background: rgba(255, 184, 0, 0.1) !important;
-  color: #ffffff !important;
-  border: 1px solid rgba(255, 184, 0, 0.2) !important;
-}
-
-[data-theme="dark"] .calendar-day:hover,
-[data-theme="dark"] .calendar-date:hover {
-  background: var(--secondary-color) !important;
-  color: #000 !important;
 }
