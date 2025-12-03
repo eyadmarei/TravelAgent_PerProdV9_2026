@@ -2152,6 +2152,75 @@ def confirm_service(item_id):
             
             document.notes = json.dumps(insurance_details)
         
+        else:
+            # Handle generic services (TRAIN, CAR_RENTAL, CRUISE, TOUR, SPORTS_TICKET, OTHER)
+            import sys
+            print(f"Processing generic service confirmation for {service_item.service_type}", file=sys.stderr)
+            
+            service_name = request.form.get('service_name', '')
+            location = request.form.get('location', '')
+            people_count = request.form.get('people_count', '1')
+            start_date = request.form.get('start_date', '')
+            end_date = request.form.get('end_date', '')
+            provider_contact = request.form.get('provider_contact', '')
+            cancellation_policy = request.form.get('cancellation_policy', '')
+            service_details = request.form.get('service_details', '')
+            
+            # Update service item description with meaningful info
+            description_parts = []
+            if service_name and service_name != f'{service_item.service_type.title()} - To be confirmed':
+                description_parts.append(service_name)
+            else:
+                description_parts.append(service_item.service_type.title())
+            
+            if location:
+                description_parts.append(location)
+            
+            if people_count and people_count != '1':
+                description_parts.append(f"{people_count} pax")
+            
+            service_item.description = " | ".join(description_parts)
+            print(f"Updated generic service description: {service_item.description}", file=sys.stderr)
+            
+            # Build generic service details dictionary
+            generic_details = {
+                'service_type': service_item.service_type,
+                'service_name': service_name,
+                'location': location,
+                'people_count': people_count,
+                'start_date': start_date,
+                'end_date': end_date,
+                'provider_contact': provider_contact,
+                'cancellation_policy': cancellation_policy,
+                'service_details': service_details,
+                'confirmation_reference': confirmation_reference,
+                'supplier': supplier_code,
+                'supplier_id': supplier_object.id if supplier_object else None,
+                'supplier_name': supplier_object.name if supplier_object else 'Unknown Supplier',
+                # Selling price (customer charge)
+                'selling_amount': selling_amount,
+                'selling_currency': selling_currency,
+                # Cost tracking fields
+                'cost_amount': cost_amount,
+                'cost_currency': cost_currency,
+                'payment_due_date': payment_due_date,
+                'is_paid': is_paid,
+                'notes': form_notes
+            }
+            
+            document.notes = json.dumps(generic_details)
+            print(f"Saved generic details to document: {len(document.notes)} chars", file=sys.stderr)
+            
+            # Update service item amount with selling price if provided
+            if selling_amount is not None:
+                service_item.amount = selling_amount
+                print(f"Updated service item amount to: {selling_amount}", file=sys.stderr)
+                
+                # Recalculate booking total
+                booking = service_item.booking
+                booking.total_amount = sum(item.amount for item in booking.service_items)
+                print(f"🔄 Recalculated booking total_amount: {booking.total_amount}", file=sys.stderr)
+        
         # Save changes
         import sys
         print(f"About to save document with notes: {document.notes[:100]}...", file=sys.stderr)
