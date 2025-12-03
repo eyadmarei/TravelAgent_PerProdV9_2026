@@ -2393,13 +2393,26 @@ def confirm_service(item_id):
                             supplier_name = supplier.name
                 
                 if supplier_id and supplier_name:
-                    # Get cost amount (use 0 if not provided - allows tracking even without cost)
+                    # Get cost amount - fall back to selling_amount if cost is not provided
                     line_cost_amount = 0
                     if 'cost_amount' in confirmation_data and confirmation_data['cost_amount'] is not None:
                         try:
                             line_cost_amount = float(confirmation_data['cost_amount'])
                         except (ValueError, TypeError):
                             line_cost_amount = 0
+                    
+                    # Fall back to selling_amount if cost_amount is 0 or not provided
+                    if line_cost_amount == 0:
+                        if 'selling_amount' in confirmation_data and confirmation_data['selling_amount'] is not None:
+                            try:
+                                line_cost_amount = float(confirmation_data['selling_amount'])
+                                print(f"📝 Using selling_amount as cost fallback: ${line_cost_amount}", file=sys.stderr)
+                            except (ValueError, TypeError):
+                                pass
+                        # Also try the service item amount
+                        if line_cost_amount == 0 and service_item.amount:
+                            line_cost_amount = float(service_item.amount)
+                            print(f"📝 Using service item amount as cost fallback: ${line_cost_amount}", file=sys.stderr)
                     
                     # Check if prepayment line already exists for this service item
                     existing_line = SupplierPrepaymentLine.query.filter_by(
