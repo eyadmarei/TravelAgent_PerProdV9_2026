@@ -1,9 +1,16 @@
 <!DOCTYPE html>
-<html lang="en" data-theme="light">
+<html lang="en">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="csrf-token" content="{{ csrf_token() }}">
+    <!-- Apply theme IMMEDIATELY to prevent flash -->
+    <script>
+        (function() {
+            var theme = localStorage.getItem('theme') || 'light';
+            document.documentElement.setAttribute('data-theme', theme);
+        })();
+    </script>
     <!-- Force cache refresh -->
     <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
     <meta http-equiv="Pragma" content="no-cache">
@@ -320,6 +327,9 @@
         <button class="burger-menu-btn" id="main-sidebar-toggle">
             <i class="fas fa-bars"></i>
         </button>
+        <button onclick="toggleTheme()" class="theme-btn" style="background: none; border: none; color: var(--secondary-color, #ffa85c); text-decoration: none; margin-left: 10px; font-size: 14px; font-weight: 500; cursor: pointer;" title="Toggle Dark/Light Mode">
+            <i class="fas fa-moon" id="header-theme-icon"></i>
+        </button>
         <button onclick="window.tourManager?.showTourSelection()" class="help-btn" style="background: none; border: none; color: var(--secondary-color, #f5a623); text-decoration: none; margin-left: 10px; font-size: 14px; font-weight: 500; cursor: pointer;" data-tour="help-button">
             <i class="fas fa-question-circle"></i> Help
         </button>
@@ -557,15 +567,28 @@
         function updateThemeButton(theme) {
             const icon = document.getElementById('theme-icon');
             const text = document.getElementById('theme-text');
+            const headerIcon = document.getElementById('header-theme-icon');
             
             if (theme === 'dark') {
-                icon.classList.remove('fa-moon');
-                icon.classList.add('fa-sun');
-                text.textContent = 'Light Mode';
+                if (icon) {
+                    icon.classList.remove('fa-moon');
+                    icon.classList.add('fa-sun');
+                }
+                if (headerIcon) {
+                    headerIcon.classList.remove('fa-moon');
+                    headerIcon.classList.add('fa-sun');
+                }
+                if (text) text.textContent = 'Light Mode';
             } else {
-                icon.classList.remove('fa-sun');
-                icon.classList.add('fa-moon');
-                text.textContent = 'Dark Mode';
+                if (icon) {
+                    icon.classList.remove('fa-sun');
+                    icon.classList.add('fa-moon');
+                }
+                if (headerIcon) {
+                    headerIcon.classList.remove('fa-sun');
+                    headerIcon.classList.add('fa-moon');
+                }
+                if (text) text.textContent = 'Dark Mode';
             }
         }
         
