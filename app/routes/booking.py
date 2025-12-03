@@ -2363,6 +2363,80 @@ def confirm_service(item_id):
             # Don't fail the whole operation, just log the error
             db.session.rollback()
         
+        # CRITICAL: Create or update SupplierPrepaymentLine for supplier SOA tracking
+        # This must happen EVERY time a service is confirmed with a supplier, regardless of payment
+        if action == 'confirm' or action == 'save_and_invoice':
+            try:
+                from app.models.supplier import SupplierPrepaymentLine, Supplier
+                
+                # Parse the document notes to get confirmation data
+                confirmation_data = json.loads(document.notes)
+                
+                # Get supplier information
+                supplier_id = None
+                supplier_name = None
+                
+                if 'supplier_id' in confirmation_data and confirmation_data['supplier_id']:
+                    supplier_id = int(confirmation_data['supplier_id'])
+                    supplier = Supplier.query.get(supplier_id)
+                    if supplier:
+                        supplier_name = supplier.name
+                else:
+                    # Try to find supplier by name/code
+                    supplier_code = confirmation_data.get('supplier', '')
+                    if supplier_code and supplier_code != 'Direct':
+                        supplier = Supplier.query.filter_by(code=supplier_code).first()
+                        if not supplier:
+                            supplier = Supplier.query.filter_by(name=supplier_code).first()
+                        if supplier:
+                            supplier_id = supplier.id
+                            supplier_name = supplier.name
+                
+                if supplier_id and supplier_name:
+                    # Get cost amount (use 0 if not provided - allows tracking even without cost)
+                    line_cost_amount = 0
+                    if 'cost_amount' in confirmation_data and confirmation_data['cost_amount'] is not None:
+                        try:
+                            line_cost_amount = float(confirmation_data['cost_amount'])
+                        except (ValueError, TypeError):
+                            line_cost_amount = 0
+                    
+                    # Check if prepayment line already exists for this service item
+                    existing_line = SupplierPrepaymentLine.query.filter_by(
+                        service_item_id=service_item.id
+                    ).first()
+                    
+                    if existing_line:
+                        # Update existing line
+                        existing_line.amount = line_cost_amount
+                        existing_line.supplier_name = supplier_name
+                        existing_line.confirmation_reference = confirmation_data.get('confirmation_reference', document.document_number)
+                        existing_line.service_type = service_item.service_type
+                        print(f"✅ Updated SupplierPrepaymentLine for supplier '{supplier_name}' - amount: ${line_cost_amount}", file=sys.stderr)
+                    else:
+                        # Create new prepayment line (NOT linked to payment - standalone cost record)
+                        prepayment_line = SupplierPrepaymentLine(
+                            supplier_payment_id=None,  # No payment link - standalone supplier cost
+                            booking_id=service_item.booking_id,
+                            service_item_id=service_item.id,
+                            amount=line_cost_amount,
+                            supplier_name=supplier_name,
+                            service_type=service_item.service_type,
+                            confirmation_reference=confirmation_data.get('confirmation_reference', document.document_number),
+                            payment_status='PENDING',
+                            notes=f"Supplier cost for {service_item.service_type} - Booking #{service_item.booking_id}"
+                        )
+                        db.session.add(prepayment_line)
+                        print(f"✅ Created SupplierPrepaymentLine for supplier '{supplier_name}' - amount: ${line_cost_amount}", file=sys.stderr)
+                    
+                    db.session.commit()
+                else:
+                    print(f"⚠️ Skipping SupplierPrepaymentLine - no valid supplier found", file=sys.stderr)
+            except Exception as e:
+                print(f"⚠️ Error creating/updating SupplierPrepaymentLine: {str(e)}", file=sys.stderr)
+                import traceback
+                traceback.print_exc()
+        
         # Create a supplier payment record based on the confirmation document (only for confirmed items)
         if action == 'confirm' or action == 'save_and_invoice':
             try:
