@@ -1532,3 +1532,172 @@
 [data-theme="dark"] .datepicker thead tr:last-child th {
   color: var(--text-muted) !important;
 }
+
+/* ============================================
+   INLINE CALENDAR / DATE PICKER VISIBILITY
+   ============================================ */
+
+/* Make flatpickr inline calendar days visible with golden border */
+[data-theme="dark"] .flatpickr-calendar.inline {
+  background: var(--bg-card) !important;
+  border: 1px solid var(--secondary-color) !important;
+}
+
+[data-theme="dark"] .flatpickr-day {
+  color: #ffffff !important;
+  background: rgba(255, 184, 0, 0.1) !important;
+  border: 1px solid rgba(255, 184, 0, 0.3) !important;
+  border-radius: 4px !important;
+}
+
+[data-theme="dark"] .flatpickr-day:hover {
+  background: var(--secondary-color) !important;
+  color: #000 !important;
+}
+
+[data-theme="dark"] .flatpickr-day.selected {
+  background: var(--secondary-color) !important;
+  color: #000 !important;
+  border-color: var(--secondary-color) !important;
+}
+
+[data-theme="dark"] .flatpickr-day.today {
+  background: rgba(255, 184, 0, 0.3) !important;
+  border-color: var(--secondary-color) !important;
+}
+
+[data-theme="dark"] .flatpickr-day.prevMonthDay,
+[data-theme="dark"] .flatpickr-day.nextMonthDay {
+  color: #7a7068 !important;
+  background: rgba(255, 255, 255, 0.03) !important;
+  border-color: rgba(255, 255, 255, 0.1) !important;
+}
+
+/* Flatpickr days container */
+[data-theme="dark"] .flatpickr-days {
+  background: var(--bg-card) !important;
+}
+
+[data-theme="dark"] .dayContainer {
+  background: transparent !important;
+}
+
+/* Flatpickr month selector */
+[data-theme="dark"] .flatpickr-monthDropdown-months,
+[data-theme="dark"] .numInputWrapper input,
+[data-theme="dark"] .cur-year {
+  background: var(--bg-light) !important;
+  color: var(--text-dark) !important;
+}
+
+/* Arrow buttons */
+[data-theme="dark"] .flatpickr-prev-month svg,
+[data-theme="dark"] .flatpickr-next-month svg {
+  fill: var(--secondary-color) !important;
+}
+
+/* Make sure input calendar popups are styled */
+[data-theme="dark"] .flatpickr-calendar.open {
+  background: var(--bg-card) !important;
+  box-shadow: 0 8px 30px rgba(0, 0, 0, 0.5) !important;
+}
+
+/* Bootstrap Datepicker inline visible squares */
+[data-theme="dark"] .datepicker-inline {
+  background: var(--bg-card) !important;
+  border: 1px solid var(--secondary-color) !important;
+}
+
+[data-theme="dark"] .datepicker table tr td span,
+[data-theme="dark"] .datepicker table tr td {
+  background: rgba(255, 184, 0, 0.1) !important;
+  color: #ffffff !important;
+  border-radius: 4px !important;
+}
+
+[data-theme="dark"] .datepicker table tr td:hover,
+[data-theme="dark"] .datepicker table tr td span:hover {
+  background: var(--secondary-color) !important;
+  color: #000 !important;
+}
+
+/* jQuery UI Datepicker Dark Mode */
+[data-theme="dark"] .ui-datepicker {
+  background: var(--bg-card) !important;
+  border: 1px solid var(--secondary-color) !important;
+  box-shadow: var(--shadow-lg) !important;
+}
+
+[data-theme="dark"] .ui-datepicker-header {
+  background: var(--bg-light) !important;
+  color: var(--text-dark) !important;
+  border-color: var(--border-subtle) !important;
+}
+
+[data-theme="dark"] .ui-datepicker-title {
+  color: var(--text-dark) !important;
+}
+
+[data-theme="dark"] .ui-datepicker-calendar {
+  background: var(--bg-card) !important;
+}
+
+[data-theme="dark"] .ui-datepicker-calendar th {
+  color: var(--secondary-color) !important;
+}
+
+[data-theme="dark"] .ui-datepicker-calendar td {
+  background: rgba(255, 184, 0, 0.1) !important;
+  border: 1px solid rgba(255, 184, 0, 0.2) !important;
+}
+
+[data-theme="dark"] .ui-datepicker-calendar td a {
+  color: #ffffff !important;
+  background: transparent !important;
+}
+
+[data-theme="dark"] .ui-datepicker-calendar td:hover {
+  background: var(--secondary-color) !important;
+}
+
+[data-theme="dark"] .ui-datepicker-calendar td:hover a {
+  color: #000 !important;
+}
+
+[data-theme="dark"] .ui-state-active,
+[data-theme="dark"] .ui-datepicker-current-day {
+  background: var(--secondary-color) !important;
+}
+
+[data-theme="dark"] .ui-state-active a,
+[data-theme="dark"] .ui-datepicker-current-day a {
+  color: #000 !important;
+}
+
+[data-theme="dark"] .ui-datepicker-prev,
+[data-theme="dark"] .ui-datepicker-next {
+  color: var(--secondary-color) !important;
+}
+
+/* Any generic calendar classes */
+[data-theme="dark"] .calendar-container,
+[data-theme="dark"] .calendar-wrapper {
+  background: var(--bg-card) !important;
+}
+
+[data-theme="dark"] .calendar-month-header {
+  color: var(--text-dark) !important;
+}
+
+[data-theme="dark"] .calendar-day,
+[data-theme="dark"] .calendar-date {
+  background: rgba(255, 184, 0, 0.1) !important;
+  color: #ffffff !important;
+  border: 1px solid rgba(255, 184, 0, 0.2) !important;
+}
+
+[data-theme="dark"] .calendar-day:hover,
+[data-theme="dark"] .calendar-date:hover {
+  background: var(--secondary-color) !important;
+  color: #000 !important;
+}
