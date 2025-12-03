@@ -829,3 +829,524 @@
 [data-theme="dark"] .separator {
   border-color: var(--border-subtle) !important;
 }
+
+/* ============================================
+   OPERATIONS HUB PAGE SPECIFIC STYLES
+   ============================================ */
+
+/* Hub Header */
+[data-theme="dark"] .hub-header {
+  background-color: transparent !important;
+}
+
+[data-theme="dark"] .hub-main-title,
+[data-theme="dark"] .hub-title {
+  color: var(--text-dark) !important;
+}
+
+[data-theme="dark"] .hub-subtitle {
+  color: var(--text-muted) !important;
+}
+
+/* Filter View Button */
+[data-theme="dark"] .filter-view-btn {
+  background-color: transparent !important;
+  border: 1px solid var(--secondary-color) !important;
+  color: var(--secondary-color) !important;
+}
+
+[data-theme="dark"] .filter-view-btn:hover {
+  background-color: var(--secondary-color) !important;
+  color: #000 !important;
+}
+
+/* Hub Search */
+[data-theme="dark"] .hub-search-section {
+  background-color: transparent !important;
+}
+
+[data-theme="dark"] .hub-search-container {
+  background-color: var(--bg-light) !important;
+  border: 1px solid var(--secondary-color) !important;
+}
+
+[data-theme="dark"] .hub-search-input {
+  background-color: transparent !important;
+  color: var(--text-dark) !important;
+  border: none !important;
+}
+
+[data-theme="dark"] .hub-search-input::placeholder {
+  color: var(--text-muted) !important;
+}
+
+[data-theme="dark"] .hub-search-icon {
+  color: var(--text-muted) !important;
+}
+
+/* Section Headers */
+[data-theme="dark"] .section-header-simple,
+[data-theme="dark"] .section-label,
+[data-theme="dark"] .section-sublabel {
+  color: var(--text-dark) !important;
+}
+
+[data-theme="dark"] .section-sublabel {
+  color: var(--text-muted) !important;
+}
+
+/* Quick Action Cards */
+[data-theme="dark"] .quick-action-card {
+  background-color: var(--bg-card) !important;
+  border: 1px solid var(--border-subtle) !important;
+  color: var(--text-dark) !important;
+}
+
+[data-theme="dark"] .quick-action-card:hover {
+  background-color: var(--bg-light) !important;
+  border-color: var(--secondary-color) !important;
+}
+
+[data-theme="dark"] .quick-action-title {
+  color: var(--text-dark) !important;
+}
+
+[data-theme="dark"] .quick-action-label {
+  color: var(--text-muted) !important;
+}
+
+[data-theme="dark"] .quick-action-content {
+  color: var(--text-dark) !important;
+}
+
+/* Quick Action Icons - Keep golden background */
+[data-theme="dark"] .quick-action-icon {
+  background-color: var(--secondary-color) !important;
+  color: #000 !important;
+}
+
+[data-theme="dark"] .quick-action-icon svg {
+  stroke: #000 !important;
+}
+
+/* Hub Cards */
+[data-theme="dark"] .hub-card {
+  background-color: var(--bg-card) !important;
+  border-color: var(--border-subtle) !important;
+}
+
+[data-theme="dark"] .hub-card:hover {
+  border-color: var(--secondary-color) !important;
+}
+
+[data-theme="dark"] .hub-card-label {
+  color: var(--text-dark) !important;
+}
+
+[data-theme="dark"] .hub-card-icon-wrapper {
+  background-color: var(--secondary-color) !important;
+  color: #000 !important;
+}
+
+/* B2B Portal Card */
+[data-theme="dark"] .b2b-portal-card {
+  background-color: var(--bg-card) !important;
+  border-color: var(--border-subtle) !important;
+}
+
+[data-theme="dark"] .b2b-portal-title {
+  color: var(--text-dark) !important;
+}
+
+[data-theme="dark"] .b2b-portal-subtitle {
+  color: var(--text-muted) !important;
+}
+
+/* Unified Search Results */
+[data-theme="dark"] .unified-search-results {
+  background-color: var(--bg-card) !important;
+  border-color: var(--border-subtle) !important;
+  box-shadow: var(--shadow-lg);
+}
+
+[data-theme="dark"] .search-result-item {
+  border-color: var(--border-subtle) !important;
+}
+
+[data-theme="dark"] .search-result-item:hover {
+  background-color: var(--bg-light) !important;
+}
+
+/* Recent Bookings Table */
+[data-theme="dark"] .bookings-table-section {
+  background-color: transparent !important;
+}
+
+[data-theme="dark"] .bookings-table-header {
+  color: var(--text-dark) !important;
+}
+
+[data-theme="dark"] .recent-bookings-table {
+  background-color: var(--bg-card) !important;
+}
+
+[data-theme="dark"] .recent-bookings-table thead {
+  background-color: var(--bg-light) !important;
+}
+
+[data-theme="dark"] .recent-bookings-table th {
+  background-color: var(--bg-light) !important;
+  color: var(--text-muted) !important;
+  border-color: var(--border-subtle) !important;
+  font-weight: 600;
+  text-transform: uppercase;
+  font-size: 0.75rem;
+  letter-spacing: 0.5px;
+}
+
+[data-theme="dark"] .recent-bookings-table td {
+  color: var(--text-dark) !important;
+  border-color: var(--border-subtle) !important;
+  background-color: var(--bg-card) !important;
+}
+
+[data-theme="dark"] .recent-bookings-table tbody tr:hover td {
+  background-color: var(--bg-light) !important;
+}
+
+/* View All Link */
+[data-theme="dark"] .view-all-link {
+  color: var(--secondary-color) !important;
+}
+
+/* Quick Access Section */
+[data-theme="dark"] .quick-access-section {
+  background-color: transparent !important;
+}
+
+[data-theme="dark"] .quick-access-header {
+  color: var(--text-dark) !important;
+}
+
+[data-theme="dark"] .quick-access-card {
+  background-color: var(--bg-card) !important;
+  border-color: var(--border-subtle) !important;
+}
+
+[data-theme="dark"] .quick-access-card:hover {
+  border-color: var(--secondary-color) !important;
+  background-color: var(--bg-light) !important;
+}
+
+[data-theme="dark"] .quick-access-icon {
+  color: var(--secondary-color) !important;
+}
+
+[data-theme="dark"] .quick-access-title {
+  color: var(--text-dark) !important;
+}
+
+/* Stat Cards */
+[data-theme="dark"] .stat-card {
+  background-color: var(--bg-card) !important;
+  border-color: var(--border-subtle) !important;
+}
+
+[data-theme="dark"] .stat-card:hover {
+  border-color: var(--secondary-color) !important;
+}
+
+[data-theme="dark"] .stat-number {
+  color: var(--secondary-color) !important;
+}
+
+[data-theme="dark"] .stat-label {
+  color: var(--text-muted) !important;
+}
+
+/* Stat card variants */
+[data-theme="dark"] .stat-request {
+  background-color: rgba(255, 184, 0, 0.1) !important;
+  border-color: rgba(255, 184, 0, 0.3) !important;
+}
+
+[data-theme="dark"] .stat-request .stat-number {
+  color: var(--secondary-color) !important;
+}
+
+[data-theme="dark"] .stat-booked {
+  background-color: rgba(59, 130, 246, 0.1) !important;
+  border-color: rgba(59, 130, 246, 0.3) !important;
+}
+
+[data-theme="dark"] .stat-booked .stat-number {
+  color: #60a5fa !important;
+}
+
+[data-theme="dark"] .stat-progress {
+  background-color: rgba(168, 107, 222, 0.1) !important;
+  border-color: rgba(168, 107, 222, 0.3) !important;
+}
+
+[data-theme="dark"] .stat-progress .stat-number {
+  color: #c084fc !important;
+}
+
+[data-theme="dark"] .stat-confirmed {
+  background-color: rgba(52, 199, 123, 0.1) !important;
+  border-color: rgba(52, 199, 123, 0.3) !important;
+}
+
+[data-theme="dark"] .stat-confirmed .stat-number {
+  color: #4ade80 !important;
+}
+
+/* Status Badges - High contrast for dark mode */
+[data-theme="dark"] .badge {
+  font-weight: 600;
+}
+
+[data-theme="dark"] .status-request,
+[data-theme="dark"] .badge-request {
+  background-color: var(--secondary-color) !important;
+  color: #000 !important;
+}
+
+[data-theme="dark"] .status-booked,
+[data-theme="dark"] .badge-booked {
+  background-color: #3b82f6 !important;
+  color: #fff !important;
+}
+
+[data-theme="dark"] .status-in_progress,
+[data-theme="dark"] .status-in-progress,
+[data-theme="dark"] .badge-in_progress {
+  background-color: #a855f7 !important;
+  color: #fff !important;
+}
+
+[data-theme="dark"] .status-confirmed,
+[data-theme="dark"] .badge-confirmed {
+  background-color: #22c55e !important;
+  color: #fff !important;
+}
+
+[data-theme="dark"] .status-completed,
+[data-theme="dark"] .badge-completed {
+  background-color: #6366f1 !important;
+  color: #fff !important;
+}
+
+[data-theme="dark"] .status-cancelled,
+[data-theme="dark"] .badge-cancelled {
+  background-color: #ef4444 !important;
+  color: #fff !important;
+}
+
+/* Customer Modal */
+[data-theme="dark"] .customer-option {
+  color: var(--text-dark) !important;
+}
+
+[data-theme="dark"] .customer-option:hover {
+  background-color: var(--bg-light) !important;
+}
+
+[data-theme="dark"] .customer-row {
+  border-color: var(--border-subtle) !important;
+}
+
+[data-theme="dark"] .customer-option .fw-bold {
+  color: var(--text-dark) !important;
+}
+
+[data-theme="dark"] .customer-option .text-muted {
+  color: var(--text-muted) !important;
+}
+
+/* Hero Section */
+[data-theme="dark"] .hero-section {
+  background: linear-gradient(135deg, var(--bg-main-solid) 0%, var(--bg-light) 100%) !important;
+}
+
+[data-theme="dark"] .hero-bg {
+  opacity: 0.1 !important;
+}
+
+[data-theme="dark"] .hero-content h1,
+[data-theme="dark"] .professional-title {
+  color: var(--text-dark) !important;
+}
+
+[data-theme="dark"] .hero-content p,
+[data-theme="dark"] .hero-content .lead {
+  color: var(--text-muted) !important;
+}
+
+/* Service Cards */
+[data-theme="dark"] .service-card {
+  background-color: var(--bg-card) !important;
+  border-color: var(--border-subtle) !important;
+}
+
+[data-theme="dark"] .service-card:hover {
+  border-color: var(--secondary-color) !important;
+}
+
+[data-theme="dark"] .service-card .card-title {
+  color: var(--text-dark) !important;
+}
+
+[data-theme="dark"] .service-card .card-text {
+  color: var(--text-muted) !important;
+}
+
+[data-theme="dark"] .service-icon {
+  background-color: var(--secondary-color) !important;
+  color: #000 !important;
+}
+
+/* Operations Dashboard specific */
+[data-theme="dark"] .operations-hub {
+  background-color: transparent !important;
+}
+
+/* All inline style overrides for common patterns */
+[data-theme="dark"] [style*="background-color: white"],
+[data-theme="dark"] [style*="background: white"],
+[data-theme="dark"] [style*="background-color:#fff"],
+[data-theme="dark"] [style*="background:#fff"],
+[data-theme="dark"] [style*="background-color: #fff"],
+[data-theme="dark"] [style*="background: #fff"],
+[data-theme="dark"] [style*="background-color: #ffffff"],
+[data-theme="dark"] [style*="background: #ffffff"] {
+  background-color: var(--bg-card) !important;
+}
+
+[data-theme="dark"] [style*="color: #333"],
+[data-theme="dark"] [style*="color:#333"],
+[data-theme="dark"] [style*="color: #000"],
+[data-theme="dark"] [style*="color:#000"],
+[data-theme="dark"] [style*="color: black"],
+[data-theme="dark"] [style*="color:black"] {
+  color: var(--text-dark) !important;
+}
+
+/* Footer in Dark Mode */
+[data-theme="dark"] .footer-section {
+  background-color: var(--bg-main-solid) !important;
+}
+
+[data-theme="dark"] footer {
+  color: var(--text-muted) !important;
+}
+
+/* FAB Buttons */
+[data-theme="dark"] .fab-action {
+  background-color: var(--bg-card) !important;
+  color: var(--text-dark) !important;
+  border: 1px solid var(--border-subtle) !important;
+}
+
+[data-theme="dark"] .fab-action:hover {
+  background-color: var(--bg-light) !important;
+  color: var(--secondary-color) !important;
+}
+
+/* AI Chat FAB */
+[data-theme="dark"] .ai-chat-fab {
+  background-color: var(--secondary-color) !important;
+  color: #000 !important;
+}
+
+/* Ensure all text is readable */
+[data-theme="dark"] .text-body,
+[data-theme="dark"] .text-dark {
+  color: var(--text-dark) !important;
+}
+
+/* Table specific overrides for dark mode */
+[data-theme="dark"] table {
+  color: var(--text-dark) !important;
+}
+
+[data-theme="dark"] table th {
+  color: var(--text-muted) !important;
+  background-color: var(--bg-light) !important;
+}
+
+[data-theme="dark"] table td {
+  color: var(--text-dark) !important;
+  background-color: transparent !important;
+}
+
+[data-theme="dark"] table tbody tr {
+  background-color: var(--bg-card) !important;
+}
+
+[data-theme="dark"] table tbody tr:nth-child(odd) {
+  background-color: rgba(255, 255, 255, 0.02) !important;
+}
+
+[data-theme="dark"] table tbody tr:hover {
+  background-color: var(--bg-light) !important;
+}
+
+/* Amount displays */
+[data-theme="dark"] .amount,
+[data-theme="dark"] .currency-amount,
+[data-theme="dark"] .price {
+  color: var(--secondary-color) !important;
+}
+
+/* Make sure inputs in dark mode look right */
+[data-theme="dark"] input,
+[data-theme="dark"] select,
+[data-theme="dark"] textarea {
+  background-color: var(--bg-light) !important;
+  border-color: var(--border-subtle) !important;
+  color: var(--text-dark) !important;
+}
+
+[data-theme="dark"] input:focus,
+[data-theme="dark"] select:focus,
+[data-theme="dark"] textarea:focus {
+  border-color: var(--secondary-color) !important;
+  box-shadow: 0 0 0 3px rgba(255, 184, 0, 0.15) !important;
+}
+
+[data-theme="dark"] input::placeholder,
+[data-theme="dark"] textarea::placeholder {
+  color: var(--text-light) !important;
+}
+
+/* Override any remaining light backgrounds */
+[data-theme="dark"] .bg-body {
+  background-color: var(--bg-main-solid) !important;
+}
+
+[data-theme="dark"] .container-fluid,
+[data-theme="dark"] .container {
+  background-color: transparent !important;
+}
+
+/* Make sure modals look good */
+[data-theme="dark"] .modal-backdrop {
+  background-color: rgba(0, 0, 0, 0.7) !important;
+}
+
+/* Icon colors in dark mode */
+[data-theme="dark"] .fas,
+[data-theme="dark"] .fab,
+[data-theme="dark"] .far {
+  color: inherit;
+}
+
+/* Links in dark mode */
+[data-theme="dark"] a:not(.btn):not(.nav-link):not(.dropdown-item) {
+  color: var(--secondary-color);
+}
+
+[data-theme="dark"] a:not(.btn):not(.nav-link):not(.dropdown-item):hover {
+  color: var(--secondary-hover);
+}
