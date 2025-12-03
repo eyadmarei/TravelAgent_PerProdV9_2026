@@ -1388,6 +1388,22 @@
     color: #7a7068 !important;
 }
 
+/* Dark Mode Modal Headers - ALL GOLDEN */
+[data-theme="dark"] .modal-header,
+[data-theme="dark"] .modal-header[style*="background"] {
+    background: linear-gradient(135deg, #8B6914, #CC9400) !important;
+    color: #FFB800 !important;
+    border-bottom: 1px solid rgba(255, 184, 0, 0.3) !important;
+}
+
+[data-theme="dark"] .modal-header .modal-title {
+    color: #FFB800 !important;
+}
+
+[data-theme="dark"] .modal-header .btn-close-white {
+    filter: brightness(1.5) sepia(1) hue-rotate(10deg) saturate(3);
+}
+
 /* Dark Mode Status Badges - ALL GOLDEN */
 [data-theme="dark"] .status-badge {
     background: linear-gradient(135deg, rgba(255, 184, 0, 0.2) 0%, rgba(255, 184, 0, 0.35) 100%) !important;

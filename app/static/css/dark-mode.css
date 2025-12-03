@@ -424,10 +424,13 @@
   color: var(--text-dark);
 }
 
-[data-theme="dark"] .modal-header {
-  background-color: var(--bg-light) !important;
-  border-bottom: 1px solid var(--border-subtle) !important;
-  color: var(--text-dark) !important;
+/* Modal Headers - ALL GOLDEN (including inline styled) */
+[data-theme="dark"] .modal-header,
+[data-theme="dark"] .modal-header[style*="background"],
+[data-theme="dark"] .modal-header[style*="linear-gradient"] {
+  background: linear-gradient(135deg, #8B6914, #CC9400) !important;
+  border-bottom: 1px solid rgba(255, 184, 0, 0.3) !important;
+  color: var(--secondary-color) !important;
 }
 
 [data-theme="dark"] .modal-footer {
@@ -439,8 +442,10 @@
   filter: invert(1) grayscale(100%) brightness(200%);
 }
 
-[data-theme="dark"] .modal-title {
-  color: var(--text-dark) !important;
+[data-theme="dark"] .modal-title,
+[data-theme="dark"] .modal-header .modal-title,
+[data-theme="dark"] .modal-header h5 {
+  color: var(--secondary-color) !important;
 }
 
 /* Dropdowns */
