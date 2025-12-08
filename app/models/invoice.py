@@ -128,7 +128,7 @@ class AgencyInvoicePayment(db.Model):
 
 
 class AgencyPrepayment(db.Model):
-    """Prepayments/credits received from agencies before invoices are created"""
+    """Prepayments/credits received from agencies before invoices are created, or surplus from overpayments"""
     __tablename__ = 'agency_prepayment'
     
     id = db.Column(db.Integer, primary_key=True)
@@ -140,9 +140,13 @@ class AgencyPrepayment(db.Model):
     notes = db.Column(db.Text, nullable=True)
     created_at = db.Column(db.DateTime, default=datetime.utcnow)
     created_by_id = db.Column(db.Integer, db.ForeignKey('user.id'), nullable=True)
+    source_payment_id = db.Column(db.Integer, db.ForeignKey('agency_invoice_payment.id'), nullable=True)
+    source_invoice_id = db.Column(db.Integer, db.ForeignKey('agency_invoice.id'), nullable=True)
     
     # Relationships
     agency = db.relationship('Customer', backref='prepayments', foreign_keys=[agency_id])
+    source_payment = db.relationship('AgencyInvoicePayment', backref='surplus_credits', foreign_keys=[source_payment_id])
+    source_invoice = db.relationship('AgencyInvoice', backref='surplus_credits', foreign_keys=[source_invoice_id])
     
     def __repr__(self):
         return f'<AgencyPrepayment {self.id} - ${self.amount} for Agency {self.agency_id}>'
