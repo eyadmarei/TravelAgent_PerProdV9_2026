@@ -635,7 +635,7 @@ def regenerate_invoice(invoice_id):
 @login_required
 
 def record_payment(invoice_id):
-    """Record a payment for an agency invoice"""
+    """Record a payment for an agency invoice - handles overpayments as credit"""
     try:
         invoice = AgencyInvoice.query.get_or_404(invoice_id)
         
@@ -651,26 +651,67 @@ def record_payment(invoice_id):
         # Parse payment date  
         payment_date = datetime.strptime(payment_date_str, '%Y-%m-%d').date()
         
-        # Create payment record
         # Get user_id safely (handle anonymous user)
         created_by_id = current_user.id if current_user.is_authenticated else None
-        payment = AgencyInvoicePayment(
-            agency_invoice_id=invoice.id,
-            amount=amount,
-            payment_date=payment_date,
-            payment_method=payment_method,
-            notes=notes,
-            created_by_id=created_by_id
-        )
         
-        db.session.add(payment)
+        # Calculate outstanding balance before this payment
+        outstanding_before = invoice.get_outstanding_balance()
+        
+        # Check if payment exceeds outstanding balance (creates surplus/credit)
+        surplus_amount = 0
+        payment_to_invoice = amount
+        
+        if amount > outstanding_before and outstanding_before > 0:
+            # Payment exceeds what's owed - split into invoice payment and credit
+            payment_to_invoice = outstanding_before
+            surplus_amount = amount - outstanding_before
+        elif outstanding_before <= 0:
+            # Invoice already fully paid - entire amount becomes credit
+            surplus_amount = amount
+            payment_to_invoice = 0
+        
+        # Create payment record for the invoice portion (if any)
+        if payment_to_invoice > 0:
+            payment = AgencyInvoicePayment(
+                agency_invoice_id=invoice.id,
+                amount=payment_to_invoice,
+                payment_date=payment_date,
+                payment_method=payment_method,
+                notes=notes,
+                created_by_id=created_by_id
+            )
+            db.session.add(payment)
+        
+        # Create credit/prepayment for surplus amount (if any)
+        if surplus_amount > 0:
+            credit_note = f"Surplus from invoice {invoice.invoice_number}"
+            if notes:
+                credit_note += f" - {notes}"
+            
+            prepayment = AgencyPrepayment(
+                agency_id=invoice.agency_id,
+                amount=surplus_amount,
+                payment_date=payment_date,
+                payment_method=payment_method,
+                reference_number=AgencyPrepayment.generate_reference_number(),
+                notes=credit_note,
+                created_by_id=created_by_id
+            )
+            db.session.add(prepayment)
         
         # Update invoice payment status
         invoice.update_payment_status()
         
         db.session.commit()
         
-        flash(f'Payment of ${amount:.2f} recorded successfully!', 'success')
+        # Build success message
+        if surplus_amount > 0 and payment_to_invoice > 0:
+            flash(f'Payment of ${amount:.2f} recorded! ${payment_to_invoice:.2f} applied to invoice, ${surplus_amount:.2f} added to credit balance.', 'success')
+        elif surplus_amount > 0:
+            flash(f'Invoice already paid. ${surplus_amount:.2f} added to credit balance.', 'success')
+        else:
+            flash(f'Payment of ${amount:.2f} recorded successfully!', 'success')
+        
         return redirect(url_for('b2b.invoice_details', invoice_id=invoice_id))
         
     except Exception as e:
