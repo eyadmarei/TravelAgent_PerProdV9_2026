@@ -278,30 +278,28 @@ def generate_invoice_pdf(booking_id):
         ]))
         story.append(bank_header_table)
         
-        # Bank details data - two banks side by side
+        # Bank details data - three banks
         bank_data = [
-            ['Bank Details 1:', '', 'Bank Details 2:', ''],
-            ['Arab Bank', '', 'Bank of Palestine', ''],
-            ['USD ACC:', '9070-142464-510', 'USD ACC:', '2220908'],
-            ['IBAN:', 'PS76 ARAB 0000 0000 9070 1424 6451 0', 'IBAN:', 'PS58 PALS 0458 2220 9080 0130 0000 0'],
+            ['Arab Bank', '', 'Bank of Palestine', '', 'Al-Quds Bank (بنك القدس)', ''],
+            ['USD ACC:', '9070-142464-510', 'USD ACC:', '2220908', 'ACC:', '0402/8052590/002/0010/000'],
+            ['IBAN:', 'PS76 ARAB 0000 0000 9070 1424 6451 0', 'IBAN:', 'PS58 PALS 0458 2220 9080 0130 0000 0', 'IBAN:', 'PS57 ALDN 0402 8052 5900 0200 1000 0'],
         ]
         
-        bank_table = Table(bank_data, colWidths=[1.2*inch, 2.55*inch, 1.2*inch, 2.55*inch])
+        bank_table = Table(bank_data, colWidths=[0.7*inch, 1.8*inch, 0.7*inch, 1.8*inch, 1.0*inch, 1.5*inch])
         bank_table.setStyle(TableStyle([
             ('FONTNAME', (0, 0), (-1, -1), 'Helvetica'),
-            ('FONTSIZE', (0, 0), (-1, -1), 9),
-            ('FONTNAME', (0, 0), (0, 0), 'Helvetica-Bold'),
-            ('FONTNAME', (2, 0), (2, 0), 'Helvetica-Bold'),
-            ('FONTNAME', (0, 1), (0, 1), 'Helvetica-Bold'),
-            ('FONTNAME', (2, 1), (2, 1), 'Helvetica-Bold'),
+            ('FONTSIZE', (0, 0), (-1, -1), 8),
+            ('FONTNAME', (0, 0), (1, 0), 'Helvetica-Bold'),
+            ('FONTNAME', (2, 0), (3, 0), 'Helvetica-Bold'),
+            ('FONTNAME', (4, 0), (5, 0), 'Helvetica-Bold'),
             ('ALIGN', (0, 0), (-1, -1), 'LEFT'),
             ('VALIGN', (0, 0), (-1, -1), 'TOP'),
             ('BACKGROUND', (0, 0), (-1, -1), colors.HexColor('#f8f8f8')),
             ('BOX', (0, 0), (-1, -1), 1, colors.HexColor('#cccccc')),
-            ('TOPPADDING', (0, 0), (-1, -1), 6),
-            ('BOTTOMPADDING', (0, 0), (-1, -1), 6),
-            ('LEFTPADDING', (0, 0), (-1, -1), 8),
-            ('RIGHTPADDING', (0, 0), (-1, -1), 8),
+            ('TOPPADDING', (0, 0), (-1, -1), 5),
+            ('BOTTOMPADDING', (0, 0), (-1, -1), 5),
+            ('LEFTPADDING', (0, 0), (-1, -1), 5),
+            ('RIGHTPADDING', (0, 0), (-1, -1), 5),
         ]))
         story.append(bank_table)
         story.append(Spacer(1, 0.3*inch))
@@ -321,11 +319,13 @@ def generate_invoice_pdf(booking_id):
         story.append(thank_you_table)
         story.append(Spacer(1, 0.2*inch))
         
-        # Professional Footer with company information
+        # Professional Footer with company information and contact details
         footer_data = [
-            ['Arab Office Travel & Tourism'],
-            ['Al Zakkah Building, Opposite Al Nijmeh Mall, Al Irsal Street, Ramallah'],
-            ['We look forward to serving you again!']
+            ['Arab Office Travel & Tourism | المكتب العربي للسياحة والسفر'],
+            ['رام الله – ش.الارسال – مقابل مجمع المعراج – بجانب الطريفي مول – ط1'],
+            ['Tel: +970 2 2956640 | +970 2 2953537 | Fax: +970 2 2951331 | Mob: +970 599 440441 | P.O.Box: 27'],
+            ['Corporate Email (للشركات): Arabi@nowworld.com | Customer Email (للزباين): Info@arabtravel.ps'],
+            ['Web: www.arabtravel.ps']
         ]
         
         footer_table = Table(footer_data, colWidths=[page_width])
@@ -334,10 +334,10 @@ def generate_invoice_pdf(booking_id):
             ('ALIGN', (0, 0), (-1, -1), 'CENTER'),
             ('FONTNAME', (0, 0), (0, 0), 'Helvetica-Bold'),
             ('FONTNAME', (0, 1), (-1, -1), 'Helvetica'),
-            ('FONTSIZE', (0, 0), (-1, -1), 9),
+            ('FONTSIZE', (0, 0), (-1, -1), 8),
             ('TEXTCOLOR', (0, 0), (-1, -1), colors.HexColor('#666666')),
-            ('TOPPADDING', (0, 0), (-1, -1), 8),
-            ('BOTTOMPADDING', (0, 0), (-1, -1), 8),
+            ('TOPPADDING', (0, 0), (-1, -1), 4),
+            ('BOTTOMPADDING', (0, 0), (-1, -1), 4),
         ]))
         story.append(footer_table)
         
@@ -571,22 +571,44 @@ def generate_invoice_word(booking_id):
                 summary_table.rows[i].cells[1].paragraphs[0].runs[0].font.color.rgb = RGBColor(44, 90, 160)
         
         doc.add_paragraph()
+        
+        # Bank Information Section
+        bank_header = doc.add_paragraph()
+        bank_header.alignment = WD_ALIGN_PARAGRAPH.CENTER
+        bank_header_run = bank_header.add_run('BANK DETAILS')
+        bank_header_run.font.bold = True
+        bank_header_run.font.size = Pt(11)
+        
+        bank_info = doc.add_paragraph()
+        bank_info.alignment = WD_ALIGN_PARAGRAPH.CENTER
+        bank_info_run = bank_info.add_run(
+            'Arab Bank: USD ACC: 9070-142464-510 | IBAN: PS76 ARAB 0000 0000 9070 1424 6451 0\n'
+            'Bank of Palestine: USD ACC: 2220908 | IBAN: PS58 PALS 0458 2220 9080 0130 0000 0\n'
+            'Al-Quds Bank (بنك القدس): ACC: 0402/8052590/002/0010/000 | IBAN: PS57 ALDN 0402 8052 5900 0200 1000 0'
+        )
+        bank_info_run.font.size = Pt(8)
+        bank_info_run.font.color.rgb = RGBColor(102, 102, 102)
+        
         doc.add_paragraph()
         
         # Footer
         footer_para = doc.add_paragraph()
         footer_para.alignment = WD_ALIGN_PARAGRAPH.CENTER
-        footer_run1 = footer_para.add_run('The Arab Office for Travel and Tourism | العربي للسياحة والسفر\n')
+        footer_run1 = footer_para.add_run('The Arab Office for Travel and Tourism | المكتب العربي للسياحة والسفر\n')
         footer_run1.font.size = Pt(10)
         footer_run1.font.color.rgb = RGBColor(102, 102, 102)
         
-        footer_run2 = footer_para.add_run('Address: Al Zakkah Building, Opposite Al Nijmeh Mall, Al Irsal Street, Ramallah\n')
+        footer_run2 = footer_para.add_run('رام الله – ش.الارسال – مقابل مجمع المعراج – بجانب الطريفي مول – ط1\n')
         footer_run2.font.size = Pt(9)
         footer_run2.font.color.rgb = RGBColor(102, 102, 102)
         
-        footer_run3 = footer_para.add_run('Thank you for choosing us. Have a pleasant journey!')
-        footer_run3.font.size = Pt(10)
+        footer_run3 = footer_para.add_run('Tel: +970 2 2956640 | +970 2 2953537 | Fax: +970 2 2951331 | Mob: +970 599 440441 | P.O.Box: 27\n')
+        footer_run3.font.size = Pt(8)
         footer_run3.font.color.rgb = RGBColor(102, 102, 102)
+        
+        footer_run4 = footer_para.add_run('Corporate (للشركات): Arabi@nowworld.com | Customers (للزباين): Info@arabtravel.ps | Web: www.arabtravel.ps')
+        footer_run4.font.size = Pt(8)
+        footer_run4.font.color.rgb = RGBColor(102, 102, 102)
         
         # Save to buffer
         buffer = io.BytesIO()
