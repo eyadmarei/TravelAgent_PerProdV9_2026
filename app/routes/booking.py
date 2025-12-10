@@ -2170,8 +2170,79 @@ def confirm_service(item_id):
             
             document.notes = json.dumps(insurance_details)
         
+        elif service_item.service_type == 'SPORTS_TICKET':
+            # Update service item amount with selling price if provided
+            if selling_amount is not None:
+                service_item.amount = selling_amount
+                print(f"Updated service item amount to: {selling_amount}", file=sys.stderr)
+                
+                # CRITICAL: Recalculate booking total_amount after updating service item
+                booking = service_item.booking
+                booking.total_amount = sum(item.amount for item in booking.service_items)
+                print(f"🔄 Recalculated booking total_amount: {booking.total_amount}", file=sys.stderr)
+            
+            # Update service description with event name and venue
+            event_name = request.form.get('event_name', '')
+            venue_name = request.form.get('venue_name', '')
+            teams = request.form.get('teams', '')
+            if event_name:
+                if teams:
+                    service_item.description = f"{event_name} - {teams}"
+                elif venue_name:
+                    service_item.description = f"{event_name} @ {venue_name}"
+                else:
+                    service_item.description = event_name
+            
+            # Collect additional attendees if provided
+            additional_attendees = request.form.getlist('additional_attendees[]')
+            additional_attendees = [a for a in additional_attendees if a.strip()]  # Filter empty ones
+            
+            sports_ticket_details = {
+                'event_type': request.form.get('event_type', ''),
+                'event_name': event_name,
+                'teams': teams,
+                'event_date': request.form.get('event_date', ''),
+                'event_time': request.form.get('event_time', ''),
+                'booking_number': request.form.get('booking_number', ''),
+                'venue_name': venue_name,
+                'venue_location': request.form.get('venue_location', ''),
+                'section': request.form.get('section', ''),
+                'row': request.form.get('row', ''),
+                'seats': request.form.get('seats', ''),
+                'ticket_category': request.form.get('ticket_category', ''),
+                'num_tickets': request.form.get('num_tickets', '1'),
+                'primary_attendee': request.form.get('primary_attendee', ''),
+                'additional_attendees': additional_attendees,
+                'delivery_method': request.form.get('delivery_method', 'E-Ticket'),
+                'gate': request.form.get('gate', ''),
+                'special_instructions': request.form.get('special_instructions', ''),
+                # Included services checkboxes
+                'includes_parking': 'includes_parking' in request.form,
+                'includes_lounge': 'includes_lounge' in request.form,
+                'includes_food': 'includes_food' in request.form,
+                'includes_merchandise': 'includes_merchandise' in request.form,
+                'includes_transport': 'includes_transport' in request.form,
+                'includes_meet_greet': 'includes_meet_greet' in request.form,
+                # Supplier info
+                'supplier': supplier_code,
+                'supplier_id': supplier_object.id if supplier_object else None,
+                'supplier_name': supplier_object.name if supplier_object else 'Unknown Supplier',
+                # Selling price (customer charge)
+                'selling_amount': selling_amount,
+                'selling_currency': selling_currency,
+                # Cost tracking fields
+                'cost_amount': cost_amount,
+                'cost_currency': cost_currency,
+                'payment_due_date': payment_due_date,
+                'is_paid': is_paid,
+                'notes': form_notes
+            }
+            
+            document.notes = json.dumps(sports_ticket_details)
+            print(f"Saved sports ticket details to document: {len(document.notes)} chars", file=sys.stderr)
+        
         else:
-            # Handle generic services (TRAIN, CAR_RENTAL, CRUISE, TOUR, SPORTS_TICKET, OTHER)
+            # Handle generic services (TRAIN, CAR_RENTAL, CRUISE, TOUR, OTHER)
             import sys
             print(f"Processing generic service confirmation for {service_item.service_type}", file=sys.stderr)
             
