@@ -4,6 +4,48 @@
     
     console.log('🔥 BULLETPROOF CONFIRMATION LOADED');
     
+    // Profit calculation function
+    function updateProfitCalculation() {
+        const sellingInput = document.getElementById('selling_amount');
+        const costInput = document.getElementById('cost_amount');
+        const profitDisplay = document.getElementById('calculated_profit');
+        
+        if (!sellingInput || !profitDisplay) return;
+        
+        const selling = parseFloat(sellingInput.value) || 0;
+        const cost = parseFloat(costInput ? costInput.value : 0) || 0;
+        const profit = selling - cost;
+        
+        profitDisplay.textContent = '$' + profit.toFixed(2);
+        
+        // Color the profit display
+        if (profit > 0) {
+            profitDisplay.style.color = '#28a745';
+        } else if (profit < 0) {
+            profitDisplay.style.color = '#dc3545';
+        } else {
+            profitDisplay.style.color = '#6c757d';
+        }
+    }
+    
+    // Setup profit calculation listeners
+    function setupProfitCalculation() {
+        const sellingInput = document.getElementById('selling_amount');
+        const costInput = document.getElementById('cost_amount');
+        
+        if (sellingInput) {
+            sellingInput.addEventListener('input', updateProfitCalculation);
+            sellingInput.addEventListener('change', updateProfitCalculation);
+        }
+        if (costInput) {
+            costInput.addEventListener('input', updateProfitCalculation);
+            costInput.addEventListener('change', updateProfitCalculation);
+        }
+        
+        // Initial calculation
+        updateProfitCalculation();
+    }
+    
     function setupConfirmHandler() {
         try {
             const form = document.querySelector('form[method="POST"]');
@@ -72,13 +114,20 @@
     
     // Try multiple ways to initialize
     if (document.readyState === 'loading') {
-        document.addEventListener('DOMContentLoaded', setupConfirmHandler);
+        document.addEventListener('DOMContentLoaded', function() {
+            setupConfirmHandler();
+            setupProfitCalculation();
+        });
     } else {
         setupConfirmHandler();
+        setupProfitCalculation();
     }
     
     // Also try after a short delay to ensure all elements are loaded
-    setTimeout(setupConfirmHandler, 500);
+    setTimeout(function() {
+        setupConfirmHandler();
+        setupProfitCalculation();
+    }, 500);
     
     console.log('✅ BULLETPROOF HANDLERS READY');
 })();
