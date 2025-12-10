@@ -12,6 +12,7 @@ class SupplierForm(FlaskForm):
         ('AIRLINE', 'Airline'),
         ('HOTEL', 'Hotel'),
         ('TRANSPORT', 'Transport'),
+        ('BUS', 'Bus Operator'),
         ('VISA', 'Visa Service'),
         ('INSURANCE', 'Insurance'),
         ('SPORTS_TICKET', 'Sports Ticket'),
@@ -22,6 +23,7 @@ class SupplierForm(FlaskForm):
         ('FLIGHT', 'Flight Services'),
         ('HOTEL', 'Hotel Services'),
         ('TRANSPORT', 'Transport Services'),
+        ('BUS', 'Bus Services'),
         ('VISA', 'Visa Services'),
         ('INSURANCE', 'Insurance Services'),
         ('SPORTS_TICKET', 'Sports Ticket Services')

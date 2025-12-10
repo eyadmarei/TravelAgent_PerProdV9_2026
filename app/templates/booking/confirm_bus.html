@@ -1,0 +1,172 @@
+{% extends 'booking/confirmation_base.html' %}
+
+{% block service_icon %}fa-bus{% endblock %}
+{% block confirmation_title %}Bus Booking Confirmation{% endblock %}
+{% block confirmation_subtitle %}Enter bus booking details for booking #{{ service_item.booking.reference_number }}{% endblock %}
+{% block breadcrumb_active %}Bus Confirmation{% endblock %}
+{% block form_title %}Bus Journey Details{% endblock %}
+{% block service_type %}BUS{% endblock %}
+
+{% block supplier_options %}
+<!-- Dynamic bus suppliers from database -->
+{% for supplier in suppliers %}
+<option value="{{ supplier.code }}" {% if confirmation_data.supplier == supplier.code %}selected{% endif %}>{{ supplier.name }}</option>
+{% endfor %}
+{% if not suppliers %}
+<!-- Fallback options if no suppliers in database -->
+<option value="Bus Operator" {% if confirmation_data.supplier == 'Bus Operator' %}selected{% endif %}>Bus Operator</option>
+{% endif %}
+{% endblock %}
+
+{% block form_content %}
+<div class="row mb-4">
+    <div class="col-md-6">
+        <h5>Bus Information</h5>
+        <div class="mb-3">
+            <label class="form-label">Bus Operator</label>
+            <input type="text" name="bus_operator" class="form-control" 
+                   value="{{ confirmation_data.bus_operator or '' }}"
+                   placeholder="e.g., Greyhound, FlixBus, ALSA">
+        </div>
+        
+        <div class="mb-3">
+            <label class="form-label">Bus Number / Route</label>
+            <input type="text" name="bus_number" class="form-control" 
+                   value="{{ confirmation_data.bus_number or '' }}"
+                   placeholder="e.g., Route 123 or Bus #456">
+        </div>
+        
+        <div class="mb-3">
+            <label class="form-label">Class Type</label>
+            <select name="class_type" class="form-select">
+                <option value="">-- Select Class --</option>
+                <option value="Economy" {% if confirmation_data.class_type == 'Economy' %}selected{% endif %}>Economy</option>
+                <option value="Business" {% if confirmation_data.class_type == 'Business' %}selected{% endif %}>Business</option>
+                <option value="First Class" {% if confirmation_data.class_type == 'First Class' %}selected{% endif %}>First Class</option>
+                <option value="Sleeper" {% if confirmation_data.class_type == 'Sleeper' %}selected{% endif %}>Sleeper</option>
+                <option value="Semi-Sleeper" {% if confirmation_data.class_type == 'Semi-Sleeper' %}selected{% endif %}>Semi-Sleeper</option>
+                <option value="VIP" {% if confirmation_data.class_type == 'VIP' %}selected{% endif %}>VIP</option>
+            </select>
+        </div>
+        
+        <div class="mb-3">
+            <label class="form-label">Seat Number(s)</label>
+            <input type="text" name="seat_number" class="form-control" 
+                   value="{{ confirmation_data.seat_number or '' }}"
+                   placeholder="e.g., 15A, 15B">
+        </div>
+        
+        <div class="mb-3">
+            <label class="form-label">Passenger Name</label>
+            <input type="text" name="passenger_name" class="form-control" 
+                   value="{{ confirmation_data.passenger_name or '' }}"
+                   placeholder="Name of main passenger">
+        </div>
+    </div>
+    
+    <div class="col-md-6">
+        <h5>Departure Information</h5>
+        <div class="mb-3">
+            <label class="form-label">Departure City</label>
+            <input type="text" name="departure_city" class="form-control" required 
+                   value="{{ confirmation_data.departure_city or '' }}"
+                   placeholder="e.g., New York">
+        </div>
+        
+        <div class="mb-3">
+            <label class="form-label">Departure Terminal / Station</label>
+            <input type="text" name="departure_terminal" class="form-control" 
+                   value="{{ confirmation_data.departure_terminal or '' }}"
+                   placeholder="e.g., Port Authority Bus Terminal">
+        </div>
+        
+        <div class="row mb-3">
+            <div class="col-md-6">
+                <label class="form-label">Departure Date</label>
+                <input type="date" name="departure_date" class="form-control" required 
+                       value="{{ confirmation_data.departure_date or (service_item.start_date.strftime('%Y-%m-%d') if service_item.start_date else '') }}">
+            </div>
+            <div class="col-md-6">
+                <label class="form-label">Departure Time</label>
+                <input type="time" name="departure_time" class="form-control" 
+                       value="{{ confirmation_data.departure_time or '' }}">
+            </div>
+        </div>
+        
+        <h5 class="mt-4">Arrival Information</h5>
+        <div class="mb-3">
+            <label class="form-label">Arrival City</label>
+            <input type="text" name="arrival_city" class="form-control" required 
+                   value="{{ confirmation_data.arrival_city or '' }}"
+                   placeholder="e.g., Boston">
+        </div>
+        
+        <div class="mb-3">
+            <label class="form-label">Arrival Terminal / Station</label>
+            <input type="text" name="arrival_terminal" class="form-control" 
+                   value="{{ confirmation_data.arrival_terminal or '' }}"
+                   placeholder="e.g., South Station Bus Terminal">
+        </div>
+        
+        <div class="row mb-3">
+            <div class="col-md-6">
+                <label class="form-label">Arrival Date</label>
+                <input type="date" name="arrival_date" class="form-control" 
+                       value="{{ confirmation_data.arrival_date or (service_item.end_date.strftime('%Y-%m-%d') if service_item.end_date else '') }}">
+            </div>
+            <div class="col-md-6">
+                <label class="form-label">Arrival Time</label>
+                <input type="time" name="arrival_time" class="form-control" 
+                       value="{{ confirmation_data.arrival_time or '' }}">
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row mb-4">
+    <div class="col-12">
+        <h5>Special Requests / Notes</h5>
+        <div class="mb-3">
+            <textarea name="special_requests" class="form-control" rows="2" 
+                      placeholder="e.g., wheelchair accessible, extra luggage, special meal">{{ confirmation_data.special_requests or '' }}</textarea>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block service_script %}
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    // Date validation
+    const departureDateInput = document.querySelector('input[name="departure_date"]');
+    const arrivalDateInput = document.querySelector('input[name="arrival_date"]');
+    
+    if (departureDateInput && arrivalDateInput) {
+        const validateDates = () => {
+            if (departureDateInput.value && arrivalDateInput.value) {
+                const departureDate = new Date(departureDateInput.value);
+                const arrivalDate = new Date(arrivalDateInput.value);
+                
+                if (arrivalDate < departureDate) {
+                    arrivalDateInput.setCustomValidity('Arrival date must be on or after departure date');
+                } else {
+                    arrivalDateInput.setCustomValidity('');
+                }
+            }
+        };
+        
+        departureDateInput.addEventListener('change', validateDates);
+        arrivalDateInput.addEventListener('change', validateDates);
+    }
+    
+    // Auto-copy departure date to arrival if not set
+    if (departureDateInput && arrivalDateInput) {
+        departureDateInput.addEventListener('change', function() {
+            if (!arrivalDateInput.value && this.value) {
+                arrivalDateInput.value = this.value;
+            }
+        });
+    }
+});
+</script>
+{% endblock %}

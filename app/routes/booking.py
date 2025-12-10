@@ -2060,6 +2060,63 @@ def confirm_service(item_id):
             
             document.notes = json.dumps(transport_details)
             
+        elif service_item.service_type == 'BUS':
+            # Update service item amount with selling price if provided
+            if selling_amount is not None:
+                service_item.amount = selling_amount
+                print(f"Updated service item amount to: {selling_amount}", file=sys.stderr)
+                
+                # CRITICAL: Recalculate booking total_amount after updating service item
+                booking = service_item.booking
+                booking.total_amount = sum(item.amount for item in booking.service_items)
+                print(f"🔄 Recalculated booking total_amount: {booking.total_amount}", file=sys.stderr)
+            
+            # Update service description with passenger name and route information
+            passenger_name = request.form.get('passenger_name', '')
+            departure_city = request.form.get('departure_city', '')
+            arrival_city = request.form.get('arrival_city', '')
+            bus_operator = request.form.get('bus_operator', '')
+            
+            if passenger_name and departure_city and arrival_city:
+                service_item.description = f"Bus {departure_city} - {arrival_city} - {passenger_name}"
+            elif departure_city and arrival_city:
+                service_item.description = f"Bus {departure_city} - {arrival_city}"
+            elif departure_city:
+                service_item.description = f"Bus from {departure_city}"
+            elif arrival_city:
+                service_item.description = f"Bus to {arrival_city}"
+            
+            bus_details = {
+                'bus_operator': bus_operator,
+                'bus_number': request.form.get('bus_number', ''),
+                'passenger_name': passenger_name,
+                'departure_city': departure_city,
+                'arrival_city': arrival_city,
+                'departure_terminal': request.form.get('departure_terminal', ''),
+                'arrival_terminal': request.form.get('arrival_terminal', ''),
+                'departure_date': request.form.get('departure_date', ''),
+                'departure_time': request.form.get('departure_time', ''),
+                'arrival_date': request.form.get('arrival_date', ''),
+                'arrival_time': request.form.get('arrival_time', ''),
+                'seat_number': request.form.get('seat_number', ''),
+                'class_type': request.form.get('class_type', ''),
+                'supplier': supplier_code,
+                'supplier_id': supplier_object.id if supplier_object else None,
+                'supplier_name': supplier_object.name if supplier_object else 'Unknown Supplier',
+                'special_requests': request.form.get('special_requests', ''),
+                # Selling price (customer charge)
+                'selling_amount': selling_amount,
+                'selling_currency': selling_currency,
+                # Add cost tracking fields
+                'cost_amount': cost_amount,
+                'cost_currency': cost_currency,
+                'payment_due_date': payment_due_date,
+                'is_paid': is_paid,
+                'notes': form_notes
+            }
+            
+            document.notes = json.dumps(bus_details)
+            
         elif service_item.service_type == 'VISA':
             import sys
             print("Processing VISA confirmation form submission", file=sys.stderr)
@@ -2858,6 +2915,8 @@ def confirm_service(item_id):
         legacy_suppliers = [s for s in all_suppliers if s.supplier_type == 'HOTEL']
     elif service_item.service_type == 'TRANSPORT':
         legacy_suppliers = [s for s in all_suppliers if s.supplier_type == 'TRANSPORT']
+    elif service_item.service_type == 'BUS':
+        legacy_suppliers = [s for s in all_suppliers if s.supplier_type == 'BUS']
     elif service_item.service_type == 'VISA':
         legacy_suppliers = [s for s in all_suppliers if s.supplier_type == 'VISA']
     elif service_item.service_type == 'INSURANCE':
@@ -2895,6 +2954,8 @@ def confirm_service(item_id):
         template = 'booking/confirm_hotel.html'
     elif service_item.service_type == 'TRANSPORT':
         template = 'booking/confirm_transport.html'
+    elif service_item.service_type == 'BUS':
+        template = 'booking/confirm_bus.html'
     elif service_item.service_type == 'VISA':
         template = 'booking/confirm_visa.html'
     elif service_item.service_type == 'INSURANCE':
