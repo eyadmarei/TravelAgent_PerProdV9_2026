@@ -861,6 +861,57 @@
                 </div>
                 <div class="card-body">
                     {% if booking.invoice_number %}
+                    <!-- Profit & Cost Summary - Key Financial Metrics -->
+                    {% set total_cost = booking.get_total_cost() %}
+                    {% set total_selling = booking.get_total_selling() %}
+                    {% set total_profit = booking.get_total_profit() %}
+                    {% set profit_margin = booking.get_profit_margin_percentage() %}
+                    
+                    <div class="row mb-4">
+                        <div class="col-12">
+                            <div class="card" style="border: 2px solid #28a745; background: linear-gradient(135deg, #f8fff8 0%, #e8f5e9 100%);">
+                                <div class="card-header" style="background-color: #28a745; color: white;">
+                                    <h6 class="mb-0"><i class="fas fa-chart-line me-2"></i>Profit & Cost Summary</h6>
+                                </div>
+                                <div class="card-body">
+                                    <div class="row text-center">
+                                        <div class="col-md-3">
+                                            <div class="p-3" style="background: white; border-radius: 8px; border: 1px solid #dee2e6;">
+                                                <h6 class="text-muted mb-1"><i class="fas fa-tag me-1"></i>Selling Price</h6>
+                                                <h4 class="mb-0" style="color: #495057;">${{ "%.2f"|format(total_selling) }}</h4>
+                                            </div>
+                                        </div>
+                                        <div class="col-md-3">
+                                            <div class="p-3" style="background: white; border-radius: 8px; border: 1px solid #dee2e6;">
+                                                <h6 class="text-muted mb-1"><i class="fas fa-shopping-cart me-1"></i>Cost Price</h6>
+                                                <h4 class="mb-0" style="color: #dc3545;">${{ "%.2f"|format(total_cost) }}</h4>
+                                                {% if total_cost == 0 %}
+                                                <small class="text-muted">No confirmations yet</small>
+                                                {% endif %}
+                                            </div>
+                                        </div>
+                                        <div class="col-md-3">
+                                            <div class="p-3" style="background: white; border-radius: 8px; border: 1px solid #dee2e6;">
+                                                <h6 class="text-muted mb-1"><i class="fas fa-dollar-sign me-1"></i>Profit</h6>
+                                                <h4 class="mb-0 {% if total_profit > 0 %}text-success{% elif total_profit < 0 %}text-danger{% else %}text-muted{% endif %}">
+                                                    ${{ "%.2f"|format(total_profit) }}
+                                                </h4>
+                                            </div>
+                                        </div>
+                                        <div class="col-md-3">
+                                            <div class="p-3" style="background: white; border-radius: 8px; border: 1px solid #dee2e6;">
+                                                <h6 class="text-muted mb-1"><i class="fas fa-percentage me-1"></i>Margin</h6>
+                                                <h4 class="mb-0 {% if profit_margin > 0 %}text-success{% elif profit_margin < 0 %}text-danger{% else %}text-muted{% endif %}">
+                                                    {{ "%.1f"|format(profit_margin) }}%
+                                                </h4>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
                     <h6 class="mb-3 border-bottom pb-2">Invoice Information</h6>
                     <div class="row mb-4">
                         <div class="col-md-6">

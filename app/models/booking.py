@@ -121,6 +121,54 @@ class Booking(db.Model):
         debit_memos = Invoice.query.filter_by(booking_id=self.id, is_debit_memo=True).all()
         return sum(memo.total_amount for memo in debit_memos)
     
+    def get_total_cost(self):
+        """Get total cost from all confirmed service items (what we pay suppliers)"""
+        from app.models.service import ServiceConfirmation
+        total_cost = 0
+        for item in self.service_items:
+            if item.confirmation:
+                total_cost += item.confirmation.cost_amount or 0
+        return total_cost
+    
+    def get_total_selling(self):
+        """Get total selling amount (what we charge the customer)"""
+        return self.total_amount
+    
+    def get_total_profit(self):
+        """Get total profit (selling price - cost)"""
+        return self.get_total_selling() - self.get_total_cost()
+    
+    def get_profit_margin_percentage(self):
+        """Get profit margin as percentage of selling price"""
+        selling = self.get_total_selling()
+        if selling > 0:
+            return (self.get_total_profit() / selling) * 100
+        return 0
+    
+    def get_cost_breakdown(self):
+        """Get detailed cost breakdown by service item"""
+        breakdown = []
+        for item in self.service_items:
+            item_data = {
+                'service_type': item.service_type,
+                'selling_amount': item.amount,
+                'cost_amount': 0,
+                'profit': item.amount,
+                'supplier_name': None,
+                'has_confirmation': False
+            }
+            if item.confirmation:
+                item_data['cost_amount'] = item.confirmation.cost_amount or 0
+                item_data['profit'] = item.amount - (item.confirmation.cost_amount or 0)
+                item_data['has_confirmation'] = True
+                if item.confirmation.supplier_id:
+                    from app.models.supplier import Supplier
+                    supplier = Supplier.query.get(item.confirmation.supplier_id)
+                    if supplier:
+                        item_data['supplier_name'] = supplier.name
+            breakdown.append(item_data)
+        return breakdown
+    
     @property
     def lead_guest_name(self):
         """Get full lead guest name for B2B bookings"""
