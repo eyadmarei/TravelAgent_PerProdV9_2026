@@ -80,11 +80,11 @@
                     <h5 class="card-title text-success"><i class="fas fa-money-bill-wave me-2"></i>Selling Price & Supplier Cost</h5>
                     <div class="row g-3">
                         <div class="col-md-3">
-                            <label for="selling_amount" class="form-label">Selling Price (Customer)</label>
+                            <label for="selling_amount" class="form-label">Selling Price (Customer) <span class="text-danger">*</span></label>
                             <div class="input-group">
                                 <span class="input-group-text">$</span>
                                 <input type="number" class="form-control" id="selling_amount" name="selling_amount" 
-                                    value="{{ confirmation_data.selling_amount or service_item.amount or '' }}" step="0.01" placeholder="0.00">
+                                    value="{{ confirmation_data.selling_amount or service_item.amount or '' }}" step="0.01" placeholder="0.00" required min="0.01">
                             </div>
                             <small class="text-muted">Amount charged to customer</small>
                         </div>

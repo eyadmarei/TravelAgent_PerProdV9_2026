@@ -67,10 +67,11 @@
                                         <input type="number" class="form-control form-control-lg text-center fw-bold" 
                                                id="total_amount_display" 
                                                value="{{ confirmation_data.selling_amount or service_item.amount or '' }}" 
-                                               step="0.01" placeholder="0.00"
+                                               step="0.01" placeholder="0.00" required min="0.01"
                                                style="font-size: 1.5rem;"
                                                oninput="syncTotalToMain(this.value)">
                                     </div>
+                                    <small class="text-white-50">Required to confirm</small>
                                 </div>
                                 <div class="col-md-5 text-center text-md-end">
                                     <div class="d-flex align-items-center justify-content-center justify-content-md-end">
@@ -294,12 +295,12 @@
                             <h5 class="card-title text-success"><i class="fas fa-money-bill-wave me-2"></i>Selling Price & Supplier Cost</h5>
                             <div class="row g-3">
                                 <div class="col-md-3">
-                                    <label for="selling_amount" class="form-label">Selling Price (Customer)</label>
+                                    <label for="selling_amount" class="form-label">Selling Price (Customer) <span class="text-danger">*</span></label>
                                     <div class="input-group">
                                         <span class="input-group-text">$</span>
                                         <input type="number" class="form-control" id="selling_amount" name="selling_amount" 
                                             value="{{ confirmation_data.selling_amount or service_item.amount or '' }}" step="0.01" placeholder="0.00"
-                                            oninput="syncMainToHeader(this.value)">
+                                            oninput="syncMainToHeader(this.value)" required min="0.01">
                                     </div>
                                     <small class="text-muted">Amount charged to customer</small>
                                 </div>
