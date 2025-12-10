@@ -178,6 +178,50 @@
                                                    placeholder="e.g., Boeing 777, Airbus A350">
                                         </div>
                                     </div>
+                                    
+                                    <!-- Segment Pricing -->
+                                    <div class="mt-3 p-3" style="background-color: #e8f5e9; border-radius: 8px; border: 1px solid #28a745;">
+                                        <div class="row g-2 align-items-end">
+                                            <div class="col-md-3">
+                                                <label class="form-label small fw-bold text-success">Selling Price</label>
+                                                <div class="input-group input-group-sm">
+                                                    <span class="input-group-text">$</span>
+                                                    <input type="number" name="segments[0][selling_price]" id="segment-selling-0" 
+                                                           class="form-control segment-selling" data-segment="0"
+                                                           value="{{ confirmation_data.segments[0].selling_price|default('') if confirmation_data.segments else '' }}" 
+                                                           step="0.01" placeholder="0.00"
+                                                           onchange="updateSegmentProfit(0)" oninput="updateSegmentProfit(0)">
+                                                </div>
+                                            </div>
+                                            <div class="col-md-3">
+                                                <label class="form-label small fw-bold text-danger">Supplier Cost</label>
+                                                <div class="input-group input-group-sm">
+                                                    <span class="input-group-text">$</span>
+                                                    <input type="number" name="segments[0][cost_price]" id="segment-cost-0" 
+                                                           class="form-control segment-cost" data-segment="0"
+                                                           value="{{ confirmation_data.segments[0].cost_price|default('') if confirmation_data.segments else '' }}" 
+                                                           step="0.01" placeholder="0.00"
+                                                           onchange="updateSegmentProfit(0)" oninput="updateSegmentProfit(0)">
+                                                </div>
+                                            </div>
+                                            <div class="col-md-3">
+                                                <label class="form-label small fw-bold">Profit</label>
+                                                <div class="input-group input-group-sm">
+                                                    <span class="input-group-text">$</span>
+                                                    <input type="text" id="segment-profit-0" class="form-control segment-profit" 
+                                                           readonly value="0.00" style="background-color: #f8f9fa;">
+                                                </div>
+                                            </div>
+                                            <div class="col-md-3">
+                                                <label class="form-label small fw-bold">Margin %</label>
+                                                <div class="input-group input-group-sm">
+                                                    <input type="text" id="segment-margin-0" class="form-control segment-margin" 
+                                                           readonly value="0%" style="background-color: #f8f9fa;">
+                                                    <span class="input-group-text">%</span>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
                                 </div>
                             </div>
                             
@@ -306,9 +350,80 @@
 <script src="{{ url_for('static', filename='js/confirmation_base.js') }}"></script>
 
 <script>
+// Segment-level profit calculation
+function updateSegmentProfit(segmentIndex) {
+    const sellingInput = document.getElementById(`segment-selling-${segmentIndex}`);
+    const costInput = document.getElementById(`segment-cost-${segmentIndex}`);
+    const profitOutput = document.getElementById(`segment-profit-${segmentIndex}`);
+    const marginOutput = document.getElementById(`segment-margin-${segmentIndex}`);
+    
+    if (!sellingInput || !profitOutput) return;
+    
+    const selling = parseFloat(sellingInput.value) || 0;
+    const cost = parseFloat(costInput ? costInput.value : 0) || 0;
+    const profit = selling - cost;
+    const margin = selling > 0 ? (profit / selling * 100) : 0;
+    
+    profitOutput.value = profit.toFixed(2);
+    marginOutput.value = margin.toFixed(1) + '%';
+    
+    // Color the profit display
+    if (profit > 0) {
+        profitOutput.style.color = '#28a745';
+        marginOutput.style.color = '#28a745';
+    } else if (profit < 0) {
+        profitOutput.style.color = '#dc3545';
+        marginOutput.style.color = '#dc3545';
+    } else {
+        profitOutput.style.color = '#6c757d';
+        marginOutput.style.color = '#6c757d';
+    }
+    
+    // Update overall totals
+    updateFlightTotals();
+}
+
+// Calculate overall flight totals from all segments
+function updateFlightTotals() {
+    let totalSelling = 0;
+    let totalCost = 0;
+    
+    document.querySelectorAll('.segment-selling').forEach(input => {
+        totalSelling += parseFloat(input.value) || 0;
+    });
+    
+    document.querySelectorAll('.segment-cost').forEach(input => {
+        totalCost += parseFloat(input.value) || 0;
+    });
+    
+    const totalProfit = totalSelling - totalCost;
+    const totalMargin = totalSelling > 0 ? (totalProfit / totalSelling * 100) : 0;
+    
+    // Update the main selling_amount field with total
+    const mainSellingInput = document.getElementById('selling_amount');
+    const mainCostInput = document.getElementById('cost_amount');
+    
+    if (mainSellingInput) mainSellingInput.value = totalSelling.toFixed(2);
+    if (mainCostInput) mainCostInput.value = totalCost.toFixed(2);
+    
+    // Trigger the main profit calculation
+    if (typeof updateProfitCalculation === 'function') {
+        // Call the base profit calculation
+    }
+    
+    const profitDisplay = document.getElementById('calculated_profit');
+    if (profitDisplay) {
+        profitDisplay.textContent = '$' + totalProfit.toFixed(2);
+        profitDisplay.style.color = totalProfit > 0 ? '#28a745' : (totalProfit < 0 ? '#dc3545' : '#6c757d');
+    }
+}
+
 // Initialize multi-segment data from server
 document.addEventListener('DOMContentLoaded', function() {
     console.log('Initializing flight form with confirmation data...');
+    
+    // Initialize segment 0 profit calculation
+    updateSegmentProfit(0);
     
     // Load segments from server data if available
     {% if confirmation_data.segments %}
@@ -720,6 +835,48 @@ function addFlightSegmentUI(segmentData, index) {
                        placeholder="e.g., Boeing 777, Airbus A350">
             </div>
         </div>
+        
+        <!-- Segment Pricing -->
+        <div class="mt-3 p-3" style="background-color: #e8f5e9; border-radius: 8px; border: 1px solid #28a745;">
+            <div class="row g-2 align-items-end">
+                <div class="col-md-3">
+                    <label class="form-label small fw-bold text-success">Selling Price</label>
+                    <div class="input-group input-group-sm">
+                        <span class="input-group-text">$</span>
+                        <input type="number" name="segments[${index}][selling_price]" id="segment-selling-${index}" 
+                               class="form-control segment-selling" data-segment="${index}"
+                               value="${segmentData.selling_price || ''}" 
+                               step="0.01" placeholder="0.00" onchange="updateSegmentProfit(${index})" oninput="updateSegmentProfit(${index})">
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <label class="form-label small fw-bold text-danger">Supplier Cost</label>
+                    <div class="input-group input-group-sm">
+                        <span class="input-group-text">$</span>
+                        <input type="number" name="segments[${index}][cost_price]" id="segment-cost-${index}" 
+                               class="form-control segment-cost" data-segment="${index}"
+                               value="${segmentData.cost_price || ''}" 
+                               step="0.01" placeholder="0.00" onchange="updateSegmentProfit(${index})" oninput="updateSegmentProfit(${index})">
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <label class="form-label small fw-bold">Profit</label>
+                    <div class="input-group input-group-sm">
+                        <span class="input-group-text">$</span>
+                        <input type="text" id="segment-profit-${index}" class="form-control segment-profit" 
+                               readonly value="0.00" style="background-color: #f8f9fa;">
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <label class="form-label small fw-bold">Margin %</label>
+                    <div class="input-group input-group-sm">
+                        <input type="text" id="segment-margin-${index}" class="form-control segment-margin" 
+                               readonly value="0%" style="background-color: #f8f9fa;">
+                        <span class="input-group-text">%</span>
+                    </div>
+                </div>
+            </div>
+        </div>
     </div>
     `;
     
@@ -737,6 +894,7 @@ function addFlightSegmentUI(segmentData, index) {
     // Populate passengers for this new segment after UI is created
     setTimeout(() => {
         populateSegmentPassengers(segmentData, index);
+        updateSegmentProfit(index);
     }, 100);
 }
 
@@ -973,6 +1131,48 @@ function addFlightSegmentUI(segmentData, index) {
                            placeholder="e.g., Boeing 777, Airbus A350">
                 </div>
             </div>
+            
+            <!-- Segment Pricing -->
+            <div class="mt-3 p-3" style="background-color: #e8f5e9; border-radius: 8px; border: 1px solid #28a745;">
+                <div class="row g-2 align-items-end">
+                    <div class="col-md-3">
+                        <label class="form-label small fw-bold text-success">Selling Price</label>
+                        <div class="input-group input-group-sm">
+                            <span class="input-group-text">$</span>
+                            <input type="number" name="segments[${index}][selling_price]" id="segment-selling-${index}" 
+                                   class="form-control segment-selling" data-segment="${index}"
+                                   value="${segmentData.selling_price || ''}" 
+                                   step="0.01" placeholder="0.00" onchange="updateSegmentProfit(${index})" oninput="updateSegmentProfit(${index})">
+                        </div>
+                    </div>
+                    <div class="col-md-3">
+                        <label class="form-label small fw-bold text-danger">Supplier Cost</label>
+                        <div class="input-group input-group-sm">
+                            <span class="input-group-text">$</span>
+                            <input type="number" name="segments[${index}][cost_price]" id="segment-cost-${index}" 
+                                   class="form-control segment-cost" data-segment="${index}"
+                                   value="${segmentData.cost_price || ''}" 
+                                   step="0.01" placeholder="0.00" onchange="updateSegmentProfit(${index})" oninput="updateSegmentProfit(${index})">
+                        </div>
+                    </div>
+                    <div class="col-md-3">
+                        <label class="form-label small fw-bold">Profit</label>
+                        <div class="input-group input-group-sm">
+                            <span class="input-group-text">$</span>
+                            <input type="text" id="segment-profit-${index}" class="form-control segment-profit" 
+                                   readonly value="0.00" style="background-color: #f8f9fa;">
+                        </div>
+                    </div>
+                    <div class="col-md-3">
+                        <label class="form-label small fw-bold">Margin %</label>
+                        <div class="input-group input-group-sm">
+                            <input type="text" id="segment-margin-${index}" class="form-control segment-margin" 
+                                   readonly value="0%" style="background-color: #f8f9fa;">
+                            <span class="input-group-text">%</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
         </div>
     `;
     
@@ -990,6 +1190,7 @@ function addFlightSegmentUI(segmentData, index) {
     // Populate passengers for this new segment after UI is created
     setTimeout(() => {
         populateSegmentPassengers(segmentData, index);
+        updateSegmentProfit(index);
     }, 100);
     
     console.log(`✅ Added flight segment ${index + 1} UI with passenger fields`);
