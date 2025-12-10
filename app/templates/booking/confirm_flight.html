@@ -52,6 +52,41 @@
                             </div>
                         </div>
 
+                        <!-- PROMINENT TOTAL AMOUNT SUMMARY -->
+                        <div class="mb-4 p-3 border rounded" style="background: linear-gradient(135deg, #28a745 0%, #20c997 100%); border-radius: 12px !important;">
+                            <div class="row align-items-center">
+                                <div class="col-md-3 text-center text-md-start mb-2 mb-md-0">
+                                    <h5 class="text-white mb-0">
+                                        <i class="fas fa-dollar-sign me-2"></i>Total Amount
+                                    </h5>
+                                    <small class="text-white opacity-75">Customer selling price</small>
+                                </div>
+                                <div class="col-md-4">
+                                    <div class="input-group input-group-lg">
+                                        <span class="input-group-text bg-white text-success fw-bold">$</span>
+                                        <input type="number" class="form-control form-control-lg text-center fw-bold" 
+                                               id="total_amount_display" 
+                                               value="{{ confirmation_data.selling_amount or service_item.amount or '' }}" 
+                                               step="0.01" placeholder="0.00"
+                                               style="font-size: 1.5rem;"
+                                               oninput="syncTotalToMain(this.value)">
+                                    </div>
+                                </div>
+                                <div class="col-md-5 text-center text-md-end">
+                                    <div class="d-flex align-items-center justify-content-center justify-content-md-end">
+                                        <div class="text-white">
+                                            <small class="d-block">Profit:</small>
+                                            <span id="header_profit" class="fs-4 fw-bold">$0.00</span>
+                                        </div>
+                                        <div class="text-white ms-4">
+                                            <small class="d-block">Margin:</small>
+                                            <span id="header_margin" class="fs-4 fw-bold">0%</span>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
                         <!-- General Information Section -->
                         <div class="mb-4">
                             <h5 class="card-title text-primary">General Information</h5>
@@ -263,7 +298,8 @@
                                     <div class="input-group">
                                         <span class="input-group-text">$</span>
                                         <input type="number" class="form-control" id="selling_amount" name="selling_amount" 
-                                            value="{{ confirmation_data.selling_amount or service_item.amount or '' }}" step="0.01" placeholder="0.00">
+                                            value="{{ confirmation_data.selling_amount or service_item.amount or '' }}" step="0.01" placeholder="0.00"
+                                            oninput="syncMainToHeader(this.value)">
                                     </div>
                                     <small class="text-muted">Amount charged to customer</small>
                                 </div>
@@ -281,7 +317,8 @@
                                     <div class="input-group">
                                         <span class="input-group-text">$</span>
                                         <input type="number" class="form-control" id="cost_amount" name="cost_amount" 
-                                            value="{{ confirmation_data.cost_amount or '' }}" step="0.01" placeholder="0.00">
+                                            value="{{ confirmation_data.cost_amount or '' }}" step="0.01" placeholder="0.00"
+                                            oninput="updateHeaderProfit()">
                                     </div>
                                     <small class="text-muted">Amount paid to supplier</small>
                                 </div>
@@ -384,6 +421,52 @@ function updateSegmentProfit(segmentIndex) {
 }
 
 // Calculate overall flight totals from all segments
+// Sync total from header input to main selling_amount field
+function syncTotalToMain(value) {
+    const mainSellingInput = document.getElementById('selling_amount');
+    if (mainSellingInput) {
+        mainSellingInput.value = value;
+    }
+    // Update profit displays
+    updateHeaderProfit();
+}
+
+// Sync main selling_amount to header display
+function syncMainToHeader(value) {
+    const totalDisplay = document.getElementById('total_amount_display');
+    if (totalDisplay) {
+        totalDisplay.value = value;
+    }
+    // Update profit displays
+    updateHeaderProfit();
+}
+
+// Update the header profit and margin displays
+function updateHeaderProfit() {
+    const totalDisplay = document.getElementById('total_amount_display');
+    const mainCostInput = document.getElementById('cost_amount');
+    
+    const selling = parseFloat(totalDisplay?.value) || 0;
+    const cost = parseFloat(mainCostInput?.value) || 0;
+    const profit = selling - cost;
+    const margin = selling > 0 ? (profit / selling * 100) : 0;
+    
+    const headerProfit = document.getElementById('header_profit');
+    const headerMargin = document.getElementById('header_margin');
+    const profitDisplay = document.getElementById('calculated_profit');
+    
+    if (headerProfit) {
+        headerProfit.textContent = '$' + profit.toFixed(2);
+    }
+    if (headerMargin) {
+        headerMargin.textContent = margin.toFixed(1) + '%';
+    }
+    if (profitDisplay) {
+        profitDisplay.textContent = '$' + profit.toFixed(2);
+        profitDisplay.style.color = profit > 0 ? '#28a745' : (profit < 0 ? '#dc3545' : '#6c757d');
+    }
+}
+
 function updateFlightTotals() {
     let totalSelling = 0;
     let totalCost = 0;
@@ -402,14 +485,16 @@ function updateFlightTotals() {
     // Update the main selling_amount field with total
     const mainSellingInput = document.getElementById('selling_amount');
     const mainCostInput = document.getElementById('cost_amount');
+    const totalDisplay = document.getElementById('total_amount_display');
     
     if (mainSellingInput) mainSellingInput.value = totalSelling.toFixed(2);
     if (mainCostInput) mainCostInput.value = totalCost.toFixed(2);
     
-    // Trigger the main profit calculation
-    if (typeof updateProfitCalculation === 'function') {
-        // Call the base profit calculation
-    }
+    // Also update the header total display
+    if (totalDisplay) totalDisplay.value = totalSelling.toFixed(2);
+    
+    // Update header profit displays
+    updateHeaderProfit();
     
     const profitDisplay = document.getElementById('calculated_profit');
     if (profitDisplay) {
@@ -421,6 +506,9 @@ function updateFlightTotals() {
 // Initialize multi-segment data from server
 document.addEventListener('DOMContentLoaded', function() {
     console.log('Initializing flight form with confirmation data...');
+    
+    // Initialize header profit display
+    updateHeaderProfit();
     
     // Initialize segment 0 profit calculation
     updateSegmentProfit(0);
