@@ -1983,6 +1983,8 @@ def confirm_service(item_id):
             
             hotel_details = {
                 'hotel_name': request.form.get('hotel_name', ''),
+                'hotel_address': request.form.get('hotel_address', ''),
+                'hotel_phone': request.form.get('hotel_phone', ''),
                 'lead_guest_name': lead_guest_name or '',
                 'from_date': request.form.get('from_date', ''),
                 'to_date': request.form.get('to_date', ''),
@@ -1993,6 +1995,7 @@ def confirm_service(item_id):
                 'supplier': supplier_code,
                 'supplier_id': supplier_object.id if supplier_object else None,
                 'supplier_name': supplier_object.name if supplier_object else 'Unknown Supplier',
+                'confirmation_reference': confirmation_reference,
                 'special_notes': request.form.get('special_notes', ''),
                 'rooms': rooms_data,  # Use new room array structure
                 # Selling price (customer charge)
