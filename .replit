@@ -50,57 +50,5 @@ externalPort = 3000
 localPort = 9000
 externalPort = 9000
 
-[[ports]]
-localPort = 34151
-externalPort = 8080
-
-[[ports]]
-localPort = 35867
-externalPort = 6800
-
-[[ports]]
-localPort = 38293
-externalPort = 8008
-
-[[ports]]
-localPort = 39049
-externalPort = 8099
-
-[[ports]]
-localPort = 39159
-externalPort = 4200
-
-[[ports]]
-localPort = 39305
-externalPort = 3003
-
-[[ports]]
-localPort = 39873
-externalPort = 3002
-
-[[ports]]
-localPort = 40261
-externalPort = 5000
-
-[[ports]]
-localPort = 40765
-externalPort = 8000
-
-[[ports]]
-localPort = 40857
-externalPort = 3001
-
-[[ports]]
-localPort = 43963
-externalPort = 6000
-
-[[ports]]
-localPort = 44381
-externalPort = 5173
-
-[[ports]]
-localPort = 46703
-externalPort = 8081
-
 [agent]
 integrations = ["python_openai:1.0.0", "python_anthropic:1.0.0", "python_log_in_with_replit:1.0.0"]

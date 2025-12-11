@@ -1850,8 +1850,12 @@ def confirm_service(item_id):
                     service_item.description = f"{airline_str} | {num_passengers} PAX | {first_passenger}"
                     
                 # Update booking lead guest if not already set
-                if not service_item.booking.lead_guest:
-                    service_item.booking.lead_guest = first_passenger
+                if not service_item.booking.lead_guest_first_name:
+                    # Split first passenger name into first/last
+                    name_parts = first_passenger.strip().split(' ', 1)
+                    service_item.booking.lead_guest_first_name = name_parts[0]
+                    if len(name_parts) > 1:
+                        service_item.booking.lead_guest_last_name = name_parts[1]
                     print(f"Updated booking lead guest: {first_passenger}", file=sys.stderr)
             elif route_str:
                 # No passengers but we have route info
