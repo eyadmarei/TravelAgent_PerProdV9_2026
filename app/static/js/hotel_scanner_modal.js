@@ -24,19 +24,18 @@ function initializeHotelScanner() {
             return; // Let Bootstrap handle the modal opening
         }
         
-        // Handle form submission within the modal
+        // Handle form submission within the modal (button click)
+        if (event.target && event.target.id === 'modalHotelUploadBtn') {
+            console.log('📤 Hotel scanner upload button clicked');
+            event.preventDefault();
+            handleFileUpload(event);
+        }
+        
+        // Also handle any submit buttons in the modal
         if (event.target && event.target.type === 'submit' && 
             event.target.closest('#hotelScannerModal')) {
             console.log('📤 Hotel scanner submit button clicked');
             event.preventDefault();
-            handleFileUpload(event);
-        }
-    });
-    
-    // Handle form submissions
-    document.addEventListener('submit', function(event) {
-        if (event.target && event.target.id === 'modalHotelUploadForm') {
-            console.log('📤 Hotel scanner form submitted');
             handleFileUpload(event);
         }
     });
