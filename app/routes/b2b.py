@@ -930,26 +930,27 @@ def download_invoice_pdf(invoice_id):
         story.append(Spacer(1, 0.15*inch))
         
         bank_info_data = [
-            ['Arab Bank (USD)', 'Bank of Palestine (USD)'],
-            ['Account: 9070-142464-510', 'Account: 2220908'],
-            ['IBAN: PS76 ARAB 0000 0000 9070 1424 6451 0', 'IBAN: PS58 PALS 0458 2220 9080 0130 0000 0'],
+            ['Arab Bank (USD)', 'Bank of Palestine (USD)', 'Al-Quds Bank'],
+            ['Account: 9070-142464-510', 'Account: 2220908', 'Account: 0402/8052590/002/0010/000'],
+            ['IBAN: PS76 ARAB 0000 0000 9070 1424 6451 0', 'IBAN: PS58 PALS 0458 2220 9080 0130 0000 0', 'IBAN: PS57 ALDN 0402 8052 5900 0200 1000 0'],
         ]
         
-        bank_table = Table(bank_info_data, colWidths=[3.75*inch, 3.75*inch])
+        bank_table = Table(bank_info_data, colWidths=[2.5*inch, 2.5*inch, 2.5*inch])
         bank_table.setStyle(TableStyle([
             ('BACKGROUND', (0, 0), (-1, 0), teal_light),
             ('FONTNAME', (0, 0), (-1, 0), 'Helvetica-Bold'),
             ('TEXTCOLOR', (0, 0), (-1, 0), teal_dark),
-            ('FONTSIZE', (0, 0), (-1, -1), 9),
+            ('FONTSIZE', (0, 0), (-1, -1), 8),
             ('ALIGN', (0, 0), (-1, -1), 'LEFT'),
             ('VALIGN', (0, 0), (-1, -1), 'TOP'),
             ('TOPPADDING', (0, 0), (-1, -1), 6),
             ('BOTTOMPADDING', (0, 0), (-1, -1), 6),
-            ('LEFTPADDING', (0, 0), (-1, -1), 8),
-            ('RIGHTPADDING', (0, 0), (-1, -1), 8),
+            ('LEFTPADDING', (0, 0), (-1, -1), 6),
+            ('RIGHTPADDING', (0, 0), (-1, -1), 6),
             ('BOX', (0, 0), (-1, -1), 1, teal_primary),
             ('LINEBELOW', (0, 0), (-1, 0), 1, teal_primary),
             ('LINEBEFORE', (1, 0), (1, -1), 1, teal_primary),
+            ('LINEBEFORE', (2, 0), (2, -1), 1, teal_primary),
         ]))
         story.append(bank_table)
         story.append(Spacer(1, 0.4*inch))
@@ -969,10 +970,11 @@ def download_invoice_pdf(invoice_id):
         story.append(thank_you_table)
         story.append(Spacer(1, 0.15*inch))
         
-        # Contact footer
+        # Contact footer - Corporate email for B2B
         footer_text = Paragraph(
             '<para align="center"><font size="8" color="#666666">'
-            'For any inquiries, please contact us at info@arabtravelgroup.com'
+            'Arab Office Travel &amp; Tourism | Tel: +970 2 2956640 | Fax: +970 2 2951331<br/>'
+            '<b>Corporate Email: Arabi@nowworld.com</b> | Web: www.arabtravel.ps'
             '</font></para>',
             styles['Normal']
         )
@@ -1248,8 +1250,8 @@ def download_invoice_word(invoice_id):
         bank_title_run.font.size = Pt(12)
         bank_title_run.font.color.rgb = teal_dark_rgb
         
-        # Bank details table
-        bank_table = word_doc.add_table(rows=3, cols=2)
+        # Bank details table - 3 banks
+        bank_table = word_doc.add_table(rows=3, cols=3)
         bank_table.style = 'Light Grid'
         
         # Arab Bank column
@@ -1261,6 +1263,11 @@ def download_invoice_word(invoice_id):
         bank_table.rows[0].cells[1].text = 'Bank of Palestine (USD)'
         bank_table.rows[1].cells[1].text = 'Account: 2220908'
         bank_table.rows[2].cells[1].text = 'IBAN: PS58 PALS 0458 2220 9080 0130 0000 0'
+        
+        # Al-Quds Bank column
+        bank_table.rows[0].cells[2].text = 'Al-Quds Bank'
+        bank_table.rows[1].cells[2].text = 'Account: 0402/8052590/002/0010/000'
+        bank_table.rows[2].cells[2].text = 'IBAN: PS57 ALDN 0402 8052 5900 0200 1000 0'
         
         # Make bank names bold
         for cell in bank_table.rows[0].cells:
@@ -1284,12 +1291,19 @@ def download_invoice_word(invoice_id):
         shading_elm.set(qn('w:fill'), teal_primary_hex)
         thank_you_para._element.get_or_add_pPr().append(shading_elm)
         
-        # Contact footer
+        # Contact footer - Corporate email for B2B
         footer_para = word_doc.add_paragraph()
         footer_para.alignment = WD_ALIGN_PARAGRAPH.CENTER
-        footer_run = footer_para.add_run('For any inquiries, please contact us at info@arabtravelgroup.com')
+        footer_run = footer_para.add_run('Arab Office Travel & Tourism | Tel: +970 2 2956640 | Fax: +970 2 2951331')
         footer_run.font.size = Pt(9)
         footer_run.font.color.rgb = RGBColor(102, 102, 102)
+        
+        footer_para2 = word_doc.add_paragraph()
+        footer_para2.alignment = WD_ALIGN_PARAGRAPH.CENTER
+        footer_run2 = footer_para2.add_run('Corporate Email: Arabi@nowworld.com | Web: www.arabtravel.ps')
+        footer_run2.font.size = Pt(9)
+        footer_run2.font.bold = True
+        footer_run2.font.color.rgb = teal_dark_rgb
         
         # Save to buffer
         buffer = io.BytesIO()
