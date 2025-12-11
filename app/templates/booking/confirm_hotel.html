@@ -216,7 +216,56 @@
     </div>
 </div>
 
-<!-- Selling Price section is inherited from confirmation_base.html -->
+<!-- Selling Price & Cost Section -->
+<div class="mb-4">
+    <h5 class="card-title text-success"><i class="fas fa-money-bill-wave me-2"></i>Selling Price & Supplier Cost</h5>
+    <div class="row g-3">
+        <div class="col-md-3">
+            <label for="selling_amount" class="form-label">Selling Price (Customer) <span class="text-danger">*</span></label>
+            <div class="input-group">
+                <span class="input-group-text">$</span>
+                <input type="number" class="form-control" id="selling_amount" name="selling_amount" 
+                    value="{{ confirmation_data.selling_amount or service_item.amount or '' }}" step="0.01" placeholder="0.00" required min="0.01">
+            </div>
+            <small class="text-muted">Amount charged to customer</small>
+        </div>
+        <div class="col-md-3">
+            <label for="selling_currency" class="form-label">Currency</label>
+            <select class="form-select" id="selling_currency" name="selling_currency">
+                <option value="USD" {% if confirmation_data.selling_currency == 'USD' or not confirmation_data.selling_currency %}selected{% endif %}>USD</option>
+                <option value="EUR" {% if confirmation_data.selling_currency == 'EUR' %}selected{% endif %}>EUR</option>
+                <option value="GBP" {% if confirmation_data.selling_currency == 'GBP' %}selected{% endif %}>GBP</option>
+            </select>
+        </div>
+        <div class="col-md-3">
+            <label for="cost_amount" class="form-label">Supplier Cost</label>
+            <div class="input-group">
+                <span class="input-group-text">$</span>
+                <input type="number" class="form-control" id="cost_amount" name="cost_amount" 
+                    value="{{ confirmation_data.cost_amount or '' }}" step="0.01" placeholder="0.00">
+            </div>
+            <small class="text-muted">Amount paid to supplier</small>
+        </div>
+        <div class="col-md-3">
+            <label for="cost_currency" class="form-label">Currency</label>
+            <select class="form-select" id="cost_currency" name="cost_currency">
+                <option value="USD" {% if confirmation_data.cost_currency == 'USD' or not confirmation_data.cost_currency %}selected{% endif %}>USD</option>
+                <option value="EUR" {% if confirmation_data.cost_currency == 'EUR' %}selected{% endif %}>EUR</option>
+                <option value="GBP" {% if confirmation_data.cost_currency == 'GBP' %}selected{% endif %}>GBP</option>
+            </select>
+        </div>
+    </div>
+    <div class="row mt-3">
+        <div class="col-12">
+            <div class="alert alert-info mb-0 py-2">
+                <i class="fas fa-info-circle me-2"></i>
+                <strong>Profit:</strong> 
+                <span id="calculated_profit">$0.00</span>
+                <small class="text-muted ms-2">(Selling Price - Supplier Cost)</small>
+            </div>
+        </div>
+    </div>
+</div>
 
 <!-- Include modals -->
 {% include 'modals/hotel_scanner_modal.html' %}
