@@ -970,10 +970,11 @@ def download_invoice_pdf(invoice_id):
         story.append(thank_you_table)
         story.append(Spacer(1, 0.15*inch))
         
-        # Contact footer - Corporate email for B2B
+        # Contact footer - Corporate email for B2B with full address
         footer_text = Paragraph(
-            '<para align="center"><font size="8" color="#666666">'
-            'Arab Office Travel &amp; Tourism | Tel: +970 2 2956640 | Fax: +970 2 2951331<br/>'
+            '<para align="center"><font size="7" color="#666666">'
+            'رام الله – ش.الارسال – مقابل مجمع المعراج – بجانب الطريفي مول – ط1<br/>'
+            'Tel: +970 2 2956640 | +970 2 2953537 | Fax: +970 2 2951331 | Mob: +970 599 440441 | P.O.Box: 27<br/>'
             '<b>Corporate Email: Arabi@nowworld.com</b> | Web: www.arabtravel.ps'
             '</font></para>',
             styles['Normal']
@@ -1291,10 +1292,16 @@ def download_invoice_word(invoice_id):
         shading_elm.set(qn('w:fill'), teal_primary_hex)
         thank_you_para._element.get_or_add_pPr().append(shading_elm)
         
-        # Contact footer - Corporate email for B2B
+        # Contact footer - Corporate email for B2B with full address
+        footer_para0 = word_doc.add_paragraph()
+        footer_para0.alignment = WD_ALIGN_PARAGRAPH.CENTER
+        footer_run0 = footer_para0.add_run('رام الله – ش.الارسال – مقابل مجمع المعراج – بجانب الطريفي مول – ط1')
+        footer_run0.font.size = Pt(9)
+        footer_run0.font.color.rgb = RGBColor(102, 102, 102)
+        
         footer_para = word_doc.add_paragraph()
         footer_para.alignment = WD_ALIGN_PARAGRAPH.CENTER
-        footer_run = footer_para.add_run('Arab Office Travel & Tourism | Tel: +970 2 2956640 | Fax: +970 2 2951331')
+        footer_run = footer_para.add_run('Tel: +970 2 2956640 | +970 2 2953537 | Fax: +970 2 2951331 | Mob: +970 599 440441 | P.O.Box: 27')
         footer_run.font.size = Pt(9)
         footer_run.font.color.rgb = RGBColor(102, 102, 102)
         
