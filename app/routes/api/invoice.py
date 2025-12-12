@@ -319,12 +319,12 @@ def generate_invoice_pdf(booking_id):
         story.append(thank_you_table)
         story.append(Spacer(1, 0.2*inch))
         
-        # Professional Footer with company information and contact details
+        # Professional Footer with company information - Customer email for regular invoices
         footer_data = [
             ['Arab Office Travel & Tourism | المكتب العربي للسياحة والسفر'],
             ['رام الله – ش.الارسال – مقابل مجمع المعراج – بجانب الطريفي مول – ط1'],
             ['Tel: +970 2 2956640 | +970 2 2953537 | Fax: +970 2 2951331 | Mob: +970 599 440441 | P.O.Box: 27'],
-            ['Corporate Email (للشركات): Arabi@nowworld.com | Customer Email (للزباين): Info@arabtravel.ps'],
+            ['Customer Email (للزبائن): Info@arabtravel.ps'],
             ['Web: www.arabtravel.ps']
         ]
         
@@ -606,7 +606,8 @@ def generate_invoice_word(booking_id):
         footer_run3.font.size = Pt(8)
         footer_run3.font.color.rgb = RGBColor(102, 102, 102)
         
-        footer_run4 = footer_para.add_run('Corporate (للشركات): Arabi@nowworld.com | Customers (للزباين): Info@arabtravel.ps | Web: www.arabtravel.ps')
+        footer_run4 = footer_para.add_run('Customer Email (للزبائن): Info@arabtravel.ps | Web: www.arabtravel.ps')
+        footer_run4.font.bold = True
         footer_run4.font.size = Pt(8)
         footer_run4.font.color.rgb = RGBColor(102, 102, 102)
         
