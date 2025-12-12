@@ -2508,6 +2508,7 @@ function toggleCreditForm() {
 {% endfor %}
 
 <!-- Invoice Generation Modal -->
+{% if booking %}
 <div class="modal fade" id="invoiceModal" tabindex="-1" aria-labelledby="invoiceModalLabel" aria-hidden="true">
     <div class="modal-dialog">
         <div class="modal-content">
@@ -2565,6 +2566,7 @@ function toggleCreditForm() {
         </div>
     </div>
 </div>
+{% endif %}
 
 <script>
 // Allow backdating for all date fields (service items, etc.)
