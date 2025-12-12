@@ -855,6 +855,9 @@
                             <a href="{{ url_for('booking.invoice_details', booking_id=booking.id) }}" class="btn btn-sm btn-yellow">
                                 <i class="fas fa-file-invoice me-1"></i> View Invoice
                             </a>
+                            <a href="{{ url_for('api.invoice.generate_invoice_pdf', booking_id=booking.id) }}" class="btn btn-sm btn-success" target="_blank">
+                                <i class="fas fa-print me-1"></i> Print PDF
+                            </a>
                             <button type="button" class="btn btn-sm btn-yellow" data-bs-toggle="modal" data-bs-target="#addPaymentModal">
                                 <i class="fas fa-credit-card me-1"></i> Add Payment
                             </button>
