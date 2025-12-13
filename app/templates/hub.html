@@ -92,6 +92,23 @@
                 </div>
             </button>
 
+            <!-- Add Bus -->
+            <button type="button" class="quick-action-card" onclick="openQuickCustomerModal('BUS')">
+                <div class="quick-action-icon bus-icon">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M8 6v6"/><path d="M16 6v6"/>
+                        <path d="M2 12h20"/>
+                        <path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/>
+                        <circle cx="7" cy="18" r="2"/><circle cx="17" cy="18" r="2"/>
+                        <path d="M5 6a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v6H5V6z"/>
+                    </svg>
+                </div>
+                <div class="quick-action-content">
+                    <span class="quick-action-title">Bus</span>
+                    <span class="quick-action-label">QUICK ADD</span>
+                </div>
+            </button>
+
             <!-- Add Train -->
             <button type="button" class="quick-action-card" onclick="openQuickCustomerModal('TRAIN')">
                 <div class="quick-action-icon train-icon">
@@ -624,6 +641,11 @@
 .transport-icon {
     background: #f3e5f5;
     color: #7b1fa2;
+}
+
+.bus-icon {
+    background: #e8f5e9;
+    color: #2e7d32;
 }
 
 .train-icon {
