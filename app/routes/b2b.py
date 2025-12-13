@@ -738,7 +738,7 @@ def download_invoice_pdf(invoice_id):
         page_width = 7.5*inch
         
         # Brand colors - Teal theme
-        teal_primary = colors.HexColor('#1CA6A6')
+        teal_primary = colors.HexColor('#ffa500')
         teal_dark = colors.HexColor('#158585')
         teal_light = colors.HexColor('#E8F6F6')
         warning_red = colors.HexColor('#DC3545')
@@ -925,7 +925,7 @@ def download_invoice_pdf(invoice_id):
         story.append(Spacer(1, 0.4*inch))
         
         # Bank Payment Information Section
-        bank_title = Paragraph('<b><font color="#1CA6A6">PAYMENT INFORMATION</font></b>', styles['Normal'])
+        bank_title = Paragraph('<b><font color="#ffa500">PAYMENT INFORMATION</font></b>', styles['Normal'])
         story.append(bank_title)
         story.append(Spacer(1, 0.15*inch))
         
@@ -1011,7 +1011,7 @@ def download_invoice_word(invoice_id):
         debit_balance = AgencyDebit.get_agency_debit_balance(invoice.agency_id)
         
         # Brand colors - Teal theme (RGB values)
-        teal_primary_hex = '1CA6A6'
+        teal_primary_hex = 'ffa500'
         teal_dark_rgb = RGBColor(21, 133, 133)
         
         # Create Word document
@@ -1998,7 +1998,7 @@ def balance_summary_pdf():
     story = []
     
     page_width = 7.5*inch
-    teal_primary = colors.HexColor('#1CA6A6')
+    teal_primary = colors.HexColor('#ffa500')
     teal_dark = colors.HexColor('#158585')
     teal_light = colors.HexColor('#E8F6F6')
     warning_red = colors.HexColor('#DC3545')
@@ -2168,7 +2168,7 @@ def balance_summary_excel():
     ws.title = "Balance Summary"
     
     # Styles
-    teal_fill = PatternFill(start_color="1CA6A6", end_color="1CA6A6", fill_type="solid")
+    teal_fill = PatternFill(start_color="ffa500", end_color="ffa500", fill_type="solid")
     light_teal_fill = PatternFill(start_color="E8F6F6", end_color="E8F6F6", fill_type="solid")
     header_font = Font(bold=True, color="FFFFFF", size=11)
     title_font = Font(bold=True, size=14)
