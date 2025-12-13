@@ -41,7 +41,7 @@ def generate_invoice_pdf(booking_id):
         page_width = 7.5*inch
         
         # Brand color - Teal
-        TEAL_COLOR = '#ffa500'
+        TEAL_COLOR = '#2c3e50'
         DARK_TEAL = '#158585'
         
         # Professional Company Header with logo and teal background
