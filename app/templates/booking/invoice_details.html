@@ -171,7 +171,15 @@
                                     </div>
                                 </td>
                                 <td>{{ item.description }}</td>
-                                <td>{{ item.start_date.strftime('%d %b') }} - {{ item.end_date.strftime('%d %b %Y') }}</td>
+                                <td>
+                                    {% if item.start_date and item.end_date %}
+                                        {{ item.start_date.strftime('%d %b') }} - {{ item.end_date.strftime('%d %b %Y') }}
+                                    {% elif item.start_date %}
+                                        {{ item.start_date.strftime('%d %b %Y') }}
+                                    {% else %}
+                                        -
+                                    {% endif %}
+                                </td>
                                 <td class="text-end">
                                     {% if item.invoice_number and item.invoice_number.startswith('CM-') %}
                                         <span class="text-danger">-${{ "%.2f"|format(item.amount|abs) }}</span>
