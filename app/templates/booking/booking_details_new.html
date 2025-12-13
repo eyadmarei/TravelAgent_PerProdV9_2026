@@ -644,26 +644,28 @@
                                     {% endif %}
                                     <td class="align-middle text-center">
                                         {% if item.is_cancelled %}
-                                            <span class="badge" style="background-color: #ffa500; color: white;">Cancelled</span>
+                                            <span class="badge" style="background-color: #dc3545; color: white;">Cancelled</span>
                                         {% else %}
                                             {% if item.status == 'REQUEST' %}
-                                                <span class="badge" style="background-color: #ffa500; color: white;">Request</span>
+                                                <span class="badge" style="background-color: #6c757d; color: white;">Request</span>
                                             {% elif item.status == 'BOOKED' %}
-                                                <span class="badge" style="background-color: #ffa500; color: white;">Booked</span>
+                                                <span class="badge" style="background-color: #17a2b8; color: white;">Booked</span>
                                             {% elif item.status == 'IN_PROGRESS' %}
                                                 <span class="badge" style="background-color: #ffa500; color: white;">In Progress</span>
                                             {% elif item.status == 'CONFIRMED' %}
-                                                <span class="badge" style="background-color: #ffa500; color: white;">Confirmed</span>
+                                                <span class="badge" style="background-color: #28a745; color: white;">Confirmed</span>
                                             {% else %}
-                                                <span class="badge" style="background-color: #ffa500; color: white;">{{ item.status }}</span>
+                                                <span class="badge" style="background-color: #6c757d; color: white;">{{ item.status }}</span>
                                             {% endif %}
                                         {% endif %}
                                     </td>
                                     <td class="align-middle text-center">
-                                        {% if item.is_invoiced %}
-                                            <span class="badge" style="background-color: #ffa500; color: white;">Invoiced</span>
+                                        {% if item.is_cancelled %}
+                                            <span class="badge" style="background-color: #dc3545; color: white;">Cancelled</span>
+                                        {% elif item.is_invoiced %}
+                                            <span class="badge" style="background-color: #28a745; color: white;">Invoiced</span>
                                         {% else %}
-                                            <span class="badge" style="background-color: #ffa500; color: white;">Not Invoiced</span>
+                                            <span class="badge" style="background-color: #6c757d; color: white;">Not Invoiced</span>
                                         {% endif %}
                                     </td>
                                     <td>
