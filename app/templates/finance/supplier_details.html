@@ -151,6 +151,7 @@
                             <th>Date</th>
                             <th>Service</th>
                             <th>Booking</th>
+                            <th>Customer</th>
                             <th>Amount</th>
                             <th>Due Date</th>
                             <th>Status</th>
@@ -191,6 +192,35 @@
                                     </a>
                                 {% endif %}
                             </td>
+                            <td>
+                                {% set booking_ref = None %}
+                                {% if payment.prepayment_lines and payment.prepayment_lines|length > 0 %}
+                                    {% set booking_ref = payment.prepayment_lines[0].booking %}
+                                {% elif payment.booking %}
+                                    {% set booking_ref = payment.booking %}
+                                {% elif payment.service_confirmation and payment.service_confirmation.service_item and payment.service_confirmation.service_item.booking %}
+                                    {% set booking_ref = payment.service_confirmation.service_item.booking %}
+                                {% endif %}
+                                {% if booking_ref %}
+                                    {% if booking_ref.booking_source == 'B2B' %}
+                                        <span class="badge bg-info me-1">B2B</span>
+                                        {% if booking_ref.customer and booking_ref.customer.company_name %}
+                                            {{ booking_ref.customer.company_name }}
+                                        {% elif booking_ref.customer %}
+                                            {{ booking_ref.customer.name }}
+                                        {% else %}
+                                            <span class="text-muted">-</span>
+                                        {% endif %}
+                                    {% elif booking_ref.customer %}
+                                        <i class="fas fa-user text-muted me-1"></i>
+                                        {{ booking_ref.customer.name }}
+                                    {% else %}
+                                        <span class="text-muted">-</span>
+                                    {% endif %}
+                                {% else %}
+                                    <span class="text-muted">-</span>
+                                {% endif %}
+                            </td>
                             <td class="text-right">${{ "%.2f"|format(payment.amount) }}</td>
                             <td>{{ payment.payment_due_date.strftime('%b %d, %Y') if payment.payment_due_date else 'N/A' }}</td>
                             <td>
@@ -213,7 +243,7 @@
                         </tr>
                         {% else %}
                         <tr>
-                            <td colspan="7" class="text-center text-muted">No payment history found</td>
+                            <td colspan="8" class="text-center text-muted">No payment history found</td>
                         </tr>
                         {% endfor %}
                     </tbody>

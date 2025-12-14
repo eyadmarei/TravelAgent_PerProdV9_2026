@@ -235,6 +235,7 @@
                                     <th>Supplier</th>
                                     <th>Service</th>
                                     <th>Booking</th>
+                                    <th>Customer</th>
                                     <th>Reference</th>
                                     <th>Amount</th>
                                     <th>Status</th>
@@ -266,6 +267,23 @@
                                         <a href="{{ url_for('booking.details', booking_id=prepayment.booking_id) }}" class="text-decoration-none">
                                             {{ prepayment.booking.reference_number }}
                                         </a>
+                                    </td>
+                                    <td>
+                                        {% if prepayment.booking.booking_source == 'B2B' %}
+                                            <span class="badge bg-info me-1">B2B</span>
+                                            {% if prepayment.booking.customer and prepayment.booking.customer.company_name %}
+                                                {{ prepayment.booking.customer.company_name }}
+                                            {% elif prepayment.booking.customer %}
+                                                {{ prepayment.booking.customer.name }}
+                                            {% else %}
+                                                <span class="text-muted">-</span>
+                                            {% endif %}
+                                        {% elif prepayment.booking.customer %}
+                                            <i class="fas fa-user text-muted me-1"></i>
+                                            {{ prepayment.booking.customer.name }}
+                                        {% else %}
+                                            <span class="text-muted">-</span>
+                                        {% endif %}
                                     </td>
                                     <td>{{ prepayment.confirmation_reference or '-' }}</td>
                                     <td>${{ "%.2f"|format(prepayment.amount) }}</td>
@@ -299,7 +317,7 @@
                                 </tr>
                                 {% else %}
                                 <tr>
-                                    <td colspan="8" class="text-center py-4">
+                                    <td colspan="9" class="text-center py-4">
                                         <p class="text-muted mb-0">No supplier costs found for this supplier.</p>
                                     </td>
                                 </tr>
