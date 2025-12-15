@@ -924,6 +924,40 @@ def download_invoice_pdf(invoice_id):
         story.append(items_table)
         story.append(Spacer(1, 0.4*inch))
         
+        # Payment History Section
+        if invoice.payments:
+            payment_title = Paragraph('<b><font color="#2c3e50">PAYMENT HISTORY</font></b>', styles['Normal'])
+            story.append(payment_title)
+            story.append(Spacer(1, 0.15*inch))
+            
+            payment_data = [['Date', 'Amount', 'Method', 'Notes']]
+            for payment in invoice.payments:
+                payment_date = payment.payment_date.strftime('%B %d, %Y') if payment.payment_date else 'N/A'
+                if payment.amount and payment.amount < 0:
+                    payment_amount = f'-${abs(payment.amount):.2f}'
+                else:
+                    payment_amount = f'${payment.amount:.2f}' if payment.amount else '$0.00'
+                payment_method = payment.payment_method or 'N/A'
+                payment_notes = payment.notes or '-'
+                payment_data.append([payment_date, payment_amount, payment_method, payment_notes[:50]])
+            
+            payment_table = Table(payment_data, colWidths=[1.5*inch, 1.2*inch, 1.5*inch, 3.3*inch])
+            payment_table.setStyle(TableStyle([
+                ('BACKGROUND', (0, 0), (-1, 0), teal_primary),
+                ('TEXTCOLOR', (0, 0), (-1, 0), colors.white),
+                ('FONTNAME', (0, 0), (-1, 0), 'Helvetica-Bold'),
+                ('FONTSIZE', (0, 0), (-1, 0), 10),
+                ('FONTSIZE', (0, 1), (-1, -1), 9),
+                ('ALIGN', (0, 0), (-1, -1), 'LEFT'),
+                ('ALIGN', (1, 0), (1, -1), 'RIGHT'),
+                ('VALIGN', (0, 0), (-1, -1), 'TOP'),
+                ('GRID', (0, 0), (-1, -1), 1, colors.HexColor('#CCCCCC')),
+                ('TOPPADDING', (0, 0), (-1, -1), 6),
+                ('BOTTOMPADDING', (0, 0), (-1, -1), 6),
+            ]))
+            story.append(payment_table)
+            story.append(Spacer(1, 0.4*inch))
+        
         # Bank Payment Information Section
         bank_title = Paragraph('<b><font color="#2c3e50">PAYMENT INFORMATION</font></b>', styles['Normal'])
         story.append(bank_title)
@@ -1243,6 +1277,43 @@ def download_invoice_word(invoice_id):
                 row_cells[cell_idx].paragraphs[0].runs[0].font.color.rgb = RGBColor(255, 255, 255)
         
         word_doc.add_paragraph()  # Spacing
+        
+        # Payment History Section
+        if invoice.payments:
+            payment_title = word_doc.add_paragraph()
+            payment_title_run = payment_title.add_run('PAYMENT HISTORY')
+            payment_title_run.font.bold = True
+            payment_title_run.font.size = Pt(12)
+            payment_title_run.font.color.rgb = teal_dark_rgb
+            
+            payment_table = word_doc.add_table(rows=1, cols=4)
+            payment_table.style = 'Light Grid Accent 1'
+            
+            # Header row
+            payment_header = payment_table.rows[0].cells
+            payment_header[0].text = 'Date'
+            payment_header[1].text = 'Amount'
+            payment_header[2].text = 'Method'
+            payment_header[3].text = 'Notes'
+            
+            # Make header bold
+            for cell in payment_header:
+                for paragraph in cell.paragraphs:
+                    for run in paragraph.runs:
+                        run.font.bold = True
+            
+            # Add payment rows
+            for payment in invoice.payments:
+                row_cells = payment_table.add_row().cells
+                row_cells[0].text = payment.payment_date.strftime('%B %d, %Y') if payment.payment_date else 'N/A'
+                if payment.amount and payment.amount < 0:
+                    row_cells[1].text = f'-${abs(payment.amount):.2f}'
+                else:
+                    row_cells[1].text = f'${payment.amount:.2f}' if payment.amount else '$0.00'
+                row_cells[2].text = payment.payment_method or 'N/A'
+                row_cells[3].text = (payment.notes or '-')[:50]
+            
+            word_doc.add_paragraph()  # Spacing
         
         # Bank Payment Information Section
         bank_title = word_doc.add_paragraph()
