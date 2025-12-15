@@ -1226,31 +1226,16 @@ def download_invoice_word(invoice_id):
                 row_cells[5].text = dates
                 row_cells[6].text = f'${selling_amount:.2f}'
         
-        # Add totals (now in columns 5 and 6 due to added Supplier Ref column)
+        # Add totals - matching HTML template structure exactly
+        # Row 1: Current Period Charges
         row_cells = items_table.add_row().cells
         row_cells[5].text = 'Current Period Charges:'
         row_cells[6].text = f'${invoice.total_amount:.2f}'
         row_cells[5].paragraphs[0].runs[0].font.bold = True
         row_cells[6].paragraphs[0].runs[0].font.bold = True
         
-        row_cells = items_table.add_row().cells
-        row_cells[5].text = 'Payments:'
-        row_cells[6].text = f'${invoice.get_total_paid():.2f}'
-        row_cells[5].paragraphs[0].runs[0].font.bold = True
-        row_cells[6].paragraphs[0].runs[0].font.bold = True
-        
-        # Calculate current balance due
-        current_balance = invoice.get_outstanding_balance()
-        
-        row_cells = items_table.add_row().cells
-        row_cells[5].text = 'Balance Due:'
-        row_cells[6].text = f'${current_balance:.2f}'
-        row_cells[5].paragraphs[0].runs[0].font.bold = True
-        row_cells[6].paragraphs[0].runs[0].font.bold = True
-        
-        # Add Balance Summary section if there's outstanding debit
+        # Row 2: Previous Balance (Outstanding Debit) - only if debit exists
         if debit_balance > 0:
-            # Add Previous Balance row with red styling
             row_cells = items_table.add_row().cells
             row_cells[5].text = 'Previous Balance (Outstanding Debit):'
             row_cells[6].text = f'${debit_balance:.2f}'
@@ -1259,15 +1244,13 @@ def download_invoice_word(invoice_id):
             row_cells[6].paragraphs[0].runs[0].font.bold = True
             row_cells[6].paragraphs[0].runs[0].font.color.rgb = RGBColor(192, 0, 0)
             
-            # Add Total Amount Due row with teal branding
-            total_amount_due = current_balance + debit_balance
+            # Row 3: TOTAL AMOUNT DUE (current charges + debit balance)
+            total_amount_due = invoice.total_amount + debit_balance
             row_cells = items_table.add_row().cells
             row_cells[5].text = 'TOTAL AMOUNT DUE:'
             row_cells[6].text = f'${total_amount_due:.2f}'
             row_cells[5].paragraphs[0].runs[0].font.bold = True
-            row_cells[5].paragraphs[0].runs[0].font.color.rgb = teal_dark_rgb
             row_cells[6].paragraphs[0].runs[0].font.bold = True
-            row_cells[6].paragraphs[0].runs[0].font.color.rgb = teal_dark_rgb
             
             # Apply teal background to TOTAL AMOUNT DUE cells
             for cell_idx in [5, 6]:
@@ -1275,6 +1258,48 @@ def download_invoice_word(invoice_id):
                 shading_elm.set(qn('w:fill'), teal_primary_hex)
                 row_cells[cell_idx]._element.get_or_add_tcPr().append(shading_elm)
                 row_cells[cell_idx].paragraphs[0].runs[0].font.color.rgb = RGBColor(255, 255, 255)
+        
+        # Row 4: Total Paid
+        total_paid = invoice.get_total_paid()
+        row_cells = items_table.add_row().cells
+        row_cells[5].text = 'Total Paid:'
+        row_cells[6].text = f'${total_paid:.2f}'
+        row_cells[5].paragraphs[0].runs[0].font.bold = True
+        row_cells[6].paragraphs[0].runs[0].font.bold = True
+        
+        # Row 5: Net Balance Due (or Outstanding Balance if no debit)
+        if debit_balance > 0:
+            net_balance = invoice.get_outstanding_balance() + debit_balance
+            balance_label = 'Net Balance Due:'
+        else:
+            net_balance = invoice.get_outstanding_balance()
+            balance_label = 'Outstanding Balance:'
+        
+        row_cells = items_table.add_row().cells
+        row_cells[5].text = balance_label
+        row_cells[6].text = f'${net_balance:.2f}'
+        row_cells[5].paragraphs[0].runs[0].font.bold = True
+        row_cells[6].paragraphs[0].runs[0].font.bold = True
+        
+        # Row 6: Payment Status
+        if invoice.payment_status == 'PAID' and debit_balance == 0:
+            status_text = 'PAID'
+        elif invoice.payment_status == 'PARTIAL' or (invoice.payment_status == 'PAID' and debit_balance > 0):
+            status_text = 'PARTIAL'
+        else:
+            status_text = 'UNPAID'
+        
+        row_cells = items_table.add_row().cells
+        row_cells[5].text = 'Payment Status:'
+        row_cells[6].text = status_text
+        row_cells[5].paragraphs[0].runs[0].font.bold = True
+        row_cells[6].paragraphs[0].runs[0].font.bold = True
+        if status_text == 'PAID':
+            row_cells[6].paragraphs[0].runs[0].font.color.rgb = RGBColor(0, 100, 0)
+        elif status_text == 'PARTIAL':
+            row_cells[6].paragraphs[0].runs[0].font.color.rgb = RGBColor(255, 165, 0)
+        else:
+            row_cells[6].paragraphs[0].runs[0].font.color.rgb = RGBColor(192, 0, 0)
         
         word_doc.add_paragraph()  # Spacing
         
