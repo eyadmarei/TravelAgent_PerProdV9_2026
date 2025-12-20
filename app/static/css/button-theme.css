@@ -1,6 +1,6 @@
 /* ============================================
-   Button Theme - Professional Accounting Design
-   Deep Navy Primary, Steel Blue Secondary, Muted Amber Accent
+   Button Theme - Executive Navy + Orange Design
+   Navy Blue for structure, Orange for action
    ============================================ */
 
 /* Base button styling */
@@ -10,42 +10,40 @@
   transition: all 0.2s ease;
 }
 
-/* Primary button - Deep Navy */
+/* Primary button - Navy Blue */
 .btn-primary {
-  background-color: #0F2A44 !important;
-  border-color: #0F2A44 !important;
+  background-color: #0B1F33 !important;
+  border-color: #0B1F33 !important;
   color: #ffffff !important;
 }
 
 .btn-primary:hover,
 .btn-primary:focus {
-  background-color: #0a1f33 !important;
-  border-color: #0a1f33 !important;
+  background-color: #081525 !important;
+  border-color: #081525 !important;
   color: #ffffff !important;
-  box-shadow: 0 2px 8px rgba(15, 42, 68, 0.25);
 }
 
-/* Secondary button - Steel Blue */
+/* Secondary button - Navy Blue (structural) */
 .btn-secondary {
-  background-color: #4A6FA5 !important;
-  border-color: #4A6FA5 !important;
+  background-color: #0B1F33 !important;
+  border-color: #0B1F33 !important;
   color: #ffffff !important;
 }
 
 .btn-secondary:hover,
 .btn-secondary:focus {
-  background-color: #3d5d8a !important;
-  border-color: #3d5d8a !important;
+  background-color: #081525 !important;
+  border-color: #081525 !important;
   color: #ffffff !important;
-  box-shadow: 0 2px 8px rgba(74, 111, 165, 0.25);
 }
 
-/* Warning/Orange/Filter button - Muted Amber (for key CTAs) */
+/* Warning/Orange/Filter button - Professional Orange (for key CTAs) */
 .btn-warning,
 .btn-orange,
 .btn-filter {
-  background-color: #E09F3E !important;
-  border-color: #E09F3E !important;
+  background-color: #F7931E !important;
+  border-color: #F7931E !important;
   color: #ffffff !important;
 }
 
@@ -55,10 +53,9 @@
 .btn-orange:focus,
 .btn-filter:hover,
 .btn-filter:focus {
-  background-color: #c98a35 !important;
-  border-color: #c98a35 !important;
+  background-color: #e0850f !important;
+  border-color: #e0850f !important;
   color: #ffffff !important;
-  box-shadow: 0 2px 8px rgba(224, 159, 62, 0.25);
 }
 
 /* Success button - Confirmed Green */
@@ -73,22 +70,20 @@
   background-color: #256629 !important;
   border-color: #256629 !important;
   color: #ffffff !important;
-  box-shadow: 0 2px 8px rgba(46, 125, 50, 0.25);
 }
 
-/* Info button - Steel Blue */
+/* Info button - Navy Blue */
 .btn-info {
-  background-color: #4A6FA5 !important;
-  border-color: #4A6FA5 !important;
+  background-color: #0B1F33 !important;
+  border-color: #0B1F33 !important;
   color: #ffffff !important;
 }
 
 .btn-info:hover,
 .btn-info:focus {
-  background-color: #3d5d8a !important;
-  border-color: #3d5d8a !important;
+  background-color: #081525 !important;
+  border-color: #081525 !important;
   color: #ffffff !important;
-  box-shadow: 0 2px 8px rgba(74, 111, 165, 0.25);
 }
 
 /* Danger button - Error Red */
@@ -103,14 +98,13 @@
   background-color: #a12121 !important;
   border-color: #a12121 !important;
   color: #ffffff !important;
-  box-shadow: 0 2px 8px rgba(198, 40, 40, 0.25);
 }
 
-/* Dark button - Deep Navy */
+/* Dark button - Navy Blue */
 .btn-dark,
 .btn-dark-blue {
-  background-color: #0F2A44 !important;
-  border-color: #0F2A44 !important;
+  background-color: #0B1F33 !important;
+  border-color: #0B1F33 !important;
   color: #ffffff !important;
 }
 
@@ -118,10 +112,9 @@
 .btn-dark:focus,
 .btn-dark-blue:hover,
 .btn-dark-blue:focus {
-  background-color: #0a1f33 !important;
-  border-color: #0a1f33 !important;
+  background-color: #081525 !important;
+  border-color: #081525 !important;
   color: #ffffff !important;
-  box-shadow: 0 2px 8px rgba(15, 42, 68, 0.25);
 }
 
 /* Light button */
@@ -141,37 +134,37 @@
 /* Outline buttons */
 .btn-outline-primary {
   background-color: transparent !important;
-  border: 2px solid #0F2A44 !important;
-  color: #0F2A44 !important;
+  border: 2px solid #0B1F33 !important;
+  color: #0B1F33 !important;
 }
 
 .btn-outline-primary:hover,
 .btn-outline-primary:focus {
-  background-color: #0F2A44 !important;
+  background-color: #0B1F33 !important;
   color: #ffffff !important;
 }
 
 .btn-outline-secondary {
   background-color: transparent !important;
-  border: 2px solid #4A6FA5 !important;
-  color: #4A6FA5 !important;
+  border: 2px solid #0B1F33 !important;
+  color: #0B1F33 !important;
 }
 
 .btn-outline-secondary:hover,
 .btn-outline-secondary:focus {
-  background-color: #4A6FA5 !important;
+  background-color: #0B1F33 !important;
   color: #ffffff !important;
 }
 
 .btn-outline-warning {
   background-color: transparent !important;
-  border: 2px solid #E09F3E !important;
-  color: #E09F3E !important;
+  border: 2px solid #F7931E !important;
+  color: #F7931E !important;
 }
 
 .btn-outline-warning:hover,
 .btn-outline-warning:focus {
-  background-color: #E09F3E !important;
+  background-color: #F7931E !important;
   color: #ffffff !important;
 }
 
@@ -189,13 +182,13 @@
 
 .btn-outline-info {
   background-color: transparent !important;
-  border: 2px solid #4A6FA5 !important;
-  color: #4A6FA5 !important;
+  border: 2px solid #0B1F33 !important;
+  color: #0B1F33 !important;
 }
 
 .btn-outline-info:hover,
 .btn-outline-info:focus {
-  background-color: #4A6FA5 !important;
+  background-color: #0B1F33 !important;
   color: #ffffff !important;
 }
 
@@ -214,29 +207,29 @@
 .btn-outline-dark,
 .btn-outline-light {
   background-color: transparent !important;
-  border: 2px solid #0F2A44 !important;
-  color: #0F2A44 !important;
+  border: 2px solid #0B1F33 !important;
+  color: #0B1F33 !important;
 }
 
 .btn-outline-dark:hover,
 .btn-outline-dark:focus,
 .btn-outline-light:hover,
 .btn-outline-light:focus {
-  background-color: #0F2A44 !important;
+  background-color: #0B1F33 !important;
   color: #ffffff !important;
 }
 
 /* Action buttons */
 .action-button {
-  background-color: #0F2A44 !important;
-  border-color: #0F2A44 !important;
+  background-color: #0B1F33 !important;
+  border-color: #0B1F33 !important;
   color: #ffffff !important;
 }
 
 .action-button:hover,
 .action-button:focus {
-  background-color: #0a1f33 !important;
-  border-color: #0a1f33 !important;
+  background-color: #081525 !important;
+  border-color: #081525 !important;
   color: #ffffff !important;
 }
 

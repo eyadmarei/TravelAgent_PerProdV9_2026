@@ -3,20 +3,19 @@
    Modern, Clean, Professional Design
    ============================================ */
 
-/* Color Variables - Professional Accounting-First Design */
+/* Color Variables - Executive Navy + Orange Design */
 :root {
-  /* Primary Colors - Deep Navy */
-  --primary-color: #0F2A44;
-  --secondary-color: #4A6FA5;
-  --accent-color: #E09F3E;
-  --secondary-hover: #3d5d8a;
+  /* Primary Colors - Navy Blue */
+  --primary-color: #0B1F33;
+  --secondary-color: #F7931E;
+  --secondary-hover: #e0850f;
   
-  /* Backgrounds - Clean Corporate */
-  --bg-main: #F5F7FA;
-  --bg-main-solid: #F5F7FA;
+  /* Backgrounds - Clean Flat */
+  --bg-main: #F4F6F8;
+  --bg-main-solid: #F4F6F8;
   --bg-card: #FFFFFF;
-  --bg-light: #F5F7FA;
-  --bg-muted: #E2E8F0;
+  --bg-light: #F4F6F8;
+  --bg-muted: #E5E7EB;
   
   /* Text Colors */
   --text-dark: #1F2937;
@@ -24,29 +23,29 @@
   --text-light: #9CA3AF;
   
   /* Borders & Shadows */
-  --border-color: #E2E8F0;
-  --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.08);
-  --shadow-md: 0 2px 8px rgba(0, 0, 0, 0.1);
-  --shadow-lg: 0 4px 16px rgba(0, 0, 0, 0.12);
+  --border-color: #E5E7EB;
+  --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.05);
+  --shadow-md: 0 2px 4px rgba(0, 0, 0, 0.08);
+  --shadow-lg: 0 4px 8px rgba(0, 0, 0, 0.1);
   
   /* Table */
-  --table-header: #0F2A44;
+  --table-header: #0B1F33;
   --table-header-text: #ffffff;
   
-  /* Sidebar - Deep Navy with Steel Blue Accent */
-  --sidebar-bg: #0F2A44;
+  /* Sidebar - Navy Blue with Orange Accent */
+  --sidebar-bg: #0B1F33;
   --sidebar-text: #ffffff;
-  --sidebar-icon: #A8B8C9;
-  --sidebar-hover: rgba(74, 111, 165, 0.15);
-  --sidebar-active: #4A6FA5;
-  --sidebar-accent: #4A6FA5;
+  --sidebar-icon: #B0C4D8;
+  --sidebar-hover: rgba(247, 147, 30, 0.15);
+  --sidebar-active: #F7931E;
+  --sidebar-accent: #F7931E;
   
   /* Status Colors - Financial Meaning */
-  --status-request: #F59E0B;      /* Pending - Amber */
-  --status-booked: #4A6FA5;       /* Steel Blue - Booked */
+  --status-request: #F7931E;      /* Pending - Orange */
+  --status-booked: #0B1F33;       /* Navy - Booked */
   --status-progress: #6B7280;     /* Neutral - Processing */
   --status-confirmed: #2E7D32;    /* Paid/Confirmed - Green */
-  --status-completed: #0F2A44;    /* Deep Navy - Delivered */
+  --status-completed: #0B1F33;    /* Navy - Delivered */
   --status-error: #C62828;        /* Overdue/Error - Red */
   --status-draft: #9CA3AF;        /* Draft - Muted */
 }
@@ -420,11 +419,11 @@ a:hover {
 
 /* Accent text utility */
 .text-orange {
-  color: #E09F3E !important;
+  color: #F7931E !important;
 }
 
 .text-info {
-  color: #4A6FA5 !important;
+  color: #0B1F33 !important;
 }
 
 /* Status Badges - Booking Flow Styling */
@@ -622,7 +621,7 @@ a:hover {
 .form-control:focus {
   outline: none;
   border-color: var(--secondary-color);
-  box-shadow: 0 0 0 3px rgba(74, 111, 165, 0.15);
+  box-shadow: 0 0 0 3px rgba(247, 147, 30, 0.15);
 }
 
 .form-control::placeholder {
@@ -647,7 +646,7 @@ a:hover {
 .form-select:focus {
   outline: none;
   border-color: var(--secondary-color);
-  box-shadow: 0 0 0 3px rgba(74, 111, 165, 0.15);
+  box-shadow: 0 0 0 3px rgba(247, 147, 30, 0.15);
 }
 
 /* ============================================
@@ -840,19 +839,18 @@ a:hover {
 .hub-card-icon-wrapper {
   width: 50px;
   height: 50px;
-  background: rgba(74, 111, 165, 0.1);
+  background: rgba(247, 147, 30, 0.1);
   border-radius: 50%;
   display: flex;
   align-items: center;
   justify-content: center;
   margin-bottom: 10px;
   color: var(--secondary-color);
-  transition: all 0.25s ease;
+  transition: all 0.2s ease;
 }
 
 .hub-card:hover .hub-card-icon-wrapper {
-  background: rgba(74, 111, 165, 0.15);
-  transform: scale(1.05);
+  background: rgba(247, 147, 30, 0.15);
 }
 
 .hub-card-label {
@@ -884,7 +882,7 @@ a:hover {
 .quick-action-icon {
   width: 48px;
   height: 48px;
-  background: rgba(74, 111, 165, 0.1);
+  background: rgba(247, 147, 30, 0.1);
   border-radius: 50%;
   display: flex;
   align-items: center;
