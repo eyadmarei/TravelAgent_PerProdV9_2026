@@ -3,47 +3,52 @@
    Modern, Clean, Professional Design
    ============================================ */
 
-/* Color Variables */
+/* Color Variables - Professional Accounting-First Design */
 :root {
-  /* Primary Colors - Dark Blue Theme */
-  --primary-color: #1e3a5f;
-  --secondary-color: #ffb347;
-  --secondary-hover: #ffa726;
+  /* Primary Colors - Deep Navy */
+  --primary-color: #0F2A44;
+  --secondary-color: #4A6FA5;
+  --accent-color: #E09F3E;
+  --secondary-hover: #3d5d8a;
   
-  /* Backgrounds - Grey Theme */
-  --bg-main: linear-gradient(135deg, #f5f6f7 0%, #e8eaed 50%, #dfe3e6 100%);
-  --bg-main-solid: #f0f2f5;
-  --bg-card: #ffffff;
-  --bg-light: #f8f9fa;
-  --bg-muted: #e9ecef;
+  /* Backgrounds - Clean Corporate */
+  --bg-main: #F5F7FA;
+  --bg-main-solid: #F5F7FA;
+  --bg-card: #FFFFFF;
+  --bg-light: #F5F7FA;
+  --bg-muted: #E2E8F0;
   
   /* Text Colors */
-  --text-dark: #2d3436;
-  --text-muted: #636e72;
-  --text-light: #95a5a6;
+  --text-dark: #1F2937;
+  --text-muted: #6B7280;
+  --text-light: #9CA3AF;
   
   /* Borders & Shadows */
-  --border-color: rgba(0, 0, 0, 0.08);
-  --shadow-sm: 0 2px 8px rgba(0, 0, 0, 0.06);
-  --shadow-md: 0 4px 16px rgba(0, 0, 0, 0.1);
-  --shadow-lg: 0 8px 30px rgba(0, 0, 0, 0.15);
+  --border-color: #E2E8F0;
+  --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.08);
+  --shadow-md: 0 2px 8px rgba(0, 0, 0, 0.1);
+  --shadow-lg: 0 4px 16px rgba(0, 0, 0, 0.12);
   
   /* Table */
-  --table-header: #1e3a5f;
+  --table-header: #0F2A44;
   --table-header-text: #ffffff;
   
-  /* Sidebar - Dark Blue Theme with Light Orange Accent */
-  --sidebar-bg: #1e3a5f;
+  /* Sidebar - Deep Navy with Steel Blue Accent */
+  --sidebar-bg: #0F2A44;
   --sidebar-text: #ffffff;
-  --sidebar-hover: rgba(255, 179, 71, 0.15);
-  --sidebar-accent: #ffb347;
+  --sidebar-icon: #A8B8C9;
+  --sidebar-hover: rgba(74, 111, 165, 0.15);
+  --sidebar-active: #4A6FA5;
+  --sidebar-accent: #4A6FA5;
   
-  /* Status Colors - Booking Flow */
-  --status-request: #ffb347;      /* Light Orange - Initial submission */
-  --status-booked: #3498db;       /* Blue - Booked */
-  --status-progress: #9b59b6;     /* Purple - Processing */
-  --status-confirmed: #27ae60;    /* Green - Service ready */
-  --status-completed: #1e3a5f;    /* Dark Blue - Delivered */
+  /* Status Colors - Financial Meaning */
+  --status-request: #F59E0B;      /* Pending - Amber */
+  --status-booked: #4A6FA5;       /* Steel Blue - Booked */
+  --status-progress: #6B7280;     /* Neutral - Processing */
+  --status-confirmed: #2E7D32;    /* Paid/Confirmed - Green */
+  --status-completed: #0F2A44;    /* Deep Navy - Delivered */
+  --status-error: #C62828;        /* Overdue/Error - Red */
+  --status-draft: #9CA3AF;        /* Draft - Muted */
 }
 
 /* ============================================
@@ -413,13 +418,13 @@ a:hover {
   color: #ffffff !important;
 }
 
-/* Orange text utility */
+/* Accent text utility */
 .text-orange {
-  color: #ffb347 !important;
+  color: #E09F3E !important;
 }
 
 .text-info {
-  color: #ffb347 !important;
+  color: #4A6FA5 !important;
 }
 
 /* Status Badges - Booking Flow Styling */
@@ -617,7 +622,7 @@ a:hover {
 .form-control:focus {
   outline: none;
   border-color: var(--secondary-color);
-  box-shadow: 0 0 0 3px rgba(255, 179, 71, 0.15);
+  box-shadow: 0 0 0 3px rgba(74, 111, 165, 0.15);
 }
 
 .form-control::placeholder {
@@ -642,7 +647,7 @@ a:hover {
 .form-select:focus {
   outline: none;
   border-color: var(--secondary-color);
-  box-shadow: 0 0 0 3px rgba(255, 179, 71, 0.15);
+  box-shadow: 0 0 0 3px rgba(74, 111, 165, 0.15);
 }
 
 /* ============================================
@@ -835,7 +840,7 @@ a:hover {
 .hub-card-icon-wrapper {
   width: 50px;
   height: 50px;
-  background: rgba(255, 179, 71, 0.1);
+  background: rgba(74, 111, 165, 0.1);
   border-radius: 50%;
   display: flex;
   align-items: center;
@@ -846,8 +851,8 @@ a:hover {
 }
 
 .hub-card:hover .hub-card-icon-wrapper {
-  background: rgba(255, 179, 71, 0.2);
-  transform: scale(1.1);
+  background: rgba(74, 111, 165, 0.15);
+  transform: scale(1.05);
 }
 
 .hub-card-label {
@@ -879,7 +884,7 @@ a:hover {
 .quick-action-icon {
   width: 48px;
   height: 48px;
-  background: rgba(255, 179, 71, 0.1);
+  background: rgba(74, 111, 165, 0.1);
   border-radius: 50%;
   display: flex;
   align-items: center;
