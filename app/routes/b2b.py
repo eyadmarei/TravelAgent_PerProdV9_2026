@@ -79,7 +79,7 @@ def dashboard():
         func.sum(Booking.total_amount).desc().nullslast()
     ).all()
     
-    # Calculate TOTAL outstanding balances across ALL periods (not just current)
+    # Calculate TOTAL outstanding balances across ALL periods
     all_invoice_totals = db.session.query(
         AgencyInvoice.agency_id,
         func.sum(AgencyInvoice.total_amount).label('invoice_amount')
@@ -92,13 +92,34 @@ def dashboard():
         AgencyInvoicePayment, AgencyInvoice.id == AgencyInvoicePayment.agency_invoice_id
     ).group_by(AgencyInvoice.agency_id).all()
     
+    # Check which agencies have invoices for current period
+    current_period_invoices = db.session.query(
+        AgencyInvoice.agency_id
+    ).filter(
+        AgencyInvoice.billing_period_id == current_period.id
+    ).all()
+    agencies_with_current_invoice = {row.agency_id for row in current_period_invoices}
+    
+    # Check which agencies have uninvoiced bookings in current period
+    # (bookings in current period that are not part of any invoice)
+    uninvoiced_bookings = db.session.query(
+        Booking.customer_id,
+        func.sum(Booking.total_amount).label('uninvoiced_amount')
+    ).filter(
+        Booking.billing_period_id == current_period.id,
+        Booking.booking_source == 'B2B',
+        Booking.agency_invoice_id.is_(None),
+        Booking.status == 'CONFIRMED'
+    ).group_by(Booking.customer_id).all()
+    uninvoiced_dict = {row.customer_id: float(row.uninvoiced_amount or 0) for row in uninvoiced_bookings}
+    
     # Build total outstanding balance lookup across all periods
     all_payment_dict = {row.agency_id: float(row.paid_amount or 0) for row in all_payment_totals}
     total_outstanding_dict = {}
     for row in all_invoice_totals:
         invoice_amt = float(row.invoice_amount or 0)
         paid_amt = all_payment_dict.get(row.agency_id, 0)
-        outstanding = max(0, invoice_amt - paid_amt)  # Total unpaid across all periods
+        outstanding = max(0, invoice_amt - paid_amt)
         total_outstanding_dict[row.agency_id] = {
             'total_invoice_amount': invoice_amt,
             'total_paid_amount': paid_amt,
@@ -106,7 +127,7 @@ def dashboard():
             'has_any_invoice': True
         }
     
-    # Enrich agency_stats with total outstanding balance across all periods
+    # Enrich agency_stats with payment status info
     agency_stats = []
     for stat in agency_stats_raw:
         outstanding_data = total_outstanding_dict.get(stat.id, {
@@ -115,6 +136,14 @@ def dashboard():
             'total_outstanding': 0,
             'has_any_invoice': False
         })
+        
+        # Check if agency has uninvoiced bookings in current period
+        uninvoiced_amount = uninvoiced_dict.get(stat.id, 0)
+        has_current_invoice = stat.id in agencies_with_current_invoice
+        
+        # Determine payment status:
+        # - has_uninvoiced: current period bookings not yet invoiced
+        # - total_outstanding: unpaid invoice amounts across all periods
         agency_stats.append({
             'id': stat.id,
             'first_name': stat.first_name,
@@ -124,6 +153,8 @@ def dashboard():
             'total_revenue': float(stat.total_revenue),
             'total_outstanding': outstanding_data['total_outstanding'],
             'has_any_invoice': outstanding_data['has_any_invoice'],
+            'has_current_invoice': has_current_invoice,
+            'uninvoiced_amount': uninvoiced_amount,
             'total_invoice_amount': outstanding_data['total_invoice_amount'],
             'total_paid_amount': outstanding_data['total_paid_amount']
         })
