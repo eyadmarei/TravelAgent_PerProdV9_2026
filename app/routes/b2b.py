@@ -96,18 +96,29 @@ def dashboard():
         AgencyInvoice.billing_period_id == current_period.id
     ).group_by(AgencyInvoice.agency_id).all()
     
-    # Build outstanding balance lookup
+    # Build outstanding balance lookup with invoice tracking
     payment_dict = {row.agency_id: float(row.paid_amount or 0) for row in payment_totals}
-    outstanding_dict = {}
+    invoice_data_dict = {}
     for row in invoice_totals:
         invoice_amt = float(row.invoice_amount or 0)
         paid_amt = payment_dict.get(row.agency_id, 0)
-        outstanding_dict[row.agency_id] = invoice_amt - paid_amt
+        outstanding = max(0, invoice_amt - paid_amt)  # Clamp to avoid negative from rounding
+        invoice_data_dict[row.agency_id] = {
+            'invoice_amount': invoice_amt,
+            'paid_amount': paid_amt,
+            'outstanding': outstanding,
+            'has_invoice': True
+        }
     
-    # Enrich agency_stats with outstanding balance
+    # Enrich agency_stats with outstanding balance and invoice status
     agency_stats = []
     for stat in agency_stats_raw:
-        outstanding = outstanding_dict.get(stat.id, 0)
+        inv_data = invoice_data_dict.get(stat.id, {
+            'invoice_amount': 0,
+            'paid_amount': 0,
+            'outstanding': 0,
+            'has_invoice': False
+        })
         agency_stats.append({
             'id': stat.id,
             'first_name': stat.first_name,
@@ -115,7 +126,10 @@ def dashboard():
             'company_name': stat.company_name,
             'booking_count': stat.booking_count,
             'total_revenue': float(stat.total_revenue),
-            'outstanding_balance': outstanding
+            'outstanding_balance': inv_data['outstanding'],
+            'has_invoice': inv_data['has_invoice'],
+            'invoice_amount': inv_data['invoice_amount'],
+            'paid_amount': inv_data['paid_amount']
         })
     
     # Get recent B2B bookings with service items
