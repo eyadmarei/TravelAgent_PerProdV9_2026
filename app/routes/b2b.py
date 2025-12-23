@@ -56,7 +56,7 @@ def dashboard():
     ).order_by(Customer.first_name).all()
     
     # Calculate stats by agency for current period
-    agency_stats = db.session.query(
+    agency_stats_raw = db.session.query(
         Customer.id,
         Customer.first_name,
         Customer.last_name,
@@ -78,6 +78,45 @@ def dashboard():
     ).order_by(
         func.sum(Booking.total_amount).desc().nullslast()
     ).all()
+    
+    # Calculate outstanding balances for each agency in this period
+    invoice_totals = db.session.query(
+        AgencyInvoice.agency_id,
+        func.sum(AgencyInvoice.total_amount).label('invoice_amount')
+    ).filter(
+        AgencyInvoice.billing_period_id == current_period.id
+    ).group_by(AgencyInvoice.agency_id).all()
+    
+    payment_totals = db.session.query(
+        AgencyInvoice.agency_id,
+        func.sum(AgencyInvoicePayment.amount).label('paid_amount')
+    ).join(
+        AgencyInvoicePayment, AgencyInvoice.id == AgencyInvoicePayment.agency_invoice_id
+    ).filter(
+        AgencyInvoice.billing_period_id == current_period.id
+    ).group_by(AgencyInvoice.agency_id).all()
+    
+    # Build outstanding balance lookup
+    payment_dict = {row.agency_id: float(row.paid_amount or 0) for row in payment_totals}
+    outstanding_dict = {}
+    for row in invoice_totals:
+        invoice_amt = float(row.invoice_amount or 0)
+        paid_amt = payment_dict.get(row.agency_id, 0)
+        outstanding_dict[row.agency_id] = invoice_amt - paid_amt
+    
+    # Enrich agency_stats with outstanding balance
+    agency_stats = []
+    for stat in agency_stats_raw:
+        outstanding = outstanding_dict.get(stat.id, 0)
+        agency_stats.append({
+            'id': stat.id,
+            'first_name': stat.first_name,
+            'last_name': stat.last_name,
+            'company_name': stat.company_name,
+            'booking_count': stat.booking_count,
+            'total_revenue': float(stat.total_revenue),
+            'outstanding_balance': outstanding
+        })
     
     # Get recent B2B bookings with service items
     from sqlalchemy.orm import joinedload
