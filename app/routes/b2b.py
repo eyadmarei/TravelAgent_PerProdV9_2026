@@ -141,9 +141,15 @@ def dashboard():
         uninvoiced_amount = uninvoiced_dict.get(stat.id, 0)
         has_current_invoice = stat.id in agencies_with_current_invoice
         
+        # Get previous debit balance (carried forward from previous periods)
+        previous_debit = AgencyDebit.get_agency_debit_balance(stat.id)
+        
+        # Total outstanding = unpaid invoices + previous debit balance
+        total_owed = outstanding_data['total_outstanding'] + previous_debit
+        
         # Determine payment status:
         # - has_uninvoiced: current period bookings not yet invoiced
-        # - total_outstanding: unpaid invoice amounts across all periods
+        # - total_owed: unpaid invoice amounts + previous debits
         agency_stats.append({
             'id': stat.id,
             'first_name': stat.first_name,
@@ -151,8 +157,10 @@ def dashboard():
             'company_name': stat.company_name,
             'booking_count': stat.booking_count,
             'total_revenue': float(stat.total_revenue),
-            'total_outstanding': outstanding_data['total_outstanding'],
-            'has_any_invoice': outstanding_data['has_any_invoice'],
+            'total_outstanding': total_owed,
+            'previous_debit': previous_debit,
+            'invoice_outstanding': outstanding_data['total_outstanding'],
+            'has_any_invoice': outstanding_data['has_any_invoice'] or previous_debit > 0,
             'has_current_invoice': has_current_invoice,
             'uninvoiced_amount': uninvoiced_amount,
             'total_invoice_amount': outstanding_data['total_invoice_amount'],
