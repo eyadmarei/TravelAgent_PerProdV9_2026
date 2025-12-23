@@ -95,6 +95,12 @@
                                 <i class="fas fa-exclamation-circle me-1"></i>${{ "%.0f"|format(stat.total_outstanding) }} Unpaid
                             </span>
                         </div>
+                        {% elif stat.total_outstanding < 0 %}
+                        <div class="position-absolute" style="top: 10px; right: 10px;">
+                            <span class="badge" style="background-color: #1976D2; color: white; font-size: 0.75rem;">
+                                <i class="fas fa-wallet me-1"></i>${{ "%.0f"|format(stat.total_outstanding|abs) }} Credit
+                            </span>
+                        </div>
                         {% elif stat.uninvoiced_amount > 0 %}
                         <div class="position-absolute" style="top: 10px; right: 10px;">
                             <span class="badge" style="background-color: #F7931E; color: white; font-size: 0.7rem;">

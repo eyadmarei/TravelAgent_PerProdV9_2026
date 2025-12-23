@@ -144,8 +144,11 @@ def dashboard():
         # Get previous debit balance (carried forward from previous periods)
         previous_debit = AgencyDebit.get_agency_debit_balance(stat.id)
         
-        # Total outstanding = unpaid invoices + previous debit balance
-        total_owed = outstanding_data['total_outstanding'] + previous_debit
+        # Get available prepayment credits
+        available_credit = AgencyPrepayment.get_agency_credit_balance(stat.id)
+        
+        # Net outstanding = unpaid invoices + previous debit - available credits
+        total_owed = outstanding_data['total_outstanding'] + previous_debit - available_credit
         
         # Determine payment status:
         # - has_uninvoiced: current period bookings not yet invoiced
