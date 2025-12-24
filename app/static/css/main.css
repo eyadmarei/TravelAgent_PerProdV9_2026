@@ -546,7 +546,7 @@ a:hover {
 }
 
 .status-step.active .status-title {
-  color: #1e293b;
+  color: #0B1F3B;
 }
 
 .status-step.completed .status-title {
@@ -690,7 +690,7 @@ a:hover {
    ============================================ */
 
 .modal-header {
-  background: linear-gradient(135deg, var(--primary-color), #2c3e50);
+  background: #0B1F3B;
   color: #ffffff;
   border: none;
   border-radius: 0.5rem 0.5rem 0 0;

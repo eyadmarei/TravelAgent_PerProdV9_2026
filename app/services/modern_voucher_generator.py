@@ -21,11 +21,11 @@ from reportlab.graphics import renderPDF
 
 class ModernVoucherGenerator:
     def __init__(self):
-        # Brand colors matching dashboard - using hex color strings instead of Color constructor
-        self.primary_color = colors.HexColor('#000080')      # #000080 - Dark blue
-        self.accent_color = colors.HexColor('#1CA6A6')      # #1CA6A6 - Professional Teal
-        self.gold_color = colors.HexColor('#1CA6A6')        # #1CA6A6 - Professional Teal
-        self.light_gray = colors.HexColor('#F2F2F2')        # Light gray for backgrounds
+        # Brand colors - Unified Navy + Orange theme
+        self.primary_color = colors.HexColor('#0B1F3B')      # Navy blue for headers/structure
+        self.accent_color = colors.HexColor('#F36B21')       # Orange for accents/highlights
+        self.gold_color = colors.HexColor('#F36B21')         # Orange for accents
+        self.light_gray = colors.HexColor('#F3F4F6')         # Light gray for backgrounds
         
         self.styles = getSampleStyleSheet()
         self.setup_custom_styles()

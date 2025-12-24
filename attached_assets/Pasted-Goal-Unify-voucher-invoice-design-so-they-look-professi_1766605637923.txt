@@ -1,0 +1,159 @@
+Goal: Unify voucher + invoice design so they look professional, consistent, easy to read/print, and aligned with the system theme. Use navy + orange as the brand colors. No teal anywhere.
+
+1) Brand Palette (System-Wide)
+
+Primary (Navy): #0B1F3B
+
+Accent (Orange): #F36B21
+
+Background: #F7F8FA
+
+Text (Main): #111827
+
+Text (Muted): #6B7280
+
+Borders/Lines: #E5E7EB
+
+Success: #16A34A
+
+Warning: #F59E0B
+
+Error: #DC2626
+
+Rules:
+
+Navy for headers, titles, table headers.
+
+Orange only for highlights: “Total Due”, “Paid”, important badges, buttons, small accents.
+
+Avoid heavy orange blocks (use it as an accent, not a background for large areas).
+
+2) Voucher Layout (Screen + PDF)
+
+Structure:
+
+Top header bar: Navy background, white text.
+
+Left: Company logo + company name + contact (small).
+
+Right: Voucher Number, Issue Date, Agent/Branch.
+
+Body sections (cards):
+
+Guest/Client Details
+
+Hotel/Service Details (dates, room type, board, city)
+
+Cancellation Policy (boxed, muted background)
+
+Important Notes (icons allowed)
+
+Table rules:
+
+Table header: navy text, light gray background (#F3F4F6)
+
+Row zebra style: alternate #FFFFFF and #FAFAFA
+
+Lines: #E5E7EB thin
+
+Voucher status badge (top-right):
+
+Confirmed = Green
+
+Pending = Amber
+
+Cancelled = Red
+Badge style: pill shape, small, readable.
+
+3) Invoice Layout (Screen + PDF)
+
+Structure:
+
+Header similar to voucher (same style, same spacing).
+
+Invoice block includes:
+
+Invoice Number
+
+Issue Date
+
+Due Date
+
+Client name + VAT/Tax ID (if exists)
+
+Totals box (must stand out):
+
+Place on right side.
+
+Border: #E5E7EB
+
+“Total Due” number: Navy text, bold, larger.
+
+If unpaid: add small orange label “Payment Pending”
+
+If paid: green label “Paid”
+
+Invoice items table columns:
+
+Description | Qty | Unit Price | Tax | Total
+Align numbers right, description left.
+
+Payment info section:
+
+Bank details / payment method (if any)
+
+Notes
+
+Signature/stamp area
+
+4) Typography & Spacing
+
+Font: Inter (or system font fallback)
+
+Sizes:
+
+Title: 18–20
+
+Section headers: 13–14 bold
+
+Body: 11–12
+
+Table: 10.5–11
+
+Spacing: consistent 16–24px padding in cards; 8–12px inside tables.
+
+5) Buttons & Actions (UI)
+
+Primary button: Navy background, white text
+
+Secondary button: white background, navy border/text
+
+Destructive: red
+
+Hover states: slightly darker shade (no glow)
+
+6) Print/PDF Rules (Very Important)
+
+Must look perfect on A4.
+
+White background (no heavy backgrounds that waste ink).
+
+Keep margins: 12–15mm.
+
+Ensure logos are crisp.
+
+Avoid low-contrast gray text.
+
+Page breaks: don’t cut tables mid-row; repeat table header on new page.
+
+7) Consistency Checklist (Apply Everywhere)
+
+Same header style for voucher + invoice
+
+Same colors, same badges, same table design
+
+Same “number/date” formatting blocks
+
+Same alignment rules (numbers right, text left)
+
+Same status system across documents

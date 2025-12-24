@@ -336,367 +336,428 @@ class AirlineVoucherGenerator:
             box-sizing: border-box;
         }}
         body {{
-            font-family: 'Segoe UI', 'Helvetica Neue', Arial, sans-serif;
+            font-family: 'Inter', 'Segoe UI', -apple-system, sans-serif;
             margin: 0;
-            padding: 15px;
-            background-color: #f0f2f5;
-            color: #333;
-            line-height: 1.4;
+            padding: 12mm;
+            background-color: #F7F8FA;
+            color: #111827;
+            font-size: 11px;
+            line-height: 1.5;
         }}
         .voucher-container {{
-            max-width: 850px;
+            max-width: 210mm;
             margin: 0 auto;
             background: #ffffff;
-            border: none;
-            box-shadow: 0 4px 20px rgba(11, 31, 51, 0.15);
-            border-radius: 0;
+            border: 1px solid #E5E7EB;
         }}
-        .company-header {{
-            background: #0B1F33;
-            padding: 25px 30px;
-            color: #ffffff;
+        .voucher-header {{
+            background: #0B1F3B;
+            padding: 20px 24px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }}
+        .header-left {{
             display: flex;
             align-items: center;
-            justify-content: space-between;
-            border-bottom: 5px solid #F7931E;
+            gap: 16px;
         }}
         .company-logo {{
-            height: 80px;
+            height: 50px;
             width: auto;
             background: white;
-            padding: 8px 12px;
+            padding: 6px 10px;
             border-radius: 4px;
         }}
-        .company-info {{
-            text-align: center;
-            flex-grow: 1;
-            padding: 0 20px;
+        .company-details {{
+            color: #ffffff;
         }}
         .company-name {{
-            font-size: 24px;
+            font-size: 18px;
             font-weight: 700;
-            margin: 0;
+            margin: 0 0 4px 0;
             color: #ffffff;
-            letter-spacing: 0.5px;
         }}
-        .company-tagline {{
+        .company-contact {{
+            font-size: 10px;
+            color: rgba(255,255,255,0.8);
+        }}
+        .header-right {{
+            text-align: right;
+            color: #ffffff;
+        }}
+        .voucher-number {{
             font-size: 13px;
-            margin: 6px 0 0 0;
-            color: #F7931E;
-            font-weight: 500;
-            letter-spacing: 1px;
-            text-transform: uppercase;
-        }}
-        .tagline-underline {{
-            display: none;
-        }}
-        .voucher-title-bar {{
-            background: linear-gradient(90deg, #F7931E 0%, #ff9f3a 100%);
-            color: #0B1F33;
-            text-align: center;
-            padding: 10px;
-            font-size: 14px;
             font-weight: 700;
-            letter-spacing: 2px;
+            margin-bottom: 4px;
+        }}
+        .voucher-meta {{
+            font-size: 10px;
+            color: rgba(255,255,255,0.8);
+        }}
+        .status-badge {{
+            display: inline-block;
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 10px;
+            font-weight: 600;
             text-transform: uppercase;
+            letter-spacing: 0.5px;
+            margin-top: 8px;
         }}
-        .booking-info-bar {{
-            background: #f8f9fa;
-            padding: 12px 25px;
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            flex-wrap: wrap;
-            gap: 15px;
-            border-bottom: 1px solid #e0e0e0;
-            font-size: 11px;
-            color: #0B1F33;
+        .status-confirmed {{
+            background: #16A34A;
+            color: #ffffff;
         }}
-        .booking-info-bar span {{
-            display: inline-flex;
-            align-items: center;
-            gap: 5px;
+        .status-pending {{
+            background: #F59E0B;
+            color: #ffffff;
         }}
-        .booking-info-bar strong {{
-            color: #0B1F33;
+        .status-cancelled {{
+            background: #DC2626;
+            color: #ffffff;
         }}
         .section {{
-            padding: 20px 25px;
+            padding: 16px 24px;
+            border-bottom: 1px solid #E5E7EB;
+        }}
+        .section:last-of-type {{
+            border-bottom: none;
         }}
         .section-title {{
             font-size: 13px;
             font-weight: 700;
-            color: #0B1F33;
+            color: #0B1F3B;
             margin-bottom: 12px;
-            padding-bottom: 8px;
-            border-bottom: 2px solid #F7931E;
-            text-transform: uppercase;
-            letter-spacing: 1px;
-        }}
-        .info-table {{
-            width: 100%;
-            border-collapse: collapse;
-            margin-bottom: 15px;
-        }}
-        .info-table td {{
-            padding: 10px 12px;
-            border-bottom: 1px solid #eee;
-            font-size: 11px;
-            vertical-align: top;
-        }}
-        .info-table .label {{
-            font-weight: 600;
-            width: 140px;
-            background-color: #f8f9fa;
-            color: #0B1F33;
-        }}
-        .passenger-table {{
-            width: 100%;
-            border-collapse: collapse;
-            margin-top: 8px;
-            border: none;
-            box-shadow: 0 1px 3px rgba(0,0,0,0.08);
-        }}
-        .passenger-table th {{
-            background: #0B1F33;
-            color: #ffffff;
-            padding: 10px 15px;
-            text-align: left;
-            font-weight: 600;
-            font-size: 11px;
+            padding-bottom: 6px;
+            border-bottom: 2px solid #E5E7EB;
             text-transform: uppercase;
             letter-spacing: 0.5px;
-            border: none;
         }}
-        .passenger-table td {{
-            padding: 10px 15px;
-            border-bottom: 1px solid #eee;
-            text-align: left;
+        .card {{
+            background: #F7F8FA;
+            border: 1px solid #E5E7EB;
+            border-radius: 6px;
+            padding: 16px;
+            margin-bottom: 12px;
+        }}
+        .card:last-child {{
+            margin-bottom: 0;
+        }}
+        .card-title {{
+            font-size: 12px;
+            font-weight: 700;
+            color: #0B1F3B;
+            margin-bottom: 8px;
+        }}
+        .info-grid {{
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+            gap: 12px;
+        }}
+        .info-item {{
+            display: flex;
+            flex-direction: column;
+            gap: 2px;
+        }}
+        .info-label {{
+            font-size: 10px;
+            color: #6B7280;
+            text-transform: uppercase;
+            letter-spacing: 0.3px;
+        }}
+        .info-value {{
             font-size: 11px;
-            background: #fff;
+            color: #111827;
+            font-weight: 500;
         }}
-        .passenger-table tr:last-child td {{
+        .data-table {{
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 10.5px;
+        }}
+        .data-table th {{
+            background: #F3F4F6;
+            color: #0B1F3B;
+            padding: 10px 12px;
+            text-align: left;
+            font-weight: 600;
+            font-size: 10px;
+            text-transform: uppercase;
+            letter-spacing: 0.3px;
+            border-bottom: 1px solid #E5E7EB;
+        }}
+        .data-table td {{
+            padding: 10px 12px;
+            border-bottom: 1px solid #E5E7EB;
+            vertical-align: top;
+        }}
+        .data-table tr:nth-child(odd) td {{
+            background: #ffffff;
+        }}
+        .data-table tr:nth-child(even) td {{
+            background: #FAFAFA;
+        }}
+        .data-table tr:last-child td {{
             border-bottom: none;
         }}
-        .passenger-table tr:hover td {{
-            background: #fafafa;
+        .text-right {{
+            text-align: right;
         }}
-        .flight-segment {{
-            border: 1px solid #e5e5e5;
-            margin: 10px 0;
-            padding: 15px;
+        .text-center {{
+            text-align: center;
+        }}
+        .flight-card {{
             background: #ffffff;
-            border-left: 4px solid #F7931E;
-            border-radius: 0 4px 4px 0;
+            border: 1px solid #E5E7EB;
+            border-radius: 6px;
+            margin-bottom: 12px;
+            overflow: hidden;
         }}
-        .passenger-ticket-info {{
-            margin-top: 12px;
-            padding: 10px 12px;
-            background: #f8f9fa;
-            border-radius: 4px;
-        }}
-        .passenger-trip-row {{
-            display: flex;
-            align-items: flex-start;
-            gap: 25px;
-            flex-wrap: wrap;
-        }}
-        .trip-info-left {{
-            color: #0B1F33;
-            font-size: 11px;
-            font-weight: 600;
-            flex: 1;
-            min-width: 200px;
-        }}
-        .passenger-details-right {{
-            flex: 1;
-            min-width: 200px;
-        }}
-        .passenger-names {{
-            color: #444;
-            font-size: 11px;
-            line-height: 1.6;
-        }}
-        .passenger-names strong {{
-            color: #0B1F33;
-        }}
-        .pnr-number {{
-            color: #0B1F33;
-            font-size: 11px;
-            background: #fff3e0;
-            border: 1px solid #F7931E;
-            padding: 4px 10px;
-            border-radius: 3px;
-            display: inline-block;
-            font-weight: 700;
-            margin-top: 8px;
-        }}
-        .eticket-number {{
-            color: #ffffff;
-            background: #0B1F33;
-            padding: 4px 10px;
-            border-radius: 3px;
-            font-size: 10px;
-            display: inline-block;
-            font-weight: 600;
-        }}
-        .flight-details {{
+        .flight-card-header {{
+            background: #F3F4F6;
+            padding: 10px 16px;
             display: flex;
             justify-content: space-between;
             align-items: center;
-            background: #fafafa;
-            padding: 15px;
-            border-radius: 4px;
+            border-bottom: 1px solid #E5E7EB;
         }}
-        .departure-section, .arrival-section {{
-            flex: 1;
-            text-align: center;
-        }}
-        .flight-middle {{
-            flex: 1;
-            text-align: center;
-            padding: 0 15px;
-        }}
-        .section-label {{
-            font-weight: 600;
-            color: #888;
-            margin-bottom: 4px;
-            font-size: 9px;
-            text-transform: uppercase;
-            letter-spacing: 0.5px;
-        }}
-        .airport-time {{
-            font-size: 14px;
-            font-weight: 700;
-            margin-bottom: 2px;
-            color: #0B1F33;
-        }}
-        .flight-date {{
-            color: #666;
-            font-size: 10px;
-        }}
-        .airport-code {{
-            color: #888;
-            font-size: 10px;
-        }}
-        .flight-type {{
-            font-weight: 700;
-            font-size: 11px;
-            color: #F7931E;
-        }}
-        .aircraft-icon {{
-            font-size: 20px;
-            margin: 8px 0;
-            color: #F7931E;
-        }}
-        .baggage {{
-            background: #0B1F33;
-            color: white;
-            padding: 6px 12px;
-            border-radius: 3px;
-            font-size: 10px;
-            font-weight: 600;
-            display: inline-block;
-        }}
-        .hotel-header {{
-            background: #f8f9fa;
-            padding: 15px 18px;
-            border-radius: 4px;
-            margin-bottom: 12px;
-            border-left: 4px solid #F7931E;
-        }}
-        .hotel-main-name {{
-            font-size: 14px;
-            font-weight: 700;
-            color: #0B1F33;
-            margin-bottom: 4px;
-        }}
-        .hotel-main-address {{
-            font-size: 11px;
-            color: #666;
-            margin-bottom: 2px;
-        }}
-        .hotel-main-phone {{
-            font-size: 11px;
-            color: #F7931E;
-            font-weight: 600;
-        }}
-        .hotel-details-table {{
-            width: 100%;
-            border-collapse: collapse;
-            margin-bottom: 15px;
-            box-shadow: 0 1px 3px rgba(0,0,0,0.08);
-        }}
-        .hotel-details-table th, .hotel-details-table td {{
-            border: none;
-            padding: 10px 12px;
-            text-align: left;
-            font-size: 11px;
-        }}
-        .hotel-details-table th {{
-            background: #0B1F33;
-            color: #ffffff;
-            font-weight: 600;
-            font-size: 10px;
-            text-transform: uppercase;
-            letter-spacing: 0.5px;
-        }}
-        .hotel-details-table td {{
-            background: #fff;
-            border-bottom: 1px solid #eee;
-        }}
-        .footer {{
-            text-align: center;
-            padding: 18px 25px;
-            background: #0B1F33;
-            font-size: 10px;
-            color: rgba(255,255,255,0.85);
-        }}
-        .footer-title {{
-            font-weight: 700;
-            color: #F7931E;
-            margin-bottom: 6px;
+        .flight-info {{
             font-size: 12px;
-            letter-spacing: 0.5px;
+            font-weight: 600;
+            color: #0B1F3B;
+        }}
+        .pnr-badge {{
+            background: #0B1F3B;
+            color: #ffffff;
+            padding: 4px 10px;
+            border-radius: 4px;
+            font-size: 10px;
+            font-weight: 600;
+        }}
+        .flight-route {{
+            padding: 16px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }}
+        .route-point {{
+            text-align: center;
+            flex: 1;
+        }}
+        .route-time {{
+            font-size: 18px;
+            font-weight: 700;
+            color: #0B1F3B;
+        }}
+        .route-date {{
+            font-size: 10px;
+            color: #6B7280;
+            margin-top: 2px;
+        }}
+        .route-airport {{
+            font-size: 11px;
+            color: #111827;
+            margin-top: 4px;
+        }}
+        .route-connector {{
+            flex: 2;
+            text-align: center;
+            padding: 0 20px;
+        }}
+        .route-line {{
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+        }}
+        .route-line-bar {{
+            flex: 1;
+            height: 2px;
+            background: #E5E7EB;
+        }}
+        .route-plane {{
+            color: #F36B21;
+            font-size: 16px;
+        }}
+        .route-duration {{
+            font-size: 10px;
+            color: #6B7280;
+            margin-top: 4px;
+        }}
+        .flight-details-row {{
+            background: #F7F8FA;
+            padding: 10px 16px;
+            display: flex;
+            gap: 24px;
+            flex-wrap: wrap;
+            font-size: 10px;
+            color: #6B7280;
+            border-top: 1px solid #E5E7EB;
+        }}
+        .flight-detail-item {{
+            display: flex;
+            gap: 6px;
+        }}
+        .flight-detail-item strong {{
+            color: #111827;
+        }}
+        .hotel-card {{
+            background: #ffffff;
+            border: 1px solid #E5E7EB;
+            border-radius: 6px;
+            margin-bottom: 12px;
+            overflow: hidden;
+        }}
+        .hotel-card-header {{
+            padding: 14px 16px;
+            border-bottom: 1px solid #E5E7EB;
+        }}
+        .hotel-name {{
+            font-size: 14px;
+            font-weight: 700;
+            color: #0B1F3B;
+            margin-bottom: 4px;
+        }}
+        .hotel-address {{
+            font-size: 10px;
+            color: #6B7280;
+        }}
+        .hotel-details-grid {{
+            padding: 14px 16px;
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+            gap: 12px;
+        }}
+        .notes-box {{
+            background: #FEF3C7;
+            border: 1px solid #F59E0B;
+            border-radius: 6px;
+            padding: 12px 16px;
+            margin-top: 12px;
+        }}
+        .notes-title {{
+            font-size: 11px;
+            font-weight: 600;
+            color: #92400E;
+            margin-bottom: 6px;
+        }}
+        .notes-content {{
+            font-size: 10px;
+            color: #78350F;
+            line-height: 1.5;
+        }}
+        .policy-box {{
+            background: #F3F4F6;
+            border: 1px solid #E5E7EB;
+            border-radius: 6px;
+            padding: 12px 16px;
+            margin-top: 12px;
+        }}
+        .policy-title {{
+            font-size: 11px;
+            font-weight: 600;
+            color: #374151;
+            margin-bottom: 6px;
+        }}
+        .policy-content {{
+            font-size: 10px;
+            color: #6B7280;
+            line-height: 1.5;
+        }}
+        .voucher-footer {{
+            background: #F7F8FA;
+            padding: 16px 24px;
+            border-top: 1px solid #E5E7EB;
+            text-align: center;
+        }}
+        .footer-company {{
+            font-size: 12px;
+            font-weight: 600;
+            color: #0B1F3B;
+            margin-bottom: 4px;
+        }}
+        .footer-contact {{
+            font-size: 10px;
+            color: #6B7280;
+        }}
+        .highlight-orange {{
+            color: #F36B21;
+            font-weight: 600;
         }}
         @media print {{
-            body {{ background: white; padding: 0; margin: 0; }}
-            .voucher-container {{ box-shadow: none; }}
+            body {{
+                background: white;
+                padding: 0;
+                margin: 12mm;
+            }}
+            .voucher-container {{
+                box-shadow: none;
+                border: none;
+            }}
+            .section {{
+                page-break-inside: avoid;
+            }}
+            .data-table {{
+                page-break-inside: auto;
+            }}
+            .data-table tr {{
+                page-break-inside: avoid;
+            }}
+            .data-table thead {{
+                display: table-header-group;
+            }}
         }}
     </style>
 </head>
 <body>
     <div class="voucher-container">
-        <!-- Company Header -->
-        <div class="company-header">
-            <img src="{logo_url}" alt="Company Logo" class="company-logo">
-            <div class="company-info">
-                <h1 class="company-name">{company_name}</h1>
-                <p class="company-tagline">{company_tagline}</p>
+        <!-- Voucher Header -->
+        <div class="voucher-header">
+            <div class="header-left">
+                <img src="{logo_url}" alt="Company Logo" class="company-logo">
+                <div class="company-details">
+                    <h1 class="company-name">{company_name}</h1>
+                    <div class="company-contact">{contact_info}</div>
+                </div>
             </div>
-            <div style="width: 80px;"></div>
+            <div class="header-right">
+                <div class="voucher-number">Voucher #{self.booking.reference_number}</div>
+                <div class="voucher-meta">Issue Date: {self.booking.created_at.strftime('%d %b %Y') if self.booking.created_at else 'N/A'}</div>
+                <span class="status-badge status-confirmed">Confirmed</span>
+            </div>
         </div>
         
-        <!-- Voucher Title Bar -->
-        <div class="voucher-title-bar">Travel Voucher</div>
-        
-        <!-- Booking Information Bar -->
-        <div class="booking-info-bar">
-            <span><strong>Voucher No:</strong> {self.booking.reference_number}</span>
-            <span><strong>Issue Date:</strong> {self.booking.created_at.strftime('%d %b %Y') if self.booking.created_at else 'N/A'}</span>
-            <span><strong>Contact:</strong> {header_customer_phone}</span>
-            <span><strong>Email:</strong> {header_customer_email}</span>
+        <!-- Guest Details Section -->
+        <div class="section">
+            <div class="section-title">Guest Details</div>
+            <div class="card">
+                <div class="info-grid">
+                    <div class="info-item">
+                        <span class="info-label">Guest Name</span>
+                        <span class="info-value">{header_customer_name}</span>
+                    </div>
+                    <div class="info-item">
+                        <span class="info-label">Contact</span>
+                        <span class="info-value">{header_customer_phone}</span>
+                    </div>
+                    <div class="info-item">
+                        <span class="info-label">Email</span>
+                        <span class="info-value">{header_customer_email}</span>
+                    </div>
+                </div>
+            </div>
         </div>
         
         <!-- Passenger List Section -->
         <div class="section">
-            <div class="section-title">Passenger List</div>
-            <table class="passenger-table">
+            <div class="section-title">Passengers</div>
+            <table class="data-table">
                 <thead>
                     <tr>
                         <th>Name</th>
                         <th>Type</th>
-                        <th>Ticket No</th>
+                        <th>Ticket Number</th>
                     </tr>
                 </thead>
                 <tbody>"""

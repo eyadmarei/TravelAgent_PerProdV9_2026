@@ -41,7 +41,7 @@
     <div class="row">
         <div class="col-12">
             <div class="card">
-                <div class="card-header text-white" style="background-color: #1e293b;">
+                <div class="card-header text-white" style="background-color: #0B1F3B;">
                     <div class="row">
                         <div class="col-md-6">
                             <h4 class="mb-0">{{ invoice.agency.name }}</h4>
@@ -57,7 +57,7 @@
                             <p class="mb-0">
                                 <strong>Period Status:</strong> 
                                 {% if invoice.billing_period.status == 'OPEN' %}
-                                <span class="badge" style="background-color: #2c3e50;">OPEN</span>
+                                <span class="badge" style="background-color: #0B1F3B;">OPEN</span>
                                 {% else %}
                                 <span class="badge" style="background-color: #6b7280;">CLOSED</span>
                                 {% endif %}
@@ -184,9 +184,9 @@
                                     </td>
                                     <td class="text-end text-orange">${{ "%.2f"|format(debit_balance) }}</td>
                                 </tr>
-                                <tr class="table-active" style="background-color: #2c3e50; color: white;">
+                                <tr class="table-active" style="background-color: #0B1F3B; color: white;">
                                     <td colspan="6" class="text-end"><strong>TOTAL AMOUNT DUE:</strong></td>
-                                    <td class="text-end"><strong>${{ "%.2f"|format(invoice.total_amount + debit_balance) }}</strong></td>
+                                    <td class="text-end"><strong style="color: #F36B21;">${{ "%.2f"|format(invoice.total_amount + debit_balance) }}</strong></td>
                                 </tr>
                                 {% endif %}
                                 <tr>
@@ -249,7 +249,7 @@
                     <div class="row mt-4">
                         <div class="col-12">
                             <div class="card border-0 shadow-sm">
-                                <div class="card-body d-flex justify-content-between align-items-center" style="background: linear-gradient(135deg, #2c3e50, #1a252f); border-radius: 8px;">
+                                <div class="card-body d-flex justify-content-between align-items-center" style="background: #0B1F3B; border-radius: 8px;">
                                     <div class="text-white">
                                         <h6 class="mb-1 opacity-75"><i class="fas fa-wallet me-2"></i>Available Credit Balance</h6>
                                         <h3 class="mb-0">${{ "%.2f"|format(credit_balance) }}</h3>
@@ -289,8 +289,8 @@
                     <!-- Bank Details Section -->
                     <div class="row mt-4">
                         <div class="col-12">
-                            <div class="card" style="border: 2px solid #2c3e50;">
-                                <div class="card-header text-white text-center" style="background-color: #2c3e50;">
+                            <div class="card" style="border: 2px solid #0B1F3B;">
+                                <div class="card-header text-white text-center" style="background-color: #0B1F3B;">
                                     <h5 class="mb-0"><i class="fas fa-university me-2"></i>BANK DETAILS</h5>
                                 </div>
                                 <div class="card-body" style="background-color: #f8f8f8;">
@@ -320,10 +320,10 @@
                     <div class="row mt-3">
                         <div class="col-12">
                             <div class="text-center p-3" style="background-color: #f5f5f5; border-radius: 5px;">
-                                <p class="fw-bold mb-1" style="color: #2c3e50;">Arab Office Travel & Tourism | المكتب العربي للسياحة والسفر</p>
+                                <p class="fw-bold mb-1" style="color: #0B1F3B;">Arab Office Travel & Tourism | المكتب العربي للسياحة والسفر</p>
                                 <p class="mb-1 small" style="color: #666;">رام الله – ش.الارسال – مقابل مجمع المعراج – بجانب الطريفي مول – ط1</p>
                                 <p class="mb-1 small" style="color: #666;">Tel: +970 2 2956640 | +970 2 2953537 | Fax: +970 2 2951331 | Mob: +970 599 440441 | P.O.Box: 27</p>
-                                <p class="mb-1 small" style="color: #2c3e50;"><strong>Email: <a href="mailto:Arabi@nowworld.com">Arabi@nowworld.com</a></strong></p>
+                                <p class="mb-1 small" style="color: #0B1F3B;"><strong>Email: <a href="mailto:Arabi@nowworld.com">Arabi@nowworld.com</a></strong></p>
                                 <p class="mb-0 small" style="color: #666;">Web: <a href="https://www.arabtravel.ps" target="_blank">www.arabtravel.ps</a></p>
                             </div>
                         </div>
@@ -381,7 +381,7 @@
 <div class="modal fade" id="applyCreditModal" tabindex="-1">
     <div class="modal-dialog">
         <div class="modal-content">
-            <div class="modal-header text-white" style="background-color: #2c3e50;">
+            <div class="modal-header text-white" style="background-color: #0B1F3B;">
                 <h5 class="modal-title"><i class="fas fa-exchange-alt me-2"></i>Apply Credit to Invoice</h5>
                 <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
             </div>
@@ -417,7 +417,7 @@
                 </div>
                 <div class="modal-footer">
                     <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
-                    <button type="submit" class="btn text-white" style="background-color: #2c3e50;">
+                    <button type="submit" class="btn text-white" style="background-color: #0B1F3B;">
                         <i class="fas fa-check me-2"></i>Apply Credit
                     </button>
                 </div>

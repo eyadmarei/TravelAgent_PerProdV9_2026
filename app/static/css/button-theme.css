@@ -1,6 +1,7 @@
 /* ============================================
-   Button Theme - Executive Navy + Orange Design
-   Navy Blue for structure, Orange for action
+   Button Theme - Unified Navy + Orange Design
+   Navy: #0B1F3B for structure
+   Orange: #F36B21 for actions/highlights
    ============================================ */
 
 /* Base button styling */
@@ -12,38 +13,38 @@
 
 /* Primary button - Navy Blue */
 .btn-primary {
-  background-color: #0B1F33 !important;
-  border-color: #0B1F33 !important;
+  background-color: #0B1F3B !important;
+  border-color: #0B1F3B !important;
   color: #ffffff !important;
 }
 
 .btn-primary:hover,
 .btn-primary:focus {
-  background-color: #081525 !important;
-  border-color: #081525 !important;
+  background-color: #081728 !important;
+  border-color: #081728 !important;
   color: #ffffff !important;
 }
 
-/* Secondary button - Navy Blue (structural) */
+/* Secondary button - White with Navy border */
 .btn-secondary {
-  background-color: #0B1F33 !important;
-  border-color: #0B1F33 !important;
-  color: #ffffff !important;
+  background-color: #ffffff !important;
+  border-color: #0B1F3B !important;
+  color: #0B1F3B !important;
 }
 
 .btn-secondary:hover,
 .btn-secondary:focus {
-  background-color: #081525 !important;
-  border-color: #081525 !important;
-  color: #ffffff !important;
+  background-color: #f8f9fa !important;
+  border-color: #0B1F3B !important;
+  color: #0B1F3B !important;
 }
 
-/* Warning/Orange/Filter button - Professional Orange (for key CTAs) */
+/* Warning/Orange/Filter button - Orange accent (for key CTAs) */
 .btn-warning,
 .btn-orange,
 .btn-filter {
-  background-color: #F7931E !important;
-  border-color: #F7931E !important;
+  background-color: #F36B21 !important;
+  border-color: #F36B21 !important;
   color: #ffffff !important;
 }
 
@@ -53,58 +54,58 @@
 .btn-orange:focus,
 .btn-filter:hover,
 .btn-filter:focus {
-  background-color: #e0850f !important;
-  border-color: #e0850f !important;
+  background-color: #d95d18 !important;
+  border-color: #d95d18 !important;
   color: #ffffff !important;
 }
 
 /* Success button - Confirmed Green */
 .btn-success {
-  background-color: #2E7D32 !important;
-  border-color: #2E7D32 !important;
+  background-color: #16A34A !important;
+  border-color: #16A34A !important;
   color: #ffffff !important;
 }
 
 .btn-success:hover,
 .btn-success:focus {
-  background-color: #256629 !important;
-  border-color: #256629 !important;
+  background-color: #138a3e !important;
+  border-color: #138a3e !important;
   color: #ffffff !important;
 }
 
 /* Info button - Navy Blue */
 .btn-info {
-  background-color: #0B1F33 !important;
-  border-color: #0B1F33 !important;
+  background-color: #0B1F3B !important;
+  border-color: #0B1F3B !important;
   color: #ffffff !important;
 }
 
 .btn-info:hover,
 .btn-info:focus {
-  background-color: #081525 !important;
-  border-color: #081525 !important;
+  background-color: #081728 !important;
+  border-color: #081728 !important;
   color: #ffffff !important;
 }
 
 /* Danger button - Error Red */
 .btn-danger {
-  background-color: #C62828 !important;
-  border-color: #C62828 !important;
+  background-color: #DC2626 !important;
+  border-color: #DC2626 !important;
   color: #ffffff !important;
 }
 
 .btn-danger:hover,
 .btn-danger:focus {
-  background-color: #a12121 !important;
-  border-color: #a12121 !important;
+  background-color: #b91c1c !important;
+  border-color: #b91c1c !important;
   color: #ffffff !important;
 }
 
 /* Dark button - Navy Blue */
 .btn-dark,
 .btn-dark-blue {
-  background-color: #0B1F33 !important;
-  border-color: #0B1F33 !important;
+  background-color: #0B1F3B !important;
+  border-color: #0B1F3B !important;
   color: #ffffff !important;
 }
 
@@ -112,8 +113,8 @@
 .btn-dark:focus,
 .btn-dark-blue:hover,
 .btn-dark-blue:focus {
-  background-color: #081525 !important;
-  border-color: #081525 !important;
+  background-color: #081728 !important;
+  border-color: #081728 !important;
   color: #ffffff !important;
 }
 
@@ -134,102 +135,102 @@
 /* Outline buttons */
 .btn-outline-primary {
   background-color: transparent !important;
-  border: 2px solid #0B1F33 !important;
-  color: #0B1F33 !important;
+  border: 2px solid #0B1F3B !important;
+  color: #0B1F3B !important;
 }
 
 .btn-outline-primary:hover,
 .btn-outline-primary:focus {
-  background-color: #0B1F33 !important;
+  background-color: #0B1F3B !important;
   color: #ffffff !important;
 }
 
 .btn-outline-secondary {
   background-color: transparent !important;
-  border: 2px solid #0B1F33 !important;
-  color: #0B1F33 !important;
+  border: 2px solid #0B1F3B !important;
+  color: #0B1F3B !important;
 }
 
 .btn-outline-secondary:hover,
 .btn-outline-secondary:focus {
-  background-color: #0B1F33 !important;
+  background-color: #0B1F3B !important;
   color: #ffffff !important;
 }
 
 .btn-outline-warning {
   background-color: transparent !important;
-  border: 2px solid #F7931E !important;
-  color: #F7931E !important;
+  border: 2px solid #F36B21 !important;
+  color: #F36B21 !important;
 }
 
 .btn-outline-warning:hover,
 .btn-outline-warning:focus {
-  background-color: #F7931E !important;
+  background-color: #F36B21 !important;
   color: #ffffff !important;
 }
 
 .btn-outline-success {
   background-color: transparent !important;
-  border: 2px solid #2E7D32 !important;
-  color: #2E7D32 !important;
+  border: 2px solid #16A34A !important;
+  color: #16A34A !important;
 }
 
 .btn-outline-success:hover,
 .btn-outline-success:focus {
-  background-color: #2E7D32 !important;
+  background-color: #16A34A !important;
   color: #ffffff !important;
 }
 
 .btn-outline-info {
   background-color: transparent !important;
-  border: 2px solid #0B1F33 !important;
-  color: #0B1F33 !important;
+  border: 2px solid #0B1F3B !important;
+  color: #0B1F3B !important;
 }
 
 .btn-outline-info:hover,
 .btn-outline-info:focus {
-  background-color: #0B1F33 !important;
+  background-color: #0B1F3B !important;
   color: #ffffff !important;
 }
 
 .btn-outline-danger {
   background-color: transparent !important;
-  border: 2px solid #C62828 !important;
-  color: #C62828 !important;
+  border: 2px solid #DC2626 !important;
+  color: #DC2626 !important;
 }
 
 .btn-outline-danger:hover,
 .btn-outline-danger:focus {
-  background-color: #C62828 !important;
+  background-color: #DC2626 !important;
   color: #ffffff !important;
 }
 
 .btn-outline-dark,
 .btn-outline-light {
   background-color: transparent !important;
-  border: 2px solid #0B1F33 !important;
-  color: #0B1F33 !important;
+  border: 2px solid #0B1F3B !important;
+  color: #0B1F3B !important;
 }
 
 .btn-outline-dark:hover,
 .btn-outline-dark:focus,
 .btn-outline-light:hover,
 .btn-outline-light:focus {
-  background-color: #0B1F33 !important;
+  background-color: #0B1F3B !important;
   color: #ffffff !important;
 }
 
 /* Action buttons */
 .action-button {
-  background-color: #0B1F33 !important;
-  border-color: #0B1F33 !important;
+  background-color: #0B1F3B !important;
+  border-color: #0B1F3B !important;
   color: #ffffff !important;
 }
 
 .action-button:hover,
 .action-button:focus {
-  background-color: #081525 !important;
-  border-color: #081525 !important;
+  background-color: #081728 !important;
+  border-color: #081728 !important;
   color: #ffffff !important;
 }
 
@@ -243,4 +244,75 @@
 .btn-lg {
   padding: 0.75rem 1.5rem;
   font-size: 1rem;
+}
+
+/* ============================================
+   Utility Colors - Unified Theme
+   ============================================ */
+
+/* Text colors */
+.text-navy {
+  color: #0B1F3B !important;
+}
+
+.text-orange {
+  color: #F36B21 !important;
+}
+
+/* Background colors */
+.bg-navy {
+  background-color: #0B1F3B !important;
+  color: #ffffff !important;
+}
+
+.bg-orange {
+  background-color: #F36B21 !important;
+  color: #ffffff !important;
+}
+
+/* Badge colors */
+.badge.bg-navy {
+  background-color: #0B1F3B !important;
+  color: #ffffff !important;
+}
+
+.badge.bg-orange {
+  background-color: #F36B21 !important;
+  color: #ffffff !important;
+}
+
+/* Status badges */
+.status-badge {
+  display: inline-block;
+  padding: 4px 12px;
+  border-radius: 20px;
+  font-size: 10px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+.status-confirmed {
+  background: #16A34A;
+  color: #ffffff;
+}
+
+.status-pending {
+  background: #F59E0B;
+  color: #ffffff;
+}
+
+.status-cancelled {
+  background: #DC2626;
+  color: #ffffff;
+}
+
+.status-paid {
+  background: #16A34A;
+  color: #ffffff;
+}
+
+.status-unpaid {
+  background: #F36B21;
+  color: #ffffff;
 }

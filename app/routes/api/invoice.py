@@ -40,11 +40,11 @@ def generate_invoice_pdf(booking_id):
         # Full page width (letter size with 0.5" margins on each side = 7.5")
         page_width = 7.5*inch
         
-        # Brand color - Teal
-        TEAL_COLOR = '#2c3e50'
-        DARK_TEAL = '#158585'
+        # Brand colors - Navy + Orange
+        NAVY_COLOR = '#0B1F3B'
+        ORANGE_COLOR = '#F36B21'
         
-        # Professional Company Header with logo and teal background
+        # Professional Company Header with logo and navy background
         logo_path = os.path.join(os.path.dirname(__file__), '../../static/arabilogo.jpg')
         
         # Try to load logo, fallback to text-only if not found
@@ -56,7 +56,7 @@ def generate_invoice_pdf(booking_id):
                 header_data = [[logo, company_para]]
                 header_table = Table(header_data, colWidths=[1.5*inch, 6*inch])
                 header_table.setStyle(TableStyle([
-                    ('BACKGROUND', (0, 0), (-1, -1), colors.HexColor(TEAL_COLOR)),
+                    ('BACKGROUND', (0, 0), (-1, -1), colors.HexColor(NAVY_COLOR)),
                     ('ALIGN', (0, 0), (0, 0), 'CENTER'),
                     ('ALIGN', (1, 0), (1, 0), 'CENTER'),
                     ('VALIGN', (0, 0), (-1, -1), 'MIDDLE'),
@@ -70,7 +70,7 @@ def generate_invoice_pdf(booking_id):
                 header_data = [['Arab Office Travel & Tourism'], ['INVOICE']]
                 header_table = Table(header_data, colWidths=[page_width])
                 header_table.setStyle(TableStyle([
-                    ('BACKGROUND', (0, 0), (-1, -1), colors.HexColor(TEAL_COLOR)),
+                    ('BACKGROUND', (0, 0), (-1, -1), colors.HexColor(NAVY_COLOR)),
                     ('TEXTCOLOR', (0, 0), (-1, -1), colors.white),
                     ('ALIGN', (0, 0), (-1, -1), 'CENTER'),
                     ('FONTNAME', (0, 0), (0, 0), 'Helvetica-Bold'),
@@ -86,7 +86,7 @@ def generate_invoice_pdf(booking_id):
             header_data = [['Arab Office Travel & Tourism'], ['INVOICE']]
             header_table = Table(header_data, colWidths=[page_width])
             header_table.setStyle(TableStyle([
-                ('BACKGROUND', (0, 0), (-1, -1), colors.HexColor(TEAL_COLOR)),
+                ('BACKGROUND', (0, 0), (-1, -1), colors.HexColor(NAVY_COLOR)),
                 ('TEXTCOLOR', (0, 0), (-1, -1), colors.white),
                 ('ALIGN', (0, 0), (-1, -1), 'CENTER'),
                 ('FONTNAME', (0, 0), (0, 0), 'Helvetica-Bold'),
@@ -101,12 +101,12 @@ def generate_invoice_pdf(booking_id):
         story.append(header_table)
         story.append(Spacer(1, 0.3*inch))
         
-        # Invoice reference with light teal highlight
+        # Invoice reference with light gray background
         ref_data = [[f'Invoice #: {booking.invoice_number or booking.reference_number}']]
         ref_table = Table(ref_data, colWidths=[page_width])
         ref_table.setStyle(TableStyle([
-            ('BACKGROUND', (0, 0), (-1, -1), colors.HexColor('#E0F7F7')),  # Light teal
-            ('TEXTCOLOR', (0, 0), (-1, -1), colors.HexColor(DARK_TEAL)),   # Dark teal font
+            ('BACKGROUND', (0, 0), (-1, -1), colors.HexColor('#F3F4F6')),  # Light gray
+            ('TEXTCOLOR', (0, 0), (-1, -1), colors.HexColor(NAVY_COLOR)),   # Navy font
             ('ALIGN', (0, 0), (-1, -1), 'CENTER'),
             ('FONTNAME', (0, 0), (-1, -1), 'Helvetica-Bold'),
             ('FONTSIZE', (0, 0), (-1, -1), 14),
@@ -191,7 +191,7 @@ def generate_invoice_pdf(booking_id):
         
         service_table = Table(service_data, colWidths=[0.8*inch, 1.1*inch, 2.4*inch, 1.6*inch, 1.1*inch])
         service_table.setStyle(TableStyle([
-            ('BACKGROUND', (0, 0), (-1, 0), colors.HexColor(TEAL_COLOR)),  # Teal header
+            ('BACKGROUND', (0, 0), (-1, 0), colors.HexColor(NAVY_COLOR)),  # Navy header
             ('TEXTCOLOR', (0, 0), (-1, 0), colors.whitesmoke),
             ('FONTNAME', (0, 0), (-1, 0), 'Helvetica-Bold'),
             ('FONTSIZE', (0, 0), (-1, 0), 10),
@@ -254,11 +254,11 @@ def generate_invoice_pdf(booking_id):
             ('FONTNAME', (0, 0), (-1, -1), 'Helvetica-Bold'),
             ('FONTSIZE', (0, 0), (-1, -1), 11),
             ('ALIGN', (0, 0), (-1, -1), 'RIGHT'),
-            ('BACKGROUND', (0, last_row), (1, last_row), colors.HexColor('#E0F7F7')),  # Light teal for net due
-            ('TEXTCOLOR', (0, last_row), (1, last_row), colors.HexColor(DARK_TEAL)),   # Dark teal text
+            ('BACKGROUND', (0, last_row), (1, last_row), colors.HexColor('#F3F4F6')),  # Light gray for net due
+            ('TEXTCOLOR', (0, last_row), (1, last_row), colors.HexColor(NAVY_COLOR)),   # Navy text
             ('FONTSIZE', (0, last_row), (1, last_row), 14),
             ('BOX', (0, 0), (-1, -1), 1, colors.HexColor('#cccccc')),
-            ('LINEABOVE', (0, last_row), (-1, last_row), 2, colors.HexColor(TEAL_COLOR)),
+            ('LINEABOVE', (0, last_row), (-1, last_row), 2, colors.HexColor(NAVY_COLOR)),
             ('TOPPADDING', (0, 0), (-1, -1), 10),
             ('BOTTOMPADDING', (0, 0), (-1, -1), 10),
             ('LEFTPADDING', (0, 0), (-1, -1), 10),
@@ -271,7 +271,7 @@ def generate_invoice_pdf(booking_id):
         bank_header = [['BANK DETAILS']]
         bank_header_table = Table(bank_header, colWidths=[page_width])
         bank_header_table.setStyle(TableStyle([
-            ('BACKGROUND', (0, 0), (-1, -1), colors.HexColor(TEAL_COLOR)),
+            ('BACKGROUND', (0, 0), (-1, -1), colors.HexColor(NAVY_COLOR)),
             ('TEXTCOLOR', (0, 0), (-1, -1), colors.white),
             ('ALIGN', (0, 0), (-1, -1), 'CENTER'),
             ('FONTNAME', (0, 0), (-1, -1), 'Helvetica-Bold'),
@@ -311,7 +311,7 @@ def generate_invoice_pdf(booking_id):
         thank_you_data = [['Thank You for Your Business!']]
         thank_you_table = Table(thank_you_data, colWidths=[page_width])
         thank_you_table.setStyle(TableStyle([
-            ('BACKGROUND', (0, 0), (-1, -1), colors.HexColor(TEAL_COLOR)),
+            ('BACKGROUND', (0, 0), (-1, -1), colors.HexColor(NAVY_COLOR)),
             ('TEXTCOLOR', (0, 0), (-1, -1), colors.white),
             ('ALIGN', (0, 0), (-1, -1), 'CENTER'),
             ('FONTNAME', (0, 0), (-1, -1), 'Helvetica-Bold'),
