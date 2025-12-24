@@ -330,184 +330,222 @@ class AirlineVoucherGenerator:
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Travel Voucher - {self.booking.reference_number}</title>
     <style>
+        * {{
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }}
         body {{
             font-family: 'Segoe UI', 'Helvetica Neue', Arial, sans-serif;
             margin: 0;
-            padding: 20px;
-            background-color: #f5f5f5;
+            padding: 15px;
+            background-color: #f0f2f5;
             color: #333;
+            line-height: 1.4;
         }}
         .voucher-container {{
-            max-width: 900px;
+            max-width: 850px;
             margin: 0 auto;
-            background: white;
-            border: 1px solid #ddd;
-            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+            background: #ffffff;
+            border: none;
+            box-shadow: 0 4px 20px rgba(11, 31, 51, 0.15);
+            border-radius: 0;
         }}
         .company-header {{
             background: #0B1F33;
-            padding: 20px;
+            padding: 25px 30px;
             color: #ffffff;
             display: flex;
             align-items: center;
             justify-content: space-between;
-            border-bottom: 4px solid #F7931E;
+            border-bottom: 5px solid #F7931E;
         }}
         .company-logo {{
-            height: 120px;
+            height: 80px;
             width: auto;
             background: white;
-            padding: 8px;
+            padding: 8px 12px;
             border-radius: 4px;
         }}
         .company-info {{
             text-align: center;
             flex-grow: 1;
+            padding: 0 20px;
         }}
         .company-name {{
-            font-size: 26px;
-            font-weight: 600;
+            font-size: 24px;
+            font-weight: 700;
             margin: 0;
-            font-family: 'Segoe UI', 'Helvetica Neue', Arial, sans-serif;
             color: #ffffff;
-            display: inline-block;
+            letter-spacing: 0.5px;
         }}
         .company-tagline {{
-            font-size: 14px;
-            margin: 8px 0 0 0;
-            font-family: 'Segoe UI', 'Helvetica Neue', Arial, sans-serif;
+            font-size: 13px;
+            margin: 6px 0 0 0;
             color: #F7931E;
-            font-weight: 600;
-            display: block;
-            text-align: center;
+            font-weight: 500;
+            letter-spacing: 1px;
+            text-transform: uppercase;
         }}
         .tagline-underline {{
-            width: 200px;
-            height: 3px;
-            background: #F7931E;
-            margin: 5px auto 0 auto;
-            border-radius: 2px;
+            display: none;
+        }}
+        .voucher-title-bar {{
+            background: linear-gradient(90deg, #F7931E 0%, #ff9f3a 100%);
+            color: #0B1F33;
+            text-align: center;
+            padding: 10px;
+            font-size: 14px;
+            font-weight: 700;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+        }}
+        .booking-info-bar {{
+            background: #f8f9fa;
+            padding: 12px 25px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 15px;
+            border-bottom: 1px solid #e0e0e0;
+            font-size: 11px;
+            color: #0B1F33;
+        }}
+        .booking-info-bar span {{
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+        }}
+        .booking-info-bar strong {{
+            color: #0B1F33;
         }}
         .section {{
-            padding: 20px;
+            padding: 20px 25px;
         }}
         .section-title {{
-            font-size: 12px;
-            font-weight: bold;
+            font-size: 13px;
+            font-weight: 700;
             color: #0B1F33;
-            margin-bottom: 15px;
+            margin-bottom: 12px;
+            padding-bottom: 8px;
             border-bottom: 2px solid #F7931E;
-            padding-bottom: 5px;
-            font-family: 'Segoe UI', 'Helvetica Neue', Arial, sans-serif;
             text-transform: uppercase;
-            letter-spacing: 0.5px;
+            letter-spacing: 1px;
         }}
         .info-table {{
             width: 100%;
             border-collapse: collapse;
-            margin-bottom: 20px;
-            font-family: 'Segoe UI', 'Helvetica Neue', Arial, sans-serif;
+            margin-bottom: 15px;
         }}
         .info-table td {{
-            padding: 8px 10px;
-            border-bottom: 1px solid #e0e0e0;
-            font-size: 10px;
+            padding: 10px 12px;
+            border-bottom: 1px solid #eee;
+            font-size: 11px;
+            vertical-align: top;
         }}
         .info-table .label {{
-            font-weight: bold;
-            width: 150px;
+            font-weight: 600;
+            width: 140px;
             background-color: #f8f9fa;
             color: #0B1F33;
         }}
         .passenger-table {{
             width: 100%;
             border-collapse: collapse;
-            margin-top: 5px;
-            border: 1px solid #ddd;
+            margin-top: 8px;
+            border: none;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.08);
         }}
         .passenger-table th {{
-            background-color: #0B1F33;
+            background: #0B1F33;
             color: #ffffff;
-            padding: 8px 10px;
+            padding: 10px 15px;
             text-align: left;
-            font-weight: bold;
-            border: 1px solid #0B1F33;
-            font-size: 10px;
+            font-weight: 600;
+            font-size: 11px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            border: none;
         }}
         .passenger-table td {{
-            padding: 6px 10px;
-            border: 1px solid #ddd;
+            padding: 10px 15px;
+            border-bottom: 1px solid #eee;
             text-align: left;
-            font-size: 10px;
+            font-size: 11px;
+            background: #fff;
         }}
-        .passenger-table tr:nth-child(even) {{
-            background-color: #f9f9f9;
+        .passenger-table tr:last-child td {{
+            border-bottom: none;
+        }}
+        .passenger-table tr:hover td {{
+            background: #fafafa;
         }}
         .flight-segment {{
-            border: 1px solid #ddd;
-            margin: 5px 0;
-            padding: 8px;
-            background-color: #fafafa;
-            border-left: 3px solid #F7931E;
+            border: 1px solid #e5e5e5;
+            margin: 10px 0;
+            padding: 15px;
+            background: #ffffff;
+            border-left: 4px solid #F7931E;
+            border-radius: 0 4px 4px 0;
         }}
         .passenger-ticket-info {{
-            margin-top: 6px;
-            padding: 4px 0;
-            border-top: 1px solid #e0e0e0;
-            background-color: #fff;
-            border-radius: 3px;
+            margin-top: 12px;
+            padding: 10px 12px;
+            background: #f8f9fa;
+            border-radius: 4px;
         }}
         .passenger-trip-row {{
             display: flex;
             align-items: flex-start;
-            gap: 20px;
+            gap: 25px;
+            flex-wrap: wrap;
         }}
         .trip-info-left {{
             color: #0B1F33;
             font-size: 11px;
-            margin-bottom: 3px;
-            font-family: 'Segoe UI', 'Helvetica Neue', Arial, sans-serif;
+            font-weight: 600;
             flex: 1;
+            min-width: 200px;
         }}
         .passenger-details-right {{
             flex: 1;
+            min-width: 200px;
         }}
         .passenger-names {{
+            color: #444;
+            font-size: 11px;
+            line-height: 1.6;
+        }}
+        .passenger-names strong {{
             color: #0B1F33;
-            font-size: 10px;
-            margin-bottom: 2px;
-            font-family: 'Segoe UI', 'Helvetica Neue', Arial, sans-serif;
-            font-weight: 600;
         }}
         .pnr-number {{
             color: #0B1F33;
-            font-size: 10px;
-            margin-bottom: 2px;
-            background-color: #fff3e0;
+            font-size: 11px;
+            background: #fff3e0;
             border: 1px solid #F7931E;
-            padding: 2px 6px;
+            padding: 4px 10px;
             border-radius: 3px;
             display: inline-block;
-            font-family: 'Segoe UI', 'Helvetica Neue', Arial, sans-serif;
-            font-weight: bold;
+            font-weight: 700;
+            margin-top: 8px;
         }}
         .eticket-number {{
             color: #ffffff;
-            background-color: #0B1F33;
-            padding: 2px 6px;
+            background: #0B1F33;
+            padding: 4px 10px;
             border-radius: 3px;
             font-size: 10px;
             display: inline-block;
-            font-family: 'Segoe UI', 'Helvetica Neue', Arial, sans-serif;
-            font-weight: bold;
+            font-weight: 600;
         }}
-
         .flight-details {{
             display: flex;
             justify-content: space-between;
             align-items: center;
-            background-color: white;
-            padding: 10px;
+            background: #fafafa;
+            padding: 15px;
             border-radius: 4px;
         }}
         .departure-section, .arrival-section {{
@@ -517,143 +555,136 @@ class AirlineVoucherGenerator:
         .flight-middle {{
             flex: 1;
             text-align: center;
-            padding: 0 10px;
+            padding: 0 15px;
         }}
         .section-label {{
-            font-weight: bold;
-            color: #0B1F33;
-            margin-bottom: 3px;
-            font-size: 10px;
-            font-family: 'Segoe UI', 'Helvetica Neue', Arial, sans-serif;
+            font-weight: 600;
+            color: #888;
+            margin-bottom: 4px;
+            font-size: 9px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
         }}
         .airport-time {{
-            font-size: 10px;
-            font-weight: bold;
-            margin-bottom: 3px;
-            font-family: 'Segoe UI', 'Helvetica Neue', Arial, sans-serif;
+            font-size: 14px;
+            font-weight: 700;
+            margin-bottom: 2px;
             color: #0B1F33;
         }}
         .flight-date {{
-            color: #555;
-            margin-bottom: 3px;
+            color: #666;
             font-size: 10px;
-            font-family: 'Segoe UI', 'Helvetica Neue', Arial, sans-serif;
         }}
         .airport-code {{
-            color: #555;
+            color: #888;
             font-size: 10px;
-            font-family: 'Segoe UI', 'Helvetica Neue', Arial, sans-serif;
         }}
         .flight-type {{
-            font-weight: bold;
-            margin-bottom: 5px;
-            font-size: 10px;
-            font-family: 'Segoe UI', 'Helvetica Neue', Arial, sans-serif;
+            font-weight: 700;
+            font-size: 11px;
             color: #F7931E;
         }}
         .aircraft-icon {{
-            font-size: 18px;
-            margin: 10px 0;
+            font-size: 20px;
+            margin: 8px 0;
             color: #F7931E;
         }}
         .baggage {{
-            background-color: #0B1F33;
+            background: #0B1F33;
             color: white;
-            padding: 5px 10px;
+            padding: 6px 12px;
             border-radius: 3px;
             font-size: 10px;
-            font-family: 'Segoe UI', 'Helvetica Neue', Arial, sans-serif;
-            font-weight: bold;
+            font-weight: 600;
+            display: inline-block;
         }}
         .hotel-header {{
-            background-color: #f8f9fa;
-            padding: 15px;
-            border-radius: 5px;
-            margin-bottom: 15px;
+            background: #f8f9fa;
+            padding: 15px 18px;
+            border-radius: 4px;
+            margin-bottom: 12px;
             border-left: 4px solid #F7931E;
         }}
         .hotel-main-name {{
-            font-size: 13px;
-            font-weight: bold;
+            font-size: 14px;
+            font-weight: 700;
             color: #0B1F33;
-            margin-bottom: 5px;
-            font-family: 'Segoe UI', 'Helvetica Neue', Arial, sans-serif;
+            margin-bottom: 4px;
         }}
         .hotel-main-address {{
-            font-size: 12px;
-            color: #555;
-            margin-bottom: 3px;
-            font-family: 'Segoe UI', 'Helvetica Neue', Arial, sans-serif;
+            font-size: 11px;
+            color: #666;
+            margin-bottom: 2px;
         }}
         .hotel-main-phone {{
-            font-size: 12px;
+            font-size: 11px;
             color: #F7931E;
-            font-family: 'Segoe UI', 'Helvetica Neue', Arial, sans-serif;
             font-weight: 600;
         }}
         .hotel-details-table {{
             width: 100%;
             border-collapse: collapse;
-            margin-bottom: 20px;
-            font-family: 'Segoe UI', 'Helvetica Neue', Arial, sans-serif;
+            margin-bottom: 15px;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.08);
         }}
         .hotel-details-table th, .hotel-details-table td {{
-            border: 1px solid #ddd;
-            padding: 8px;
+            border: none;
+            padding: 10px 12px;
             text-align: left;
-            font-size: 12px;
-            font-family: 'Segoe UI', 'Helvetica Neue', Arial, sans-serif;
-        }}
-        .hotel-details-table th {{
-            background-color: #0B1F33;
-            color: #ffffff;
-            font-weight: bold;
             font-size: 11px;
         }}
-        .hotel-details-table tr:nth-child(even) {{
-            background-color: #f9f9f9;
+        .hotel-details-table th {{
+            background: #0B1F33;
+            color: #ffffff;
+            font-weight: 600;
+            font-size: 10px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }}
+        .hotel-details-table td {{
+            background: #fff;
+            border-bottom: 1px solid #eee;
         }}
         .footer {{
             text-align: center;
-            padding: 12px;
-            background-color: #0B1F33;
-            border-top: 3px solid #F7931E;
-            font-family: 'Segoe UI', 'Helvetica Neue', Arial, sans-serif;
+            padding: 18px 25px;
+            background: #0B1F33;
             font-size: 10px;
-            color: #ffffff;
+            color: rgba(255,255,255,0.85);
         }}
         .footer-title {{
-            font-weight: bold;
+            font-weight: 700;
             color: #F7931E;
-            margin-bottom: 5px;
-            font-family: 'Segoe UI', 'Helvetica Neue', Arial, sans-serif;
+            margin-bottom: 6px;
             font-size: 12px;
+            letter-spacing: 0.5px;
         }}
         @media print {{
-            body {{ background: white; padding: 0; }}
-            .voucher-container {{ border: none; box-shadow: none; }}
+            body {{ background: white; padding: 0; margin: 0; }}
+            .voucher-container {{ box-shadow: none; }}
         }}
     </style>
 </head>
 <body>
     <div class="voucher-container">
-        <!-- Company Header with Arab Office for Travel and Tourism Branding -->
+        <!-- Company Header -->
         <div class="company-header">
-            <img src="{logo_url}" alt="Arab Office for Travel and Tourism" class="company-logo">
+            <img src="{logo_url}" alt="Company Logo" class="company-logo">
             <div class="company-info">
                 <h1 class="company-name">{company_name}</h1>
                 <p class="company-tagline">{company_tagline}</p>
-                <div class="tagline-underline"></div>
             </div>
-            <div style="width: 50px;"></div> <!-- Spacer for balance -->
+            <div style="width: 80px;"></div>
         </div>
         
-        <!-- Compact Booking Information Header -->
-        <div style="background-color: #f8f9fa; padding: 10px 15px; border-left: 3px solid #F7931E; margin-bottom: 10px; font-size: 10px; font-family: 'Segoe UI', Arial, sans-serif; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; color: #0B1F33;">
-            <span><strong>ID:</strong> {self.booking.reference_number}</span>
-            <span><strong>Date:</strong> {self.booking.created_at.strftime('%d-%m-%Y') if self.booking.created_at else 'N/A'}</span>
-            <span><strong>PNR:</strong> XVSQ4V</span>
-            <span><strong>Tel:</strong> {header_customer_phone}</span>
+        <!-- Voucher Title Bar -->
+        <div class="voucher-title-bar">Travel Voucher</div>
+        
+        <!-- Booking Information Bar -->
+        <div class="booking-info-bar">
+            <span><strong>Voucher No:</strong> {self.booking.reference_number}</span>
+            <span><strong>Issue Date:</strong> {self.booking.created_at.strftime('%d %b %Y') if self.booking.created_at else 'N/A'}</span>
+            <span><strong>Contact:</strong> {header_customer_phone}</span>
             <span><strong>Email:</strong> {header_customer_email}</span>
         </div>
         
