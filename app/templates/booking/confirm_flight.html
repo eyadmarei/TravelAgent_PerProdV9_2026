@@ -18,9 +18,9 @@
         </div>
     </div>
     
-    <!-- Centered Card Container -->
-    <div class="row justify-content-center">
-        <div class="col-xl-8 col-lg-10 col-md-12">
+    <!-- Main Content with Document Panel -->
+    <div class="row">
+        <div class="col-lg-8 col-md-12">
             <div class="card shadow-sm">
                 <div class="card-header bg-primary text-white d-flex align-items-center">
                     <i class="fas fa-plane me-2"></i>
@@ -380,6 +380,83 @@
                                 <i class="fas fa-file-invoice me-2"></i>Save & Generate Invoice
                             </button>
                         </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Document Upload Section -->
+        <div class="col-lg-4">
+            <div class="card shadow-sm mb-4">
+                <div class="card-header bg-dark text-white">
+                    <h5 class="mb-0"><i class="fas fa-paperclip me-2"></i>Attached Documents</h5>
+                </div>
+                <div class="card-body">
+                    <!-- Existing Documents -->
+                    {% if service_item.documents %}
+                    <div class="mb-3">
+                        <h6 class="text-muted mb-2">Uploaded Files</h6>
+                        <ul class="list-group list-group-flush">
+                            {% for doc in service_item.documents %}
+                            <li class="list-group-item d-flex justify-content-between align-items-center px-0">
+                                <div>
+                                    <i class="fas fa-file-alt me-2 text-primary"></i>
+                                    <span>{{ doc.document_type }}</span>
+                                    {% if doc.document_number %}
+                                    <small class="text-muted d-block ms-4">{{ doc.document_number }}</small>
+                                    {% endif %}
+                                </div>
+                                {% if doc.file_path %}
+                                <a href="{{ url_for('static', filename=doc.file_path.replace('static/', '')) }}" target="_blank" class="btn btn-sm btn-outline-primary">
+                                    <i class="fas fa-eye"></i>
+                                </a>
+                                {% endif %}
+                            </li>
+                            {% endfor %}
+                        </ul>
+                    </div>
+                    <hr>
+                    {% endif %}
+                    
+                    <!-- Upload New Document -->
+                    <h6 class="text-muted mb-3">Upload New Document</h6>
+                    <form action="{{ url_for('booking.upload_document', booking_id=service_item.booking_id) }}" method="POST" enctype="multipart/form-data">
+                        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                        <input type="hidden" name="service_item_id" value="{{ service_item.id }}">
+                        
+                        <div class="mb-3">
+                            <label for="document_type" class="form-label">Document Type</label>
+                            <select class="form-select" id="document_type" name="document_type" required>
+                                <option value="">Select type...</option>
+                                <option value="E-TICKET">E-Ticket</option>
+                                <option value="VOUCHER">Voucher</option>
+                                <option value="INVOICE">Invoice</option>
+                                <option value="RECEIPT">Receipt</option>
+                                <option value="CONFIRMATION">Confirmation</option>
+                                <option value="ITINERARY">Itinerary</option>
+                                <option value="OTHER">Other</option>
+                            </select>
+                        </div>
+                        
+                        <div class="mb-3">
+                            <label for="document_number" class="form-label">Reference Number <small class="text-muted">(Optional)</small></label>
+                            <input type="text" class="form-control" id="document_number" name="document_number" placeholder="e.g., TKT-123456">
+                        </div>
+                        
+                        <div class="mb-3">
+                            <label for="document_file" class="form-label">File</label>
+                            <input type="file" class="form-control" id="document_file" name="document_file" accept=".pdf,.jpg,.jpeg,.png,.doc,.docx" required>
+                            <small class="text-muted">PDF, images, or Word documents</small>
+                        </div>
+                        
+                        <div class="mb-3">
+                            <label for="doc_notes" class="form-label">Notes <small class="text-muted">(Optional)</small></label>
+                            <textarea class="form-control" id="doc_notes" name="notes" rows="2" placeholder="Any notes about this document..."></textarea>
+                        </div>
+                        
+                        <button type="submit" class="btn btn-primary w-100">
+                            <i class="fas fa-upload me-2"></i>Upload Document
+                        </button>
                     </form>
                 </div>
             </div>
