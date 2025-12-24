@@ -334,7 +334,7 @@ class AirlineVoucherGenerator:
             font-family: 'Segoe UI', 'Helvetica Neue', Arial, sans-serif;
             margin: 0;
             padding: 20px;
-            background-color: #fffaf0;
+            background-color: #f5f5f5;
             color: #333;
         }}
         .voucher-container {{
@@ -342,19 +342,23 @@ class AirlineVoucherGenerator:
             margin: 0 auto;
             background: white;
             border: 1px solid #ddd;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
         }}
         .company-header {{
-            background: #ffffff;
+            background: #0B1F33;
             padding: 20px;
-            color: #2c3e50;
+            color: #ffffff;
             display: flex;
             align-items: center;
             justify-content: space-between;
-            border-bottom: 3px solid #2E5A87;
+            border-bottom: 4px solid #F7931E;
         }}
         .company-logo {{
             height: 120px;
             width: auto;
+            background: white;
+            padding: 8px;
+            border-radius: 4px;
         }}
         .company-info {{
             text-align: center;
@@ -365,14 +369,14 @@ class AirlineVoucherGenerator:
             font-weight: 600;
             margin: 0;
             font-family: 'Segoe UI', 'Helvetica Neue', Arial, sans-serif;
-            color: #2E5A87;
+            color: #ffffff;
             display: inline-block;
         }}
         .company-tagline {{
             font-size: 14px;
             margin: 8px 0 0 0;
             font-family: 'Segoe UI', 'Helvetica Neue', Arial, sans-serif;
-            color: #2E5A87;
+            color: #F7931E;
             font-weight: 600;
             display: block;
             text-align: center;
@@ -380,7 +384,7 @@ class AirlineVoucherGenerator:
         .tagline-underline {{
             width: 200px;
             height: 3px;
-            background: linear-gradient(135deg, #1CA6A6, #158888);
+            background: #F7931E;
             margin: 5px auto 0 auto;
             border-radius: 2px;
         }}
@@ -388,13 +392,15 @@ class AirlineVoucherGenerator:
             padding: 20px;
         }}
         .section-title {{
-            font-size: 10px;
+            font-size: 12px;
             font-weight: bold;
-            color: #2E5A87;
+            color: #0B1F33;
             margin-bottom: 15px;
-            border-bottom: 1px solid #ddd;
+            border-bottom: 2px solid #F7931E;
             padding-bottom: 5px;
             font-family: 'Segoe UI', 'Helvetica Neue', Arial, sans-serif;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
         }}
         .info-table {{
             width: 100%;
@@ -404,13 +410,14 @@ class AirlineVoucherGenerator:
         }}
         .info-table td {{
             padding: 8px 10px;
-            border-bottom: 1px solid #eee;
+            border-bottom: 1px solid #e0e0e0;
             font-size: 10px;
         }}
         .info-table .label {{
             font-weight: bold;
             width: 150px;
             background-color: #f8f9fa;
+            color: #0B1F33;
         }}
         .passenger-table {{
             width: 100%;
@@ -419,24 +426,29 @@ class AirlineVoucherGenerator:
             border: 1px solid #ddd;
         }}
         .passenger-table th {{
-            background-color: #f8f9fa;
-            padding: 6px 8px;
+            background-color: #0B1F33;
+            color: #ffffff;
+            padding: 8px 10px;
             text-align: left;
             font-weight: bold;
-            border: 1px solid #ddd;
+            border: 1px solid #0B1F33;
             font-size: 10px;
         }}
         .passenger-table td {{
-            padding: 5px 8px;
+            padding: 6px 10px;
             border: 1px solid #ddd;
             text-align: left;
             font-size: 10px;
+        }}
+        .passenger-table tr:nth-child(even) {{
+            background-color: #f9f9f9;
         }}
         .flight-segment {{
             border: 1px solid #ddd;
             margin: 5px 0;
             padding: 8px;
-            background-color: #f9f9f9;
+            background-color: #fafafa;
+            border-left: 3px solid #F7931E;
         }}
         .passenger-ticket-info {{
             margin-top: 6px;
@@ -451,7 +463,7 @@ class AirlineVoucherGenerator:
             gap: 20px;
         }}
         .trip-info-left {{
-            color: #000;
+            color: #0B1F33;
             font-size: 11px;
             margin-bottom: 3px;
             font-family: 'Segoe UI', 'Helvetica Neue', Arial, sans-serif;
@@ -461,29 +473,33 @@ class AirlineVoucherGenerator:
             flex: 1;
         }}
         .passenger-names {{
-            color: #2E5A87;
+            color: #0B1F33;
             font-size: 10px;
             margin-bottom: 2px;
             font-family: 'Segoe UI', 'Helvetica Neue', Arial, sans-serif;
+            font-weight: 600;
         }}
         .pnr-number {{
-            color: #2E5A87;
+            color: #0B1F33;
             font-size: 10px;
             margin-bottom: 2px;
-            background-color: #F0F8FF;
-            padding: 1px 3px;
-            border-radius: 2px;
+            background-color: #fff3e0;
+            border: 1px solid #F7931E;
+            padding: 2px 6px;
+            border-radius: 3px;
             display: inline-block;
             font-family: 'Segoe UI', 'Helvetica Neue', Arial, sans-serif;
+            font-weight: bold;
         }}
         .eticket-number {{
-            color: #1CA6A6;
-            background-color: #2E5A87;
-            padding: 1px 3px;
-            border-radius: 2px;
+            color: #ffffff;
+            background-color: #0B1F33;
+            padding: 2px 6px;
+            border-radius: 3px;
             font-size: 10px;
             display: inline-block;
             font-family: 'Segoe UI', 'Helvetica Neue', Arial, sans-serif;
+            font-weight: bold;
         }}
 
         .flight-details {{
@@ -505,7 +521,7 @@ class AirlineVoucherGenerator:
         }}
         .section-label {{
             font-weight: bold;
-            color: #666;
+            color: #0B1F33;
             margin-bottom: 3px;
             font-size: 10px;
             font-family: 'Segoe UI', 'Helvetica Neue', Arial, sans-serif;
@@ -515,15 +531,16 @@ class AirlineVoucherGenerator:
             font-weight: bold;
             margin-bottom: 3px;
             font-family: 'Segoe UI', 'Helvetica Neue', Arial, sans-serif;
+            color: #0B1F33;
         }}
         .flight-date {{
-            color: #666;
+            color: #555;
             margin-bottom: 3px;
             font-size: 10px;
             font-family: 'Segoe UI', 'Helvetica Neue', Arial, sans-serif;
         }}
         .airport-code {{
-            color: #666;
+            color: #555;
             font-size: 10px;
             font-family: 'Segoe UI', 'Helvetica Neue', Arial, sans-serif;
         }}
@@ -532,43 +549,47 @@ class AirlineVoucherGenerator:
             margin-bottom: 5px;
             font-size: 10px;
             font-family: 'Segoe UI', 'Helvetica Neue', Arial, sans-serif;
+            color: #F7931E;
         }}
         .aircraft-icon {{
             font-size: 18px;
             margin: 10px 0;
+            color: #F7931E;
         }}
         .baggage {{
-            background-color: #333;
+            background-color: #0B1F33;
             color: white;
             padding: 5px 10px;
             border-radius: 3px;
             font-size: 10px;
             font-family: 'Segoe UI', 'Helvetica Neue', Arial, sans-serif;
+            font-weight: bold;
         }}
         .hotel-header {{
             background-color: #f8f9fa;
             padding: 15px;
             border-radius: 5px;
             margin-bottom: 15px;
-            border-left: 4px solid #2E5A87;
+            border-left: 4px solid #F7931E;
         }}
         .hotel-main-name {{
-            font-size: 11px;
+            font-size: 13px;
             font-weight: bold;
-            color: #2E5A87;
+            color: #0B1F33;
             margin-bottom: 5px;
             font-family: 'Segoe UI', 'Helvetica Neue', Arial, sans-serif;
         }}
         .hotel-main-address {{
-            font-size: 14px;
-            color: #2E5A87;
+            font-size: 12px;
+            color: #555;
             margin-bottom: 3px;
             font-family: 'Segoe UI', 'Helvetica Neue', Arial, sans-serif;
         }}
         .hotel-main-phone {{
             font-size: 12px;
-            color: #666;
+            color: #F7931E;
             font-family: 'Segoe UI', 'Helvetica Neue', Arial, sans-serif;
+            font-weight: 600;
         }}
         .hotel-details-table {{
             width: 100%;
@@ -584,28 +605,33 @@ class AirlineVoucherGenerator:
             font-family: 'Segoe UI', 'Helvetica Neue', Arial, sans-serif;
         }}
         .hotel-details-table th {{
-            background-color: #fffaf0;
+            background-color: #0B1F33;
+            color: #ffffff;
             font-weight: bold;
-            font-size: 12px;
+            font-size: 11px;
+        }}
+        .hotel-details-table tr:nth-child(even) {{
+            background-color: #f9f9f9;
         }}
         .footer {{
             text-align: center;
-            padding: 8px;
-            background-color: #f8f9fa;
-            border-top: 1px solid #ddd;
+            padding: 12px;
+            background-color: #0B1F33;
+            border-top: 3px solid #F7931E;
             font-family: 'Segoe UI', 'Helvetica Neue', Arial, sans-serif;
             font-size: 10px;
+            color: #ffffff;
         }}
         .footer-title {{
             font-weight: bold;
-            color: #2E5A87;
+            color: #F7931E;
             margin-bottom: 5px;
             font-family: 'Segoe UI', 'Helvetica Neue', Arial, sans-serif;
             font-size: 12px;
         }}
         @media print {{
             body {{ background: white; padding: 0; }}
-            .voucher-container {{ border: none; }}
+            .voucher-container {{ border: none; box-shadow: none; }}
         }}
     </style>
 </head>
@@ -623,7 +649,7 @@ class AirlineVoucherGenerator:
         </div>
         
         <!-- Compact Booking Information Header -->
-        <div style="background-color: #f8f9fa; padding: 8px; border: 1px solid #ddd; margin-bottom: 10px; font-size: 9px; font-family: 'Georgia', serif; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap;">
+        <div style="background-color: #f8f9fa; padding: 10px 15px; border-left: 3px solid #F7931E; margin-bottom: 10px; font-size: 10px; font-family: 'Segoe UI', Arial, sans-serif; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; color: #0B1F33;">
             <span><strong>ID:</strong> {self.booking.reference_number}</span>
             <span><strong>Date:</strong> {self.booking.created_at.strftime('%d-%m-%Y') if self.booking.created_at else 'N/A'}</span>
             <span><strong>PNR:</strong> XVSQ4V</span>
@@ -1601,7 +1627,7 @@ class AirlineVoucherGenerator:
             'CustomTitle',
             parent=styles['Heading1'],
             fontSize=18,
-            textColor=colors.HexColor('#2E5A87'),
+            textColor=colors.HexColor('#0B1F33'),
             alignment=TA_CENTER,
             spaceAfter=20
         )
@@ -1753,13 +1779,13 @@ class AirlineVoucherGenerator:
             company_run = info_paragraph.add_run(company_config.get('name', 'Arab Office for Travel and Tourism'))
             company_run.bold = True
             company_run.font.size = Pt(16)
-            company_run.font.color.rgb = self._hex_to_rgb('#2c5aa0')
+            company_run.font.color.rgb = self._hex_to_rgb('#0B1F33')
             
             # Company tagline
             info_paragraph.add_run('\n')
             tagline_run = info_paragraph.add_run(company_config.get('tagline', 'Professional Travel Services'))
             tagline_run.font.size = Pt(10)
-            tagline_run.font.color.rgb = self._hex_to_rgb('#f39c12')
+            tagline_run.font.color.rgb = self._hex_to_rgb('#F7931E')
             
             # Remove table borders
             self._remove_table_borders(header_table)
@@ -1784,7 +1810,7 @@ class AirlineVoucherGenerator:
         title_run = title_para.add_run(f'TRAVEL VOUCHER - {self.booking.reference_number}')
         title_run.bold = True
         title_run.font.size = Pt(14)
-        title_run.font.color.rgb = self._hex_to_rgb('#2c5aa0')
+        title_run.font.color.rgb = self._hex_to_rgb('#0B1F33')
         
         doc.add_paragraph()
         
@@ -1822,7 +1848,7 @@ class AirlineVoucherGenerator:
         customer_run = customer_title.add_run('PASSENGER INFORMATION')
         customer_run.bold = True
         customer_run.font.size = Pt(12)
-        customer_run.font.color.rgb = self._hex_to_rgb('#2c5aa0')
+        customer_run.font.color.rgb = self._hex_to_rgb('#0B1F33')
         
         # Customer details
         customer_table = doc.add_table(rows=3, cols=2)
@@ -1852,7 +1878,7 @@ class AirlineVoucherGenerator:
         flights_run = flights_title.add_run('FLIGHT DETAILS')
         flights_run.bold = True
         flights_run.font.size = Pt(12)
-        flights_run.font.color.rgb = self._hex_to_rgb('#2c5aa0')
+        flights_run.font.color.rgb = self._hex_to_rgb('#0B1F33')
         
         for i, flight in enumerate(flights):
             # Flight card title
@@ -1898,7 +1924,7 @@ class AirlineVoucherGenerator:
         hotels_run = hotels_title.add_run('HOTEL ACCOMMODATION')
         hotels_run.bold = True
         hotels_run.font.size = Pt(12)
-        hotels_run.font.color.rgb = self._hex_to_rgb('#2c5aa0')
+        hotels_run.font.color.rgb = self._hex_to_rgb('#0B1F33')
         
         for i, hotel in enumerate(hotels):
             # Hotel card title
@@ -1949,7 +1975,7 @@ class AirlineVoucherGenerator:
         transport_run = transport_title.add_run('TRANSPORT SERVICES')
         transport_run.bold = True
         transport_run.font.size = Pt(12)
-        transport_run.font.color.rgb = self._hex_to_rgb('#2c5aa0')
+        transport_run.font.color.rgb = self._hex_to_rgb('#0B1F33')
         
         for i, transport in enumerate(transports):
             # Transport details
@@ -1982,7 +2008,7 @@ class AirlineVoucherGenerator:
         visa_run = visa_title.add_run('VISA SERVICES')
         visa_run.bold = True
         visa_run.font.size = Pt(12)
-        visa_run.font.color.rgb = self._hex_to_rgb('#2c5aa0')
+        visa_run.font.color.rgb = self._hex_to_rgb('#0B1F33')
         
         for i, visa in enumerate(visas):
             # Visa details
