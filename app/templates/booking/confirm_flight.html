@@ -385,81 +385,94 @@
             </div>
         </div>
         
-        <!-- Document Upload Section -->
+        <!-- Download Documents Section -->
         <div class="col-lg-4">
             <div class="card shadow-sm mb-4">
                 <div class="card-header bg-dark text-white">
-                    <h5 class="mb-0"><i class="fas fa-paperclip me-2"></i>Attached Documents</h5>
+                    <h5 class="mb-0"><i class="fas fa-file-download me-2"></i>Documents</h5>
                 </div>
                 <div class="card-body">
-                    <!-- Existing Documents -->
-                    {% if service_item.documents %}
+                    {% if service_item.status == 'CONFIRMED' or service_item.booking.status == 'CONFIRMED' %}
+                    <!-- Download Voucher -->
                     <div class="mb-3">
-                        <h6 class="text-muted mb-2">Uploaded Files</h6>
-                        <ul class="list-group list-group-flush">
-                            {% for doc in service_item.documents %}
-                            <li class="list-group-item d-flex justify-content-between align-items-center px-0">
-                                <div>
-                                    <i class="fas fa-file-alt me-2 text-primary"></i>
-                                    <span>{{ doc.document_type }}</span>
-                                    {% if doc.document_number %}
-                                    <small class="text-muted d-block ms-4">{{ doc.document_number }}</small>
-                                    {% endif %}
-                                </div>
-                                {% if doc.file_path %}
-                                <a href="{{ url_for('static', filename=doc.file_path.replace('static/', '')) }}" target="_blank" class="btn btn-sm btn-outline-primary">
-                                    <i class="fas fa-eye"></i>
-                                </a>
-                                {% endif %}
-                            </li>
-                            {% endfor %}
-                        </ul>
+                        <h6 class="text-muted mb-2"><i class="fas fa-ticket-alt me-2"></i>Travel Voucher</h6>
+                        <div class="d-grid gap-2">
+                            <a href="{{ url_for('voucher.voucher_preview', booking_id=service_item.booking_id) }}" class="btn btn-outline-primary">
+                                <i class="fas fa-eye me-2"></i>Preview Voucher
+                            </a>
+                            <form action="{{ url_for('voucher.generate_voucher', booking_id=service_item.booking_id) }}" method="POST" class="d-grid">
+                                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                                <button type="submit" class="btn btn-primary">
+                                    <i class="fas fa-file-pdf me-2"></i>Download PDF
+                                </button>
+                            </form>
+                            <form action="{{ url_for('voucher.generate_voucher_word', booking_id=service_item.booking_id) }}" method="POST" class="d-grid">
+                                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                                <button type="submit" class="btn btn-outline-secondary">
+                                    <i class="fas fa-file-word me-2"></i>Download Word
+                                </button>
+                            </form>
+                        </div>
                     </div>
                     <hr>
-                    {% endif %}
                     
-                    <!-- Upload New Document -->
-                    <h6 class="text-muted mb-3">Upload New Document</h6>
-                    <form action="{{ url_for('booking.upload_document', booking_id=service_item.booking_id) }}" method="POST" enctype="multipart/form-data">
-                        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
-                        <input type="hidden" name="service_item_id" value="{{ service_item.id }}">
-                        
-                        <div class="mb-3">
-                            <label for="document_type" class="form-label">Document Type</label>
-                            <select class="form-select" id="document_type" name="document_type" required>
-                                <option value="">Select type...</option>
-                                <option value="E-TICKET">E-Ticket</option>
-                                <option value="VOUCHER">Voucher</option>
-                                <option value="INVOICE">Invoice</option>
-                                <option value="RECEIPT">Receipt</option>
-                                <option value="CONFIRMATION">Confirmation</option>
-                                <option value="ITINERARY">Itinerary</option>
-                                <option value="OTHER">Other</option>
-                            </select>
+                    <!-- Download Invoice -->
+                    <div class="mb-3">
+                        <h6 class="text-muted mb-2"><i class="fas fa-file-invoice-dollar me-2"></i>Invoice</h6>
+                        {% if service_item.invoice_id %}
+                        <div class="d-grid gap-2">
+                            <a href="{{ url_for('b2b.invoice_detail', invoice_id=service_item.invoice_id) }}" class="btn btn-outline-primary">
+                                <i class="fas fa-eye me-2"></i>View Invoice
+                            </a>
+                            <a href="{{ url_for('b2b.download_invoice_pdf', invoice_id=service_item.invoice_id) }}" class="btn btn-primary">
+                                <i class="fas fa-file-pdf me-2"></i>Download PDF
+                            </a>
                         </div>
-                        
-                        <div class="mb-3">
-                            <label for="document_number" class="form-label">Reference Number <small class="text-muted">(Optional)</small></label>
-                            <input type="text" class="form-control" id="document_number" name="document_number" placeholder="e.g., TKT-123456">
-                        </div>
-                        
-                        <div class="mb-3">
-                            <label for="document_file" class="form-label">File</label>
-                            <input type="file" class="form-control" id="document_file" name="document_file" accept=".pdf,.jpg,.jpeg,.png,.doc,.docx" required>
-                            <small class="text-muted">PDF, images, or Word documents</small>
-                        </div>
-                        
-                        <div class="mb-3">
-                            <label for="doc_notes" class="form-label">Notes <small class="text-muted">(Optional)</small></label>
-                            <textarea class="form-control" id="doc_notes" name="notes" rows="2" placeholder="Any notes about this document..."></textarea>
-                        </div>
-                        
-                        <button type="submit" class="btn btn-primary w-100">
-                            <i class="fas fa-upload me-2"></i>Upload Document
-                        </button>
-                    </form>
+                        {% else %}
+                        <p class="text-muted small mb-2">No invoice generated yet for this service.</p>
+                        <a href="{{ url_for('b2b.create_invoice') }}?booking_id={{ service_item.booking_id }}" class="btn btn-outline-primary w-100">
+                            <i class="fas fa-plus me-2"></i>Create Invoice
+                        </a>
+                        {% endif %}
+                    </div>
+                    {% else %}
+                    <div class="text-center py-4">
+                        <i class="fas fa-lock text-muted fa-3x mb-3"></i>
+                        <p class="text-muted mb-0">Documents available after confirming this flight.</p>
+                        <small class="text-muted">Confirm the flight to download vouchers and invoices.</small>
+                    </div>
+                    {% endif %}
                 </div>
             </div>
+            
+            <!-- Uploaded Documents -->
+            {% if service_item.documents %}
+            <div class="card shadow-sm">
+                <div class="card-header bg-secondary text-white">
+                    <h6 class="mb-0"><i class="fas fa-paperclip me-2"></i>Uploaded Files</h6>
+                </div>
+                <div class="card-body p-0">
+                    <ul class="list-group list-group-flush">
+                        {% for doc in service_item.documents %}
+                        <li class="list-group-item d-flex justify-content-between align-items-center">
+                            <div>
+                                <i class="fas fa-file-alt me-2 text-primary"></i>
+                                <span>{{ doc.document_type }}</span>
+                                {% if doc.document_number %}
+                                <small class="text-muted d-block ms-4">{{ doc.document_number }}</small>
+                                {% endif %}
+                            </div>
+                            {% if doc.file_path %}
+                            <a href="{{ url_for('static', filename=doc.file_path.replace('static/', '')) }}" target="_blank" class="btn btn-sm btn-outline-primary">
+                                <i class="fas fa-download"></i>
+                            </a>
+                            {% endif %}
+                        </li>
+                        {% endfor %}
+                    </ul>
+                </div>
+            </div>
+            {% endif %}
         </div>
     </div>
 </div>
