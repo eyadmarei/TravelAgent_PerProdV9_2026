@@ -358,7 +358,7 @@
                         </div>
 
                         <!-- Form Actions -->
-                        {% if service_item.booking.status != 'IN_PROGRESS' %}
+                        {% if service_item.booking.status not in ['IN_PROGRESS', 'CONFIRMED'] %}
                         <div class="alert alert-warning mb-3 d-flex align-items-center">
                             <i class="fas fa-exclamation-triangle me-2"></i>
                             <div>
@@ -373,7 +373,7 @@
                                 <i class="fas fa-save me-2"></i>Save as Request
                             </button>
                             <button type="submit" name="action" value="confirm" class="btn btn-success" 
-                                    {% if service_item.booking.status != 'IN_PROGRESS' %}disabled title="Change booking to In Progress first"{% endif %}>
+                                    {% if service_item.booking.status not in ['IN_PROGRESS', 'CONFIRMED'] %}disabled title="Change booking to In Progress first"{% endif %}>
                                 <i class="fas fa-check me-2"></i>Confirm Flight
                             </button>
                             <button type="submit" name="action" value="save_and_invoice" class="btn btn-primary">
