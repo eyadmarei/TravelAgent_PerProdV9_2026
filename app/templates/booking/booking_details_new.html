@@ -145,8 +145,58 @@
         <div id="noCustomersFound" class="alert alert-info {% if users %}d-none{% endif %}">
           <i class="fas fa-info-circle me-2"></i> No customers found matching your search.
         </div>
+        
+        <!-- Quick Add Customer Form (hidden by default) -->
+        <div id="quickAddCustomerSection" class="mt-4 d-none">
+          <hr>
+          <h6 class="mb-3"><i class="fas fa-user-plus me-2"></i>Add New Customer</h6>
+          <form id="quickAddCustomerForm">
+            <div class="row g-3">
+              <div class="col-md-6">
+                <label class="form-label">First Name <span class="text-danger">*</span></label>
+                <input type="text" class="form-control" name="first_name" required>
+              </div>
+              <div class="col-md-6">
+                <label class="form-label">Last Name</label>
+                <input type="text" class="form-control" name="last_name">
+              </div>
+              <div class="col-md-6">
+                <label class="form-label">Email <span class="text-danger">*</span></label>
+                <input type="email" class="form-control" name="email" required>
+              </div>
+              <div class="col-md-6">
+                <label class="form-label">Phone <span class="text-danger">*</span></label>
+                <input type="text" class="form-control" name="phone" required>
+              </div>
+              <div class="col-md-6">
+                <label class="form-label">Customer Type</label>
+                <select class="form-select" name="customer_type" id="quickAddCustomerType">
+                  <option value="Individual">Individual</option>
+                  <option value="Corporate">Corporate</option>
+                  <option value="Agency">Agency</option>
+                </select>
+              </div>
+              <div class="col-md-6" id="quickAddCompanyField" style="display: none;">
+                <label class="form-label">Company Name</label>
+                <input type="text" class="form-control" name="company_name">
+              </div>
+            </div>
+            <div id="quickAddErrors" class="alert alert-danger mt-3 d-none"></div>
+            <div class="mt-3">
+              <button type="submit" class="btn" style="background-color: #F7931E; color: white;">
+                <i class="fas fa-save me-1"></i> Save & Select Customer
+              </button>
+              <button type="button" class="btn btn-outline-secondary ms-2" onclick="hideQuickAddForm()">
+                Cancel
+              </button>
+            </div>
+          </form>
+        </div>
       </div>
       <div class="modal-footer">
+        <button type="button" class="btn btn-outline-primary" id="showQuickAddBtn" onclick="showQuickAddForm()">
+          <i class="fas fa-user-plus me-1"></i> Add New Customer
+        </button>
         <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
       </div>
     </div>
@@ -2326,7 +2376,103 @@ document.addEventListener('DOMContentLoaded', function() {
       noResultsMessage.classList.toggle('d-none', resultsFound);
     }
   }
+  
+  // Quick Add Customer Type toggle
+  const quickAddCustomerType = document.getElementById('quickAddCustomerType');
+  if (quickAddCustomerType) {
+    quickAddCustomerType.addEventListener('change', function() {
+      const companyField = document.getElementById('quickAddCompanyField');
+      if (this.value === 'Corporate' || this.value === 'Agency') {
+        companyField.style.display = 'block';
+      } else {
+        companyField.style.display = 'none';
+      }
+    });
+  }
+  
+  // Quick Add Customer Form submit
+  const quickAddForm = document.getElementById('quickAddCustomerForm');
+  if (quickAddForm) {
+    quickAddForm.addEventListener('submit', function(e) {
+      e.preventDefault();
+      const formData = new FormData(this);
+      const errorDiv = document.getElementById('quickAddErrors');
+      
+      fetch('/customers/quick-add', {
+        method: 'POST',
+        body: formData
+      })
+      .then(response => response.json())
+      .then(data => {
+        if (data.success) {
+          // Create a hidden form to submit customer selection (same as selecting existing customer)
+          const form = document.createElement('form');
+          form.method = 'POST';
+          form.action = '/booking/create-from-detail';
+          form.style.display = 'none';
+          
+          const customerInput = document.createElement('input');
+          customerInput.type = 'hidden';
+          customerInput.name = 'customer';
+          customerInput.value = data.customer_id;
+          form.appendChild(customerInput);
+          
+          const timestamp = new Date().getTime().toString(36).substring(4, 10);
+          const randomPart = Math.random().toString(36).substring(2, 5).toUpperCase();
+          const requestId = 'IR-' + timestamp + randomPart;
+          
+          const requestIdInput = document.createElement('input');
+          requestIdInput.type = 'hidden';
+          requestIdInput.name = 'request_id';
+          requestIdInput.value = requestId;
+          form.appendChild(requestIdInput);
+          
+          const csrfToken = document.querySelector('meta[name="csrf-token"]');
+          if (csrfToken) {
+            const csrfInput = document.createElement('input');
+            csrfInput.type = 'hidden';
+            csrfInput.name = 'csrf_token';
+            csrfInput.value = csrfToken.getAttribute('content');
+            form.appendChild(csrfInput);
+          }
+          
+          document.body.appendChild(form);
+          
+          // Close modal and submit
+          const modalElement = document.getElementById('customerSelectionModal');
+          if (modalElement) {
+            const modal = bootstrap.Modal.getOrCreateInstance(modalElement);
+            modal.hide();
+          }
+          
+          form.submit();
+        } else {
+          // Show errors
+          errorDiv.classList.remove('d-none');
+          errorDiv.innerHTML = '<i class="fas fa-exclamation-circle me-2"></i>' + (data.errors ? data.errors.join(', ') : 'Failed to create customer');
+        }
+      })
+      .catch(error => {
+        errorDiv.classList.remove('d-none');
+        errorDiv.innerHTML = '<i class="fas fa-exclamation-circle me-2"></i>An error occurred. Please try again.';
+      });
+    });
+  }
 });
+
+// Quick Add Customer Form helpers
+function showQuickAddForm() {
+  document.getElementById('quickAddCustomerSection').classList.remove('d-none');
+  document.getElementById('showQuickAddBtn').style.display = 'none';
+}
+
+function hideQuickAddForm() {
+  document.getElementById('quickAddCustomerSection').classList.add('d-none');
+  document.getElementById('showQuickAddBtn').style.display = 'inline-block';
+  document.getElementById('quickAddCustomerForm').reset();
+  document.getElementById('quickAddErrors').classList.add('d-none');
+  document.getElementById('quickAddCompanyField').style.display = 'none';
+}
 
 // Original Payment Script
 // Initialize existing payment data if available

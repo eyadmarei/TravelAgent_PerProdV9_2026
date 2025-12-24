@@ -76,6 +76,57 @@ def list_customers():
         country=country
     )
 
+@customer_bp.route('/quick-add', methods=['POST'])
+def quick_add_customer():
+    """Quick add customer via AJAX - returns JSON for inline forms"""
+    try:
+        first_name = request.form.get('first_name', '').strip()
+        last_name = request.form.get('last_name', '').strip()
+        email = request.form.get('email', '').strip()
+        phone = request.form.get('phone', '').strip()
+        customer_type = request.form.get('customer_type', 'Individual')
+        company_name = request.form.get('company_name', '').strip()
+        
+        # Validate required fields
+        errors = []
+        if not first_name:
+            errors.append('First name is required')
+        if not email:
+            errors.append('Email is required')
+        if not phone:
+            errors.append('Phone is required')
+        
+        if errors:
+            return jsonify({'success': False, 'errors': errors}), 400
+        
+        # Create customer
+        customer = Customer(
+            first_name=first_name,
+            last_name=last_name,
+            email=email,
+            phone=phone,
+            customer_type=customer_type,
+            company_name=company_name if customer_type in ['Corporate', 'Agency'] else None
+        )
+        
+        db.session.add(customer)
+        db.session.commit()
+        
+        return jsonify({
+            'success': True,
+            'customer_id': customer.id,
+            'name': customer.name,
+            'email': customer.email,
+            'customer_type': customer.customer_type
+        })
+        
+    except Exception as e:
+        db.session.rollback()
+        error_msg = str(e)
+        if 'duplicate key' in error_msg.lower() or 'unique constraint' in error_msg.lower():
+            return jsonify({'success': False, 'errors': ['Phone number already exists']}), 400
+        return jsonify({'success': False, 'errors': ['Failed to create customer']}), 500
+
 @customer_bp.route('/new', methods=['GET', 'POST'])
 def new_customer():
     """Create a new customer"""
