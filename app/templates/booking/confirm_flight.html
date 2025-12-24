@@ -358,12 +358,22 @@
                         </div>
 
                         <!-- Form Actions -->
+                        {% if service_item.booking.status != 'IN_PROGRESS' %}
+                        <div class="alert alert-warning mb-3 d-flex align-items-center">
+                            <i class="fas fa-exclamation-triangle me-2"></i>
+                            <div>
+                                <strong>Booking status is "{{ service_item.booking.status }}"</strong> - 
+                                You need to change the booking to "In Progress" before confirming services. 
+                                <a href="{{ url_for('booking.details', booking_id=service_item.booking_id) }}" class="alert-link">Go to booking</a> and click "Start Operations".
+                            </div>
+                        </div>
+                        {% endif %}
                         <div class="d-flex gap-2 justify-content-end" data-tour="save-confirm-buttons">
                             <button type="submit" name="action" value="save_request" class="btn btn-outline-secondary">
                                 <i class="fas fa-save me-2"></i>Save as Request
                             </button>
                             <button type="submit" name="action" value="confirm" class="btn btn-success" 
-                                    {% if service_item.booking.status != 'IN_PROGRESS' %}disabled{% endif %}>
+                                    {% if service_item.booking.status != 'IN_PROGRESS' %}disabled title="Change booking to In Progress first"{% endif %}>
                                 <i class="fas fa-check me-2"></i>Confirm Flight
                             </button>
                             <button type="submit" name="action" value="save_and_invoice" class="btn btn-primary">
