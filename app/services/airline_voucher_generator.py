@@ -1095,7 +1095,12 @@ class AirlineVoucherGenerator:
                         # Handle multi-segment flights
                         if 'segments' in parsed_data and parsed_data['segments']:
                             for i, segment in enumerate(parsed_data['segments']):
-                                if segment.get('airline') and segment.get('flight_number'):
+                                # Include segment if it has any meaningful data (airports, flight number, or date)
+                                has_airports = segment.get('departure_airport') or segment.get('arrival_airport')
+                                has_flight_info = segment.get('flight_number') or segment.get('airline')
+                                has_date = segment.get('flight_date')
+                                
+                                if has_airports or has_flight_info or has_date:
                                     # Copy segment data and add document-level PNR/ticket info if missing
                                     segment_with_pnr = segment.copy()
                                     if not segment_with_pnr.get('pnr') and parsed_data.get('pnr'):
@@ -1116,7 +1121,12 @@ class AirlineVoucherGenerator:
 
                         else:
                             # Handle single flight format - convert to segment
-                            if parsed_data.get('airline') and parsed_data.get('flight_number'):
+                            # Include if it has any meaningful data
+                            has_airports = parsed_data.get('departure_airport') or parsed_data.get('arrival_airport')
+                            has_flight_info = parsed_data.get('flight_number') or parsed_data.get('airline')
+                            has_date = parsed_data.get('flight_date')
+                            
+                            if has_airports or has_flight_info or has_date:
                                 single_segment = {
                                     'airline': parsed_data.get('airline', ''),
                                     'flight_number': parsed_data.get('flight_number', ''),
