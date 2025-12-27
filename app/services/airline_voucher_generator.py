@@ -602,6 +602,115 @@ class AirlineVoucherGenerator:
         .flight-detail-item strong {{
             color: #111827;
         }}
+        .flight-segment {{
+            background: #ffffff;
+            border: 1px solid #E5E7EB;
+            border-radius: 8px;
+            margin-bottom: 16px;
+            padding: 16px;
+        }}
+        .flight-details {{
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            gap: 20px;
+        }}
+        .departure-section, .arrival-section {{
+            flex: 1;
+            text-align: center;
+        }}
+        .flight-middle {{
+            flex: 1;
+            text-align: center;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 4px;
+        }}
+        .section-label {{
+            font-size: 10px;
+            color: #6B7280;
+            text-transform: uppercase;
+            font-weight: 600;
+            margin-bottom: 4px;
+        }}
+        .airport-time {{
+            font-size: 16px;
+            font-weight: 700;
+            color: #0B1F3B;
+        }}
+        .airport-code {{
+            font-size: 10px;
+            color: #6B7280;
+            margin-top: 2px;
+        }}
+        .terminal-info {{
+            font-size: 9px;
+            color: #F36B21;
+            font-weight: 600;
+            margin-top: 4px;
+        }}
+        .flight-type {{
+            font-size: 10px;
+            color: #6B7280;
+        }}
+        .aircraft-icon {{
+            font-size: 24px;
+            color: #F36B21;
+        }}
+        .flight-airline {{
+            font-size: 12px;
+            font-weight: 700;
+            color: #0B1F3B;
+        }}
+        .aircraft-info {{
+            font-size: 9px;
+            color: #6B7280;
+        }}
+        .baggage {{
+            font-size: 10px;
+            color: #16A34A;
+            font-weight: 600;
+        }}
+        .travel-class {{
+            font-size: 10px;
+            color: #0B1F3B;
+            font-weight: 500;
+        }}
+        .duration-info {{
+            font-size: 9px;
+            color: #6B7280;
+        }}
+        .passenger-ticket-info {{
+            margin-top: 12px;
+            padding-top: 12px;
+            border-top: 1px solid #E5E7EB;
+            font-size: 11px;
+        }}
+        .passenger-trip-row {{
+            display: flex;
+            justify-content: space-between;
+            gap: 20px;
+        }}
+        .trip-info-left {{
+            flex: 1;
+            font-size: 11px;
+            color: #111827;
+        }}
+        .passenger-details-right {{
+            flex: 2;
+            text-align: right;
+        }}
+        .passenger-names {{
+            font-size: 10px;
+            color: #374151;
+            line-height: 1.6;
+        }}
+        .pnr-number {{
+            font-size: 11px;
+            color: #0B1F3B;
+            margin-top: 8px;
+        }}
         .hotel-card {{
             background: #ffffff;
             border: 1px solid #E5E7EB;
@@ -950,6 +1059,22 @@ class AirlineVoucherGenerator:
                         
                         passenger_ticket_info += '</div></div></div>'
                     
+                    # Extract additional segment data - only show if data exists
+                    travel_class = str(segment.get('travel_class', '')).strip()
+                    baggage = str(segment.get('baggage_allowance', '')).strip()
+                    terminal = str(segment.get('terminal', '')).strip()
+                    aircraft = str(segment.get('aircraft_type', '')).strip()
+                    connection_type = str(segment.get('connection_type', '')).strip()
+                    duration = str(segment.get('duration', '')).strip()
+                    
+                    # Build conditional display elements - only show if data exists
+                    terminal_display = f'<div class="terminal-info">Terminal: {terminal}</div>' if terminal else ''
+                    aircraft_display = f'<div class="aircraft-info">{aircraft}</div>' if aircraft else ''
+                    duration_display = f'<div class="duration-info">{duration}</div>' if duration else ''
+                    baggage_display = f'<div class="baggage">Baggage: {baggage}</div>' if baggage else ''
+                    travel_class_display = f'<div class="travel-class">{travel_class}</div>' if travel_class else ''
+                    connection_display = f'<div class="flight-type">{connection_type}</div>' if connection_type else ''
+                    
                     html_content += f"""
             <div class="flight-segment">
                 <div class="flight-details">
@@ -957,18 +1082,23 @@ class AirlineVoucherGenerator:
                         <div class="section-label">Departure</div>
                         <div class="airport-time">{dep_code} | {departure_time}</div>
                         <div class="flight-date">{flight_date}</div>
-                        <div class="airport-code">{dep_code}</div>
+                        <div class="airport-code">{departure_airport}</div>
+                        {terminal_display}
                     </div>
                     <div class="flight-middle">
-                        <div class="flight-type">Non Stop</div>
+                        {connection_display}
                         <div class="aircraft-icon">✈</div>
-                        <div class="baggage">25</div>
+                        <div class="flight-airline">{airline} {flight_number}</div>
+                        {aircraft_display}
+                        {baggage_display}
+                        {travel_class_display}
+                        {duration_display}
                     </div>
                     <div class="arrival-section">
                         <div class="section-label">Arrival</div>
                         <div class="airport-time">{arr_code} | {arrival_time}</div>
                         <div class="flight-date">{flight_date}</div>
-                        <div class="airport-code">{arr_code}</div>
+                        <div class="airport-code">{arrival_airport}</div>
                     </div>
                 </div>
                 {passenger_ticket_info}
@@ -1101,14 +1231,22 @@ class AirlineVoucherGenerator:
                                 has_date = segment.get('flight_date')
                                 
                                 if has_airports or has_flight_info or has_date:
-                                    # Copy segment data and add document-level PNR/ticket info if missing
+                                    # Copy segment data and add document-level info if missing
                                     segment_with_pnr = segment.copy()
+                                    
+                                    # Inherit document-level data if not present in segment
                                     if not segment_with_pnr.get('pnr') and parsed_data.get('pnr'):
                                         segment_with_pnr['pnr'] = parsed_data['pnr']
                                     if not segment_with_pnr.get('ticket_number') and parsed_data.get('ticket_number'):
                                         segment_with_pnr['ticket_number'] = parsed_data['ticket_number']
                                     if not segment_with_pnr.get('travel_class') and parsed_data.get('travel_class'):
                                         segment_with_pnr['travel_class'] = parsed_data['travel_class']
+                                    if not segment_with_pnr.get('baggage_allowance') and parsed_data.get('baggage_allowance'):
+                                        segment_with_pnr['baggage_allowance'] = parsed_data['baggage_allowance']
+                                    if not segment_with_pnr.get('terminal') and parsed_data.get('terminal'):
+                                        segment_with_pnr['terminal'] = parsed_data['terminal']
+                                    if not segment_with_pnr.get('seat_assignment') and parsed_data.get('seat_assignment'):
+                                        segment_with_pnr['seat_assignment'] = parsed_data['seat_assignment']
                                     
                                     # Add safe fallbacks for missing data
                                     segment_with_pnr.setdefault('departure_airport', '')
@@ -1116,6 +1254,9 @@ class AirlineVoucherGenerator:
                                     segment_with_pnr.setdefault('flight_date', '')
                                     segment_with_pnr.setdefault('departure_time', '')
                                     segment_with_pnr.setdefault('arrival_time', '')
+                                    segment_with_pnr.setdefault('baggage_allowance', '')
+                                    segment_with_pnr.setdefault('terminal', '')
+                                    segment_with_pnr.setdefault('travel_class', '')
                                     
                                     flight_data['segments'].append(segment_with_pnr)
 
@@ -1141,6 +1282,9 @@ class AirlineVoucherGenerator:
                                     'pnr': parsed_data.get('pnr', ''),
                                     'ticket_number': parsed_data.get('ticket_number', ''),
                                     'travel_class': parsed_data.get('travel_class', ''),
+                                    'baggage_allowance': parsed_data.get('baggage_allowance', ''),
+                                    'terminal': parsed_data.get('terminal', ''),
+                                    'seat_assignment': parsed_data.get('seat_assignment', ''),
                                     'passenger_names': parsed_data.get('passenger_names', []),
                                     'ticket_numbers': parsed_data.get('ticket_numbers', []),
                                     'passenger_types': parsed_data.get('passenger_types', [])
