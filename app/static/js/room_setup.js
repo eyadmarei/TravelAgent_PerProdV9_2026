@@ -197,16 +197,8 @@ window.addNewRoom = function() {
     
     console.log(`✅ Added new room ${roomIndex + 1}`);
     
-    // Automatically open edit modal so user can set room type
-    const editModal = document.getElementById('roomEditModal');
-    if (editModal) {
-        // Small delay to let DOM update
-        setTimeout(() => {
-            window.editRoom(roomIndex);
-        }, 100);
-    } else {
-        alert(`Room ${roomIndex + 1} added! Click Edit to set room type and details.`);
-    }
+    // Show simple confirmation - user can click Edit to modify room details
+    alert(`Room ${roomIndex + 1} added! Click the Edit button to set room type and details.`);
 };
 
 // Edit room function - delegate to modal if available, otherwise show alert
