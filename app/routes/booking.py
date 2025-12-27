@@ -2729,6 +2729,10 @@ def confirm_service(item_id):
     import sys
     print(f"GET request for item_id: {item_id} - Loading confirmation data", file=sys.stderr)
     
+    # CRITICAL: Expire all objects to ensure fresh data from database
+    # This fixes the issue where stale cached data was being returned after POST
+    db.session.expire_all()
+    
     confirmation_doc = Document.query.filter_by(
         service_item_id=service_item.id, 
         document_type='CONFIRMATION'
