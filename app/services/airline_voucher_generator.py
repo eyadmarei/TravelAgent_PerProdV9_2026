@@ -1341,9 +1341,10 @@ class AirlineVoucherGenerator:
                                     # Get room type and board basis for each room
                                     if 'room_type' in room and room['room_type']:
                                         room_types.append(room['room_type'])
-                                        # Set the first room type as main room type for backward compatibility
-                                        if 'room_type' not in hotel_data:
+                                        # Set the first room type as main room type (overwrite default)
+                                        if hotel_data.get('room_type') == 'Room type not specified' or hotel_data.get('room_type') == 'Double':
                                             hotel_data['room_type'] = room['room_type']
+                                            print(f"DEBUG: Set room_type from rooms array: {room['room_type']}")
                                     if 'meal_plan' in room and room['meal_plan']:
                                         board_bases.append(room['meal_plan'])
                                         # Set the first meal plan as main meal plan for backward compatibility
