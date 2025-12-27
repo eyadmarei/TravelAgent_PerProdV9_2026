@@ -66,6 +66,9 @@
                     e.stopImmediatePropagation();
                     
                     console.log('🚀 CONFIRM CLICKED - DIRECT SUBMIT');
+                    console.log('📝 Form element:', form);
+                    console.log('📝 Form method:', form.getAttribute('method'));
+                    console.log('📝 Form action URL:', form.getAttribute('action'));
                     
                     // Add hidden action input
                     let actionInput = form.querySelector('input[name="action"]');
@@ -76,9 +79,12 @@
                         form.appendChild(actionInput);
                     }
                     actionInput.value = 'confirm';
+                    console.log('📝 Action input set to:', actionInput.value);
                     
-                    // Submit form directly
-                    form.submit();
+                    // Submit form directly using native submit
+                    console.log('🚀 Calling HTMLFormElement.prototype.submit...');
+                    HTMLFormElement.prototype.submit.call(form);
+                    console.log('✅ Form submit called');
                     return false;
                 };
                 console.log('✅ Confirm handler attached');
@@ -91,6 +97,7 @@
                     e.stopImmediatePropagation();
                     
                     console.log('💾 SAVE CLICKED - DIRECT SUBMIT');
+                    console.log('📝 Form action URL:', form.getAttribute('action'));
                     
                     let actionInput = form.querySelector('input[name="action"]');
                     if (!actionInput) {
@@ -101,7 +108,8 @@
                     }
                     actionInput.value = 'save_request';
                     
-                    form.submit();
+                    // Submit form directly using native submit
+                    HTMLFormElement.prototype.submit.call(form);
                     return false;
                 };
                 console.log('✅ Save handler attached');
