@@ -49,71 +49,89 @@
     function setupConfirmHandler() {
         try {
             const form = document.querySelector('form[method="POST"]');
-            const confirmBtn = document.querySelector('button[name="action"][value="confirm"]');
-            const saveBtn = document.querySelector('button[name="action"][value="save_request"]');
             
             if (!form) {
                 console.warn('❌ No form found');
                 return;
             }
             
-            console.log('✅ Form found:', form.action);
+            console.log('✅ Form found - action URL:', form.getAttribute('action'));
             
-            // Handle confirm button
-            if (confirmBtn) {
-                confirmBtn.onclick = function(e) {
+            // Find all action buttons with data-action attribute
+            const actionButtons = document.querySelectorAll('.flight-action-btn[data-action]');
+            
+            if (actionButtons.length === 0) {
+                // Fallback to old button structure
+                const confirmBtn = document.querySelector('button[name="action"][value="confirm"]');
+                const saveBtn = document.querySelector('button[name="action"][value="save_request"]');
+                
+                if (confirmBtn) {
+                    confirmBtn.onclick = function(e) {
+                        e.preventDefault();
+                        let actionInput = form.querySelector('input[name="action"]');
+                        if (!actionInput) {
+                            actionInput = document.createElement('input');
+                            actionInput.type = 'hidden';
+                            actionInput.name = 'action';
+                            form.appendChild(actionInput);
+                        }
+                        actionInput.value = 'confirm';
+                        HTMLFormElement.prototype.submit.call(form);
+                    };
+                    console.log('✅ Legacy confirm handler attached');
+                }
+                
+                if (saveBtn) {
+                    saveBtn.onclick = function(e) {
+                        e.preventDefault();
+                        let actionInput = form.querySelector('input[name="action"]');
+                        if (!actionInput) {
+                            actionInput = document.createElement('input');
+                            actionInput.type = 'hidden';
+                            actionInput.name = 'action';
+                            form.appendChild(actionInput);
+                        }
+                        actionInput.value = 'save_request';
+                        HTMLFormElement.prototype.submit.call(form);
+                    };
+                    console.log('✅ Legacy save handler attached');
+                }
+                return;
+            }
+            
+            // Handle buttons with data-action attribute (new structure)
+            actionButtons.forEach(function(btn) {
+                btn.onclick = function(e) {
                     e.preventDefault();
                     e.stopImmediatePropagation();
                     
-                    console.log('🚀 CONFIRM CLICKED - DIRECT SUBMIT');
-                    console.log('📝 Form element:', form);
-                    console.log('📝 Form method:', form.getAttribute('method'));
+                    const actionValue = btn.getAttribute('data-action');
+                    console.log('🚀 ACTION BUTTON CLICKED:', actionValue);
                     console.log('📝 Form action URL:', form.getAttribute('action'));
                     
-                    // Add hidden action input
-                    let actionInput = form.querySelector('input[name="action"]');
+                    // Set the hidden action input
+                    let actionInput = document.getElementById('form_action_input');
+                    if (!actionInput) {
+                        actionInput = form.querySelector('input[name="action"]');
+                    }
                     if (!actionInput) {
                         actionInput = document.createElement('input');
                         actionInput.type = 'hidden';
                         actionInput.name = 'action';
+                        actionInput.id = 'form_action_input';
                         form.appendChild(actionInput);
                     }
-                    actionInput.value = 'confirm';
-                    console.log('📝 Action input set to:', actionInput.value);
+                    actionInput.value = actionValue;
+                    console.log('📝 Action input set to:', actionValue);
                     
-                    // Submit form directly using native submit
-                    console.log('🚀 Calling HTMLFormElement.prototype.submit...');
+                    // Submit form using native method
+                    console.log('🚀 Submitting form...');
                     HTMLFormElement.prototype.submit.call(form);
-                    console.log('✅ Form submit called');
                     return false;
                 };
-                console.log('✅ Confirm handler attached');
-            }
+            });
             
-            // Handle save button
-            if (saveBtn) {
-                saveBtn.onclick = function(e) {
-                    e.preventDefault();
-                    e.stopImmediatePropagation();
-                    
-                    console.log('💾 SAVE CLICKED - DIRECT SUBMIT');
-                    console.log('📝 Form action URL:', form.getAttribute('action'));
-                    
-                    let actionInput = form.querySelector('input[name="action"]');
-                    if (!actionInput) {
-                        actionInput = document.createElement('input');
-                        actionInput.type = 'hidden';
-                        actionInput.name = 'action';
-                        form.appendChild(actionInput);
-                    }
-                    actionInput.value = 'save_request';
-                    
-                    // Submit form directly using native submit
-                    HTMLFormElement.prototype.submit.call(form);
-                    return false;
-                };
-                console.log('✅ Save handler attached');
-            }
+            console.log('✅ Action handlers attached to', actionButtons.length, 'buttons');
             
         } catch (err) {
             console.error('Error setting up handlers:', err);

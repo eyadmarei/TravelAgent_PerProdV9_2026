@@ -368,15 +368,18 @@
                             </div>
                         </div>
                         {% endif %}
+                        <!-- Hidden action input - will be set by JavaScript -->
+                        <input type="hidden" name="action" id="form_action_input" value="confirm">
+                        
                         <div class="d-flex gap-2 justify-content-end" data-tour="save-confirm-buttons">
-                            <button type="submit" name="action" value="save_request" class="btn btn-outline-secondary">
+                            <button type="button" data-action="save_request" class="btn btn-outline-secondary flight-action-btn">
                                 <i class="fas fa-save me-2"></i>Save as Request
                             </button>
-                            <button type="submit" name="action" value="confirm" class="btn btn-success" 
+                            <button type="button" data-action="confirm" class="btn btn-success flight-action-btn" 
                                     {% if service_item.booking.status not in ['IN_PROGRESS', 'CONFIRMED'] %}disabled title="Change booking to In Progress first"{% endif %}>
                                 <i class="fas fa-check me-2"></i>Confirm Flight
                             </button>
-                            <button type="submit" name="action" value="save_and_invoice" class="btn btn-primary">
+                            <button type="button" data-action="save_and_invoice" class="btn btn-primary flight-action-btn">
                                 <i class="fas fa-file-invoice me-2"></i>Save & Generate Invoice
                             </button>
                         </div>
@@ -1203,11 +1206,14 @@ function addFlightSegment() {
         return;
     }
     
-    // Count existing segments to determine the new index
+    // Count ALL existing segments (including the hardcoded segment 0)
+    // The existing count includes segment 0, so:
+    // - If we have 1 segment (just segment 0), new segment should be index 1
+    // - If we have 2 segments (0 and 1), new segment should be index 2
     const existingSegments = flightSegmentsContainer.querySelectorAll('.flight-segment').length;
-    const newIndex = existingSegments + 1; // +1 because we have segment 0 as base
+    const newIndex = existingSegments;  // This gives us the next contiguous index
     
-    console.log(`Creating segment ${newIndex}`);
+    console.log(`Creating segment ${newIndex + 1} (index: ${newIndex}), existing segments: ${existingSegments}`);
     
     // Create empty segment data for new manual entry
     const emptySegmentData = {
@@ -1222,6 +1228,9 @@ function addFlightSegment() {
     
     // Use the existing addFlightSegmentUI function
     addFlightSegmentUI(emptySegmentData, newIndex);
+    
+    // Initialize autocomplete for new fields
+    initializeAutocompleteForNewFields();
 }
 
 function addFlightSegmentUI(segmentData, index) {
@@ -1392,13 +1401,86 @@ function addFlightSegmentUI(segmentData, index) {
     console.log(`✅ Added flight segment ${index + 1} UI with passenger fields`);
 }
 
-function removeFlightSegment(index) {
-    const segment = document.querySelector(`.flight-segment:nth-child(${index + 1})`);
-    if (segment) {
-        segment.remove();
+function removeFlightSegment(indexToRemove) {
+    const flightSegmentsContainer = document.getElementById('flightSegments');
+    const allSegments = flightSegmentsContainer.querySelectorAll('.flight-segment');
+    
+    // Find the segment to remove by its current DOM position
+    let segmentFound = false;
+    allSegments.forEach((segment, domIndex) => {
+        if (domIndex === indexToRemove) {
+            segment.remove();
+            segmentFound = true;
+            console.log(`🗑️ Removed flight segment at position ${indexToRemove + 1}`);
+        }
+    });
+    
+    if (segmentFound) {
+        // Re-index all remaining segments
+        reindexFlightSegments();
         updateFlightSegments();
-        console.log(`🗑️ Removed flight segment ${index + 1}`);
     }
+}
+
+function reindexFlightSegments() {
+    const flightSegmentsContainer = document.getElementById('flightSegments');
+    const allSegments = flightSegmentsContainer.querySelectorAll('.flight-segment');
+    
+    console.log(`📋 Re-indexing ${allSegments.length} segments...`);
+    
+    allSegments.forEach((segment, domIndex) => {
+        // Skip the first segment (index 0) - it's the hardcoded outbound segment
+        if (domIndex === 0) {
+            console.log(`⏭️ Skipping segment 1 (hardcoded outbound)`);
+            return;
+        }
+        
+        // Calculate the new index for this dynamic segment
+        // The first dynamic segment should be index 1, second should be 2, etc.
+        const newIndex = domIndex;
+        
+        // Update the segment header text
+        const header = segment.querySelector('h6');
+        if (header) {
+            const flightType = document.getElementById('flight_type')?.value || 'one_way';
+            let segmentLabel = '';
+            if (flightType === 'round_trip' && newIndex === 1) {
+                segmentLabel = '(Return)';
+            } else {
+                segmentLabel = `(Segment ${newIndex + 1})`;
+            }
+            header.textContent = `✈ Flight Segment ${newIndex + 1} ${segmentLabel}`;
+        }
+        
+        // Update remove button onclick
+        const removeBtn = segment.querySelector('.btn-outline-danger');
+        if (removeBtn) {
+            removeBtn.setAttribute('onclick', `removeFlightSegment(${domIndex})`);
+        }
+        
+        // Update all input names to use new index
+        segment.querySelectorAll('input, select').forEach(input => {
+            const name = input.getAttribute('name');
+            if (name && name.includes('segments[')) {
+                // Replace segments[oldIndex] with segments[newIndex]
+                const newName = name.replace(/segments\[\d+\]/, `segments[${newIndex}]`);
+                input.setAttribute('name', newName);
+            }
+        });
+        
+        // Update passenger container ID
+        const passengerContainer = segment.querySelector('[id^="segment-passengers-"]');
+        if (passengerContainer) {
+            passengerContainer.id = `segment-passengers-${newIndex}`;
+        }
+        
+        // Update add passenger button data-segment attribute
+        segment.querySelectorAll('.add-segment-passenger').forEach(btn => {
+            btn.setAttribute('data-segment', newIndex);
+        });
+        
+        console.log(`✅ Re-indexed segment from DOM position ${domIndex} to index ${newIndex}`);
+    });
 }
 
 function initializeAutocompleteForNewFields() {
