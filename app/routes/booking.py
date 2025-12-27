@@ -2491,6 +2491,11 @@ def confirm_service(item_id):
                 else:
                     print(f"⚠️ Skipping ServiceConfirmation creation - missing supplier_id ({conf_supplier_id}) or reference ({conf_reference})", file=sys.stderr)
             
+            # CRITICAL: Also update service_item.cost_price for profit calculations
+            if conf_cost_amount and conf_cost_amount > 0:
+                service_item.cost_price = conf_cost_amount
+                print(f"✅ Updated service_item.cost_price to ${conf_cost_amount}", file=sys.stderr)
+            
             db.session.commit()
             print(f"✅ ServiceConfirmation saved successfully", file=sys.stderr)
         except Exception as e:
