@@ -1671,8 +1671,19 @@ def confirm_service(item_id):
             segments = []
             segment_index = 0
             
-            # Process all segments from the form
-            while f'segments[{segment_index}][airline]' in request.form:
+            # Process all segments from the form - check multiple fields to detect segment existence
+            # This ensures we don't miss segments that have some fields but not others
+            def segment_exists(idx):
+                fields_to_check = [
+                    f'segments[{idx}][airline]',
+                    f'segments[{idx}][departure_airport]',
+                    f'segments[{idx}][arrival_airport]',
+                    f'segments[{idx}][flight_date]',
+                    f'segments[{idx}][flight_number]'
+                ]
+                return any(field in request.form for field in fields_to_check)
+            
+            while segment_exists(segment_index):
                 # Get segment-specific passenger names, types, and ticket numbers
                 segment_passenger_names = request.form.getlist(f'segments[{segment_index}][passenger_names][]')
                 segment_passenger_types = request.form.getlist(f'segments[{segment_index}][passenger_types][]')
