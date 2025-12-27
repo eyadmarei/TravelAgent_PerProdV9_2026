@@ -774,6 +774,17 @@ window.editRoom = function(roomIndex) {
 
 console.log('✅ Enhanced room edit functionality with board basis fix loaded');
 
+// Print voucher for room - placeholder function
+function printVoucherForRoom(roomIndex) {
+    if (roomIndex === 'all') {
+        // Open full voucher in new tab
+        const bookingId = window.location.pathname.split('/').pop();
+        window.open(`/booking/${bookingId}/voucher/preview`, '_blank');
+    } else {
+        alert('Individual room voucher printing coming soon. Use "Print All" for now.');
+    }
+}
+
 // Save room edit - write modal changes back to hidden inputs
 function saveRoomEdit() {
     const roomIndex = document.getElementById('editRoomIndex').value;
