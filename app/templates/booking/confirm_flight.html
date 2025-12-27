@@ -1155,19 +1155,26 @@ function updateFlightSegments() {
     
     if (flightType === 'round_trip') {
         // For round trip, ensure we have exactly 2 segments (outbound + return)
+        // But ONLY add if segment 2 doesn't already exist (to avoid duplicates when loading saved data)
         if (existingSegments < 2) {
-            // Add return leg automatically
-            const emptySegmentData = {
-                airline: '',
-                flight_number: '',
-                departure_airport: '',
-                arrival_airport: '',
-                flight_date: '',
-                departure_time: '',
-                arrival_time: ''
-            };
-            addFlightSegmentUI(emptySegmentData, 1);
-            console.log('✈️ Added return leg for round trip');
+            // Check if segment-passengers-1 already exists (means segment 2 was already created by saved data)
+            const existingSegment2 = document.getElementById('segment-passengers-1');
+            if (!existingSegment2) {
+                // Add return leg automatically only if not already created
+                const emptySegmentData = {
+                    airline: '',
+                    flight_number: '',
+                    departure_airport: '',
+                    arrival_airport: '',
+                    flight_date: '',
+                    departure_time: '',
+                    arrival_time: ''
+                };
+                addFlightSegmentUI(emptySegmentData, 1);
+                console.log('✈️ Added return leg for round trip');
+            } else {
+                console.log('✈️ Segment 2 already exists, skipping empty creation');
+            }
         }
         // Hide the "Add Segment" button for round trips (only 2 segments allowed)
         addSegmentContainer.style.display = 'none';
