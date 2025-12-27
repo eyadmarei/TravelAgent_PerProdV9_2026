@@ -773,6 +773,105 @@ window.editRoom = function(roomIndex) {
 };
 
 console.log('✅ Enhanced room edit functionality with board basis fix loaded');
+
+// Save room edit - write modal changes back to hidden inputs
+function saveRoomEdit() {
+    const roomIndex = document.getElementById('editRoomIndex').value;
+    console.log(`💾 Saving changes for room ${roomIndex}...`);
+    
+    // Get all values from modal
+    const category = document.getElementById('editCategory').value;
+    const leadGuest = document.getElementById('editLeadGuest').value;
+    const adults = document.getElementById('editAdults').value;
+    const children = document.getElementById('editChildren').value;
+    const infants = document.getElementById('editInfants')?.value || '0';
+    const extraBeds = document.getElementById('editExtraBeds')?.value || '0';
+    const hotelOption = document.getElementById('editHotelOption').value; // This is the room type like "Deluxe"
+    const boardBasis = document.getElementById('editBoardBasis').value;
+    const dietary = document.getElementById('editDietary')?.value || '';
+    const checkin = document.getElementById('editCheckin')?.value || '';
+    const checkout = document.getElementById('editCheckout')?.value || '';
+    
+    // Build the full room type string (category + hotel_option)
+    let roomTypeDisplay = category;
+    if (hotelOption) {
+        roomTypeDisplay = hotelOption + ' ' + category;
+    }
+    
+    console.log('📝 Modal values:', { category, leadGuest, hotelOption, boardBasis, roomTypeDisplay });
+    
+    // Update hidden inputs
+    const updateHiddenInput = (name, value) => {
+        let input = document.querySelector(`input[name="rooms[${roomIndex}][${name}]"]`);
+        if (input) {
+            input.value = value;
+            console.log(`✅ Updated rooms[${roomIndex}][${name}] = ${value}`);
+        } else {
+            console.warn(`⚠️ Hidden input not found: rooms[${roomIndex}][${name}]`);
+        }
+    };
+    
+    updateHiddenInput('category', category);
+    updateHiddenInput('lead_guest', leadGuest);
+    updateHiddenInput('adults', adults);
+    updateHiddenInput('children', children);
+    updateHiddenInput('room_type', roomTypeDisplay);
+    updateHiddenInput('board_basis', boardBasis);
+    updateHiddenInput('hotel_option', hotelOption);
+    updateHiddenInput('checkin', checkin);
+    updateHiddenInput('checkout', checkout);
+    
+    // Also update or create infants, extra_beds, dietary inputs if they exist
+    let infantsInput = document.querySelector(`input[name="rooms[${roomIndex}][infants]"]`);
+    if (!infantsInput) {
+        const summaryTd = document.querySelector(`tr[data-room-index="${roomIndex}"] .room-summary div`);
+        if (summaryTd) {
+            infantsInput = document.createElement('input');
+            infantsInput.type = 'hidden';
+            infantsInput.name = `rooms[${roomIndex}][infants]`;
+            summaryTd.appendChild(infantsInput);
+        }
+    }
+    if (infantsInput) infantsInput.value = infants;
+    
+    // Update room row display
+    const roomRow = document.querySelector(`tr[data-room-index="${roomIndex}"]`);
+    if (roomRow) {
+        const hotelName = document.querySelector('input[name="hotel_name"]')?.value || 'Hotel';
+        const summaryCell = roomRow.querySelector('.room-summary');
+        if (summaryCell) {
+            // Preserve hidden inputs
+            const hiddenInputsDiv = summaryCell.querySelector('div');
+            summaryCell.innerHTML = `<strong>${leadGuest || 'Guest ' + (parseInt(roomIndex) + 1)}</strong> | ${hotelName} | ${roomTypeDisplay} | ${boardBasis}`;
+            if (hiddenInputsDiv) {
+                summaryCell.appendChild(hiddenInputsDiv);
+            }
+        }
+        
+        // Update type badge
+        const typeBadge = roomRow.querySelector('.badge');
+        if (typeBadge) {
+            typeBadge.textContent = roomTypeDisplay;
+        }
+        
+        // Update adults/children counts
+        const cells = roomRow.querySelectorAll('td');
+        if (cells.length >= 5) {
+            cells[3].innerHTML = adults;
+            cells[4].innerHTML = children;
+        }
+    }
+    
+    // Close modal
+    const editModalElement = document.getElementById('roomEditModal');
+    const modal = bootstrap.Modal.getInstance(editModalElement);
+    if (modal) {
+        modal.hide();
+    }
+    
+    console.log(`✅ Room ${roomIndex} changes saved successfully!`);
+    alert('Room details saved successfully!');
+}
 </script>
 
 {% endblock %}

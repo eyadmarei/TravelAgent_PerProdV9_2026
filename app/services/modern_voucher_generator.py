@@ -521,16 +521,33 @@ class ModernVoucherGenerator:
                 formatted_checkout = item.end_date.strftime('%d %b %Y')
                 nights = (item.end_date - item.start_date).days
             
-            # Format room information
+            # Format room information - handle both new array format and old dict format
             room_info = []
-            if rooms.get('single', 0) > 0:
-                room_info.append(f"{rooms['single']} Single")
-            if rooms.get('double', 0) > 0:
-                room_info.append(f"{rooms['double']} Double")
-            if rooms.get('twin', 0) > 0:
-                room_info.append(f"{rooms['twin']} Twin")
-            if rooms.get('triple', 0) > 0:
-                room_info.append(f"{rooms['triple']} Triple")
+            
+            # New format: rooms is an array of room objects with room_type
+            if isinstance(rooms, list):
+                for room in rooms:
+                    room_type = room.get('room_type', '') or room.get('category', 'Room')
+                    lead_guest = room.get('lead_passenger', '') or room.get('lead_guest', '')
+                    board_basis = room.get('board_basis', 'Room Only')
+                    
+                    if room_type:
+                        room_desc = room_type
+                        if lead_guest:
+                            room_desc += f" - {lead_guest}"
+                        if board_basis and board_basis != 'Room Only':
+                            room_desc += f" ({board_basis})"
+                        room_info.append(room_desc)
+            # Old format: rooms is a dict with counts {single: 1, double: 2}
+            elif isinstance(rooms, dict):
+                if rooms.get('single', 0) > 0:
+                    room_info.append(f"{rooms['single']} Single")
+                if rooms.get('double', 0) > 0:
+                    room_info.append(f"{rooms['double']} Double")
+                if rooms.get('twin', 0) > 0:
+                    room_info.append(f"{rooms['twin']} Twin")
+                if rooms.get('triple', 0) > 0:
+                    room_info.append(f"{rooms['triple']} Triple")
             
             room_text = ", ".join(room_info) if room_info else "1 Room"
             
