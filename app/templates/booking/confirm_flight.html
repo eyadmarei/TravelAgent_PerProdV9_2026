@@ -645,6 +645,17 @@ document.addEventListener('DOMContentLoaded', function() {
             if (flightDateField) flightDateField.value = segment.flight_date || '';
             if (depTimeField) depTimeField.value = segment.departure_time || '';
             if (arrTimeField) arrTimeField.value = segment.arrival_time || '';
+            
+            // Also populate PNR and aircraft type for segment 0
+            const pnrField = document.querySelector('[name="segments[0][pnr]"]');
+            const aircraftField = document.querySelector('[name="segments[0][aircraft_type]"]');
+            if (pnrField) pnrField.value = segment.pnr || '';
+            if (aircraftField) aircraftField.value = segment.aircraft_type || '';
+            
+            // Populate passengers for segment 0 after a short delay to ensure DOM is ready
+            setTimeout(() => {
+                populateSegmentPassengers(segment, 0);
+            }, 100);
         } else {
             // Add additional segments
             addFlightSegmentWithData(segment, index);
