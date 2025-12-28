@@ -1490,8 +1490,10 @@ class AirlineVoucherGenerator:
                                 room_counts = []
                                 
                                 for room in rooms_data:
-                                    if 'lead_passenger' in room and room['lead_passenger']:
-                                        lead_passengers.append(room['lead_passenger'])
+                                    # Check both lead_passenger and lead_guest field names
+                                    lead_name = room.get('lead_passenger') or room.get('lead_guest') or ''
+                                    if lead_name:
+                                        lead_passengers.append(lead_name)
                                     # Get room type and board basis for each room
                                     if 'room_type' in room and room['room_type']:
                                         room_types.append(room['room_type'])

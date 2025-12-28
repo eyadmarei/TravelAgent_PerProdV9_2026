@@ -917,25 +917,70 @@ function saveRoomEdit() {
         const hotelName = document.querySelector('input[name="hotel_name"]')?.value || 'Hotel';
         const summaryCell = roomRow.querySelector('.room-summary');
         if (summaryCell) {
-            // Preserve hidden inputs
-            const hiddenInputsDiv = summaryCell.querySelector('div');
-            summaryCell.innerHTML = `<strong>${leadGuest || 'Guest ' + (parseInt(roomIndex) + 1)}</strong> | ${hotelName} | ${roomTypeDisplay} | ${boardBasis}`;
-            if (hiddenInputsDiv) {
-                summaryCell.appendChild(hiddenInputsDiv);
-            }
+            // Preserve hidden inputs div
+            const hiddenInputsDiv = summaryCell.querySelector('div[style*="display: none"], div[style*="display:none"]');
+            
+            // Rebuild the summary cell with proper structure
+            const guestName = leadGuest || 'Guest ' + (parseInt(roomIndex) + 1);
+            const displayCheckin = checkin || document.querySelector('input[name="from_date"]')?.value || '-';
+            const displayCheckout = checkout || document.querySelector('input[name="to_date"]')?.value || '-';
+            
+            summaryCell.innerHTML = `
+                <div class="mb-2"><strong style="font-size: 1.05em;">${guestName}</strong></div>
+                <div class="text-muted small mb-2" style="line-height: 1.5;">
+                    <strong>${hotelName}</strong><br>
+                    <span class="text-info">${roomTypeDisplay}</span>
+                </div>
+                <div class="mb-2">
+                    <span class="badge bg-success text-white" style="font-size: 0.85em; padding: 4px 8px;">
+                        <strong>${boardBasis}</strong>
+                    </span>
+                </div>
+                <div class="text-muted small" style="line-height: 1.4;">
+                    <i class="fas fa-calendar me-1"></i>${displayCheckin} to ${displayCheckout}
+                </div>
+            `;
+            
+            // Re-create hidden inputs div with updated values
+            const newHiddenInputs = document.createElement('div');
+            newHiddenInputs.style.display = 'none';
+            newHiddenInputs.innerHTML = `
+                <input type="hidden" name="rooms[${roomIndex}][category]" value="${category}">
+                <input type="hidden" name="rooms[${roomIndex}][lead_guest]" value="${guestName}">
+                <input type="hidden" name="rooms[${roomIndex}][adults]" value="${adults}">
+                <input type="hidden" name="rooms[${roomIndex}][children]" value="${children}">
+                <input type="hidden" name="rooms[${roomIndex}][room_type]" value="${roomTypeDisplay}">
+                <input type="hidden" name="rooms[${roomIndex}][hotel_option]" value="${hotelOption}">
+                <input type="hidden" name="rooms[${roomIndex}][board_basis]" value="${boardBasis}">
+                <input type="hidden" name="rooms[${roomIndex}][checkin]" value="${checkin}">
+                <input type="hidden" name="rooms[${roomIndex}][checkout]" value="${checkout}">
+                <input type="hidden" name="rooms[${roomIndex}][infants]" value="${infants}">
+                <input type="hidden" name="rooms[${roomIndex}][extra_beds]" value="${extraBeds}">
+                <input type="hidden" name="rooms[${roomIndex}][dietary]" value="${dietary}">
+            `;
+            summaryCell.appendChild(newHiddenInputs);
         }
         
-        // Update type badge
-        const typeBadge = roomRow.querySelector('.badge');
-        if (typeBadge) {
-            typeBadge.textContent = roomTypeDisplay;
-        }
-        
-        // Update adults/children counts
+        // Update type badge in Category column
         const cells = roomRow.querySelectorAll('td');
-        if (cells.length >= 5) {
-            cells[3].innerHTML = adults;
-            cells[4].innerHTML = children;
+        if (cells.length >= 6) {
+            // Column 2 (index 2): Category badge
+            const typeBadge = cells[2].querySelector('.badge');
+            if (typeBadge) {
+                typeBadge.textContent = category;
+            } else {
+                cells[2].innerHTML = `<span class="badge bg-primary">${category}</span>`;
+            }
+            
+            // Column 3 (index 3): Adults
+            cells[3].textContent = adults;
+            
+            // Column 4 (index 4): Children
+            cells[4].textContent = children;
+            
+            // Column 5 (index 5): Check-in date
+            const displayCheckin = checkin || document.querySelector('input[name="from_date"]')?.value || '-';
+            cells[5].textContent = displayCheckin;
         }
     }
     

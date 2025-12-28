@@ -245,6 +245,7 @@ function createRoomRow(index, type, adults, children) {
         <input type="hidden" name="rooms[${index}][adults]" value="${adults}">
         <input type="hidden" name="rooms[${index}][children]" value="${children}">
         <input type="hidden" name="rooms[${index}][room_type]" value="${type} Room">
+        <input type="hidden" name="rooms[${index}][hotel_option]" value="${type}">
         <input type="hidden" name="rooms[${index}][board_basis]" value="Room Only">
         <input type="hidden" name="rooms[${index}][checkin]" value="${checkinValue}">
         <input type="hidden" name="rooms[${index}][checkout]" value="${checkoutValue}">
