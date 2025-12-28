@@ -107,7 +107,7 @@ function createRoomTableSection() {
 }
 
 // Create a room row with full details - must match the 7-column table structure in confirm_hotel.html
-function createRoomRowWithDetails(index, type, adults, children, leadGuest, boardBasis) {
+function createRoomRowWithDetails(index, type, adults, children, leadGuest, boardBasis, roomType) {
     const row = document.createElement('tr');
     row.setAttribute('data-room-index', index);
     const hotelName = document.querySelector('input[name="hotel_name"]')?.value || 'Hotel';
@@ -115,6 +115,7 @@ function createRoomRowWithDetails(index, type, adults, children, leadGuest, boar
     const defaultCheckout = document.querySelector('input[name="to_date"]')?.value || '-';
     const guestName = leadGuest || `Guest ${index + 1}`;
     const board = boardBasis || 'Room Only';
+    const hotelRoomType = roomType || type; // Use hotel's room type if provided, otherwise use category
     
     row.innerHTML = `
         <td>
@@ -127,7 +128,7 @@ function createRoomRowWithDetails(index, type, adults, children, leadGuest, boar
             <div class="mb-2"><strong style="font-size: 1.05em;">${guestName}</strong></div>
             <div class="text-muted small mb-2" style="line-height: 1.5;">
                 <strong>${hotelName}</strong><br>
-                <span class="text-info">${type}</span>
+                <span class="text-info">${hotelRoomType}</span>
             </div>
             <div class="mb-2">
                 <span class="badge bg-success text-white" style="font-size: 0.85em; padding: 4px 8px;">
@@ -170,8 +171,8 @@ function createRoomRowWithDetails(index, type, adults, children, leadGuest, boar
         <input type="hidden" name="rooms[${index}][lead_guest]" value="${guestName}">
         <input type="hidden" name="rooms[${index}][adults]" value="${adults}">
         <input type="hidden" name="rooms[${index}][children]" value="${children}">
-        <input type="hidden" name="rooms[${index}][room_type]" value="${type}">
-        <input type="hidden" name="rooms[${index}][hotel_option]" value="${type}">
+        <input type="hidden" name="rooms[${index}][room_type]" value="${hotelRoomType}">
+        <input type="hidden" name="rooms[${index}][hotel_option]" value="${hotelRoomType}">
         <input type="hidden" name="rooms[${index}][board_basis]" value="${board}">
         <input type="hidden" name="rooms[${index}][checkin]" value="${checkinValue}">
         <input type="hidden" name="rooms[${index}][checkout]" value="${checkoutValue}">
@@ -274,6 +275,7 @@ window.addRoomFromModal = function() {
     const children = parseInt(document.getElementById('newRoomChildren')?.value) || 0;
     const leadGuest = document.getElementById('newRoomLeadGuest')?.value || '';
     const boardBasis = document.getElementById('newRoomBoardBasis')?.value || 'Room Only';
+    const roomType = document.getElementById('newRoomType')?.value || '';
     
     let tbody = document.querySelector('#roomTableBody');
     if (!tbody) {
@@ -290,7 +292,7 @@ window.addRoomFromModal = function() {
     const currentRows = tbody.querySelectorAll('tr[data-room-index]');
     const roomIndex = currentRows.length;
     
-    console.log(`Adding room with index: ${roomIndex}, type: ${category}`);
+    console.log(`Adding room with index: ${roomIndex}, type: ${category}, roomType: ${roomType}`);
     
     // Remove "no rooms" placeholder if it exists
     const noRoomsRow = tbody.querySelector('tr td[colspan]');
@@ -298,8 +300,8 @@ window.addRoomFromModal = function() {
         noRoomsRow.parentElement.remove();
     }
     
-    // Create and add new room row with selected values
-    const newRoom = createRoomRowWithDetails(roomIndex, category, adults, children, leadGuest, boardBasis);
+    // Create and add new room row with selected values including roomType
+    const newRoom = createRoomRowWithDetails(roomIndex, category, adults, children, leadGuest, boardBasis, roomType);
     tbody.appendChild(newRoom);
     
     console.log(`✅ Added new room ${roomIndex + 1}: ${category}`);
