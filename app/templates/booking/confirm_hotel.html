@@ -110,7 +110,7 @@
             <i class="fas fa-bed me-2"></i>Room Configuration
         </h5>
         <div class="btn-group" role="group">
-            <button type="button" class="btn btn-sm btn-outline-success" onclick="addNewRoom()" title="Add New Room">
+            <button type="button" class="btn btn-sm btn-outline-success" data-bs-toggle="modal" data-bs-target="#addRoomModal" title="Add New Room">
                 <i class="fas fa-plus me-1"></i>Add Room
             </button>
             <a href="{{ url_for('voucher.voucher_preview', booking_id=service_item.booking_id) }}" class="btn btn-sm btn-outline-secondary" title="Preview Voucher">
@@ -347,6 +347,74 @@
                 <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
                 <button type="button" class="btn btn-primary" onclick="saveRoomEdit()">
                     <i class="fas fa-save me-2"></i>Save Changes
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Add Room Modal -->
+<div class="modal" id="addRoomModal" tabindex="-1" aria-labelledby="addRoomModalLabel" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header bg-success text-white">
+                <h5 class="modal-title" id="addRoomModalLabel">
+                    <i class="fas fa-plus-circle me-2"></i>Add New Room
+                </h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                <div class="row g-3">
+                    <div class="col-12 mb-3">
+                        <label for="newRoomCategory" class="form-label fw-bold">Room Category</label>
+                        <select id="newRoomCategory" class="form-select form-select-lg">
+                            <option value="Single">Single</option>
+                            <option value="Single Deluxe">Single Deluxe</option>
+                            <option value="Double" selected>Double</option>
+                            <option value="Double Deluxe">Double Deluxe</option>
+                            <option value="Twin">Twin</option>
+                            <option value="Twin Deluxe">Twin Deluxe</option>
+                            <option value="Triple">Triple</option>
+                            <option value="Triple Deluxe">Triple Deluxe</option>
+                            <option value="Quad">Quad</option>
+                            <option value="Suite">Suite</option>
+                            <option value="Junior Suite">Junior Suite</option>
+                            <option value="Family Room">Family Room</option>
+                            <option value="Studio">Studio</option>
+                            <option value="Apartment">Apartment</option>
+                            <option value="Villa">Villa</option>
+                            <option value="Other">Other</option>
+                        </select>
+                    </div>
+                    <div class="col-md-6 mb-3">
+                        <label for="newRoomAdults" class="form-label">Adults</label>
+                        <input type="number" id="newRoomAdults" class="form-control" min="1" max="10" value="2">
+                    </div>
+                    <div class="col-md-6 mb-3">
+                        <label for="newRoomChildren" class="form-label">Children</label>
+                        <input type="number" id="newRoomChildren" class="form-control" min="0" max="10" value="0">
+                    </div>
+                    <div class="col-12 mb-3">
+                        <label for="newRoomLeadGuest" class="form-label">Lead Guest Name (Optional)</label>
+                        <input type="text" id="newRoomLeadGuest" class="form-control" placeholder="Enter guest name">
+                    </div>
+                    <div class="col-md-6 mb-3">
+                        <label for="newRoomBoardBasis" class="form-label">Board Basis</label>
+                        <select id="newRoomBoardBasis" class="form-select">
+                            <option value="Room Only" selected>Room Only</option>
+                            <option value="Bed & Breakfast">Bed & Breakfast (BB)</option>
+                            <option value="Half Board">Half Board (HB)</option>
+                            <option value="Full Board">Full Board (FB)</option>
+                            <option value="All Inclusive">All Inclusive (AI)</option>
+                            <option value="Ultra All Inclusive">Ultra All Inclusive</option>
+                        </select>
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                <button type="button" class="btn btn-success" onclick="addRoomFromModal()">
+                    <i class="fas fa-plus me-2"></i>Add Room
                 </button>
             </div>
         </div>

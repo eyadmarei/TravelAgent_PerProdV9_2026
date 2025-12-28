@@ -106,7 +106,82 @@ function createRoomTableSection() {
     container.insertAdjacentHTML('beforeend', tableHTML);
 }
 
-// Create a room row - must match the 7-column table structure in confirm_hotel.html
+// Create a room row with full details - must match the 7-column table structure in confirm_hotel.html
+function createRoomRowWithDetails(index, type, adults, children, leadGuest, boardBasis) {
+    const row = document.createElement('tr');
+    row.setAttribute('data-room-index', index);
+    const hotelName = document.querySelector('input[name="hotel_name"]')?.value || 'Hotel';
+    const defaultCheckin = document.querySelector('input[name="from_date"]')?.value || '-';
+    const defaultCheckout = document.querySelector('input[name="to_date"]')?.value || '-';
+    const guestName = leadGuest || `Guest ${index + 1}`;
+    const board = boardBasis || 'Room Only';
+    
+    row.innerHTML = `
+        <td>
+            <div class="d-flex align-items-center">
+                <i class="fas fa-bed text-primary me-2"></i>
+                <span class="fw-bold">${index + 1}</span>
+            </div>
+        </td>
+        <td class="room-summary" style="line-height: 1.6; word-wrap: break-word; padding: 15px 10px; vertical-align: top; white-space: normal;">
+            <div class="mb-2"><strong style="font-size: 1.05em;">${guestName}</strong></div>
+            <div class="text-muted small mb-2" style="line-height: 1.5;">
+                <strong>${hotelName}</strong><br>
+                <span class="text-info">${type}</span>
+            </div>
+            <div class="mb-2">
+                <span class="badge bg-success text-white" style="font-size: 0.85em; padding: 4px 8px;">
+                    <strong>${board}</strong>
+                </span>
+            </div>
+            <div class="text-muted small" style="line-height: 1.4;">
+                <i class="fas fa-calendar me-1"></i>${defaultCheckin} to ${defaultCheckout}
+            </div>
+        </td>
+        <td><span class="badge bg-primary">${type}</span></td>
+        <td>${adults}</td>
+        <td>${children}</td>
+        <td>${defaultCheckin}</td>
+        <td>
+            <div class="btn-group" role="group">
+                <button type="button" class="btn btn-sm btn-outline-primary" onclick="editRoom(${index})" title="Edit Room">
+                    <i class="fas fa-edit"></i>
+                </button>
+                <button type="button" class="btn btn-sm btn-outline-danger" onclick="deleteRoom(${index})" title="Delete Room">
+                    <i class="fas fa-trash"></i>
+                </button>
+                <button type="button" class="btn btn-sm btn-outline-info" onclick="printVoucherForRoom(${index})" title="Print Voucher">
+                    <i class="fas fa-print"></i>
+                </button>
+            </div>
+        </td>
+    `;
+    
+    // Add hidden inputs for form submission
+    const summaryTd = row.querySelector('.room-summary');
+    const hiddenInputs = document.createElement('div');
+    hiddenInputs.style.display = 'none';
+    
+    const checkinValue = defaultCheckin !== '-' ? defaultCheckin : '';
+    const checkoutValue = defaultCheckout !== '-' ? defaultCheckout : '';
+    
+    hiddenInputs.innerHTML = `
+        <input type="hidden" name="rooms[${index}][category]" value="${type}">
+        <input type="hidden" name="rooms[${index}][lead_guest]" value="${guestName}">
+        <input type="hidden" name="rooms[${index}][adults]" value="${adults}">
+        <input type="hidden" name="rooms[${index}][children]" value="${children}">
+        <input type="hidden" name="rooms[${index}][room_type]" value="${type}">
+        <input type="hidden" name="rooms[${index}][hotel_option]" value="${type}">
+        <input type="hidden" name="rooms[${index}][board_basis]" value="${board}">
+        <input type="hidden" name="rooms[${index}][checkin]" value="${checkinValue}">
+        <input type="hidden" name="rooms[${index}][checkout]" value="${checkoutValue}">
+    `;
+    summaryTd.appendChild(hiddenInputs);
+    
+    return row;
+}
+
+// Create a room row (legacy) - must match the 7-column table structure in confirm_hotel.html
 function createRoomRow(index, type, adults, children) {
     const row = document.createElement('tr');
     row.setAttribute('data-room-index', index);
@@ -188,9 +263,16 @@ window.clearRoomTable = function() {
     }
 };
 
-// Add new room function - the missing piece!
-window.addNewRoom = function() {
-    console.log('➕ Adding new room...');
+// Add new room from modal - reads values from the Add Room modal
+window.addRoomFromModal = function() {
+    console.log('➕ Adding new room from modal...');
+    
+    // Get values from modal
+    const category = document.getElementById('newRoomCategory')?.value || 'Double';
+    const adults = parseInt(document.getElementById('newRoomAdults')?.value) || 2;
+    const children = parseInt(document.getElementById('newRoomChildren')?.value) || 0;
+    const leadGuest = document.getElementById('newRoomLeadGuest')?.value || '';
+    const boardBasis = document.getElementById('newRoomBoardBasis')?.value || 'Room Only';
     
     let tbody = document.querySelector('#roomTableBody');
     if (!tbody) {
@@ -200,7 +282,6 @@ window.addNewRoom = function() {
     
     if (!tbody) {
         console.error('❌ Cannot create room table');
-        alert('Error: Room table not found. Please refresh the page.');
         return;
     }
     
@@ -208,7 +289,53 @@ window.addNewRoom = function() {
     const currentRows = tbody.querySelectorAll('tr[data-room-index]');
     const roomIndex = currentRows.length;
     
-    console.log(`Adding room with index: ${roomIndex}`);
+    console.log(`Adding room with index: ${roomIndex}, type: ${category}`);
+    
+    // Remove "no rooms" placeholder if it exists
+    const noRoomsRow = tbody.querySelector('tr td[colspan]');
+    if (noRoomsRow) {
+        noRoomsRow.parentElement.remove();
+    }
+    
+    // Create and add new room row with selected values
+    const newRoom = createRoomRowWithDetails(roomIndex, category, adults, children, leadGuest, boardBasis);
+    tbody.appendChild(newRoom);
+    
+    console.log(`✅ Added new room ${roomIndex + 1}: ${category}`);
+    
+    // Close the modal
+    const addRoomModal = document.getElementById('addRoomModal');
+    if (addRoomModal) {
+        const modalInstance = bootstrap.Modal.getInstance(addRoomModal);
+        if (modalInstance) {
+            modalInstance.hide();
+        }
+    }
+    
+    // Reset form for next room
+    if (document.getElementById('newRoomLeadGuest')) {
+        document.getElementById('newRoomLeadGuest').value = '';
+    }
+};
+
+// Legacy function for backward compatibility
+window.addNewRoom = function() {
+    console.log('➕ Adding new room (legacy)...');
+    
+    let tbody = document.querySelector('#roomTableBody');
+    if (!tbody) {
+        createRoomTableSection();
+        tbody = document.querySelector('#roomTableBody');
+    }
+    
+    if (!tbody) {
+        console.error('❌ Cannot create room table');
+        return;
+    }
+    
+    // Get current room count
+    const currentRows = tbody.querySelectorAll('tr[data-room-index]');
+    const roomIndex = currentRows.length;
     
     // Remove "no rooms" placeholder if it exists
     const noRoomsRow = tbody.querySelector('tr td[colspan]');
