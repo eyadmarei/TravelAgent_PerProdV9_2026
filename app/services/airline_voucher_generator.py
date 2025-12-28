@@ -1543,6 +1543,15 @@ class AirlineVoucherGenerator:
                             elif rooms_data.get('other'):
                                 hotel_data['room_type'] = rooms_data['other']
                         
+                        # Extract room_type directly from top-level parsed_data if not set from rooms
+                        if hotel_data.get('room_type') == 'Room type not specified':
+                            if 'room_type' in parsed_data and parsed_data['room_type']:
+                                hotel_data['room_type'] = parsed_data['room_type']
+                                print(f"DEBUG: Set room_type from top-level: {parsed_data['room_type']}")
+                            elif 'category' in parsed_data and parsed_data['category']:
+                                hotel_data['room_type'] = parsed_data['category']
+                                print(f"DEBUG: Set room_type from category: {parsed_data['category']}")
+                        
                         # Extract meal plan from confirmation
                         if 'meal_plan' in parsed_data and parsed_data['meal_plan']:
                             hotel_data['meal_plan'] = parsed_data['meal_plan']
