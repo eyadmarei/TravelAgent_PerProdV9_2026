@@ -13,6 +13,13 @@ class ScreenContextCapture {
         // Capture context on page changes
         this.captureCurrentContext();
         
+        // Skip MutationObserver on confirm_service pages to prevent flickering
+        const path = window.location.pathname;
+        if (path.includes('/confirm_service')) {
+            console.log('⏭️ Skipping observer on confirmation page');
+            return;
+        }
+        
         // Update context when DOM changes
         this.observeChanges();
     }
