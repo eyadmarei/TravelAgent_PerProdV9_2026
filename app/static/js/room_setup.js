@@ -197,12 +197,11 @@ window.addNewRoom = function() {
     
     console.log(`✅ Added new room ${roomIndex + 1}`);
     
-    // Open edit modal automatically for the new room so user can configure it
+    // Flash the new row briefly to indicate it was added
+    newRoom.classList.add('table-success');
     setTimeout(() => {
-        if (typeof window.editRoom === 'function') {
-            window.editRoom(roomIndex);
-        }
-    }, 100);
+        newRoom.classList.remove('table-success');
+    }, 1000);
 };
 
 // Edit room function - delegate to modal if available, otherwise show alert
