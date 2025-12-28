@@ -106,27 +106,52 @@ function createRoomTableSection() {
     container.insertAdjacentHTML('beforeend', tableHTML);
 }
 
-// Create a room row
+// Create a room row - must match the 7-column table structure in confirm_hotel.html
 function createRoomRow(index, type, adults, children) {
     const row = document.createElement('tr');
     row.setAttribute('data-room-index', index);
     const hotelName = document.querySelector('input[name="hotel_name"]')?.value || 'Hotel';
+    const defaultCheckin = document.querySelector('input[name="from_date"]')?.value || '-';
+    const defaultCheckout = document.querySelector('input[name="to_date"]')?.value || '-';
     
     row.innerHTML = `
-        <td><span class="fw-bold">${index + 1}</span></td>
-        <td class="room-summary">
-            <strong>Guest ${index + 1}</strong> | ${hotelName} | ${type} Room | Room Only
+        <td>
+            <div class="d-flex align-items-center">
+                <i class="fas fa-bed text-primary me-2"></i>
+                <span class="fw-bold">${index + 1}</span>
+            </div>
+        </td>
+        <td class="room-summary" style="line-height: 1.6; word-wrap: break-word; padding: 15px 10px; vertical-align: top; white-space: normal;">
+            <div class="mb-2"><strong style="font-size: 1.05em;">Guest ${index + 1}</strong></div>
+            <div class="text-muted small mb-2" style="line-height: 1.5;">
+                <strong>${hotelName}</strong><br>
+                <span class="text-info">${type} Room</span>
+            </div>
+            <div class="mb-2">
+                <span class="badge bg-success text-white" style="font-size: 0.85em; padding: 4px 8px;">
+                    <strong>Room Only</strong>
+                </span>
+            </div>
+            <div class="text-muted small" style="line-height: 1.4;">
+                <i class="fas fa-calendar me-1"></i>${defaultCheckin} to ${defaultCheckout}
+            </div>
         </td>
         <td><span class="badge bg-primary">${type}</span></td>
-        <td class="text-center">${adults}</td>
-        <td class="text-center">${children}</td>
+        <td>${adults}</td>
+        <td>${children}</td>
+        <td>${defaultCheckin}</td>
         <td>
-            <button type="button" class="btn btn-sm btn-outline-primary" onclick="editRoom(${index})">
-                <i class="fas fa-edit"></i>
-            </button>
-            <button type="button" class="btn btn-sm btn-outline-danger" onclick="deleteRoom(${index})">
-                <i class="fas fa-trash"></i>
-            </button>
+            <div class="btn-group" role="group">
+                <button type="button" class="btn btn-sm btn-outline-primary" onclick="editRoom(${index})" title="Edit Room">
+                    <i class="fas fa-edit"></i>
+                </button>
+                <button type="button" class="btn btn-sm btn-outline-danger" onclick="deleteRoom(${index})" title="Delete Room">
+                    <i class="fas fa-trash"></i>
+                </button>
+                <button type="button" class="btn btn-sm btn-outline-info" onclick="printVoucherForRoom(${index})" title="Print Voucher">
+                    <i class="fas fa-print"></i>
+                </button>
+            </div>
         </td>
     `;
     
@@ -135,9 +160,9 @@ function createRoomRow(index, type, adults, children) {
     const hiddenInputs = document.createElement('div');
     hiddenInputs.style.display = 'none';
     
-    // Get hotel check-in/check-out dates to use as defaults
-    const defaultCheckin = document.querySelector('input[name="from_date"]')?.value || '';
-    const defaultCheckout = document.querySelector('input[name="to_date"]')?.value || '';
+    // Use the checkin/checkout values already defined above
+    const checkinValue = defaultCheckin !== '-' ? defaultCheckin : '';
+    const checkoutValue = defaultCheckout !== '-' ? defaultCheckout : '';
     
     hiddenInputs.innerHTML = `
         <input type="hidden" name="rooms[${index}][category]" value="${type}">
@@ -146,8 +171,8 @@ function createRoomRow(index, type, adults, children) {
         <input type="hidden" name="rooms[${index}][children]" value="${children}">
         <input type="hidden" name="rooms[${index}][room_type]" value="${type} Room">
         <input type="hidden" name="rooms[${index}][board_basis]" value="Room Only">
-        <input type="hidden" name="rooms[${index}][checkin]" value="${defaultCheckin}">
-        <input type="hidden" name="rooms[${index}][checkout]" value="${defaultCheckout}">
+        <input type="hidden" name="rooms[${index}][checkin]" value="${checkinValue}">
+        <input type="hidden" name="rooms[${index}][checkout]" value="${checkoutValue}">
     `;
     summaryTd.appendChild(hiddenInputs);
     
