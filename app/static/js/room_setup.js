@@ -327,50 +327,7 @@ window.addRoomFromModal = function() {
     }
 };
 
-// Initialize Add Room button event listener when DOM is ready
-document.addEventListener('DOMContentLoaded', function() {
-    const addRoomBtn = document.getElementById('addRoomBtn');
-    if (addRoomBtn) {
-        addRoomBtn.addEventListener('click', function(e) {
-            e.preventDefault();
-            e.stopPropagation();
-            window.addRoomFromModal();
-        });
-        console.log('✅ Add Room button event listener attached');
-    }
-});
-
-// Legacy function for backward compatibility
-window.addNewRoom = function() {
-    console.log('➕ Adding new room (legacy)...');
-    
-    let tbody = document.querySelector('#roomTableBody');
-    if (!tbody) {
-        createRoomTableSection();
-        tbody = document.querySelector('#roomTableBody');
-    }
-    
-    if (!tbody) {
-        console.error('❌ Cannot create room table');
-        return;
-    }
-    
-    // Get current room count
-    const currentRows = tbody.querySelectorAll('tr[data-room-index]');
-    const roomIndex = currentRows.length;
-    
-    // Remove "no rooms" placeholder if it exists
-    const noRoomsRow = tbody.querySelector('tr td[colspan]');
-    if (noRoomsRow) {
-        noRoomsRow.parentElement.remove();
-    }
-    
-    // Create and add new room row
-    const newRoom = createRoomRow(roomIndex, 'Double', 2, 0);
-    tbody.appendChild(newRoom);
-    
-    console.log(`✅ Added new room ${roomIndex + 1}`);
-};
+// addRoomFromModal is called via onclick from the modal button - no DOMContentLoaded needed
 
 // Note: editRoom is defined in confirm_hotel.html with full functionality
 // This file only provides fallback if that script hasn't loaded yet
