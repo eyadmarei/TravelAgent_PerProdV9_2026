@@ -304,12 +304,20 @@ window.addRoomFromModal = function() {
     
     console.log(`✅ Added new room ${roomIndex + 1}: ${category}`);
     
-    // Close the modal
+    // Close the modal properly
     const addRoomModal = document.getElementById('addRoomModal');
     if (addRoomModal) {
+        // Use Bootstrap's hide method
         const modalInstance = bootstrap.Modal.getInstance(addRoomModal);
         if (modalInstance) {
             modalInstance.hide();
+        } else {
+            // Fallback: manually close
+            addRoomModal.classList.remove('show');
+            addRoomModal.style.display = 'none';
+            document.body.classList.remove('modal-open');
+            const backdrop = document.querySelector('.modal-backdrop');
+            if (backdrop) backdrop.remove();
         }
     }
     
@@ -318,6 +326,19 @@ window.addRoomFromModal = function() {
         document.getElementById('newRoomLeadGuest').value = '';
     }
 };
+
+// Initialize Add Room button event listener when DOM is ready
+document.addEventListener('DOMContentLoaded', function() {
+    const addRoomBtn = document.getElementById('addRoomBtn');
+    if (addRoomBtn) {
+        addRoomBtn.addEventListener('click', function(e) {
+            e.preventDefault();
+            e.stopPropagation();
+            window.addRoomFromModal();
+        });
+        console.log('✅ Add Room button event listener attached');
+    }
+});
 
 // Legacy function for backward compatibility
 window.addNewRoom = function() {
