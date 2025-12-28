@@ -754,21 +754,19 @@ window.editRoom = function(roomIndex) {
         normalized_board_basis: normalizedBoardBasis
     });
     
-    // Show modal
+    // Show modal using getOrCreateInstance to prevent duplicate modal issues
     try {
         const editModalElement = document.getElementById('roomEditModal');
         if (!editModalElement) {
             console.error('Edit modal element not found');
-            alert('Edit window not found. Please refresh the page.');
             return;
         }
         
-        const modal = new bootstrap.Modal(editModalElement);
+        const modal = bootstrap.Modal.getOrCreateInstance(editModalElement);
         modal.show();
         console.log('Room edit modal opened successfully for room:', roomIndex);
     } catch (error) {
         console.error('Error opening edit modal:', error);
-        alert('Error opening edit window. Please refresh the page and try again.');
     }
 };
 

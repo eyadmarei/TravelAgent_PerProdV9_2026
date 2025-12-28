@@ -204,53 +204,8 @@ window.addNewRoom = function() {
     }, 1000);
 };
 
-// Edit room function - delegate to modal if available, otherwise show alert
-window.editRoom = function(index) {
-    // Check if the enhanced editRoom is available (from confirm_hotel.html)
-    const editModal = document.getElementById('roomEditModal');
-    if (editModal) {
-        // Use Bootstrap modal to edit
-        const roomRow = document.querySelector(`tr[data-room-index="${index}"]`);
-        if (!roomRow) {
-            alert('Error: Could not find room to edit.');
-            return;
-        }
-        
-        // Populate modal fields from hidden inputs
-        document.getElementById('editRoomIndex').value = index;
-        document.getElementById('editCategory').value = document.querySelector(`input[name="rooms[${index}][category]"]`)?.value || 'Double';
-        document.getElementById('editLeadGuest').value = document.querySelector(`input[name="rooms[${index}][lead_guest]"]`)?.value || '';
-        document.getElementById('editAdults').value = document.querySelector(`input[name="rooms[${index}][adults]"]`)?.value || '2';
-        document.getElementById('editChildren').value = document.querySelector(`input[name="rooms[${index}][children]"]`)?.value || '0';
-        
-        if (document.getElementById('editInfants')) {
-            document.getElementById('editInfants').value = document.querySelector(`input[name="rooms[${index}][infants]"]`)?.value || '0';
-        }
-        if (document.getElementById('editExtraBeds')) {
-            document.getElementById('editExtraBeds').value = document.querySelector(`input[name="rooms[${index}][extra_beds]"]`)?.value || '0';
-        }
-        if (document.getElementById('editHotelOption')) {
-            document.getElementById('editHotelOption').value = document.querySelector(`input[name="rooms[${index}][hotel_option]"]`)?.value || '';
-        }
-        if (document.getElementById('editBoardBasis')) {
-            document.getElementById('editBoardBasis').value = document.querySelector(`input[name="rooms[${index}][board_basis]"]`)?.value || 'Room Only';
-        }
-        if (document.getElementById('editDietary')) {
-            document.getElementById('editDietary').value = document.querySelector(`input[name="rooms[${index}][dietary]"]`)?.value || '';
-        }
-        if (document.getElementById('editCheckin')) {
-            document.getElementById('editCheckin').value = document.querySelector(`input[name="rooms[${index}][checkin]"]`)?.value || '';
-        }
-        if (document.getElementById('editCheckout')) {
-            document.getElementById('editCheckout').value = document.querySelector(`input[name="rooms[${index}][checkout]"]`)?.value || '';
-        }
-        
-        const modal = new bootstrap.Modal(editModal);
-        modal.show();
-    } else {
-        alert(`Please use the hotel confirmation page to edit room details.`);
-    }
-};
+// Note: editRoom is defined in confirm_hotel.html with full functionality
+// This file only provides fallback if that script hasn't loaded yet
 
 // Delete room function  
 window.deleteRoom = function(index) {
@@ -259,7 +214,6 @@ window.deleteRoom = function(index) {
         if (roomRow) {
             roomRow.remove();
             console.log(`🗑️ Deleted room ${index + 1}`);
-            alert(`Room ${index + 1} deleted successfully!`);
         }
     }
 };
