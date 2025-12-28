@@ -661,8 +661,8 @@ document.addEventListener('DOMContentLoaded', function() {
 
 function addFlightSegmentWithData(segmentData, index) {
     console.log('Adding segment with data:', segmentData, 'at index:', index);
-    // This function would add additional segments with the provided data
-    // For now, we'll focus on the first segment working properly
+    // Create the segment UI with the provided data
+    addFlightSegmentUI(segmentData, index);
 }
 
 function initializeAutocomplete() {
@@ -1605,12 +1605,17 @@ document.addEventListener('DOMContentLoaded', function() {
 document.addEventListener('DOMContentLoaded', function() {
     console.log('🔄 Initializing flight form with saved confirmation data...');
     
-    // Load segments from server data if available
+    // Check if segments were already loaded by the first handler
+    const flightSegmentsContainer = document.getElementById('flightSegments');
+    const existingSegments = flightSegmentsContainer ? flightSegmentsContainer.querySelectorAll('.flight-segment').length : 0;
+    
     {% if confirmation_data.segments %}
     const segmentsData = {{ confirmation_data.segments|tojson|safe }};
     console.log('📋 Loading saved segments data:', segmentsData);
+    console.log('📋 Existing segments in DOM:', existingSegments);
     
-    if (segmentsData && segmentsData.length > 0) {
+    // Only load if first handler didn't already load them
+    if (segmentsData && segmentsData.length > 0 && existingSegments <= 1) {
         // Set flight type based on number of segments
         const flightType = segmentsData.length > 2 ? 'multi_city' : (segmentsData.length === 2 ? 'round_trip' : 'one_way');
         const flightTypeField = document.getElementById('flight_type');
@@ -1642,9 +1647,22 @@ document.addEventListener('DOMContentLoaded', function() {
                     }
                 });
             } else {
-                // Additional segments - create new UI
-                console.log(`🚀 Creating UI for segment ${index + 1}:`, segment);
-                addFlightSegmentUI(segment, index);
+                // Additional segments - only create if not already present
+                const existingSegment = document.querySelector(`[name="segments[${index}][airline]"]`);
+                if (!existingSegment) {
+                    console.log(`🚀 Creating UI for segment ${index + 1}:`, segment);
+                    addFlightSegmentUI(segment, index);
+                } else {
+                    console.log(`⏭️ Segment ${index + 1} already exists, populating values`);
+                    // Just populate the existing fields
+                    const fields = ['airline', 'flight_number', 'departure_airport', 'arrival_airport', 'flight_date', 'departure_time', 'arrival_time'];
+                    fields.forEach(fieldName => {
+                        const input = document.querySelector(`[name="segments[${index}][${fieldName}]"]`);
+                        if (input && segment[fieldName]) {
+                            input.value = segment[fieldName];
+                        }
+                    });
+                }
             }
         });
         
@@ -1655,6 +1673,8 @@ document.addEventListener('DOMContentLoaded', function() {
         initializeAutocompleteForNewFields();
         
         console.log(`✅ Successfully loaded ${segmentsData.length} flight segments from saved data`);
+    } else if (existingSegments > 1) {
+        console.log('⏭️ Segments already loaded by first handler, skipping duplicate load');
     }
     {% else %}
     // No saved segments, initialize autocomplete for the base form
