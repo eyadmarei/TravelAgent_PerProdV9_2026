@@ -110,7 +110,7 @@
             <i class="fas fa-bed me-2"></i>Room Configuration
         </h5>
         <div class="btn-group" role="group">
-            <button type="button" class="btn btn-sm btn-outline-success" data-bs-toggle="modal" data-bs-target="#addRoomModal" title="Add New Room">
+            <button type="button" class="btn btn-sm btn-outline-success" onclick="openAddRoomModal()" title="Add New Room">
                 <i class="fas fa-plus me-1"></i>Add Room
             </button>
             <a href="{{ url_for('voucher.voucher_preview', booking_id=service_item.booking_id) }}" class="btn btn-sm btn-outline-secondary" title="Preview Voucher">
@@ -204,7 +204,7 @@
                             <p class="mb-0">No rooms configured yet</p>
                             <small>Use the Setup button above to add rooms manually or AI Scan to extract from a hotel voucher</small>
                             <div class="mt-3">
-                                <button type="button" class="btn btn-success btn-sm" data-bs-toggle="modal" data-bs-target="#addRoomModal">
+                                <button type="button" class="btn btn-success btn-sm" onclick="openAddRoomModal()">
                                     <i class="fas fa-plus me-1"></i>Add Room
                                 </button>
                             </div>
@@ -353,8 +353,8 @@
     </div>
 </div>
 
-<!-- Add Room Modal - Simplified without fade for stability -->
-<div class="modal" id="addRoomModal" tabindex="-1" aria-labelledby="addRoomModalLabel" aria-hidden="true" data-bs-backdrop="static" data-bs-keyboard="false">
+<!-- Add Room Modal - JavaScript controlled for stability -->
+<div class="modal" id="addRoomModal" tabindex="-1" aria-labelledby="addRoomModalLabel" aria-hidden="true">
     <div class="modal-dialog modal-dialog-centered">
         <div class="modal-content">
             <div class="modal-header bg-success text-white">

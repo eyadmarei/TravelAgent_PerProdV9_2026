@@ -1,6 +1,24 @@
 // Simple, working room setup functions
 console.log('🛠️ Room setup script loaded');
 
+// Open the Add Room modal - using JavaScript control to avoid Bootstrap conflicts
+window.openAddRoomModal = function() {
+    console.log('📝 Opening Add Room modal...');
+    const modalElement = document.getElementById('addRoomModal');
+    if (modalElement) {
+        // Create new modal instance and show it
+        const modal = new bootstrap.Modal(modalElement, {
+            backdrop: 'static',
+            keyboard: false
+        });
+        modal.show();
+        console.log('✅ Add Room modal opened');
+    } else {
+        console.error('❌ Add Room modal not found');
+        alert('Error: Could not open Add Room dialog. Please refresh the page.');
+    }
+};
+
 // Open manual setup modal
 window.openManualSetupModal = function() {
     console.log('🔧 Opening manual setup modal...');
