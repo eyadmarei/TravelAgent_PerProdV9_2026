@@ -196,12 +196,6 @@ window.addNewRoom = function() {
     tbody.appendChild(newRoom);
     
     console.log(`✅ Added new room ${roomIndex + 1}`);
-    
-    // Flash the new row briefly to indicate it was added
-    newRoom.classList.add('table-success');
-    setTimeout(() => {
-        newRoom.classList.remove('table-success');
-    }, 1000);
 };
 
 // Note: editRoom is defined in confirm_hotel.html with full functionality
