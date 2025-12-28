@@ -6,11 +6,20 @@ window.openAddRoomModal = function() {
     console.log('📝 Opening Add Room modal...');
     const modalElement = document.getElementById('addRoomModal');
     if (modalElement) {
-        // Create new modal instance and show it
-        const modal = new bootstrap.Modal(modalElement, {
-            backdrop: 'static',
-            keyboard: false
-        });
+        // Check if modal is already open
+        if (modalElement.classList.contains('show')) {
+            console.log('⚠️ Modal already open, skipping');
+            return;
+        }
+        
+        // Get existing instance or create new one
+        let modal = bootstrap.Modal.getInstance(modalElement);
+        if (!modal) {
+            modal = new bootstrap.Modal(modalElement, {
+                backdrop: 'static',
+                keyboard: false
+            });
+        }
         modal.show();
         console.log('✅ Add Room modal opened');
     } else {

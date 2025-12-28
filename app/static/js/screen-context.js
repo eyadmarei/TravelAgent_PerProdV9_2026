@@ -282,8 +282,13 @@ class ScreenContextCapture {
     }
 
     observeChanges() {
-        // Update context when DOM changes
-        const observer = new MutationObserver(() => {
+        // Update context when DOM changes - but ignore modal-related changes
+        const observer = new MutationObserver((mutations) => {
+            // Skip if modal is open to prevent flickering
+            if (document.querySelector('.modal.show') || document.querySelector('.modal-backdrop')) {
+                return;
+            }
+            
             // Debounce context updates
             clearTimeout(this.updateTimeout);
             this.updateTimeout = setTimeout(() => {
@@ -293,9 +298,8 @@ class ScreenContextCapture {
 
         observer.observe(document.body, {
             childList: true,
-            subtree: true,
-            attributes: true,
-            attributeFilter: ['data-id', 'data-booking-ref', 'data-customer']
+            subtree: false,  // Don't observe subtree to reduce flicker
+            attributes: false  // Don't observe attributes to reduce flicker
         });
     }
 
