@@ -31,21 +31,37 @@ def list_suppliers():
             SupplierPrepaymentLine.supplier_name == supplier.name
         ).all()
         
+        service_confirmations = ServiceConfirmation.query.filter(
+            ServiceConfirmation.supplier_id == supplier.id
+        ).all()
+        
+        prepayment_service_item_ids = set(line.service_item_id for line in prepayment_lines if line.service_item_id)
+        
         supplier_payments = SupplierPayment.query.filter_by(
             supplier_id=supplier.id,
             status='PAID'
         ).all()
         
-        total_cost = sum(line.amount for line in prepayment_lines)
+        prepayment_cost = sum(line.amount for line in prepayment_lines)
+        confirmation_cost = sum(
+            conf.cost_amount or 0 for conf in service_confirmations 
+            if conf.service_item_id not in prepayment_service_item_ids
+        )
+        total_cost = prepayment_cost + confirmation_cost
         total_paid = sum(payment.amount for payment in supplier_payments)
         outstanding = total_cost - total_paid
+        
+        confirmation_count = len(prepayment_lines) + len([
+            c for c in service_confirmations 
+            if c.service_item_id not in prepayment_service_item_ids
+        ])
         
         supplier_stats.append({
             'supplier': supplier,
             'total_cost': total_cost,
             'total_paid': total_paid,
             'outstanding': outstanding,
-            'confirmation_count': len(prepayment_lines)
+            'confirmation_count': confirmation_count
         })
     
     return render_template('supplier/list.html', supplier_stats=supplier_stats)
@@ -65,11 +81,22 @@ def view_supplier(supplier_id):
         SupplierPrepaymentLine.created_at.desc()
     ).all()
     
+    service_confirmations = ServiceConfirmation.query.filter(
+        ServiceConfirmation.supplier_id == supplier_id
+    ).all()
+    
+    prepayment_service_item_ids = set(line.service_item_id for line in prepayment_lines if line.service_item_id)
+    
     supplier_payments = SupplierPayment.query.filter_by(
         supplier_id=supplier_id
     ).order_by(SupplierPayment.payment_date.desc()).all()
     
-    total_cost = sum(line.amount for line in prepayment_lines)
+    prepayment_cost = sum(line.amount for line in prepayment_lines)
+    confirmation_cost = sum(
+        conf.cost_amount or 0 for conf in service_confirmations 
+        if conf.service_item_id not in prepayment_service_item_ids
+    )
+    total_cost = prepayment_cost + confirmation_cost
     total_paid = sum(payment.amount for payment in supplier_payments if payment.status == 'PAID')
     unpaid_balance = total_cost - total_paid
     
