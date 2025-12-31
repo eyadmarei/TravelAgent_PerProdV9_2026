@@ -80,17 +80,19 @@ def dashboard():
     ).all()
     
     # Calculate TOTAL outstanding balances across ALL periods
-    all_invoice_totals = db.session.query(
+    # Must calculate per-invoice outstanding (capped at 0) to avoid double-counting overpayments
+    all_invoices = db.session.query(
         AgencyInvoice.agency_id,
-        func.sum(AgencyInvoice.total_amount).label('invoice_amount')
-    ).group_by(AgencyInvoice.agency_id).all()
+        AgencyInvoice.id,
+        AgencyInvoice.total_amount
+    ).all()
     
-    all_payment_totals = db.session.query(
-        AgencyInvoice.agency_id,
+    # Get payments per invoice
+    invoice_payments = db.session.query(
+        AgencyInvoicePayment.agency_invoice_id,
         func.sum(AgencyInvoicePayment.amount).label('paid_amount')
-    ).join(
-        AgencyInvoicePayment, AgencyInvoice.id == AgencyInvoicePayment.agency_invoice_id
-    ).group_by(AgencyInvoice.agency_id).all()
+    ).group_by(AgencyInvoicePayment.agency_invoice_id).all()
+    invoice_payment_dict = {row.agency_invoice_id: float(row.paid_amount or 0) for row in invoice_payments}
     
     # Check which agencies have invoices for current period
     current_period_invoices = db.session.query(
@@ -114,18 +116,26 @@ def dashboard():
     uninvoiced_dict = {row.customer_id: float(row.uninvoiced_amount or 0) for row in uninvoiced_bookings}
     
     # Build total outstanding balance lookup across all periods
-    all_payment_dict = {row.agency_id: float(row.paid_amount or 0) for row in all_payment_totals}
+    # Calculate per-invoice outstanding (capped at 0) to avoid double-counting overpayments
     total_outstanding_dict = {}
-    for row in all_invoice_totals:
-        invoice_amt = float(row.invoice_amount or 0)
-        paid_amt = all_payment_dict.get(row.agency_id, 0)
-        outstanding = max(0, invoice_amt - paid_amt)
-        total_outstanding_dict[row.agency_id] = {
-            'total_invoice_amount': invoice_amt,
-            'total_paid_amount': paid_amt,
-            'total_outstanding': outstanding,
-            'has_any_invoice': True
-        }
+    for invoice in all_invoices:
+        agency_id = invoice.agency_id
+        invoice_amt = float(invoice.total_amount or 0)
+        paid_amt = invoice_payment_dict.get(invoice.id, 0)
+        # Cap outstanding at 0 - overpayments don't create negative balances here
+        # (they become prepayments tracked separately)
+        invoice_outstanding = max(0, invoice_amt - paid_amt)
+        
+        if agency_id not in total_outstanding_dict:
+            total_outstanding_dict[agency_id] = {
+                'total_invoice_amount': 0,
+                'total_paid_amount': 0,
+                'total_outstanding': 0,
+                'has_any_invoice': True
+            }
+        total_outstanding_dict[agency_id]['total_invoice_amount'] += invoice_amt
+        total_outstanding_dict[agency_id]['total_paid_amount'] += paid_amt
+        total_outstanding_dict[agency_id]['total_outstanding'] += invoice_outstanding
     
     # Enrich agency_stats with payment status info
     agency_stats = []
