@@ -2249,6 +2249,10 @@ def balance_summary():
         # Total amount due
         total_due = invoice_outstanding + previous_balance
         
+        # Debug logging for specific agencies
+        if agency.id == 37:
+            print(f"DEBUG Destination: prev_data={prev_data}, previous_invoice_unpaid={previous_invoice_unpaid}, agency_debit={agency_debit}, previous_balance={previous_balance}, total_due={total_due}")
+        
         # Include agencies with ANY outstanding balance (current or previous)
         if invoice_amount > 0 or previous_balance > 0 or total_due > 0:
             # Get invoices for this agency (for action buttons)
