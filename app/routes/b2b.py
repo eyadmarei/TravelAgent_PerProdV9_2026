@@ -389,6 +389,11 @@ def agency_detail(agency_id):
     ).first()
     has_invoice = period_invoice is not None
     
+    # Get payments for the period invoice
+    period_invoice_payments = 0
+    if period_invoice:
+        period_invoice_payments = sum(p.amount for p in period_invoice.payments)
+    
     # Get today's date for payment form
     from datetime import datetime
     today = datetime.now().strftime('%Y-%m-%d')
@@ -404,6 +409,7 @@ def agency_detail(agency_id):
                          debit_balance=debit_balance,
                          has_invoice=has_invoice,
                          period_invoice=period_invoice,
+                         period_invoice_payments=period_invoice_payments,
                          today=today)
 
 
