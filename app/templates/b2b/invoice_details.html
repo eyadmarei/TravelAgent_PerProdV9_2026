@@ -177,16 +177,26 @@
                                     <td colspan="6" class="text-end"><strong>Current Period Charges:</strong></td>
                                     <td class="text-end"><strong>${{ "%.2f"|format(invoice.total_amount) }}</strong></td>
                                 </tr>
-                                {% if debit_balance > 0 %}
+                                {% set opening_bal = invoice.opening_balance or 0 %}
+                                {% if opening_bal > 0 %}
                                 <tr style="background-color: #fff3cd;">
                                     <td colspan="6" class="text-end">
-                                        <span class="text-orange"><i class="fas fa-exclamation-triangle me-1"></i>Previous Balance (Outstanding Debit):</span>
+                                        <span class="text-orange"><i class="fas fa-exclamation-triangle me-1"></i>Previous Balance Due:</span>
                                     </td>
-                                    <td class="text-end text-orange">${{ "%.2f"|format(debit_balance) }}</td>
+                                    <td class="text-end text-orange">+${{ "%.2f"|format(opening_bal) }}</td>
                                 </tr>
+                                {% elif opening_bal < 0 %}
+                                <tr style="background-color: #d1fae5;">
+                                    <td colspan="6" class="text-end">
+                                        <span class="text-success"><i class="fas fa-check-circle me-1"></i>Credit from Previous Period:</span>
+                                    </td>
+                                    <td class="text-end text-success">-${{ "%.2f"|format(opening_bal|abs) }}</td>
+                                </tr>
+                                {% endif %}
+                                {% if opening_bal != 0 %}
                                 <tr class="table-active" style="background-color: #0B1F3B; color: white;">
-                                    <td colspan="6" class="text-end"><strong>TOTAL AMOUNT DUE:</strong></td>
-                                    <td class="text-end"><strong style="color: #F36B21;">${{ "%.2f"|format(invoice.total_amount + debit_balance) }}</strong></td>
+                                    <td colspan="6" class="text-end"><strong>NET AMOUNT DUE:</strong></td>
+                                    <td class="text-end"><strong style="color: #F36B21;">${{ "%.2f"|format(invoice.total_amount + opening_bal) }}</strong></td>
                                 </tr>
                                 {% endif %}
                                 <tr>
@@ -194,15 +204,16 @@
                                     <td class="text-end">${{ "%.2f"|format(invoice.get_total_paid()) }}</td>
                                 </tr>
                                 <tr>
-                                    <td colspan="6" class="text-end"><strong>{% if debit_balance > 0 %}Net Balance Due:{% else %}Outstanding Balance:{% endif %}</strong></td>
-                                    <td class="text-end"><strong>${{ "%.2f"|format(invoice.get_outstanding_balance() + debit_balance) }}</strong></td>
+                                    <td colspan="6" class="text-end"><strong>{% if opening_bal != 0 %}Net Balance Due:{% else %}Outstanding Balance:{% endif %}</strong></td>
+                                    <td class="text-end"><strong>${{ "%.2f"|format(invoice.get_outstanding_balance() + opening_bal) }}</strong></td>
                                 </tr>
                                 <tr>
                                     <td colspan="6" class="text-end">Payment Status:</td>
                                     <td class="text-end">
-                                        {% if invoice.payment_status == 'PAID' and debit_balance == 0 %}
+                                        {% set net_outstanding = invoice.get_outstanding_balance() + opening_bal %}
+                                        {% if net_outstanding <= 0 %}
                                             <span class="badge bg-navy">PAID</span>
-                                        {% elif invoice.payment_status == 'PARTIAL' or (invoice.payment_status == 'PAID' and debit_balance > 0) %}
+                                        {% elif invoice.get_total_paid() > 0 %}
                                             <span class="badge bg-warning text-dark">PARTIAL</span>
                                         {% else %}
                                             <span class="badge bg-orange">UNPAID</span>
