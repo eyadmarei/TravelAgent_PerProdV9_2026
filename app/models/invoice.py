@@ -36,7 +36,8 @@ class AgencyInvoice(db.Model):
     invoice_date = db.Column(db.DateTime, default=datetime.utcnow)
     period_start = db.Column(db.Date, nullable=False)
     period_end = db.Column(db.Date, nullable=False)
-    total_amount = db.Column(db.Float, default=0.0)
+    total_amount = db.Column(db.Float, default=0.0)  # Current period charges only
+    opening_balance = db.Column(db.Float, default=0.0)  # Previous balance brought forward (debits - credits)
     payment_status = db.Column(db.String(20), default='UNPAID')  # UNPAID, PARTIAL, PAID
     notes = db.Column(db.Text, nullable=True)
     created_at = db.Column(db.DateTime, default=datetime.utcnow)
