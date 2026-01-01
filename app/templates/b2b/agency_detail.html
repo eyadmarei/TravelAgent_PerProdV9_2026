@@ -60,6 +60,11 @@
                                 {% if current_period.status == 'CLOSED' %}disabled title="Cannot generate invoice - period is closed"{% endif %}>
                             <i class="fas fa-file-invoice-dollar me-2"></i>Generate Invoice
                         </button>
+                        {% elif debit_balance > 0 %}
+                        <button type="button" class="btn btn-orange ms-2" onclick="generateStatement()" 
+                                title="Send statement for outstanding balance">
+                            <i class="fas fa-file-alt me-2"></i>Send Statement (${{ "%.2f"|format(debit_balance) }})
+                        </button>
                         {% endif %}
                     </div>
                 </div>
@@ -325,6 +330,30 @@ function generateInvoice() {
     // Show invoice generation modal
     const modal = new bootstrap.Modal(document.getElementById('invoiceModal'));
     modal.show();
+}
+
+function generateStatement() {
+    // Generate a statement for outstanding balance (no current bookings)
+    if (confirm('Generate a statement for the outstanding balance of ${{ "%.2f"|format(debit_balance) }}?')) {
+        const form = document.createElement('form');
+        form.method = 'POST';
+        form.action = '{{ url_for("b2b.generate_statement", agency_id=agency.id) }}';
+        
+        const csrfInput = document.createElement('input');
+        csrfInput.type = 'hidden';
+        csrfInput.name = 'csrf_token';
+        csrfInput.value = '{{ csrf_token() }}';
+        form.appendChild(csrfInput);
+        
+        const periodInput = document.createElement('input');
+        periodInput.type = 'hidden';
+        periodInput.name = 'period_id';
+        periodInput.value = '{{ current_period.id }}';
+        form.appendChild(periodInput);
+        
+        document.body.appendChild(form);
+        form.submit();
+    }
 }
 
 function updateInvoiceDates() {

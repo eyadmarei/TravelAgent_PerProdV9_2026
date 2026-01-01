@@ -664,6 +664,68 @@ def generate_invoice():
         return redirect(url_for('b2b.dashboard'))
 
 
+@b2b_bp.route('/agency/<int:agency_id>/statement', methods=['POST'])
+@login_required
+def generate_statement(agency_id):
+    """Generate a statement for outstanding balance when there are no current bookings"""
+    try:
+        agency = Customer.query.get_or_404(agency_id)
+        period_id = request.form.get('period_id')
+        
+        # Get outstanding debit balance
+        debit_balance = AgencyDebit.get_agency_debit_balance(agency_id)
+        
+        if debit_balance <= 0:
+            flash('No outstanding balance to send statement for', 'warning')
+            return redirect(url_for('b2b.agency_detail', agency_id=agency_id))
+        
+        # Get current billing period
+        if period_id:
+            billing_period = BillingPeriod.query.get_or_404(period_id)
+        else:
+            billing_period = BillingPeriod.get_or_create_current()
+        
+        # Calculate period dates
+        period_start = datetime(billing_period.year, billing_period.month, 1).date()
+        if billing_period.month == 12:
+            period_end = datetime(billing_period.year + 1, 1, 1).date() - timedelta(days=1)
+        else:
+            period_end = datetime(billing_period.year, billing_period.month + 1, 1).date() - timedelta(days=1)
+        
+        # Check if statement already exists for this period
+        existing_invoice = AgencyInvoice.query.filter(
+            AgencyInvoice.agency_id == agency_id,
+            AgencyInvoice.billing_period_id == billing_period.id
+        ).first()
+        
+        if existing_invoice:
+            flash(f'Statement already exists for this period: {existing_invoice.invoice_number}', 'info')
+            return redirect(url_for('b2b.invoice_details', invoice_id=existing_invoice.id))
+        
+        # Create a statement invoice with $0 current charges
+        invoice_number = AgencyInvoice.generate_invoice_number()
+        statement = AgencyInvoice(
+            invoice_number=invoice_number,
+            agency_id=agency_id,
+            billing_period_id=billing_period.id,
+            period_start=period_start,
+            period_end=period_end,
+            total_amount=0.0,  # No current charges
+            payment_status='UNPAID',
+            notes=f'Statement for outstanding balance of ${debit_balance:.2f}'
+        )
+        db.session.add(statement)
+        db.session.commit()
+        
+        flash(f'Statement {invoice_number} generated for outstanding balance of ${debit_balance:.2f}', 'success')
+        return redirect(url_for('b2b.invoice_details', invoice_id=statement.id))
+        
+    except Exception as e:
+        db.session.rollback()
+        flash(f'Error generating statement: {str(e)}', 'danger')
+        return redirect(url_for('b2b.agency_detail', agency_id=agency_id))
+
+
 @b2b_bp.route('/invoice/<int:invoice_id>')
 @login_required
 
