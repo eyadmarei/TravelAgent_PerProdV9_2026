@@ -382,6 +382,14 @@ def agency_detail(agency_id):
     # Get debit balance
     debit_balance = AgencyDebit.get_agency_debit_balance(agency_id)
     
+    # Get total outstanding from unpaid invoices (from previous periods)
+    unpaid_invoices = AgencyInvoice.query.filter(
+        AgencyInvoice.agency_id == agency_id,
+        AgencyInvoice.billing_period_id != current_period.id,
+        AgencyInvoice.payment_status.in_(['UNPAID', 'PARTIAL'])
+    ).all()
+    unpaid_invoice_balance = sum(inv.get_outstanding_balance() for inv in unpaid_invoices)
+    
     # Check if there's an invoice for this period
     period_invoice = AgencyInvoice.query.filter_by(
         agency_id=agency_id,
@@ -398,6 +406,9 @@ def agency_detail(agency_id):
     from datetime import datetime
     today = datetime.now().strftime('%Y-%m-%d')
     
+    # Total outstanding = debits + unpaid invoices from previous periods
+    total_outstanding = debit_balance + unpaid_invoice_balance
+    
     return render_template('b2b/agency_detail.html',
                          agency=agency,
                          bookings=bookings,
@@ -407,6 +418,8 @@ def agency_detail(agency_id):
                          billing_periods=billing_periods,
                          credit_balance=credit_balance,
                          debit_balance=debit_balance,
+                         unpaid_invoice_balance=unpaid_invoice_balance,
+                         total_outstanding=total_outstanding,
                          has_invoice=has_invoice,
                          period_invoice=period_invoice,
                          period_invoice_payments=period_invoice_payments,
@@ -672,30 +685,41 @@ def generate_statement(agency_id):
         agency = Customer.query.get_or_404(agency_id)
         period_id = request.form.get('period_id')
         
+        # Get current period
+        if period_id:
+            current_period = BillingPeriod.query.get_or_404(period_id)
+        else:
+            current_period = BillingPeriod.get_or_create_current()
+        
         # Get outstanding debit balance
         debit_balance = AgencyDebit.get_agency_debit_balance(agency_id)
         
-        if debit_balance <= 0:
+        # Get unpaid invoices from previous periods
+        unpaid_invoices = AgencyInvoice.query.filter(
+            AgencyInvoice.agency_id == agency_id,
+            AgencyInvoice.billing_period_id != current_period.id,
+            AgencyInvoice.payment_status.in_(['UNPAID', 'PARTIAL'])
+        ).all()
+        unpaid_invoice_balance = sum(inv.get_outstanding_balance() for inv in unpaid_invoices)
+        
+        # Total outstanding
+        total_outstanding = debit_balance + unpaid_invoice_balance
+        
+        if total_outstanding <= 0:
             flash('No outstanding balance to send statement for', 'warning')
             return redirect(url_for('b2b.agency_detail', agency_id=agency_id))
         
-        # Get current billing period
-        if period_id:
-            billing_period = BillingPeriod.query.get_or_404(period_id)
-        else:
-            billing_period = BillingPeriod.get_or_create_current()
-        
         # Calculate period dates
-        period_start = datetime(billing_period.year, billing_period.month, 1).date()
-        if billing_period.month == 12:
-            period_end = datetime(billing_period.year + 1, 1, 1).date() - timedelta(days=1)
+        period_start = datetime(current_period.year, current_period.month, 1).date()
+        if current_period.month == 12:
+            period_end = datetime(current_period.year + 1, 1, 1).date() - timedelta(days=1)
         else:
-            period_end = datetime(billing_period.year, billing_period.month + 1, 1).date() - timedelta(days=1)
+            period_end = datetime(current_period.year, current_period.month + 1, 1).date() - timedelta(days=1)
         
         # Check if statement already exists for this period
         existing_invoice = AgencyInvoice.query.filter(
             AgencyInvoice.agency_id == agency_id,
-            AgencyInvoice.billing_period_id == billing_period.id
+            AgencyInvoice.billing_period_id == current_period.id
         ).first()
         
         if existing_invoice:
@@ -707,17 +731,17 @@ def generate_statement(agency_id):
         statement = AgencyInvoice(
             invoice_number=invoice_number,
             agency_id=agency_id,
-            billing_period_id=billing_period.id,
+            billing_period_id=current_period.id,
             period_start=period_start,
             period_end=period_end,
             total_amount=0.0,  # No current charges
             payment_status='UNPAID',
-            notes=f'Statement for outstanding balance of ${debit_balance:.2f}'
+            notes=f'Statement for outstanding balance of ${total_outstanding:.2f}'
         )
         db.session.add(statement)
         db.session.commit()
         
-        flash(f'Statement {invoice_number} generated for outstanding balance of ${debit_balance:.2f}', 'success')
+        flash(f'Statement {invoice_number} generated for outstanding balance of ${total_outstanding:.2f}', 'success')
         return redirect(url_for('b2b.invoice_details', invoice_id=statement.id))
         
     except Exception as e:

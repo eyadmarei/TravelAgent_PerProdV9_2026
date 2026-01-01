@@ -60,10 +60,10 @@
                                 {% if current_period.status == 'CLOSED' %}disabled title="Cannot generate invoice - period is closed"{% endif %}>
                             <i class="fas fa-file-invoice-dollar me-2"></i>Generate Invoice
                         </button>
-                        {% elif debit_balance > 0 %}
+                        {% elif total_outstanding > 0 %}
                         <button type="button" class="btn btn-orange ms-2" onclick="generateStatement()" 
                                 title="Send statement for outstanding balance">
-                            <i class="fas fa-file-alt me-2"></i>Send Statement (${{ "%.2f"|format(debit_balance) }})
+                            <i class="fas fa-file-alt me-2"></i>Send Statement (${{ "%.2f"|format(total_outstanding) }})
                         </button>
                         {% endif %}
                     </div>
@@ -176,7 +176,7 @@
         <div class="col-md-4">
             <div class="card border h-100">
                 <div class="card-body text-center">
-                    {% set net_balance = debit_balance - credit_balance %}
+                    {% set net_balance = total_outstanding - credit_balance %}
                     <h6 class="text-muted mb-1"><i class="fas fa-balance-scale me-2" style="color: #ffa500;"></i>Opening Balance</h6>
                     {% if net_balance > 0 %}
                     <h2 class="mb-0" style="color: #ef4444;">${{ "%.2f"|format(net_balance) }}</h2>
@@ -334,7 +334,7 @@ function generateInvoice() {
 
 function generateStatement() {
     // Generate a statement for outstanding balance (no current bookings)
-    if (confirm('Generate a statement for the outstanding balance of ${{ "%.2f"|format(debit_balance) }}?')) {
+    if (confirm('Generate a statement for the outstanding balance of ${{ "%.2f"|format(total_outstanding) }}?')) {
         const form = document.createElement('form');
         form.method = 'POST';
         form.action = '{{ url_for("b2b.generate_statement", agency_id=agency.id) }}';
