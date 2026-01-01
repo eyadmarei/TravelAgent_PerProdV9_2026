@@ -631,6 +631,11 @@ def generate_invoice():
             db.session.add(agency_invoice)
             db.session.flush()  # Get invoice ID
         
+        # Calculate opening balance (previous debits - available credits)
+        debit_balance = AgencyDebit.get_agency_debit_balance(agency_id)
+        credit_balance = AgencyPrepayment.get_agency_credit_balance(agency_id)
+        opening_balance = debit_balance - credit_balance  # Positive = owes money, Negative = has credit
+        
         # Link bookings to this new invoice
         total_amount = 0
         for booking in bookings:
@@ -638,10 +643,19 @@ def generate_invoice():
             total_amount += booking.total_amount
         
         agency_invoice.total_amount = total_amount
+        agency_invoice.opening_balance = opening_balance
         
         db.session.commit()
         
-        flash(f'Invoice {agency_invoice.invoice_number} generated for {billing_period.period_name}! Total: ${total_amount:.2f} ({len(bookings)} bookings)', 'success')
+        # Build message with opening balance info
+        net_amount = total_amount + opening_balance
+        balance_info = ""
+        if opening_balance > 0:
+            balance_info = f" (includes ${opening_balance:.2f} previous balance)"
+        elif opening_balance < 0:
+            balance_info = f" (includes ${abs(opening_balance):.2f} credit)"
+        
+        flash(f'Invoice {agency_invoice.invoice_number} generated for {billing_period.period_name}! Current: ${total_amount:.2f}, Net Due: ${net_amount:.2f}{balance_info}', 'success')
         return redirect(url_for('b2b.invoice_details', invoice_id=agency_invoice.id))
         
     except Exception as e:
