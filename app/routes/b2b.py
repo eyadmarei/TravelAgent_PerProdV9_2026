@@ -2162,16 +2162,16 @@ def balance_summary():
         BillingPeriod.month.desc()
     ).all()
     
-    # Get invoice totals by agency using SQL aggregation (much faster)
-    invoice_totals = db.session.query(
+    # Get CURRENT PERIOD invoice totals by agency
+    current_invoice_totals = db.session.query(
         AgencyInvoice.agency_id,
         func.sum(AgencyInvoice.total_amount).label('invoice_amount')
     ).filter(
         AgencyInvoice.billing_period_id == current_period.id
     ).group_by(AgencyInvoice.agency_id).all()
     
-    # Get payment totals by agency using a subquery
-    payment_totals = db.session.query(
+    # Get CURRENT PERIOD payment totals by agency
+    current_payment_totals = db.session.query(
         AgencyInvoice.agency_id,
         func.sum(AgencyInvoicePayment.amount).label('paid_amount')
     ).join(
@@ -2180,15 +2180,39 @@ def balance_summary():
         AgencyInvoice.billing_period_id == current_period.id
     ).group_by(AgencyInvoice.agency_id).all()
     
-    # Convert to dicts for easy lookup
-    payment_dict = {row.agency_id: float(row.paid_amount or 0) for row in payment_totals}
-    invoice_dict = {row.agency_id: {
-        'invoice_amount': float(row.invoice_amount or 0),
-        'paid_amount': payment_dict.get(row.agency_id, 0)
-    } for row in invoice_totals}
+    # Get PREVIOUS PERIODS unpaid invoice totals (all periods before current)
+    previous_invoice_totals = db.session.query(
+        AgencyInvoice.agency_id,
+        func.sum(AgencyInvoice.total_amount).label('invoice_amount')
+    ).filter(
+        AgencyInvoice.billing_period_id < current_period.id
+    ).group_by(AgencyInvoice.agency_id).all()
     
-    # Get agencies that have invoices for this period
-    agency_ids_with_invoices = set(invoice_dict.keys())
+    # Get PREVIOUS PERIODS payment totals
+    previous_payment_totals = db.session.query(
+        AgencyInvoice.agency_id,
+        func.sum(AgencyInvoicePayment.amount).label('paid_amount')
+    ).join(
+        AgencyInvoicePayment, AgencyInvoice.id == AgencyInvoicePayment.agency_invoice_id
+    ).filter(
+        AgencyInvoice.billing_period_id < current_period.id
+    ).group_by(AgencyInvoice.agency_id).all()
+    
+    # Convert to dicts for easy lookup
+    current_payment_dict = {row.agency_id: float(row.paid_amount or 0) for row in current_payment_totals}
+    current_invoice_dict = {row.agency_id: {
+        'invoice_amount': float(row.invoice_amount or 0),
+        'paid_amount': current_payment_dict.get(row.agency_id, 0)
+    } for row in current_invoice_totals}
+    
+    previous_payment_dict = {row.agency_id: float(row.paid_amount or 0) for row in previous_payment_totals}
+    previous_invoice_dict = {row.agency_id: {
+        'invoice_amount': float(row.invoice_amount or 0),
+        'paid_amount': previous_payment_dict.get(row.agency_id, 0)
+    } for row in previous_invoice_totals}
+    
+    # Get agencies that have invoices for current period
+    agency_ids_with_current_invoices = set(current_invoice_dict.keys())
     
     # Get all agencies
     agencies = Customer.query.filter(
@@ -2201,30 +2225,37 @@ def balance_summary():
         'invoice_amount': 0,
         'paid_amount': 0,
         'invoice_outstanding': 0,
-        'previous_debit': 0,
+        'previous_balance': 0,
         'total_due': 0
     }
     
     for agency in agencies:
-        # Get invoice data from pre-computed dict
-        inv_data = invoice_dict.get(agency.id, {'invoice_amount': 0, 'paid_amount': 0})
-        invoice_amount = inv_data['invoice_amount']
-        paid_amount = inv_data['paid_amount']
+        # Get CURRENT PERIOD invoice data
+        curr_data = current_invoice_dict.get(agency.id, {'invoice_amount': 0, 'paid_amount': 0})
+        invoice_amount = curr_data['invoice_amount']
+        paid_amount = curr_data['paid_amount']
         invoice_outstanding = invoice_amount - paid_amount
         
-        # Get previous debit balance
-        previous_debit = AgencyDebit.get_agency_debit_balance(agency.id)
+        # Get PREVIOUS PERIODS unpaid balance
+        prev_data = previous_invoice_dict.get(agency.id, {'invoice_amount': 0, 'paid_amount': 0})
+        previous_invoice_unpaid = prev_data['invoice_amount'] - prev_data['paid_amount']
+        
+        # Get agency debit balance (manual debits)
+        agency_debit = AgencyDebit.get_agency_debit_balance(agency.id)
+        
+        # Total previous balance = unpaid from previous periods + manual debits
+        previous_balance = max(0, previous_invoice_unpaid) + agency_debit
         
         # Total amount due
-        total_due = invoice_outstanding + previous_debit
+        total_due = invoice_outstanding + previous_balance
         
-        # Only include agencies with invoices or debits
-        if invoice_amount > 0 or previous_debit > 0:
+        # Include agencies with ANY outstanding balance (current or previous)
+        if invoice_amount > 0 or previous_balance > 0 or total_due > 0:
             # Get invoices for this agency (for action buttons)
             invoices = AgencyInvoice.query.filter_by(
                 agency_id=agency.id,
                 billing_period_id=current_period.id
-            ).all() if agency.id in agency_ids_with_invoices else []
+            ).all() if agency.id in agency_ids_with_current_invoices else []
             
             summary_data.append({
                 'agency': agency,
@@ -2232,7 +2263,7 @@ def balance_summary():
                 'invoice_amount': invoice_amount,
                 'paid_amount': paid_amount,
                 'invoice_outstanding': invoice_outstanding,
-                'previous_debit': previous_debit,
+                'previous_balance': previous_balance,
                 'total_due': total_due
             })
             
@@ -2240,7 +2271,7 @@ def balance_summary():
             totals['invoice_amount'] += invoice_amount
             totals['paid_amount'] += paid_amount
             totals['invoice_outstanding'] += invoice_outstanding
-            totals['previous_debit'] += previous_debit
+            totals['previous_balance'] += previous_balance
             totals['total_due'] += total_due
     
     return render_template('b2b/balance_summary.html',
@@ -2254,6 +2285,8 @@ def balance_summary():
 @login_required
 def balance_summary_pdf():
     """Download Agency Balance Summary as PDF"""
+    from sqlalchemy import func
+    
     # Get selected period
     period_id = request.args.get('period_id')
     if period_id:
@@ -2266,31 +2299,60 @@ def balance_summary_pdf():
         (Customer.customer_type == 'Agency') | (Customer.customer_type == 'Corporate')
     ).order_by(Customer.first_name).all()
     
+    # Get previous periods unpaid totals
+    previous_invoice_totals = db.session.query(
+        AgencyInvoice.agency_id,
+        func.sum(AgencyInvoice.total_amount).label('invoice_amount')
+    ).filter(
+        AgencyInvoice.billing_period_id < current_period.id
+    ).group_by(AgencyInvoice.agency_id).all()
+    
+    previous_payment_totals = db.session.query(
+        AgencyInvoice.agency_id,
+        func.sum(AgencyInvoicePayment.amount).label('paid_amount')
+    ).join(
+        AgencyInvoicePayment, AgencyInvoice.id == AgencyInvoicePayment.agency_invoice_id
+    ).filter(
+        AgencyInvoice.billing_period_id < current_period.id
+    ).group_by(AgencyInvoice.agency_id).all()
+    
+    previous_payment_dict = {row.agency_id: float(row.paid_amount or 0) for row in previous_payment_totals}
+    previous_invoice_dict = {row.agency_id: {
+        'invoice_amount': float(row.invoice_amount or 0),
+        'paid_amount': previous_payment_dict.get(row.agency_id, 0)
+    } for row in previous_invoice_totals}
+    
     # Build summary data
     summary_data = []
-    totals = {'invoice_amount': 0, 'paid_amount': 0, 'invoice_outstanding': 0, 'previous_debit': 0, 'total_due': 0}
+    totals = {'invoice_amount': 0, 'paid_amount': 0, 'invoice_outstanding': 0, 'previous_balance': 0, 'total_due': 0}
     
     for agency in agencies:
         invoices = AgencyInvoice.query.filter_by(agency_id=agency.id, billing_period_id=current_period.id).all()
         invoice_amount = sum(inv.total_amount for inv in invoices)
         paid_amount = sum(inv.get_total_paid() for inv in invoices)
         invoice_outstanding = sum(inv.get_outstanding_balance() for inv in invoices)
-        previous_debit = AgencyDebit.get_agency_debit_balance(agency.id)
-        total_due = invoice_outstanding + previous_debit
         
-        if invoice_amount > 0 or previous_debit > 0:
+        # Get previous periods unpaid
+        prev_data = previous_invoice_dict.get(agency.id, {'invoice_amount': 0, 'paid_amount': 0})
+        previous_invoice_unpaid = prev_data['invoice_amount'] - prev_data['paid_amount']
+        agency_debit = AgencyDebit.get_agency_debit_balance(agency.id)
+        previous_balance = max(0, previous_invoice_unpaid) + agency_debit
+        
+        total_due = invoice_outstanding + previous_balance
+        
+        if invoice_amount > 0 or previous_balance > 0 or total_due > 0:
             summary_data.append({
                 'agency': agency,
                 'invoice_amount': invoice_amount,
                 'paid_amount': paid_amount,
                 'invoice_outstanding': invoice_outstanding,
-                'previous_debit': previous_debit,
+                'previous_balance': previous_balance,
                 'total_due': total_due
             })
             totals['invoice_amount'] += invoice_amount
             totals['paid_amount'] += paid_amount
             totals['invoice_outstanding'] += invoice_outstanding
-            totals['previous_debit'] += previous_debit
+            totals['previous_balance'] += previous_balance
             totals['total_due'] += total_due
     
     # Create PDF
@@ -2362,7 +2424,7 @@ def balance_summary_pdf():
     story.append(Spacer(1, 0.3*inch))
     
     # Data table
-    table_data = [['Agency', 'Invoice Amount', 'Paid', 'Outstanding', 'Prev. Debit', 'Total Due']]
+    table_data = [['Agency', 'Invoice Amount', 'Paid', 'Outstanding', 'Prev. Bal.', 'Total Due']]
     
     for item in summary_data:
         table_data.append([
@@ -2370,7 +2432,7 @@ def balance_summary_pdf():
             f"${item['invoice_amount']:.2f}",
             f"${item['paid_amount']:.2f}",
             f"${item['invoice_outstanding']:.2f}",
-            f"${item['previous_debit']:.2f}" if item['previous_debit'] > 0 else '-',
+            f"${item['previous_balance']:.2f}" if item['previous_balance'] > 0 else '-',
             f"${item['total_due']:.2f}"
         ])
     
@@ -2380,7 +2442,7 @@ def balance_summary_pdf():
         f"${totals['invoice_amount']:.2f}",
         f"${totals['paid_amount']:.2f}",
         f"${totals['invoice_outstanding']:.2f}",
-        f"${totals['previous_debit']:.2f}",
+        f"${totals['previous_balance']:.2f}",
         f"${totals['total_due']:.2f}"
     ])
     
@@ -2425,6 +2487,8 @@ def balance_summary_pdf():
 @login_required
 def balance_summary_excel():
     """Download Agency Balance Summary as Excel"""
+    from sqlalchemy import func
+    
     # Get selected period
     period_id = request.args.get('period_id')
     if period_id:
@@ -2437,31 +2501,60 @@ def balance_summary_excel():
         (Customer.customer_type == 'Agency') | (Customer.customer_type == 'Corporate')
     ).order_by(Customer.first_name).all()
     
+    # Get previous periods unpaid totals
+    previous_invoice_totals = db.session.query(
+        AgencyInvoice.agency_id,
+        func.sum(AgencyInvoice.total_amount).label('invoice_amount')
+    ).filter(
+        AgencyInvoice.billing_period_id < current_period.id
+    ).group_by(AgencyInvoice.agency_id).all()
+    
+    previous_payment_totals = db.session.query(
+        AgencyInvoice.agency_id,
+        func.sum(AgencyInvoicePayment.amount).label('paid_amount')
+    ).join(
+        AgencyInvoicePayment, AgencyInvoice.id == AgencyInvoicePayment.agency_invoice_id
+    ).filter(
+        AgencyInvoice.billing_period_id < current_period.id
+    ).group_by(AgencyInvoice.agency_id).all()
+    
+    previous_payment_dict = {row.agency_id: float(row.paid_amount or 0) for row in previous_payment_totals}
+    previous_invoice_dict = {row.agency_id: {
+        'invoice_amount': float(row.invoice_amount or 0),
+        'paid_amount': previous_payment_dict.get(row.agency_id, 0)
+    } for row in previous_invoice_totals}
+    
     # Build summary data
     summary_data = []
-    totals = {'invoice_amount': 0, 'paid_amount': 0, 'invoice_outstanding': 0, 'previous_debit': 0, 'total_due': 0}
+    totals = {'invoice_amount': 0, 'paid_amount': 0, 'invoice_outstanding': 0, 'previous_balance': 0, 'total_due': 0}
     
     for agency in agencies:
         invoices = AgencyInvoice.query.filter_by(agency_id=agency.id, billing_period_id=current_period.id).all()
         invoice_amount = sum(inv.total_amount for inv in invoices)
         paid_amount = sum(inv.get_total_paid() for inv in invoices)
         invoice_outstanding = sum(inv.get_outstanding_balance() for inv in invoices)
-        previous_debit = AgencyDebit.get_agency_debit_balance(agency.id)
-        total_due = invoice_outstanding + previous_debit
         
-        if invoice_amount > 0 or previous_debit > 0:
+        # Get previous periods unpaid
+        prev_data = previous_invoice_dict.get(agency.id, {'invoice_amount': 0, 'paid_amount': 0})
+        previous_invoice_unpaid = prev_data['invoice_amount'] - prev_data['paid_amount']
+        agency_debit = AgencyDebit.get_agency_debit_balance(agency.id)
+        previous_balance = max(0, previous_invoice_unpaid) + agency_debit
+        
+        total_due = invoice_outstanding + previous_balance
+        
+        if invoice_amount > 0 or previous_balance > 0 or total_due > 0:
             summary_data.append({
                 'agency': agency,
                 'invoice_amount': invoice_amount,
                 'paid_amount': paid_amount,
                 'invoice_outstanding': invoice_outstanding,
-                'previous_debit': previous_debit,
+                'previous_balance': previous_balance,
                 'total_due': total_due
             })
             totals['invoice_amount'] += invoice_amount
             totals['paid_amount'] += paid_amount
             totals['invoice_outstanding'] += invoice_outstanding
-            totals['previous_debit'] += previous_debit
+            totals['previous_balance'] += previous_balance
             totals['total_due'] += total_due
     
     # Create Excel workbook
@@ -2493,7 +2586,7 @@ def balance_summary_excel():
     ws['A2'].alignment = Alignment(horizontal='center')
     
     # Headers
-    headers = ['Agency', 'Invoice Amount', 'Paid', 'Outstanding', 'Previous Debit', 'Total Due']
+    headers = ['Agency', 'Invoice Amount', 'Paid', 'Outstanding', 'Previous Balance', 'Total Due']
     for col, header in enumerate(headers, 1):
         cell = ws.cell(row=4, column=col, value=header)
         cell.fill = navy_fill
@@ -2511,7 +2604,7 @@ def balance_summary_excel():
         ws.cell(row=row, column=3).number_format = '$#,##0.00'
         ws.cell(row=row, column=4, value=item['invoice_outstanding']).border = thin_border
         ws.cell(row=row, column=4).number_format = '$#,##0.00'
-        ws.cell(row=row, column=5, value=item['previous_debit'] if item['previous_debit'] > 0 else 0).border = thin_border
+        ws.cell(row=row, column=5, value=item['previous_balance'] if item['previous_balance'] > 0 else 0).border = thin_border
         ws.cell(row=row, column=5).number_format = '$#,##0.00'
         ws.cell(row=row, column=6, value=item['total_due']).border = thin_border
         ws.cell(row=row, column=6).number_format = '$#,##0.00'
@@ -2523,7 +2616,7 @@ def balance_summary_excel():
     ws.cell(row=totals_row, column=1).fill = light_gray_fill
     ws.cell(row=totals_row, column=1).border = thin_border
     
-    for col, key in enumerate(['invoice_amount', 'paid_amount', 'invoice_outstanding', 'previous_debit', 'total_due'], 2):
+    for col, key in enumerate(['invoice_amount', 'paid_amount', 'invoice_outstanding', 'previous_balance', 'total_due'], 2):
         cell = ws.cell(row=totals_row, column=col, value=totals[key])
         cell.font = totals_font
         cell.fill = light_gray_fill
@@ -2555,6 +2648,7 @@ def balance_summary_word():
     from docx.enum.table import WD_TABLE_ALIGNMENT
     from docx.oxml.ns import nsdecls
     from docx.oxml import parse_xml
+    from sqlalchemy import func
     
     # Get selected period
     period_id = request.args.get('period_id')
@@ -2568,31 +2662,60 @@ def balance_summary_word():
         (Customer.customer_type == 'Agency') | (Customer.customer_type == 'Corporate')
     ).order_by(Customer.first_name).all()
     
+    # Get previous periods unpaid totals
+    previous_invoice_totals = db.session.query(
+        AgencyInvoice.agency_id,
+        func.sum(AgencyInvoice.total_amount).label('invoice_amount')
+    ).filter(
+        AgencyInvoice.billing_period_id < current_period.id
+    ).group_by(AgencyInvoice.agency_id).all()
+    
+    previous_payment_totals = db.session.query(
+        AgencyInvoice.agency_id,
+        func.sum(AgencyInvoicePayment.amount).label('paid_amount')
+    ).join(
+        AgencyInvoicePayment, AgencyInvoice.id == AgencyInvoicePayment.agency_invoice_id
+    ).filter(
+        AgencyInvoice.billing_period_id < current_period.id
+    ).group_by(AgencyInvoice.agency_id).all()
+    
+    previous_payment_dict = {row.agency_id: float(row.paid_amount or 0) for row in previous_payment_totals}
+    previous_invoice_dict = {row.agency_id: {
+        'invoice_amount': float(row.invoice_amount or 0),
+        'paid_amount': previous_payment_dict.get(row.agency_id, 0)
+    } for row in previous_invoice_totals}
+    
     # Build summary data
     summary_data = []
-    totals = {'invoice_amount': 0, 'paid_amount': 0, 'invoice_outstanding': 0, 'previous_debit': 0, 'total_due': 0}
+    totals = {'invoice_amount': 0, 'paid_amount': 0, 'invoice_outstanding': 0, 'previous_balance': 0, 'total_due': 0}
     
     for agency in agencies:
         invoices = AgencyInvoice.query.filter_by(agency_id=agency.id, billing_period_id=current_period.id).all()
         invoice_amount = sum(inv.total_amount for inv in invoices)
         paid_amount = sum(inv.get_total_paid() for inv in invoices)
         invoice_outstanding = sum(inv.get_outstanding_balance() for inv in invoices)
-        previous_debit = AgencyDebit.get_agency_debit_balance(agency.id)
-        total_due = invoice_outstanding + previous_debit
         
-        if invoice_amount > 0 or previous_debit > 0:
+        # Get previous periods unpaid
+        prev_data = previous_invoice_dict.get(agency.id, {'invoice_amount': 0, 'paid_amount': 0})
+        previous_invoice_unpaid = prev_data['invoice_amount'] - prev_data['paid_amount']
+        agency_debit = AgencyDebit.get_agency_debit_balance(agency.id)
+        previous_balance = max(0, previous_invoice_unpaid) + agency_debit
+        
+        total_due = invoice_outstanding + previous_balance
+        
+        if invoice_amount > 0 or previous_balance > 0 or total_due > 0:
             summary_data.append({
                 'agency': agency,
                 'invoice_amount': invoice_amount,
                 'paid_amount': paid_amount,
                 'invoice_outstanding': invoice_outstanding,
-                'previous_debit': previous_debit,
+                'previous_balance': previous_balance,
                 'total_due': total_due
             })
             totals['invoice_amount'] += invoice_amount
             totals['paid_amount'] += paid_amount
             totals['invoice_outstanding'] += invoice_outstanding
-            totals['previous_debit'] += previous_debit
+            totals['previous_balance'] += previous_balance
             totals['total_due'] += total_due
     
     # Create Word document
@@ -2648,7 +2771,7 @@ def balance_summary_word():
     table.alignment = WD_TABLE_ALIGNMENT.CENTER
     
     # Header row
-    headers = ['Agency', 'Invoice Amount', 'Paid', 'Outstanding', 'Previous Debit', 'Total Due']
+    headers = ['Agency', 'Invoice Amount', 'Paid', 'Outstanding', 'Previous Balance', 'Total Due']
     header_cells = table.rows[0].cells
     for i, header in enumerate(headers):
         cell = header_cells[i]
@@ -2668,7 +2791,7 @@ def balance_summary_word():
         row_cells[1].text = f"${item['invoice_amount']:,.2f}"
         row_cells[2].text = f"${item['paid_amount']:,.2f}"
         row_cells[3].text = f"${item['invoice_outstanding']:,.2f}"
-        row_cells[4].text = f"${item['previous_debit']:,.2f}" if item['previous_debit'] > 0 else "-"
+        row_cells[4].text = f"${item['previous_balance']:,.2f}" if item['previous_balance'] > 0 else "-"
         row_cells[5].text = f"${item['total_due']:,.2f}"
         
         # Set font size and alignment
@@ -2694,7 +2817,7 @@ def balance_summary_word():
     totals_row[1].text = f"${totals['invoice_amount']:,.2f}"
     totals_row[2].text = f"${totals['paid_amount']:,.2f}"
     totals_row[3].text = f"${totals['invoice_outstanding']:,.2f}"
-    totals_row[4].text = f"${totals['previous_debit']:,.2f}"
+    totals_row[4].text = f"${totals['previous_balance']:,.2f}"
     totals_row[5].text = f"${totals['total_due']:,.2f}"
     
     # Style totals row - light orange background with dark blue text

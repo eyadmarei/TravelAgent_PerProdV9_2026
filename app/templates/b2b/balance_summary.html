@@ -56,8 +56,8 @@
         <div class="col-md-3">
             <div class="card border-0 shadow-sm bg-white">
                 <div class="card-body text-center">
-                    <h6 class="text-muted mb-1">Previous Debits</h6>
-                    <h3 class="mb-0 text-danger">${{ "%.2f"|format(totals.previous_debit) }}</h3>
+                    <h6 class="text-muted mb-1">Previous Balance</h6>
+                    <h3 class="mb-0 text-danger">${{ "%.2f"|format(totals.previous_balance) }}</h3>
                 </div>
             </div>
         </div>
@@ -88,7 +88,7 @@
                             <th class="text-end text-white">Invoice Amount</th>
                             <th class="text-end text-white">Paid</th>
                             <th class="text-end text-white">Outstanding</th>
-                            <th class="text-end text-white">Previous Debit</th>
+                            <th class="text-end text-white">Previous Balance</th>
                             <th class="text-end text-white">Total Due</th>
                             <th class="text-center text-white">Actions</th>
                         </tr>
@@ -114,8 +114,8 @@
                                 {% endif %}
                             </td>
                             <td class="text-end">
-                                {% if item.previous_debit > 0 %}
-                                <span class="text-orange">${{ "%.2f"|format(item.previous_debit) }}</span>
+                                {% if item.previous_balance > 0 %}
+                                <span class="text-orange">${{ "%.2f"|format(item.previous_balance) }}</span>
                                 {% else %}
                                 <span class="text-muted">-</span>
                                 {% endif %}
@@ -135,8 +135,8 @@
                                     </a>
                                     {% endfor %}
                                 {% endif %}
-                                {% if item.previous_debit > 0 %}
-                                <a href="{{ url_for('b2b.agency_debits', agency_id=item.agency.id) }}" class="btn btn-sm btn-outline-danger" title="View Debits">
+                                {% if item.previous_balance > 0 %}
+                                <a href="{{ url_for('b2b.agency_debits', agency_id=item.agency.id) }}" class="btn btn-sm btn-outline-danger" title="View Previous Balance">
                                     <i class="fas fa-exclamation-triangle"></i>
                                 </a>
                                 {% endif %}
@@ -150,7 +150,7 @@
                             <td class="text-end" style="color: #34495e;">${{ "%.2f"|format(totals.invoice_amount) }}</td>
                             <td class="text-end text-success">${{ "%.2f"|format(totals.paid_amount) }}</td>
                             <td class="text-end" style="color: #ffa500;">${{ "%.2f"|format(totals.invoice_outstanding) }}</td>
-                            <td class="text-end text-danger">${{ "%.2f"|format(totals.previous_debit) }}</td>
+                            <td class="text-end text-danger">${{ "%.2f"|format(totals.previous_balance) }}</td>
                             <td class="text-end" style="color: #ffa500;">${{ "%.2f"|format(totals.total_due) }}</td>
                             <td></td>
                         </tr>
