@@ -631,11 +631,6 @@ def generate_invoice():
             db.session.add(agency_invoice)
             db.session.flush()  # Get invoice ID
         
-        # Calculate opening balance (previous debits - available credits)
-        debit_balance = AgencyDebit.get_agency_debit_balance(agency_id)
-        credit_balance = AgencyPrepayment.get_agency_credit_balance(agency_id)
-        opening_balance = debit_balance - credit_balance  # Positive = owes money, Negative = has credit
-        
         # Link bookings to this new invoice
         total_amount = 0
         for booking in bookings:
@@ -643,7 +638,12 @@ def generate_invoice():
             total_amount += booking.total_amount
         
         agency_invoice.total_amount = total_amount
-        agency_invoice.opening_balance = opening_balance
+        
+        # Calculate opening balance for display (previous debits - available credits)
+        # Note: opening_balance is computed on-the-fly in templates to avoid double-counting
+        debit_balance = AgencyDebit.get_agency_debit_balance(agency_id)
+        credit_balance = AgencyPrepayment.get_agency_credit_balance(agency_id)
+        opening_balance = debit_balance - credit_balance
         
         db.session.commit()
         

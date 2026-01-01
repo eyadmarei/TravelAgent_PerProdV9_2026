@@ -177,20 +177,21 @@
                                     <td colspan="6" class="text-end"><strong>Current Period Charges:</strong></td>
                                     <td class="text-end"><strong>${{ "%.2f"|format(invoice.total_amount) }}</strong></td>
                                 </tr>
-                                {% set opening_bal = invoice.opening_balance or 0 %}
-                                {% if opening_bal > 0 %}
+                                {% set opening_bal = debit_balance - credit_balance %}
+                                {% if debit_balance > 0 %}
                                 <tr style="background-color: #fff3cd;">
                                     <td colspan="6" class="text-end">
                                         <span class="text-orange"><i class="fas fa-exclamation-triangle me-1"></i>Previous Balance Due:</span>
                                     </td>
-                                    <td class="text-end text-orange">+${{ "%.2f"|format(opening_bal) }}</td>
+                                    <td class="text-end text-orange">+${{ "%.2f"|format(debit_balance) }}</td>
                                 </tr>
-                                {% elif opening_bal < 0 %}
+                                {% endif %}
+                                {% if credit_balance > 0 %}
                                 <tr style="background-color: #d1fae5;">
                                     <td colspan="6" class="text-end">
-                                        <span class="text-success"><i class="fas fa-check-circle me-1"></i>Credit from Previous Period:</span>
+                                        <span class="text-success"><i class="fas fa-check-circle me-1"></i>Available Credit:</span>
                                     </td>
-                                    <td class="text-end text-success">-${{ "%.2f"|format(opening_bal|abs) }}</td>
+                                    <td class="text-end text-success">-${{ "%.2f"|format(credit_balance) }}</td>
                                 </tr>
                                 {% endif %}
                                 {% if opening_bal != 0 %}
