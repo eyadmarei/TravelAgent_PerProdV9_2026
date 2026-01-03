@@ -2162,57 +2162,47 @@ def balance_summary():
         BillingPeriod.month.desc()
     ).all()
     
-    # Get CURRENT PERIOD invoice totals by agency
-    current_invoice_totals = db.session.query(
-        AgencyInvoice.agency_id,
-        func.sum(AgencyInvoice.total_amount).label('invoice_amount')
-    ).filter(
-        AgencyInvoice.billing_period_id == current_period.id
-    ).group_by(AgencyInvoice.agency_id).all()
+    # CORRECT ACCOUNTING: Calculate outstanding PER-INVOICE, then sum
+    # This prevents overpayments on one invoice from offsetting underpayments on another
     
-    # Get CURRENT PERIOD payment totals by agency
-    current_payment_totals = db.session.query(
+    # Get ALL invoices with their payment totals
+    invoice_payments = db.session.query(
+        AgencyInvoice.id,
         AgencyInvoice.agency_id,
-        func.sum(AgencyInvoicePayment.amount).label('paid_amount')
-    ).join(
+        AgencyInvoice.billing_period_id,
+        AgencyInvoice.total_amount,
+        func.coalesce(func.sum(AgencyInvoicePayment.amount), 0).label('paid_amount')
+    ).outerjoin(
         AgencyInvoicePayment, AgencyInvoice.id == AgencyInvoicePayment.agency_invoice_id
-    ).filter(
-        AgencyInvoice.billing_period_id == current_period.id
-    ).group_by(AgencyInvoice.agency_id).all()
+    ).group_by(
+        AgencyInvoice.id, AgencyInvoice.agency_id, AgencyInvoice.billing_period_id, AgencyInvoice.total_amount
+    ).all()
     
-    # Get PREVIOUS PERIODS unpaid invoice totals (all periods before current)
-    previous_invoice_totals = db.session.query(
-        AgencyInvoice.agency_id,
-        func.sum(AgencyInvoice.total_amount).label('invoice_amount')
-    ).filter(
-        AgencyInvoice.billing_period_id < current_period.id
-    ).group_by(AgencyInvoice.agency_id).all()
+    # Build dictionaries for CURRENT and PREVIOUS period data
+    # Key insight: Calculate max(0, invoice - payments) PER INVOICE to avoid cross-invoice offsetting
+    current_invoice_dict = {}
+    previous_outstanding_dict = {}
+    agency_ids_with_current_invoices = set()
     
-    # Get PREVIOUS PERIODS payment totals
-    previous_payment_totals = db.session.query(
-        AgencyInvoice.agency_id,
-        func.sum(AgencyInvoicePayment.amount).label('paid_amount')
-    ).join(
-        AgencyInvoicePayment, AgencyInvoice.id == AgencyInvoicePayment.agency_invoice_id
-    ).filter(
-        AgencyInvoice.billing_period_id < current_period.id
-    ).group_by(AgencyInvoice.agency_id).all()
-    
-    # Convert to dicts for easy lookup
-    current_payment_dict = {row.agency_id: float(row.paid_amount or 0) for row in current_payment_totals}
-    current_invoice_dict = {row.agency_id: {
-        'invoice_amount': float(row.invoice_amount or 0),
-        'paid_amount': current_payment_dict.get(row.agency_id, 0)
-    } for row in current_invoice_totals}
-    
-    previous_payment_dict = {row.agency_id: float(row.paid_amount or 0) for row in previous_payment_totals}
-    previous_invoice_dict = {row.agency_id: {
-        'invoice_amount': float(row.invoice_amount or 0),
-        'paid_amount': previous_payment_dict.get(row.agency_id, 0)
-    } for row in previous_invoice_totals}
-    
-    # Get agencies that have invoices for current period
-    agency_ids_with_current_invoices = set(current_invoice_dict.keys())
+    for row in invoice_payments:
+        agency_id = row.agency_id
+        invoice_amount = float(row.total_amount or 0)
+        paid_amount = float(row.paid_amount or 0)
+        outstanding = max(0, invoice_amount - paid_amount)  # Per-invoice outstanding (never negative)
+        
+        if row.billing_period_id == current_period.id:
+            # Current period invoice
+            agency_ids_with_current_invoices.add(agency_id)
+            if agency_id not in current_invoice_dict:
+                current_invoice_dict[agency_id] = {'invoice_amount': 0, 'paid_amount': 0, 'outstanding': 0}
+            current_invoice_dict[agency_id]['invoice_amount'] += invoice_amount
+            current_invoice_dict[agency_id]['paid_amount'] += paid_amount
+            current_invoice_dict[agency_id]['outstanding'] += outstanding
+        elif row.billing_period_id < current_period.id:
+            # Previous period invoice - sum up per-invoice outstanding (positive only)
+            if agency_id not in previous_outstanding_dict:
+                previous_outstanding_dict[agency_id] = 0
+            previous_outstanding_dict[agency_id] += outstanding  # Add max(0, invoice-paid) per invoice
     
     # Get all agencies
     agencies = Customer.query.filter(
@@ -2231,27 +2221,22 @@ def balance_summary():
     
     for agency in agencies:
         # Get CURRENT PERIOD invoice data
-        curr_data = current_invoice_dict.get(agency.id, {'invoice_amount': 0, 'paid_amount': 0})
+        curr_data = current_invoice_dict.get(agency.id, {'invoice_amount': 0, 'paid_amount': 0, 'outstanding': 0})
         invoice_amount = curr_data['invoice_amount']
         paid_amount = curr_data['paid_amount']
-        invoice_outstanding = invoice_amount - paid_amount
+        invoice_outstanding = curr_data['outstanding']  # Use pre-calculated per-invoice outstanding
         
-        # Get PREVIOUS PERIODS unpaid balance
-        prev_data = previous_invoice_dict.get(agency.id, {'invoice_amount': 0, 'paid_amount': 0})
-        previous_invoice_unpaid = prev_data['invoice_amount'] - prev_data['paid_amount']
+        # Get PREVIOUS PERIODS unpaid balance (already calculated per-invoice)
+        previous_invoice_outstanding = previous_outstanding_dict.get(agency.id, 0)
         
         # Get agency debit balance (manual debits)
         agency_debit = AgencyDebit.get_agency_debit_balance(agency.id)
         
-        # Total previous balance = unpaid from previous periods + manual debits
-        previous_balance = max(0, previous_invoice_unpaid) + agency_debit
+        # Total previous balance = per-invoice outstanding from previous periods + manual debits
+        previous_balance = previous_invoice_outstanding + agency_debit
         
-        # Total amount due
+        # Total amount due = current period outstanding + previous balance
         total_due = invoice_outstanding + previous_balance
-        
-        # Debug logging for specific agencies
-        if agency.id == 37:
-            print(f"DEBUG Destination: prev_data={prev_data}, previous_invoice_unpaid={previous_invoice_unpaid}, agency_debit={agency_debit}, previous_balance={previous_balance}, total_due={total_due}")
         
         # Include agencies with ANY outstanding balance (current or previous)
         if invoice_amount > 0 or previous_balance > 0 or total_due > 0:
@@ -2303,44 +2288,53 @@ def balance_summary_pdf():
         (Customer.customer_type == 'Agency') | (Customer.customer_type == 'Corporate')
     ).order_by(Customer.first_name).all()
     
-    # Get previous periods unpaid totals
-    previous_invoice_totals = db.session.query(
+    # CORRECT ACCOUNTING: Calculate outstanding PER-INVOICE to prevent cross-invoice offsetting
+    invoice_payments = db.session.query(
+        AgencyInvoice.id,
         AgencyInvoice.agency_id,
-        func.sum(AgencyInvoice.total_amount).label('invoice_amount')
-    ).filter(
-        AgencyInvoice.billing_period_id < current_period.id
-    ).group_by(AgencyInvoice.agency_id).all()
-    
-    previous_payment_totals = db.session.query(
-        AgencyInvoice.agency_id,
-        func.sum(AgencyInvoicePayment.amount).label('paid_amount')
-    ).join(
+        AgencyInvoice.billing_period_id,
+        AgencyInvoice.total_amount,
+        func.coalesce(func.sum(AgencyInvoicePayment.amount), 0).label('paid_amount')
+    ).outerjoin(
         AgencyInvoicePayment, AgencyInvoice.id == AgencyInvoicePayment.agency_invoice_id
-    ).filter(
-        AgencyInvoice.billing_period_id < current_period.id
-    ).group_by(AgencyInvoice.agency_id).all()
+    ).group_by(
+        AgencyInvoice.id, AgencyInvoice.agency_id, AgencyInvoice.billing_period_id, AgencyInvoice.total_amount
+    ).all()
     
-    previous_payment_dict = {row.agency_id: float(row.paid_amount or 0) for row in previous_payment_totals}
-    previous_invoice_dict = {row.agency_id: {
-        'invoice_amount': float(row.invoice_amount or 0),
-        'paid_amount': previous_payment_dict.get(row.agency_id, 0)
-    } for row in previous_invoice_totals}
+    # Build dictionaries with per-invoice outstanding calculation
+    current_invoice_dict = {}
+    previous_outstanding_dict = {}
+    
+    for row in invoice_payments:
+        agency_id = row.agency_id
+        invoice_amount = float(row.total_amount or 0)
+        paid_amount = float(row.paid_amount or 0)
+        outstanding = max(0, invoice_amount - paid_amount)
+        
+        if row.billing_period_id == current_period.id:
+            if agency_id not in current_invoice_dict:
+                current_invoice_dict[agency_id] = {'invoice_amount': 0, 'paid_amount': 0, 'outstanding': 0}
+            current_invoice_dict[agency_id]['invoice_amount'] += invoice_amount
+            current_invoice_dict[agency_id]['paid_amount'] += paid_amount
+            current_invoice_dict[agency_id]['outstanding'] += outstanding
+        elif row.billing_period_id < current_period.id:
+            if agency_id not in previous_outstanding_dict:
+                previous_outstanding_dict[agency_id] = 0
+            previous_outstanding_dict[agency_id] += outstanding
     
     # Build summary data
     summary_data = []
     totals = {'invoice_amount': 0, 'paid_amount': 0, 'invoice_outstanding': 0, 'previous_balance': 0, 'total_due': 0}
     
     for agency in agencies:
-        invoices = AgencyInvoice.query.filter_by(agency_id=agency.id, billing_period_id=current_period.id).all()
-        invoice_amount = sum(inv.total_amount for inv in invoices)
-        paid_amount = sum(inv.get_total_paid() for inv in invoices)
-        invoice_outstanding = sum(inv.get_outstanding_balance() for inv in invoices)
+        curr_data = current_invoice_dict.get(agency.id, {'invoice_amount': 0, 'paid_amount': 0, 'outstanding': 0})
+        invoice_amount = curr_data['invoice_amount']
+        paid_amount = curr_data['paid_amount']
+        invoice_outstanding = curr_data['outstanding']
         
-        # Get previous periods unpaid
-        prev_data = previous_invoice_dict.get(agency.id, {'invoice_amount': 0, 'paid_amount': 0})
-        previous_invoice_unpaid = prev_data['invoice_amount'] - prev_data['paid_amount']
+        previous_invoice_outstanding = previous_outstanding_dict.get(agency.id, 0)
         agency_debit = AgencyDebit.get_agency_debit_balance(agency.id)
-        previous_balance = max(0, previous_invoice_unpaid) + agency_debit
+        previous_balance = previous_invoice_outstanding + agency_debit
         
         total_due = invoice_outstanding + previous_balance
         
@@ -2505,44 +2499,53 @@ def balance_summary_excel():
         (Customer.customer_type == 'Agency') | (Customer.customer_type == 'Corporate')
     ).order_by(Customer.first_name).all()
     
-    # Get previous periods unpaid totals
-    previous_invoice_totals = db.session.query(
+    # CORRECT ACCOUNTING: Calculate outstanding PER-INVOICE to prevent cross-invoice offsetting
+    invoice_payments = db.session.query(
+        AgencyInvoice.id,
         AgencyInvoice.agency_id,
-        func.sum(AgencyInvoice.total_amount).label('invoice_amount')
-    ).filter(
-        AgencyInvoice.billing_period_id < current_period.id
-    ).group_by(AgencyInvoice.agency_id).all()
-    
-    previous_payment_totals = db.session.query(
-        AgencyInvoice.agency_id,
-        func.sum(AgencyInvoicePayment.amount).label('paid_amount')
-    ).join(
+        AgencyInvoice.billing_period_id,
+        AgencyInvoice.total_amount,
+        func.coalesce(func.sum(AgencyInvoicePayment.amount), 0).label('paid_amount')
+    ).outerjoin(
         AgencyInvoicePayment, AgencyInvoice.id == AgencyInvoicePayment.agency_invoice_id
-    ).filter(
-        AgencyInvoice.billing_period_id < current_period.id
-    ).group_by(AgencyInvoice.agency_id).all()
+    ).group_by(
+        AgencyInvoice.id, AgencyInvoice.agency_id, AgencyInvoice.billing_period_id, AgencyInvoice.total_amount
+    ).all()
     
-    previous_payment_dict = {row.agency_id: float(row.paid_amount or 0) for row in previous_payment_totals}
-    previous_invoice_dict = {row.agency_id: {
-        'invoice_amount': float(row.invoice_amount or 0),
-        'paid_amount': previous_payment_dict.get(row.agency_id, 0)
-    } for row in previous_invoice_totals}
+    # Build dictionaries with per-invoice outstanding calculation
+    current_invoice_dict = {}
+    previous_outstanding_dict = {}
+    
+    for row in invoice_payments:
+        agency_id = row.agency_id
+        invoice_amount = float(row.total_amount or 0)
+        paid_amount = float(row.paid_amount or 0)
+        outstanding = max(0, invoice_amount - paid_amount)
+        
+        if row.billing_period_id == current_period.id:
+            if agency_id not in current_invoice_dict:
+                current_invoice_dict[agency_id] = {'invoice_amount': 0, 'paid_amount': 0, 'outstanding': 0}
+            current_invoice_dict[agency_id]['invoice_amount'] += invoice_amount
+            current_invoice_dict[agency_id]['paid_amount'] += paid_amount
+            current_invoice_dict[agency_id]['outstanding'] += outstanding
+        elif row.billing_period_id < current_period.id:
+            if agency_id not in previous_outstanding_dict:
+                previous_outstanding_dict[agency_id] = 0
+            previous_outstanding_dict[agency_id] += outstanding
     
     # Build summary data
     summary_data = []
     totals = {'invoice_amount': 0, 'paid_amount': 0, 'invoice_outstanding': 0, 'previous_balance': 0, 'total_due': 0}
     
     for agency in agencies:
-        invoices = AgencyInvoice.query.filter_by(agency_id=agency.id, billing_period_id=current_period.id).all()
-        invoice_amount = sum(inv.total_amount for inv in invoices)
-        paid_amount = sum(inv.get_total_paid() for inv in invoices)
-        invoice_outstanding = sum(inv.get_outstanding_balance() for inv in invoices)
+        curr_data = current_invoice_dict.get(agency.id, {'invoice_amount': 0, 'paid_amount': 0, 'outstanding': 0})
+        invoice_amount = curr_data['invoice_amount']
+        paid_amount = curr_data['paid_amount']
+        invoice_outstanding = curr_data['outstanding']
         
-        # Get previous periods unpaid
-        prev_data = previous_invoice_dict.get(agency.id, {'invoice_amount': 0, 'paid_amount': 0})
-        previous_invoice_unpaid = prev_data['invoice_amount'] - prev_data['paid_amount']
+        previous_invoice_outstanding = previous_outstanding_dict.get(agency.id, 0)
         agency_debit = AgencyDebit.get_agency_debit_balance(agency.id)
-        previous_balance = max(0, previous_invoice_unpaid) + agency_debit
+        previous_balance = previous_invoice_outstanding + agency_debit
         
         total_due = invoice_outstanding + previous_balance
         
@@ -2666,44 +2669,53 @@ def balance_summary_word():
         (Customer.customer_type == 'Agency') | (Customer.customer_type == 'Corporate')
     ).order_by(Customer.first_name).all()
     
-    # Get previous periods unpaid totals
-    previous_invoice_totals = db.session.query(
+    # CORRECT ACCOUNTING: Calculate outstanding PER-INVOICE to prevent cross-invoice offsetting
+    invoice_payments = db.session.query(
+        AgencyInvoice.id,
         AgencyInvoice.agency_id,
-        func.sum(AgencyInvoice.total_amount).label('invoice_amount')
-    ).filter(
-        AgencyInvoice.billing_period_id < current_period.id
-    ).group_by(AgencyInvoice.agency_id).all()
-    
-    previous_payment_totals = db.session.query(
-        AgencyInvoice.agency_id,
-        func.sum(AgencyInvoicePayment.amount).label('paid_amount')
-    ).join(
+        AgencyInvoice.billing_period_id,
+        AgencyInvoice.total_amount,
+        func.coalesce(func.sum(AgencyInvoicePayment.amount), 0).label('paid_amount')
+    ).outerjoin(
         AgencyInvoicePayment, AgencyInvoice.id == AgencyInvoicePayment.agency_invoice_id
-    ).filter(
-        AgencyInvoice.billing_period_id < current_period.id
-    ).group_by(AgencyInvoice.agency_id).all()
+    ).group_by(
+        AgencyInvoice.id, AgencyInvoice.agency_id, AgencyInvoice.billing_period_id, AgencyInvoice.total_amount
+    ).all()
     
-    previous_payment_dict = {row.agency_id: float(row.paid_amount or 0) for row in previous_payment_totals}
-    previous_invoice_dict = {row.agency_id: {
-        'invoice_amount': float(row.invoice_amount or 0),
-        'paid_amount': previous_payment_dict.get(row.agency_id, 0)
-    } for row in previous_invoice_totals}
+    # Build dictionaries with per-invoice outstanding calculation
+    current_invoice_dict = {}
+    previous_outstanding_dict = {}
+    
+    for row in invoice_payments:
+        agency_id = row.agency_id
+        invoice_amount = float(row.total_amount or 0)
+        paid_amount = float(row.paid_amount or 0)
+        outstanding = max(0, invoice_amount - paid_amount)
+        
+        if row.billing_period_id == current_period.id:
+            if agency_id not in current_invoice_dict:
+                current_invoice_dict[agency_id] = {'invoice_amount': 0, 'paid_amount': 0, 'outstanding': 0}
+            current_invoice_dict[agency_id]['invoice_amount'] += invoice_amount
+            current_invoice_dict[agency_id]['paid_amount'] += paid_amount
+            current_invoice_dict[agency_id]['outstanding'] += outstanding
+        elif row.billing_period_id < current_period.id:
+            if agency_id not in previous_outstanding_dict:
+                previous_outstanding_dict[agency_id] = 0
+            previous_outstanding_dict[agency_id] += outstanding
     
     # Build summary data
     summary_data = []
     totals = {'invoice_amount': 0, 'paid_amount': 0, 'invoice_outstanding': 0, 'previous_balance': 0, 'total_due': 0}
     
     for agency in agencies:
-        invoices = AgencyInvoice.query.filter_by(agency_id=agency.id, billing_period_id=current_period.id).all()
-        invoice_amount = sum(inv.total_amount for inv in invoices)
-        paid_amount = sum(inv.get_total_paid() for inv in invoices)
-        invoice_outstanding = sum(inv.get_outstanding_balance() for inv in invoices)
+        curr_data = current_invoice_dict.get(agency.id, {'invoice_amount': 0, 'paid_amount': 0, 'outstanding': 0})
+        invoice_amount = curr_data['invoice_amount']
+        paid_amount = curr_data['paid_amount']
+        invoice_outstanding = curr_data['outstanding']
         
-        # Get previous periods unpaid
-        prev_data = previous_invoice_dict.get(agency.id, {'invoice_amount': 0, 'paid_amount': 0})
-        previous_invoice_unpaid = prev_data['invoice_amount'] - prev_data['paid_amount']
+        previous_invoice_outstanding = previous_outstanding_dict.get(agency.id, 0)
         agency_debit = AgencyDebit.get_agency_debit_balance(agency.id)
-        previous_balance = max(0, previous_invoice_unpaid) + agency_debit
+        previous_balance = previous_invoice_outstanding + agency_debit
         
         total_due = invoice_outstanding + previous_balance
         
