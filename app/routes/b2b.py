@@ -5,7 +5,7 @@ from app.models.booking import Booking
 from app.models import STATUS_CONFIRMED, STATUS_IN_PROGRESS
 from app.models.customer import Customer
 from app.models.service import ServiceItem
-from app.models.invoice import AgencyInvoice, AgencyInvoicePayment, AgencyPrepayment, AgencyDebit, AgencyDebitPayment
+from app.models.invoice import AgencyInvoice, AgencyInvoicePayment, AgencyPrepayment, AgencyDebit, AgencyDebitPayment, PaymentReceipt
 from app.models.billing_period import BillingPeriod
 from datetime import datetime, timedelta
 from dateutil.relativedelta import relativedelta
@@ -903,14 +903,18 @@ def record_payment(invoice_id):
         # Update invoice payment status
         invoice.update_payment_status()
         
+        # Create payment receipt (use outstanding_before which was captured BEFORE adding the payment)
+        receipt = PaymentReceipt.create_for_payment(payment, balance_before=outstanding_before, issued_by_id=created_by_id)
+        db.session.add(receipt)
+        
         db.session.commit()
         
         # Build success message
         if surplus_amount > 0:
             applied_amount = amount - surplus_amount
-            flash(f'Payment of ${amount:.2f} recorded! ${applied_amount:.2f} applied to invoice, ${surplus_amount:.2f} added to credit balance.', 'success')
+            flash(f'Payment of ${amount:.2f} recorded! ${applied_amount:.2f} applied to invoice, ${surplus_amount:.2f} added to credit balance. Receipt #{receipt.receipt_number} generated.', 'success')
         else:
-            flash(f'Payment of ${amount:.2f} recorded successfully!', 'success')
+            flash(f'Payment of ${amount:.2f} recorded successfully! Receipt #{receipt.receipt_number} generated.', 'success')
         
         return redirect(url_for('b2b.invoice_details', invoice_id=invoice_id))
         
@@ -1236,6 +1240,204 @@ def download_invoice_pdf(invoice_id):
     except Exception as e:
         flash(f'Error generating PDF: {str(e)}', 'danger')
         return redirect(url_for('b2b.invoice_details', invoice_id=invoice_id))
+
+
+@b2b_bp.route('/receipt/<int:receipt_id>/pdf')
+@login_required
+def download_receipt_pdf(receipt_id):
+    """Generate and download PDF payment receipt"""
+    try:
+        receipt = PaymentReceipt.query.get_or_404(receipt_id)
+        agency = receipt.agency
+        invoice = receipt.invoice
+        
+        buffer = io.BytesIO()
+        doc = SimpleDocTemplate(buffer, pagesize=letter, 
+                               topMargin=0.5*inch, bottomMargin=0.5*inch,
+                               leftMargin=0.5*inch, rightMargin=0.5*inch)
+        styles = getSampleStyleSheet()
+        story = []
+        
+        page_width = 7.5*inch
+        
+        navy_primary = colors.HexColor('#0B1F3B')
+        light_gray = colors.HexColor('#F3F4F6')
+        success_green = colors.HexColor('#28A745')
+        success_green_light = colors.HexColor('#D4EDDA')
+        
+        logo_path = os.path.join(os.path.dirname(__file__), '../static/arabilogo.jpg')
+        
+        try:
+            if os.path.exists(logo_path):
+                logo = Image(logo_path, width=1.2*inch, height=1.2*inch)
+                company_para = Paragraph('<para align="center"><b><font size="18" color="white">Arab Travel Group</font></b><br/><font size="14" color="white">PAYMENT RECEIPT</font></para>', styles['Normal'])
+                header_data = [[logo, company_para]]
+                header_table = Table(header_data, colWidths=[1.5*inch, 6*inch])
+                header_table.setStyle(TableStyle([
+                    ('BACKGROUND', (0, 0), (-1, -1), navy_primary),
+                    ('ALIGN', (0, 0), (0, 0), 'CENTER'),
+                    ('ALIGN', (1, 0), (1, 0), 'CENTER'),
+                    ('VALIGN', (0, 0), (-1, -1), 'MIDDLE'),
+                    ('TOPPADDING', (0, 0), (-1, -1), 15),
+                    ('BOTTOMPADDING', (0, 0), (-1, -1), 15),
+                    ('LEFTPADDING', (0, 0), (-1, -1), 15),
+                    ('RIGHTPADDING', (0, 0), (-1, -1), 15),
+                ]))
+            else:
+                header_data = [['Arab Travel Group'], ['PAYMENT RECEIPT']]
+                header_table = Table(header_data, colWidths=[page_width])
+                header_table.setStyle(TableStyle([
+                    ('BACKGROUND', (0, 0), (-1, -1), navy_primary),
+                    ('TEXTCOLOR', (0, 0), (-1, -1), colors.white),
+                    ('ALIGN', (0, 0), (-1, -1), 'CENTER'),
+                    ('FONTNAME', (0, 0), (0, 0), 'Helvetica-Bold'),
+                    ('FONTSIZE', (0, 0), (0, 0), 18),
+                    ('FONTNAME', (0, 1), (0, 1), 'Helvetica'),
+                    ('FONTSIZE', (0, 1), (0, 1), 14),
+                    ('VALIGN', (0, 0), (-1, -1), 'MIDDLE'),
+                    ('TOPPADDING', (0, 0), (-1, -1), 15),
+                    ('BOTTOMPADDING', (0, 0), (-1, -1), 15),
+                ]))
+        except Exception:
+            header_data = [['Arab Travel Group'], ['PAYMENT RECEIPT']]
+            header_table = Table(header_data, colWidths=[page_width])
+            header_table.setStyle(TableStyle([
+                ('BACKGROUND', (0, 0), (-1, -1), navy_primary),
+                ('TEXTCOLOR', (0, 0), (-1, -1), colors.white),
+                ('ALIGN', (0, 0), (-1, -1), 'CENTER'),
+                ('FONTNAME', (0, 0), (0, 0), 'Helvetica-Bold'),
+                ('FONTSIZE', (0, 0), (0, 0), 18),
+                ('FONTNAME', (0, 1), (0, 1), 'Helvetica'),
+                ('FONTSIZE', (0, 1), (0, 1), 14),
+                ('TOPPADDING', (0, 0), (-1, -1), 15),
+                ('BOTTOMPADDING', (0, 0), (-1, -1), 15),
+            ]))
+        
+        story.append(header_table)
+        story.append(Spacer(1, 0.3*inch))
+        
+        ref_data = [[f'Receipt #: {receipt.receipt_number}']]
+        ref_table = Table(ref_data, colWidths=[page_width])
+        ref_table.setStyle(TableStyle([
+            ('BACKGROUND', (0, 0), (-1, -1), success_green_light),
+            ('TEXTCOLOR', (0, 0), (-1, -1), success_green),
+            ('ALIGN', (0, 0), (-1, -1), 'CENTER'),
+            ('FONTNAME', (0, 0), (-1, -1), 'Helvetica-Bold'),
+            ('FONTSIZE', (0, 0), (-1, -1), 14),
+            ('TOPPADDING', (0, 0), (-1, -1), 10),
+            ('BOTTOMPADDING', (0, 0), (-1, -1), 10),
+        ]))
+        story.append(ref_table)
+        story.append(Spacer(1, 0.3*inch))
+        
+        info_data = [
+            ['Received From:', agency.name],
+            ['', agency.company_name or ''],
+            ['Receipt Date:', receipt.issued_at.strftime('%B %d, %Y')],
+            ['Payment Date:', receipt.payment_date.strftime('%B %d, %Y')],
+            ['Payment Method:', receipt.payment_method],
+            ['For Invoice:', invoice.invoice_number]
+        ]
+        
+        info_table = Table(info_data, colWidths=[2*inch, 5.5*inch])
+        info_table.setStyle(TableStyle([
+            ('FONTNAME', (0, 0), (0, -1), 'Helvetica-Bold'),
+            ('TEXTCOLOR', (0, 0), (0, -1), navy_primary),
+            ('FONTSIZE', (0, 0), (-1, -1), 11),
+            ('VALIGN', (0, 0), (-1, -1), 'TOP'),
+            ('TOPPADDING', (0, 0), (-1, -1), 4),
+            ('BOTTOMPADDING', (0, 0), (-1, -1), 4),
+        ]))
+        story.append(info_table)
+        story.append(Spacer(1, 0.4*inch))
+        
+        payment_details = [
+            ['Description', 'Amount'],
+            [f'Payment for Invoice {invoice.invoice_number}', f'${receipt.amount_received:.2f}'],
+            ['', ''],
+            ['Invoice Amount:', f'${invoice.total_amount:.2f}'],
+            ['Balance Before Payment:', f'${receipt.balance_before:.2f}'],
+            ['Amount Received:', f'${receipt.amount_received:.2f}'],
+            ['Balance After Payment:', f'${receipt.balance_after:.2f}'],
+        ]
+        
+        payment_table = Table(payment_details, colWidths=[5*inch, 2.5*inch])
+        payment_table.setStyle(TableStyle([
+            ('BACKGROUND', (0, 0), (-1, 0), navy_primary),
+            ('TEXTCOLOR', (0, 0), (-1, 0), colors.white),
+            ('FONTNAME', (0, 0), (-1, 0), 'Helvetica-Bold'),
+            ('FONTSIZE', (0, 0), (-1, 0), 11),
+            ('FONTSIZE', (0, 1), (-1, -1), 10),
+            ('ALIGN', (1, 0), (1, -1), 'RIGHT'),
+            ('ALIGN', (0, 3), (0, -1), 'RIGHT'),
+            ('FONTNAME', (0, 3), (-1, -1), 'Helvetica-Bold'),
+            ('BACKGROUND', (0, 3), (-1, -1), light_gray),
+            ('TEXTCOLOR', (0, 3), (-1, -1), navy_primary),
+            ('GRID', (0, 0), (-1, -1), 1, colors.HexColor('#CCCCCC')),
+            ('TOPPADDING', (0, 0), (-1, -1), 8),
+            ('BOTTOMPADDING', (0, 0), (-1, -1), 8),
+        ]))
+        story.append(payment_table)
+        story.append(Spacer(1, 0.5*inch))
+        
+        if receipt.balance_after <= 0:
+            status_text = 'PAID IN FULL'
+            status_bg = success_green
+        else:
+            status_text = f'REMAINING BALANCE: ${receipt.balance_after:.2f}'
+            status_bg = colors.HexColor('#FFC107')
+        
+        status_data = [[status_text]]
+        status_table = Table(status_data, colWidths=[page_width])
+        status_table.setStyle(TableStyle([
+            ('BACKGROUND', (0, 0), (-1, -1), status_bg),
+            ('TEXTCOLOR', (0, 0), (-1, -1), colors.white),
+            ('ALIGN', (0, 0), (-1, -1), 'CENTER'),
+            ('FONTNAME', (0, 0), (-1, -1), 'Helvetica-Bold'),
+            ('FONTSIZE', (0, 0), (-1, -1), 14),
+            ('TOPPADDING', (0, 0), (-1, -1), 12),
+            ('BOTTOMPADDING', (0, 0), (-1, -1), 12),
+        ]))
+        story.append(status_table)
+        story.append(Spacer(1, 0.5*inch))
+        
+        thank_you_data = [['Thank you for your payment!']]
+        thank_you_table = Table(thank_you_data, colWidths=[page_width])
+        thank_you_table.setStyle(TableStyle([
+            ('BACKGROUND', (0, 0), (-1, -1), navy_primary),
+            ('TEXTCOLOR', (0, 0), (-1, -1), colors.white),
+            ('ALIGN', (0, 0), (-1, -1), 'CENTER'),
+            ('FONTNAME', (0, 0), (-1, -1), 'Helvetica-Bold'),
+            ('FONTSIZE', (0, 0), (-1, -1), 12),
+            ('TOPPADDING', (0, 0), (-1, -1), 12),
+            ('BOTTOMPADDING', (0, 0), (-1, -1), 12),
+        ]))
+        story.append(thank_you_table)
+        story.append(Spacer(1, 0.15*inch))
+        
+        footer_text = Paragraph(
+            '<para align="center"><font size="7" color="#666666">'
+            'رام الله – ش.الارسال – مقابل مجمع المعراج – بجانب الطريفي مول – ط1<br/>'
+            'Tel: +970 2 2956640 | +970 2 2953537 | Fax: +970 2 2951331 | Mob: +970 599 440441 | P.O.Box: 27<br/>'
+            '<b>Corporate Email: Arabi@nowworld.com</b> | Web: www.arabtravel.ps'
+            '</font></para>',
+            styles['Normal']
+        )
+        story.append(footer_text)
+        
+        doc.build(story)
+        buffer.seek(0)
+        
+        return send_file(
+            buffer,
+            as_attachment=True,
+            download_name=f'Receipt_{receipt.receipt_number}.pdf',
+            mimetype='application/pdf'
+        )
+        
+    except Exception as e:
+        flash(f'Error generating receipt PDF: {str(e)}', 'danger')
+        return redirect(url_for('b2b.invoices'))
 
 
 @b2b_bp.route('/invoice/<int:invoice_id>/word')

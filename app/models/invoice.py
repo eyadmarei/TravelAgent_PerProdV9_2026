@@ -288,3 +288,85 @@ class AgencyDebitPayment(db.Model):
     
     def __repr__(self):
         return f'<AgencyDebitPayment {self.id} - ${self.amount} for Debit {self.agency_debit_id}>'
+
+
+class PaymentReceipt(db.Model):
+    """Payment receipts issued when agencies pay invoices"""
+    __tablename__ = 'payment_receipt'
+    
+    id = db.Column(db.Integer, primary_key=True)
+    receipt_number = db.Column(db.String(30), unique=True, nullable=False)
+    payment_id = db.Column(db.Integer, db.ForeignKey('agency_invoice_payment.id'), nullable=False, unique=True)
+    agency_id = db.Column(db.Integer, db.ForeignKey('customer.id'), nullable=False)
+    invoice_id = db.Column(db.Integer, db.ForeignKey('agency_invoice.id'), nullable=False)
+    
+    amount_received = db.Column(db.Float, nullable=False)
+    payment_date = db.Column(db.Date, nullable=False)
+    payment_method = db.Column(db.String(50), nullable=False)
+    
+    balance_before = db.Column(db.Float, nullable=False)
+    balance_after = db.Column(db.Float, nullable=False)
+    
+    issued_at = db.Column(db.DateTime, default=datetime.utcnow)
+    issued_by_id = db.Column(db.Integer, db.ForeignKey('user.id'), nullable=True)
+    notes = db.Column(db.Text, nullable=True)
+    
+    # Relationships - one-to-one with payment (uselist=False)
+    payment = db.relationship('AgencyInvoicePayment', backref=db.backref('receipt', uselist=False), foreign_keys=[payment_id])
+    agency = db.relationship('Customer', backref='payment_receipts', foreign_keys=[agency_id])
+    invoice = db.relationship('AgencyInvoice', backref='receipts', foreign_keys=[invoice_id])
+    
+    def __repr__(self):
+        return f'<PaymentReceipt {self.receipt_number} - ${self.amount_received}>'
+    
+    @staticmethod
+    def generate_receipt_number():
+        """Generate receipt number in format REC-MONTH-Serial (e.g., REC-JAN-001)"""
+        import re
+        month = datetime.now().strftime('%b').upper()
+        prefix = f'REC-{month}-'
+        
+        existing_receipts = PaymentReceipt.query.filter(
+            PaymentReceipt.receipt_number.like(f'{prefix}%')
+        ).all()
+        
+        max_serial = 0
+        for receipt in existing_receipts:
+            match = re.search(r'REC-[A-Z]+-(\d+)$', receipt.receipt_number)
+            if match:
+                serial_num = int(match.group(1))
+                if serial_num > max_serial:
+                    max_serial = serial_num
+        
+        serial = str(max_serial + 1).zfill(3)
+        return f"{prefix}{serial}"
+    
+    @staticmethod
+    def create_for_payment(payment, balance_before, issued_by_id=None):
+        """Create a receipt for an agency invoice payment
+        
+        Args:
+            payment: The AgencyInvoicePayment object
+            balance_before: The outstanding balance BEFORE this payment was applied (must be computed before adding payment)
+            issued_by_id: User ID of person issuing the receipt
+        """
+        invoice = payment.agency_invoice
+        agency = invoice.agency
+        
+        balance_after = max(0, balance_before - payment.amount)
+        
+        receipt = PaymentReceipt(
+            receipt_number=PaymentReceipt.generate_receipt_number(),
+            payment_id=payment.id,
+            agency_id=agency.id,
+            invoice_id=invoice.id,
+            amount_received=payment.amount,
+            payment_date=payment.payment_date,
+            payment_method=payment.payment_method,
+            balance_before=balance_before,
+            balance_after=balance_after,
+            issued_by_id=issued_by_id,
+            notes=payment.notes
+        )
+        
+        return receipt

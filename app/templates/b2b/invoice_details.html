@@ -238,6 +238,7 @@
                                             <th>Amount</th>
                                             <th>Method</th>
                                             <th>Notes</th>
+                                            <th class="text-center">Receipt</th>
                                         </tr>
                                     </thead>
                                     <tbody>
@@ -247,6 +248,16 @@
                                             <td>${{ "%.2f"|format(payment.amount) }}</td>
                                             <td>{{ payment.payment_method }}</td>
                                             <td>{{ payment.notes or '-' }}</td>
+                                            <td class="text-center">
+                                                {% if payment.receipt %}
+                                                <a href="{{ url_for('b2b.download_receipt_pdf', receipt_id=payment.receipt.id) }}" 
+                                                   class="btn btn-sm btn-outline-success" title="Download Receipt">
+                                                    <i class="fas fa-receipt me-1"></i>{{ payment.receipt.receipt_number }}
+                                                </a>
+                                                {% else %}
+                                                <span class="text-muted small">-</span>
+                                                {% endif %}
+                                            </td>
                                         </tr>
                                         {% endfor %}
                                     </tbody>
