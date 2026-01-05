@@ -1,0 +1,258 @@
+{% extends 'booking/confirmation_base.html' %}
+
+{% block service_icon %}fa-train{% endblock %}
+{% block confirmation_title %}Train Booking Confirmation{% endblock %}
+{% block confirmation_subtitle %}Enter train booking details for booking #{{ service_item.booking.reference_number }}{% endblock %}
+{% block breadcrumb_active %}Train Confirmation{% endblock %}
+{% block form_title %}Train Journey Details{% endblock %}
+{% block service_type %}TRAIN{% endblock %}
+
+{% block supplier_options %}
+{% for supplier in suppliers %}
+<option value="{{ supplier.code }}" {% if confirmation_data.supplier == supplier.code %}selected{% endif %}>{{ supplier.name }}</option>
+{% endfor %}
+{% if not suppliers %}
+<option value="Train Operator" {% if confirmation_data.supplier == 'Train Operator' %}selected{% endif %}>Train Operator</option>
+{% endif %}
+{% endblock %}
+
+{% block form_content %}
+<div class="row mb-4">
+    <div class="col-md-6">
+        <h5><i class="fas fa-train me-2"></i>Train Information</h5>
+        <div class="mb-3">
+            <label class="form-label">Train Operator / Railway</label>
+            <input type="text" name="train_operator" class="form-control" 
+                   value="{{ confirmation_data.train_operator or '' }}"
+                   placeholder="e.g., Amtrak, SNCF, Deutsche Bahn, Eurostar">
+        </div>
+        
+        <div class="mb-3">
+            <label class="form-label">Train Number / Service</label>
+            <input type="text" name="train_number" class="form-control" 
+                   value="{{ confirmation_data.train_number or '' }}"
+                   placeholder="e.g., ICE 123, TGV 456, Eurostar 9001">
+        </div>
+        
+        <div class="mb-3">
+            <label class="form-label">Class / Service Type</label>
+            <select name="class_type" class="form-select">
+                <option value="">-- Select Class --</option>
+                <option value="Standard" {% if confirmation_data.class_type == 'Standard' %}selected{% endif %}>Standard Class</option>
+                <option value="First Class" {% if confirmation_data.class_type == 'First Class' %}selected{% endif %}>First Class</option>
+                <option value="Business" {% if confirmation_data.class_type == 'Business' %}selected{% endif %}>Business Class</option>
+                <option value="Premium Economy" {% if confirmation_data.class_type == 'Premium Economy' %}selected{% endif %}>Premium Economy</option>
+                <option value="Sleeper" {% if confirmation_data.class_type == 'Sleeper' %}selected{% endif %}>Sleeper</option>
+                <option value="Couchette" {% if confirmation_data.class_type == 'Couchette' %}selected{% endif %}>Couchette</option>
+                <option value="VIP" {% if confirmation_data.class_type == 'VIP' %}selected{% endif %}>VIP</option>
+            </select>
+        </div>
+        
+        <div class="mb-3">
+            <label class="form-label">Seat / Compartment Number(s)</label>
+            <input type="text" name="seat_number" class="form-control" 
+                   value="{{ confirmation_data.seat_number or '' }}"
+                   placeholder="e.g., 15A, Coach 5 Seat 12">
+        </div>
+        
+        <div class="mb-3">
+            <label class="form-label">PNR / Booking Reference</label>
+            <input type="text" name="pnr" class="form-control" 
+                   value="{{ confirmation_data.pnr or '' }}"
+                   placeholder="Railway booking reference number">
+        </div>
+    </div>
+    
+    <div class="col-md-6">
+        <h5><i class="fas fa-user me-2"></i>Passenger Information</h5>
+        <div class="mb-3">
+            <label class="form-label">Passenger Name</label>
+            <input type="text" name="passenger_name" class="form-control" 
+                   value="{{ confirmation_data.passenger_name or '' }}"
+                   placeholder="Name of main passenger">
+        </div>
+        
+        <div class="mb-3">
+            <label class="form-label">Number of Passengers</label>
+            <input type="number" name="passenger_count" class="form-control" min="1" max="50"
+                   value="{{ confirmation_data.passenger_count or 1 }}"
+                   placeholder="Total passengers">
+        </div>
+        
+        <div class="mb-3">
+            <label class="form-label">Additional Passengers</label>
+            <textarea name="additional_passengers" class="form-control" rows="2" 
+                      placeholder="List additional passenger names (one per line)">{{ confirmation_data.additional_passengers or '' }}</textarea>
+        </div>
+    </div>
+</div>
+
+<div class="row mb-4">
+    <div class="col-md-6">
+        <h5><i class="fas fa-sign-out-alt me-2"></i>Departure Information</h5>
+        <div class="mb-3">
+            <label class="form-label">Departure Station</label>
+            <input type="text" name="departure_station" class="form-control" required 
+                   value="{{ confirmation_data.departure_station or '' }}"
+                   placeholder="e.g., London St Pancras, Paris Gare du Nord">
+        </div>
+        
+        <div class="mb-3">
+            <label class="form-label">Departure City</label>
+            <input type="text" name="departure_city" class="form-control" required 
+                   value="{{ confirmation_data.departure_city or '' }}"
+                   placeholder="e.g., London, Paris">
+        </div>
+        
+        <div class="row mb-3">
+            <div class="col-md-6">
+                <label class="form-label">Departure Date</label>
+                <input type="date" name="departure_date" class="form-control" required 
+                       value="{{ confirmation_data.departure_date or (service_item.start_date.strftime('%Y-%m-%d') if service_item.start_date else '') }}">
+            </div>
+            <div class="col-md-6">
+                <label class="form-label">Departure Time</label>
+                <input type="time" name="departure_time" class="form-control" 
+                       value="{{ confirmation_data.departure_time or '' }}">
+            </div>
+        </div>
+        
+        <div class="mb-3">
+            <label class="form-label">Platform / Track</label>
+            <input type="text" name="departure_platform" class="form-control" 
+                   value="{{ confirmation_data.departure_platform or '' }}"
+                   placeholder="e.g., Platform 5">
+        </div>
+    </div>
+    
+    <div class="col-md-6">
+        <h5><i class="fas fa-sign-in-alt me-2"></i>Arrival Information</h5>
+        <div class="mb-3">
+            <label class="form-label">Arrival Station</label>
+            <input type="text" name="arrival_station" class="form-control" required 
+                   value="{{ confirmation_data.arrival_station or '' }}"
+                   placeholder="e.g., Brussels Midi, Amsterdam Centraal">
+        </div>
+        
+        <div class="mb-3">
+            <label class="form-label">Arrival City</label>
+            <input type="text" name="arrival_city" class="form-control" required 
+                   value="{{ confirmation_data.arrival_city or '' }}"
+                   placeholder="e.g., Brussels, Amsterdam">
+        </div>
+        
+        <div class="row mb-3">
+            <div class="col-md-6">
+                <label class="form-label">Arrival Date</label>
+                <input type="date" name="arrival_date" class="form-control" 
+                       value="{{ confirmation_data.arrival_date or (service_item.end_date.strftime('%Y-%m-%d') if service_item.end_date else '') }}">
+            </div>
+            <div class="col-md-6">
+                <label class="form-label">Arrival Time</label>
+                <input type="time" name="arrival_time" class="form-control" 
+                       value="{{ confirmation_data.arrival_time or '' }}">
+            </div>
+        </div>
+        
+        <div class="mb-3">
+            <label class="form-label">Duration</label>
+            <input type="text" name="duration" class="form-control" 
+                   value="{{ confirmation_data.duration or '' }}"
+                   placeholder="e.g., 2h 15m">
+        </div>
+    </div>
+</div>
+
+<div class="row mb-4">
+    <div class="col-md-6">
+        <h5><i class="fas fa-concierge-bell me-2"></i>Amenities & Services</h5>
+        <div class="mb-3">
+            <label class="form-label">Meal Service</label>
+            <select name="meal_service" class="form-select">
+                <option value="">-- Select Meal Option --</option>
+                <option value="None" {% if confirmation_data.meal_service == 'None' %}selected{% endif %}>No Meal</option>
+                <option value="Light Refreshments" {% if confirmation_data.meal_service == 'Light Refreshments' %}selected{% endif %}>Light Refreshments</option>
+                <option value="Breakfast" {% if confirmation_data.meal_service == 'Breakfast' %}selected{% endif %}>Breakfast</option>
+                <option value="Lunch" {% if confirmation_data.meal_service == 'Lunch' %}selected{% endif %}>Lunch</option>
+                <option value="Dinner" {% if confirmation_data.meal_service == 'Dinner' %}selected{% endif %}>Dinner</option>
+                <option value="Full Catering" {% if confirmation_data.meal_service == 'Full Catering' %}selected{% endif %}>Full Catering</option>
+            </select>
+        </div>
+        
+        <div class="mb-3">
+            <label class="form-label">Luggage Allowance</label>
+            <input type="text" name="luggage_allowance" class="form-control" 
+                   value="{{ confirmation_data.luggage_allowance or '' }}"
+                   placeholder="e.g., 2 suitcases + 1 hand luggage">
+        </div>
+    </div>
+    
+    <div class="col-md-6">
+        <h5><i class="fas fa-clipboard-list me-2"></i>Special Requests</h5>
+        <div class="mb-3">
+            <textarea name="special_requests" class="form-control" rows="4" 
+                      placeholder="e.g., wheelchair accessible, quiet coach, window seat, power outlet">{{ confirmation_data.special_requests or '' }}</textarea>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block service_script %}
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const departureDateInput = document.querySelector('input[name="departure_date"]');
+    const arrivalDateInput = document.querySelector('input[name="arrival_date"]');
+    const departureTimeInput = document.querySelector('input[name="departure_time"]');
+    const arrivalTimeInput = document.querySelector('input[name="arrival_time"]');
+    const durationInput = document.querySelector('input[name="duration"]');
+    
+    if (departureDateInput && arrivalDateInput) {
+        const validateDates = () => {
+            if (departureDateInput.value && arrivalDateInput.value) {
+                const departureDate = new Date(departureDateInput.value);
+                const arrivalDate = new Date(arrivalDateInput.value);
+                
+                if (arrivalDate < departureDate) {
+                    arrivalDateInput.setCustomValidity('Arrival date must be on or after departure date');
+                } else {
+                    arrivalDateInput.setCustomValidity('');
+                }
+            }
+        };
+        
+        departureDateInput.addEventListener('change', validateDates);
+        arrivalDateInput.addEventListener('change', validateDates);
+    }
+    
+    if (departureDateInput && arrivalDateInput) {
+        departureDateInput.addEventListener('change', function() {
+            if (!arrivalDateInput.value && this.value) {
+                arrivalDateInput.value = this.value;
+            }
+        });
+    }
+    
+    function calculateDuration() {
+        if (departureDateInput.value && arrivalDateInput.value && 
+            departureTimeInput.value && arrivalTimeInput.value) {
+            const depDateTime = new Date(departureDateInput.value + 'T' + departureTimeInput.value);
+            const arrDateTime = new Date(arrivalDateInput.value + 'T' + arrivalTimeInput.value);
+            
+            if (arrDateTime > depDateTime) {
+                const diffMs = arrDateTime - depDateTime;
+                const hours = Math.floor(diffMs / (1000 * 60 * 60));
+                const minutes = Math.floor((diffMs % (1000 * 60 * 60)) / (1000 * 60));
+                durationInput.value = `${hours}h ${minutes}m`;
+            }
+        }
+    }
+    
+    if (departureTimeInput && arrivalTimeInput && durationInput) {
+        departureTimeInput.addEventListener('change', calculateDuration);
+        arrivalTimeInput.addEventListener('change', calculateDuration);
+        departureDateInput.addEventListener('change', calculateDuration);
+        arrivalDateInput.addEventListener('change', calculateDuration);
+    }
+});
+</script>
+{% endblock %}

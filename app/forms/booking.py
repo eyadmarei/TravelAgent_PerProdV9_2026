@@ -3,7 +3,7 @@ from wtforms import StringField, DateField, TextAreaField, FloatField, SubmitFie
 from wtforms.validators import DataRequired, Optional, Length
 
 from app.models import (
-    SERVICE_FLIGHT, SERVICE_HOTEL, SERVICE_TRANSPORT, SERVICE_BUS,
+    SERVICE_FLIGHT, SERVICE_HOTEL, SERVICE_TRANSPORT, SERVICE_BUS, SERVICE_TRAIN,
     SERVICE_VISA, SERVICE_INSURANCE, SERVICE_SPORTS_TICKET,
     STATUS_REQUEST, STATUS_BOOKED, STATUS_IN_PROGRESS, STATUS_COMPLETED
 )
@@ -25,6 +25,7 @@ class BookingRequestForm(FlaskForm):
         (SERVICE_HOTEL, 'Hotel'),
         (SERVICE_TRANSPORT, 'Transport'),
         (SERVICE_BUS, 'Bus'),
+        (SERVICE_TRAIN, 'Train'),
         (SERVICE_VISA, 'Visa'),
         (SERVICE_INSURANCE, 'Insurance'),
         (SERVICE_SPORTS_TICKET, 'Sports Ticket')
@@ -65,6 +66,7 @@ class ServiceItemForm(FlaskForm):
         (SERVICE_HOTEL, 'Hotel'),
         (SERVICE_TRANSPORT, 'Transport'),
         (SERVICE_BUS, 'Bus'),
+        (SERVICE_TRAIN, 'Train'),
         (SERVICE_VISA, 'Visa'),
         (SERVICE_INSURANCE, 'Insurance'),
         (SERVICE_SPORTS_TICKET, 'Sports Ticket')

@@ -324,6 +324,8 @@ class ModernVoucherGenerator:
                 content.extend(self._create_flight_details(item, confirmation_details, i))
             elif service_type == 'HOTEL':
                 content.extend(self._create_hotel_details(item, confirmation_details, i))
+            elif service_type == 'TRAIN':
+                content.extend(self._create_train_details(item, confirmation_details, i))
             else:
                 content.extend(self._create_general_service_details(item, confirmation_details, i))
         
@@ -615,6 +617,126 @@ class ModernVoucherGenerator:
         ]))
         
         content.append(hotel_table)
+        content.append(Spacer(1, 0.2*inch))
+        
+        return content
+
+    def _create_train_details(self, item, confirmation_details, index):
+        """Create train service details from confirmation data"""
+        content = []
+        
+        if confirmation_details:
+            train_operator = confirmation_details.get('train_operator', 'N/A')
+            train_number = confirmation_details.get('train_number', 'N/A')
+            departure_station = confirmation_details.get('departure_station', 'N/A')
+            arrival_station = confirmation_details.get('arrival_station', 'N/A')
+            departure_city = confirmation_details.get('departure_city', '')
+            arrival_city = confirmation_details.get('arrival_city', '')
+            departure_date = confirmation_details.get('departure_date', item.start_date.strftime('%Y-%m-%d'))
+            departure_time = confirmation_details.get('departure_time', 'N/A')
+            arrival_time = confirmation_details.get('arrival_time', '')
+            travel_class = confirmation_details.get('class_type', 'Standard')
+            seat_number = confirmation_details.get('seat_number', '')
+            passenger_name = confirmation_details.get('passenger_name', '')
+            pnr = confirmation_details.get('pnr', '')
+            duration = confirmation_details.get('duration', '')
+            
+            # Format date
+            try:
+                from datetime import datetime
+                date_obj = datetime.strptime(departure_date, '%Y-%m-%d')
+                formatted_date = date_obj.strftime('%d %b %Y')
+            except:
+                formatted_date = departure_date
+            
+            # Get passenger names
+            if not passenger_name:
+                booking = item.booking
+                if booking.customer:
+                    passenger_name = booking.customer.name
+                else:
+                    passenger_name = booking.requester.username
+            
+            # Format route info
+            if departure_city and arrival_city:
+                route_info = f"{departure_city} → {arrival_city}"
+            else:
+                route_info = f"{departure_station} → {arrival_station}"
+            
+            full_description = f"{train_operator} {train_number}\n{route_info}"
+            
+            # Time info
+            time_info = departure_time
+            if arrival_time:
+                time_info = f"{departure_time} - {arrival_time}"
+            if duration:
+                time_info += f" ({duration})"
+            
+            train_data = [
+                ["🚂 Train Details", "", "", "", ""],
+                ["Service", "Description", "Dates", "Status", "Amount"],
+                ["TRAIN", full_description, formatted_date, "Confirmed", f"${item.amount:.2f}" if item.amount else "$0.00"],
+                ["Class", travel_class, "", "", ""],
+                ["Departure", f"{departure_station}" if departure_station else departure_city, time_info, "", ""],
+                ["Arrival", f"{arrival_station}" if arrival_station else arrival_city, "", "", ""],
+                ["Passenger", passenger_name, "", "", ""]
+            ]
+            
+            # Add PNR if available
+            if pnr:
+                train_data.append(["PNR/Ref", pnr, "", "", ""])
+            
+            # Add seat info if available
+            if seat_number:
+                train_data.append(["Seat", seat_number, "", "", ""])
+        else:
+            # Fallback if no confirmation data
+            booking = item.booking
+            passenger_name = booking.customer.name if booking.customer else booking.requester.username
+            
+            train_data = [
+                ["🚂 Train Details", "", "", "", ""],
+                ["Service", "Description", "Dates", "Status", "Amount"],
+                ["TRAIN", item.description or "Train Service", item.start_date.strftime('%d %b %Y'), "Confirmed", f"${item.amount:.2f}" if item.amount else "$0.00"],
+                ["Passenger", passenger_name, "", "", ""]
+            ]
+        
+        train_table = Table(train_data, colWidths=[1.0*inch, 2.0*inch, 1.5*inch, 1.0*inch, 0.8*inch])
+        train_table.setStyle(TableStyle([
+            # Section header row (row 0) - span across all columns with dark blue background
+            ('SPAN', (0, 0), (-1, 0)),
+            ('BACKGROUND', (0, 0), (-1, 0), self.primary_color),
+            ('FONTNAME', (0, 0), (-1, 0), 'Helvetica-Bold'),
+            ('FONTSIZE', (0, 0), (-1, 0), 9),
+            ('TEXTCOLOR', (0, 0), (-1, 0), colors.white),
+            ('ALIGN', (0, 0), (-1, 0), 'LEFT'),
+            
+            # Column header row (row 1) - light gray background with dark blue text
+            ('BACKGROUND', (0, 1), (-1, 1), self.light_gray),
+            ('FONTNAME', (0, 1), (-1, 1), 'Helvetica-Bold'),
+            ('FONTSIZE', (0, 1), (-1, 1), 9),
+            ('TEXTCOLOR', (0, 1), (-1, 1), self.primary_color),
+            
+            # Font size for data rows
+            ('FONTSIZE', (0, 2), (-1, -1), 9),
+            
+            # Alternating row colors for data rows only (starting from row 2)
+            ('ROWBACKGROUNDS', (0, 2), (-1, -1), [colors.white, colors.HexColor('#FAFAFA')]),
+            
+            # Only outer border and lines under headers
+            ('BOX', (0, 0), (-1, -1), 0.5, colors.grey),
+            ('LINEBELOW', (0, 0), (-1, 0), 1, colors.black),
+            ('LINEBELOW', (0, 1), (-1, 1), 0.5, colors.grey),
+            
+            # Compact padding with better spacing
+            ('LEFTPADDING', (0, 0), (-1, -1), 6),
+            ('RIGHTPADDING', (0, 0), (-1, -1), 6),
+            ('TOPPADDING', (0, 0), (-1, -1), 4),
+            ('BOTTOMPADDING', (0, 0), (-1, -1), 4),
+            ('VALIGN', (0, 0), (-1, -1), 'TOP'),
+        ]))
+        
+        content.append(train_table)
         content.append(Spacer(1, 0.2*inch))
         
         return content

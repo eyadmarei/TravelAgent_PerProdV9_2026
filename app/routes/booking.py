@@ -2135,6 +2135,74 @@ def confirm_service(item_id):
             
             document.notes = json.dumps(bus_details)
             
+        elif service_item.service_type == 'TRAIN':
+            # Update service item amount with selling price if provided
+            if selling_amount is not None:
+                service_item.amount = selling_amount
+                print(f"Updated service item amount to: {selling_amount}", file=sys.stderr)
+                
+                # CRITICAL: Recalculate booking total_amount after updating service item
+                booking = service_item.booking
+                booking.total_amount = sum(item.amount for item in booking.service_items)
+                print(f"🔄 Recalculated booking total_amount: {booking.total_amount}", file=sys.stderr)
+            
+            # Update service description with passenger name and route information
+            passenger_name = request.form.get('passenger_name', '')
+            departure_station = request.form.get('departure_station', '')
+            arrival_station = request.form.get('arrival_station', '')
+            departure_city = request.form.get('departure_city', '')
+            arrival_city = request.form.get('arrival_city', '')
+            train_operator = request.form.get('train_operator', '')
+            
+            if passenger_name and departure_city and arrival_city:
+                service_item.description = f"Train {departure_city} - {arrival_city} - {passenger_name}"
+            elif departure_city and arrival_city:
+                service_item.description = f"Train {departure_city} - {arrival_city}"
+            elif departure_station and arrival_station:
+                service_item.description = f"Train {departure_station} - {arrival_station}"
+            elif departure_city:
+                service_item.description = f"Train from {departure_city}"
+            elif arrival_city:
+                service_item.description = f"Train to {arrival_city}"
+            
+            train_details = {
+                'train_operator': train_operator,
+                'train_number': request.form.get('train_number', ''),
+                'pnr': request.form.get('pnr', ''),
+                'passenger_name': passenger_name,
+                'passenger_count': request.form.get('passenger_count', '1'),
+                'additional_passengers': request.form.get('additional_passengers', ''),
+                'departure_station': departure_station,
+                'departure_city': departure_city,
+                'departure_date': request.form.get('departure_date', ''),
+                'departure_time': request.form.get('departure_time', ''),
+                'departure_platform': request.form.get('departure_platform', ''),
+                'arrival_station': arrival_station,
+                'arrival_city': arrival_city,
+                'arrival_date': request.form.get('arrival_date', ''),
+                'arrival_time': request.form.get('arrival_time', ''),
+                'duration': request.form.get('duration', ''),
+                'seat_number': request.form.get('seat_number', ''),
+                'class_type': request.form.get('class_type', ''),
+                'meal_service': request.form.get('meal_service', ''),
+                'luggage_allowance': request.form.get('luggage_allowance', ''),
+                'supplier': supplier_code,
+                'supplier_id': supplier_object.id if supplier_object else None,
+                'supplier_name': supplier_object.name if supplier_object else 'Unknown Supplier',
+                'special_requests': request.form.get('special_requests', ''),
+                # Selling price (customer charge)
+                'selling_amount': selling_amount,
+                'selling_currency': selling_currency,
+                # Add cost tracking fields
+                'cost_amount': cost_amount,
+                'cost_currency': cost_currency,
+                'payment_due_date': payment_due_date,
+                'is_paid': is_paid,
+                'notes': form_notes
+            }
+            
+            document.notes = json.dumps(train_details)
+            
         elif service_item.service_type == 'VISA':
             import sys
             print("Processing VISA confirmation form submission", file=sys.stderr)
@@ -2989,6 +3057,8 @@ def confirm_service(item_id):
         template = 'booking/confirm_insurance.html'
     elif service_item.service_type == 'SPORTS_TICKET':
         template = 'booking/confirm_sports_ticket.html'
+    elif service_item.service_type == 'TRAIN':
+        template = 'booking/confirm_train.html'
     else:
         # Generic confirmation form
         template = 'booking/confirm_generic.html'
