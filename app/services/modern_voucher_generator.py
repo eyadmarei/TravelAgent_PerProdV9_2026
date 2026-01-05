@@ -524,10 +524,11 @@ class ModernVoucherGenerator:
             # Format room information - handle both new array format and old dict format
             room_info = []
             
-            # New format: rooms is an array of room objects with room_type
+            # New format: rooms is an array of room objects with room_type/hotel_option/category
             if isinstance(rooms, list):
                 for room in rooms:
-                    room_type = room.get('room_type', '') or room.get('category', 'Room')
+                    # Check hotel_option first (from AI scan), then room_type, then category
+                    room_type = room.get('hotel_option', '') or room.get('room_type', '') or room.get('category', 'Room')
                     lead_guest = room.get('lead_passenger', '') or room.get('lead_guest', '')
                     board_basis = room.get('board_basis', 'Room Only')
                     
