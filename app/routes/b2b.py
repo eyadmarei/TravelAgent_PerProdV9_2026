@@ -31,7 +31,6 @@ b2b_bp = Blueprint('b2b', __name__, url_prefix='/b2b')
 
 @b2b_bp.route('/')
 @login_required
-@login_required
 def dashboard():
     """B2B Dashboard showing agencies and recent bookings"""
     from sqlalchemy import func
