@@ -63,6 +63,8 @@
                         <option value="FLIGHT" {% if request.args.get('service_type') == 'FLIGHT' %}selected{% endif %}>Flight</option>
                         <option value="HOTEL" {% if request.args.get('service_type') == 'HOTEL' %}selected{% endif %}>Hotel</option>
                         <option value="TRANSPORT" {% if request.args.get('service_type') == 'TRANSPORT' %}selected{% endif %}>Transport</option>
+                        <option value="BUS" {% if request.args.get('service_type') == 'BUS' %}selected{% endif %}>Bus</option>
+                        <option value="TRAIN" {% if request.args.get('service_type') == 'TRAIN' %}selected{% endif %}>Train</option>
                         <option value="VISA" {% if request.args.get('service_type') == 'VISA' %}selected{% endif %}>Visa</option>
                         <option value="INSURANCE" {% if request.args.get('service_type') == 'INSURANCE' %}selected{% endif %}>Insurance</option>
                         <option value="SPORTS_TICKET" {% if request.args.get('service_type') == 'SPORTS_TICKET' %}selected{% endif %}>Sports Ticket</option>
