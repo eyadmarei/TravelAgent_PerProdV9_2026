@@ -138,13 +138,20 @@
                         </div>
                         <div class="col-md-1">
                             <label class="form-label small">Adults</label>
-                            <input type="number" class="form-control form-control-sm" name="rooms[{{ loop.index0 }}][adults]" 
-                                   min="1" max="10" value="{{ room.adults or 2 }}">
+                            <select class="form-select form-select-sm" name="rooms[{{ loop.index0 }}][adults]">
+                                {% for n in range(1, 7) %}
+                                <option value="{{ n }}" {% if (room.adults or 2)|int == n %}selected{% endif %}>{{ n }}</option>
+                                {% endfor %}
+                            </select>
                         </div>
                         <div class="col-md-1">
                             <label class="form-label small">Children</label>
-                            <input type="number" class="form-control form-control-sm" name="rooms[{{ loop.index0 }}][children]" 
-                                   min="0" max="10" value="{{ room.children or 0 }}">
+                            <select class="form-select form-select-sm children-select" name="rooms[{{ loop.index0 }}][children]" 
+                                    onchange="updateChildrenFields(this, {{ loop.index0 }})">
+                                {% for n in range(0, 5) %}
+                                <option value="{{ n }}" {% if (room.children or 0)|int == n %}selected{% endif %}>{{ n }}</option>
+                                {% endfor %}
+                            </select>
                         </div>
                         <div class="col-md-3">
                             <label class="form-label small">Board Basis</label>
@@ -155,6 +162,25 @@
                                 <option value="Full Board" {% if room.board_basis == 'Full Board' %}selected{% endif %}>Full Board</option>
                                 <option value="All Inclusive" {% if room.board_basis == 'All Inclusive' %}selected{% endif %}>All Inclusive</option>
                             </select>
+                        </div>
+                    </div>
+                    <div class="children-details mt-2" id="children-details-{{ loop.index0 }}" style="{% if not room.children or room.children|int == 0 %}display:none;{% endif %}">
+                        <div class="row g-2">
+                            {% for i in range(room.children|int if room.children else 0) %}
+                            <div class="col-md-3">
+                                <label class="form-label small text-muted">Child {{ i + 1 }} Name</label>
+                                <input type="text" class="form-control form-control-sm" name="rooms[{{ loop.index0 }}][child_{{ i }}_name]" 
+                                       value="{{ room['child_' ~ i ~ '_name'] or '' }}" placeholder="Child name">
+                            </div>
+                            <div class="col-md-1">
+                                <label class="form-label small text-muted">Age</label>
+                                <select class="form-select form-select-sm" name="rooms[{{ loop.index0 }}][child_{{ i }}_age]">
+                                    {% for age in range(0, 18) %}
+                                    <option value="{{ age }}" {% if (room['child_' ~ i ~ '_age'] or 0)|int == age %}selected{% endif %}>{{ age }}</option>
+                                    {% endfor %}
+                                </select>
+                            </div>
+                            {% endfor %}
                         </div>
                     </div>
                 </div>
@@ -194,13 +220,25 @@
                         </div>
                         <div class="col-md-1">
                             <label class="form-label small">Adults</label>
-                            <input type="number" class="form-control form-control-sm" name="rooms[0][adults]" 
-                                   min="1" max="10" value="2">
+                            <select class="form-select form-select-sm" name="rooms[0][adults]">
+                                <option value="1">1</option>
+                                <option value="2" selected>2</option>
+                                <option value="3">3</option>
+                                <option value="4">4</option>
+                                <option value="5">5</option>
+                                <option value="6">6</option>
+                            </select>
                         </div>
                         <div class="col-md-1">
                             <label class="form-label small">Children</label>
-                            <input type="number" class="form-control form-control-sm" name="rooms[0][children]" 
-                                   min="0" max="10" value="0">
+                            <select class="form-select form-select-sm children-select" name="rooms[0][children]" 
+                                    onchange="updateChildrenFields(this, 0)">
+                                <option value="0" selected>0</option>
+                                <option value="1">1</option>
+                                <option value="2">2</option>
+                                <option value="3">3</option>
+                                <option value="4">4</option>
+                            </select>
                         </div>
                         <div class="col-md-3">
                             <label class="form-label small">Board Basis</label>
@@ -212,6 +250,9 @@
                                 <option value="All Inclusive">All Inclusive</option>
                             </select>
                         </div>
+                    </div>
+                    <div class="children-details mt-2" id="children-details-0" style="display:none;">
+                        <div class="row g-2"></div>
                     </div>
                 </div>
             </div>
@@ -340,13 +381,25 @@ window.addRoom = function() {
                     </div>
                     <div class="col-md-1">
                         <label class="form-label small">Adults</label>
-                        <input type="number" class="form-control form-control-sm" name="rooms[${newIndex}][adults]" 
-                               min="1" max="10" value="2">
+                        <select class="form-select form-select-sm" name="rooms[${newIndex}][adults]">
+                            <option value="1">1</option>
+                            <option value="2" selected>2</option>
+                            <option value="3">3</option>
+                            <option value="4">4</option>
+                            <option value="5">5</option>
+                            <option value="6">6</option>
+                        </select>
                     </div>
                     <div class="col-md-1">
                         <label class="form-label small">Children</label>
-                        <input type="number" class="form-control form-control-sm" name="rooms[${newIndex}][children]" 
-                               min="0" max="10" value="0">
+                        <select class="form-select form-select-sm children-select" name="rooms[${newIndex}][children]"
+                                onchange="updateChildrenFields(this, ${newIndex})">
+                            <option value="0" selected>0</option>
+                            <option value="1">1</option>
+                            <option value="2">2</option>
+                            <option value="3">3</option>
+                            <option value="4">4</option>
+                        </select>
                     </div>
                     <div class="col-md-3">
                         <label class="form-label small">Board Basis</label>
@@ -358,6 +411,9 @@ window.addRoom = function() {
                             <option value="All Inclusive">All Inclusive</option>
                         </select>
                     </div>
+                </div>
+                <div class="children-details mt-2" id="children-details-${newIndex}" style="display:none;">
+                    <div class="row g-2"></div>
                 </div>
             </div>
         </div>
@@ -394,10 +450,62 @@ function renumberRooms() {
             }
         });
         
+        // Update children-details id and onchange handler
+        const childrenDetails = room.querySelector('.children-details');
+        if (childrenDetails) {
+            childrenDetails.id = `children-details-${index}`;
+        }
+        const childrenSelect = room.querySelector('.children-select');
+        if (childrenSelect) {
+            childrenSelect.setAttribute('onchange', `updateChildrenFields(this, ${index})`);
+        }
+        
         room.setAttribute('data-room-index', index);
     });
     roomCount = rooms.length;
 }
+
+// Update children name/age fields when children count changes
+window.updateChildrenFields = function(selectEl, roomIndex) {
+    const numChildren = parseInt(selectEl.value) || 0;
+    const container = document.getElementById(`children-details-${roomIndex}`);
+    if (!container) return;
+    
+    const rowContainer = container.querySelector('.row');
+    if (!rowContainer) return;
+    
+    // Clear existing fields
+    rowContainer.innerHTML = '';
+    
+    if (numChildren === 0) {
+        container.style.display = 'none';
+        return;
+    }
+    
+    container.style.display = 'block';
+    
+    // Generate age options
+    let ageOptions = '';
+    for (let age = 0; age < 18; age++) {
+        ageOptions += `<option value="${age}">${age}</option>`;
+    }
+    
+    // Add child fields
+    for (let i = 0; i < numChildren; i++) {
+        rowContainer.innerHTML += `
+            <div class="col-md-3">
+                <label class="form-label small text-muted">Child ${i + 1} Name</label>
+                <input type="text" class="form-control form-control-sm" name="rooms[${roomIndex}][child_${i}_name]" placeholder="Child name">
+            </div>
+            <div class="col-md-1">
+                <label class="form-label small text-muted">Age</label>
+                <select class="form-select form-select-sm" name="rooms[${roomIndex}][child_${i}_age]">
+                    ${ageOptions}
+                </select>
+            </div>
+        `;
+    }
+};
 
 function updateDeleteButtons() {
     const rooms = document.querySelectorAll('.room-entry');
