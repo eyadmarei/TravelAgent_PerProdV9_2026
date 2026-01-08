@@ -1026,9 +1026,40 @@
                   </tr>
                 </tbody>
               </table>
+              
+              {% if hotel.rooms and hotel.rooms|length > 0 %}
+              <div style="margin-top:12px;">
+                <div style="font-weight:600; color:#555; margin-bottom:8px;">Room Details ({{ hotel.rooms|length }} room{% if hotel.rooms|length > 1 %}s{% endif %}):</div>
+                <table style="width:100%; border-collapse: collapse; border:1px solid #ddd;">
+                  <thead>
+                    <tr style="background:#fff8f0;">
+                      <th style="border:1px solid #ddd; padding:8px; text-align:left;">Room</th>
+                      <th style="border:1px solid #ddd; padding:8px; text-align:left;">Guest Name</th>
+                      <th style="border:1px solid #ddd; padding:8px; text-align:left;">Occupancy</th>
+                      <th style="border:1px solid #ddd; padding:8px; text-align:left;">Board Basis</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {% for room in hotel.rooms %}
+                    {% set adults_count = room.adults|default(2)|int %}
+                    {% set children_count = room.children|default(0)|int %}
+                    <tr>
+                      <td style="border:1px solid #ddd; padding:8px;">{{ room.room_type or room.category or 'Standard' }}</td>
+                      <td style="border:1px solid #ddd; padding:8px;">{{ room.guest_name or room.lead_passenger or room.lead_guest or 'Not specified' }}</td>
+                      <td style="border:1px solid #ddd; padding:8px;">
+                        {{ adults_count }} Adult{% if adults_count > 1 %}s{% endif %}{% if children_count > 0 %}, {{ children_count }} Child{% if children_count > 1 %}ren{% endif %}{% endif %}
+                      </td>
+                      <td style="border:1px solid #ddd; padding:8px;">{{ room.board_basis or 'Room Only' }}</td>
+                    </tr>
+                    {% endfor %}
+                  </tbody>
+                </table>
+              </div>
+              {% endif %}
+              
               <div style="margin-top:8px; font-size:14px;">
-                <strong>Confirmation:</strong> <span class="display-hotel-confirmation editable hotel-editable" contenteditable="true" data-field="hotelConfirmation{{ loop.index0 }}">{{ hotel.confirmation_reference or 'N/A' }}</span><br>
-                <strong>Guests:</strong> <span class="display-hotel-guests editable hotel-editable" contenteditable="true" data-field="hotelGuests{{ loop.index0 }}">{{ hotel.lead_passengers|join(', ') if hotel.lead_passengers else 'Guests' }}</span>
+                <strong>Confirmation:</strong> <span class="display-hotel-confirmation editable hotel-editable" contenteditable="true" data-field="hotelConfirmation{{ loop.index0 }}">{{ hotel.confirmation_reference or 'N/A' }}</span>
+                {% if hotel.notes %}<br><strong>Notes:</strong> <span class="display-hotel-notes">{{ hotel.notes }}</span>{% endif %}
               </div>
             </div>
             {% endfor %}
