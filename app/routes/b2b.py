@@ -136,6 +136,35 @@ def dashboard():
         total_outstanding_dict[agency_id]['total_paid_amount'] += paid_amt
         total_outstanding_dict[agency_id]['total_outstanding'] += invoice_outstanding
     
+    # PRE-CALCULATE all debit and prepayment balances in BULK to avoid N+1 queries
+    # Get all agency IDs we need to calculate for
+    agency_ids = [stat.id for stat in agency_stats_raw]
+    
+    # Bulk query for debit balances: sum(debit.amount) - sum(debit_payments.amount) per agency
+    debit_totals = db.session.query(
+        AgencyDebit.agency_id,
+        func.coalesce(func.sum(AgencyDebit.amount), 0).label('total_debit')
+    ).filter(AgencyDebit.agency_id.in_(agency_ids)).group_by(AgencyDebit.agency_id).all()
+    debit_dict = {row.agency_id: float(row.total_debit or 0) for row in debit_totals}
+    
+    # Get debit payments per agency
+    debit_payments = db.session.query(
+        AgencyDebit.agency_id,
+        func.coalesce(func.sum(AgencyDebitPayment.amount), 0).label('paid_amount')
+    ).join(AgencyDebitPayment, AgencyDebit.id == AgencyDebitPayment.debit_id
+    ).filter(AgencyDebit.agency_id.in_(agency_ids)).group_by(AgencyDebit.agency_id).all()
+    debit_paid_dict = {row.agency_id: float(row.paid_amount or 0) for row in debit_payments}
+    
+    # Bulk query for prepayment balances: sum(amount) - sum(used_amount) per agency
+    prepayment_balances = db.session.query(
+        AgencyPrepayment.agency_id,
+        func.coalesce(func.sum(AgencyPrepayment.amount - AgencyPrepayment.used_amount), 0).label('available')
+    ).filter(
+        AgencyPrepayment.agency_id.in_(agency_ids),
+        AgencyPrepayment.amount > AgencyPrepayment.used_amount
+    ).group_by(AgencyPrepayment.agency_id).all()
+    prepayment_dict = {row.agency_id: float(row.available or 0) for row in prepayment_balances}
+    
     # Enrich agency_stats with payment status info
     agency_stats = []
     for stat in agency_stats_raw:
@@ -150,11 +179,13 @@ def dashboard():
         uninvoiced_amount = uninvoiced_dict.get(stat.id, 0)
         has_current_invoice = stat.id in agencies_with_current_invoice
         
-        # Get previous debit balance (carried forward from previous periods)
-        previous_debit = AgencyDebit.get_agency_debit_balance(stat.id)
+        # Get previous debit balance from pre-calculated dict
+        total_debit = debit_dict.get(stat.id, 0)
+        paid_debit = debit_paid_dict.get(stat.id, 0)
+        previous_debit = max(0, total_debit - paid_debit)
         
-        # Get available prepayment credits
-        available_credit = AgencyPrepayment.get_agency_credit_balance(stat.id)
+        # Get available prepayment credits from pre-calculated dict
+        available_credit = prepayment_dict.get(stat.id, 0)
         
         # Net outstanding = unpaid invoices + previous debit - available credits
         total_owed = outstanding_data['total_outstanding'] + previous_debit - available_credit
