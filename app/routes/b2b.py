@@ -151,7 +151,7 @@ def dashboard():
     debit_payments = db.session.query(
         AgencyDebit.agency_id,
         func.coalesce(func.sum(AgencyDebitPayment.amount), 0).label('paid_amount')
-    ).join(AgencyDebitPayment, AgencyDebit.id == AgencyDebitPayment.debit_id
+    ).join(AgencyDebitPayment, AgencyDebit.id == AgencyDebitPayment.agency_debit_id
     ).filter(AgencyDebit.agency_id.in_(agency_ids)).group_by(AgencyDebit.agency_id).all()
     debit_paid_dict = {row.agency_id: float(row.paid_amount or 0) for row in debit_payments}
     
