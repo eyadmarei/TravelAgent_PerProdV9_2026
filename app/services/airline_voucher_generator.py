@@ -121,7 +121,9 @@ class AirlineVoucherGenerator:
                             'room_type': hotel.get('room_type', 'Double'),
                             'meal_plan': hotel.get('meal_plan', 'Room Only'),
                             'total_room_count': hotel.get('total_room_count', 1),
-                            'lead_passengers': hotel.get('lead_passengers', [])
+                            'lead_passengers': hotel.get('lead_passengers', []),
+                            'rooms': hotel.get('rooms', []),
+                            'notes': hotel.get('notes', '')
                         }
                         hotels.append(hotel_dict)
             
@@ -1477,11 +1479,19 @@ class AirlineVoucherGenerator:
                         elif 'hotel_phone' in parsed_data and parsed_data['hotel_phone']:
                             hotel_data['phone'] = parsed_data['hotel_phone']
                         
+                        # Extract notes/special notes for voucher display
+                        if 'special_notes' in parsed_data and parsed_data['special_notes']:
+                            hotel_data['notes'] = parsed_data['special_notes']
+                        elif 'notes' in parsed_data and parsed_data['notes']:
+                            hotel_data['notes'] = parsed_data['notes']
+                        
                         # Extract room information 
                         lead_passengers = []  # Initialize outside conditional blocks
                         rooms_data = None     # Initialize outside conditional blocks
                         if 'rooms' in parsed_data and parsed_data['rooms']:
                             rooms_data = parsed_data['rooms']
+                            # Store the raw rooms array for detailed voucher display
+                            hotel_data['rooms'] = rooms_data
                             # Handle new room array format with lead passenger names
                             if isinstance(rooms_data, list) and len(rooms_data) > 0:
                                 # Extract lead passenger names from room array
