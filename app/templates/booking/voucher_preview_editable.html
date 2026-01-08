@@ -682,6 +682,53 @@
               <label>Lead Passengers</label>
               <textarea id="hotelGuests{{ loop.index0 }}" style="width: 100%; height: 50px; padding: 5px;" placeholder="Enter guest names, one per line">{{ hotel.lead_passengers|join('\n') if hotel.lead_passengers else '' }}</textarea>
             </div>
+            
+            <!-- Room Details Section -->
+            {% if hotel.rooms and hotel.rooms|length > 0 %}
+            <div style="margin-top: 15px; padding: 10px; background: #fff; border: 1px solid #ddd; border-radius: 6px;">
+              <label style="font-weight: bold; color: #0B1F3B;">Room Details ({{ hotel.rooms|length }} room{% if hotel.rooms|length > 1 %}s{% endif %})</label>
+              <div style="margin-top: 8px;">
+                {% for room in hotel.rooms %}
+                {% set adults_count = room.adults|default(2)|int %}
+                {% set children_count = room.children|default(0)|int %}
+                <div style="padding: 8px 10px; margin-bottom: 6px; background: #f5f5f5; border-left: 3px solid #F36B21; border-radius: 4px;">
+                  <div style="display: flex; justify-content: space-between; align-items: center;">
+                    <span style="font-weight: 600; color: #333;">
+                      Room {{ loop.index }}: {{ room.room_type or room.category or 'Standard' }}
+                      {% if room.board_basis and room.board_basis != 'Room Only' %} ({{ room.board_basis }}){% endif %}
+                    </span>
+                    <span style="font-size: 12px; color: #666;">
+                      {{ adults_count }} Adult{% if adults_count > 1 %}s{% endif %}{% if children_count > 0 %}, {{ children_count }} Child{% if children_count > 1 %}ren{% endif %}{% endif %}
+                    </span>
+                  </div>
+                  <div style="font-size: 13px; color: #555; margin-top: 4px;">
+                    <strong>Guest:</strong> {{ room.guest_name or room.lead_passenger or room.lead_guest or 'Not specified' }}
+                  </div>
+                  {% if children_count > 0 %}
+                  <div style="font-size: 12px; color: #888; margin-top: 4px;">
+                    <strong>Children:</strong> 
+                    {% set child_details = [] %}
+                    {% for ci in range(children_count) %}
+                      {% set child_name = room.get('child_' ~ ci ~ '_name', '') %}
+                      {% set child_age = room.get('child_' ~ ci ~ '_age', '') %}
+                      {% if child_name %}
+                        {% if child_age %}{{ child_name }} ({{ child_age }}y){% else %}{{ child_name }}{% endif %}{% if not loop.last %}, {% endif %}
+                        {% elif ci == 0 %}(details not specified)
+                        {% endif %}
+                    {% endfor %}
+                  </div>
+                  {% endif %}
+                </div>
+                {% endfor %}
+              </div>
+            </div>
+            {% endif %}
+            
+            <!-- Notes Section -->
+            <div style="margin-top: 10px;">
+              <label>Hotel Notes</label>
+              <textarea id="hotelNotes{{ loop.index0 }}" style="width: 100%; height: 50px; padding: 5px;" placeholder="Special requests, notes, or instructions...">{{ hotel.notes or '' }}</textarea>
+            </div>
           </div>
           {% endfor %}
         </div>
