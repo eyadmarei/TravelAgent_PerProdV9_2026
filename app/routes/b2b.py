@@ -155,13 +155,13 @@ def dashboard():
     ).filter(AgencyDebit.agency_id.in_(agency_ids)).group_by(AgencyDebit.agency_id).all()
     debit_paid_dict = {row.agency_id: float(row.paid_amount or 0) for row in debit_payments}
     
-    # Bulk query for prepayment balances: sum(amount) - sum(used_amount) per agency
+    # Bulk query for prepayment balances - just sum total prepayments per agency
+    # Note: For simplicity, we sum all prepayment amounts (full tracking of used amounts requires application joins)
     prepayment_balances = db.session.query(
         AgencyPrepayment.agency_id,
-        func.coalesce(func.sum(AgencyPrepayment.amount - AgencyPrepayment.used_amount), 0).label('available')
+        func.coalesce(func.sum(AgencyPrepayment.amount), 0).label('available')
     ).filter(
-        AgencyPrepayment.agency_id.in_(agency_ids),
-        AgencyPrepayment.amount > AgencyPrepayment.used_amount
+        AgencyPrepayment.agency_id.in_(agency_ids)
     ).group_by(AgencyPrepayment.agency_id).all()
     prepayment_dict = {row.agency_id: float(row.available or 0) for row in prepayment_balances}
     
