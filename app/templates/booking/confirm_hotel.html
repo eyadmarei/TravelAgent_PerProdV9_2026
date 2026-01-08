@@ -94,45 +94,128 @@
 
 <!-- Room Configuration Section -->
 <div class="mb-4">
-    <h5 class="card-title text-primary mb-3">
-        <i class="fas fa-bed me-2"></i>Room Configuration
-    </h5>
-    <div class="row g-3">
-        <div class="col-md-3">
-            <label for="room_category" class="form-label">Room Category</label>
-            <select class="form-select" id="room_category" name="room_category">
-                <option value="Single" {% if confirmation_data.room_category == 'Single' %}selected{% endif %}>Single</option>
-                <option value="Double" {% if confirmation_data.room_category == 'Double' or not confirmation_data.room_category %}selected{% endif %}>Double</option>
-                <option value="Twin" {% if confirmation_data.room_category == 'Twin' %}selected{% endif %}>Twin</option>
-                <option value="Triple" {% if confirmation_data.room_category == 'Triple' %}selected{% endif %}>Triple</option>
-                <option value="Quad" {% if confirmation_data.room_category == 'Quad' %}selected{% endif %}>Quad</option>
-                <option value="Suite" {% if confirmation_data.room_category == 'Suite' %}selected{% endif %}>Suite</option>
-                <option value="Family Room" {% if confirmation_data.room_category == 'Family Room' %}selected{% endif %}>Family Room</option>
-                <option value="Studio" {% if confirmation_data.room_category == 'Studio' %}selected{% endif %}>Studio</option>
-                <option value="Apartment" {% if confirmation_data.room_category == 'Apartment' %}selected{% endif %}>Apartment</option>
-                <option value="Villa" {% if confirmation_data.room_category == 'Villa' %}selected{% endif %}>Villa</option>
-            </select>
-        </div>
-        <div class="col-md-3">
-            <label for="room_type" class="form-label">Room Type</label>
-            <input type="text" class="form-control" id="room_type" name="room_type"
-                   value="{{ confirmation_data.room_type or confirmation_data.hotel_option or '' }}" placeholder="e.g., Deluxe Sea View">
-        </div>
-        <div class="col-md-2">
-            <label for="num_adults" class="form-label">Adults</label>
-            <input type="number" class="form-control" id="num_adults" name="num_adults" min="1" max="10"
-                   value="{{ confirmation_data.num_adults or confirmation_data.adults or 2 }}">
-        </div>
-        <div class="col-md-2">
-            <label for="num_children" class="form-label">Children</label>
-            <input type="number" class="form-control" id="num_children" name="num_children" min="0" max="10"
-                   value="{{ confirmation_data.num_children or confirmation_data.children or 0 }}">
-        </div>
-        <div class="col-md-2">
-            <label for="num_rooms" class="form-label">No. of Rooms</label>
-            <input type="number" class="form-control" id="num_rooms" name="num_rooms" min="1" max="20"
-                   value="{{ confirmation_data.num_rooms or 1 }}">
-        </div>
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <h5 class="card-title text-primary mb-0">
+            <i class="fas fa-bed me-2"></i>Room Configuration
+        </h5>
+        <button type="button" class="btn btn-success btn-sm" onclick="addRoom()">
+            <i class="fas fa-plus me-1"></i>Add Room
+        </button>
+    </div>
+    
+    <div id="roomsContainer">
+        {% if confirmation_data.rooms and confirmation_data.rooms|length > 0 %}
+            {% for room in confirmation_data.rooms %}
+            <div class="room-entry card mb-3" data-room-index="{{ loop.index0 }}">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-center mb-2">
+                        <strong class="text-primary">Room {{ loop.index }}</strong>
+                        <button type="button" class="btn btn-outline-danger btn-sm" onclick="removeRoom(this)">
+                            <i class="fas fa-trash"></i>
+                        </button>
+                    </div>
+                    <div class="row g-2">
+                        <div class="col-md-3">
+                            <label class="form-label small">Guest Name</label>
+                            <input type="text" class="form-control form-control-sm" name="rooms[{{ loop.index0 }}][guest_name]" 
+                                   value="{{ room.guest_name or room.lead_guest or '' }}" placeholder="Guest name">
+                        </div>
+                        <div class="col-md-2">
+                            <label class="form-label small">Category</label>
+                            <select class="form-select form-select-sm" name="rooms[{{ loop.index0 }}][category]">
+                                <option value="Single" {% if room.category == 'Single' %}selected{% endif %}>Single</option>
+                                <option value="Double" {% if room.category == 'Double' or not room.category %}selected{% endif %}>Double</option>
+                                <option value="Twin" {% if room.category == 'Twin' %}selected{% endif %}>Twin</option>
+                                <option value="Triple" {% if room.category == 'Triple' %}selected{% endif %}>Triple</option>
+                                <option value="Suite" {% if room.category == 'Suite' %}selected{% endif %}>Suite</option>
+                                <option value="Family" {% if room.category == 'Family' %}selected{% endif %}>Family</option>
+                            </select>
+                        </div>
+                        <div class="col-md-2">
+                            <label class="form-label small">Room Type</label>
+                            <input type="text" class="form-control form-control-sm" name="rooms[{{ loop.index0 }}][room_type]" 
+                                   value="{{ room.room_type or room.hotel_option or '' }}" placeholder="e.g., Deluxe">
+                        </div>
+                        <div class="col-md-1">
+                            <label class="form-label small">Adults</label>
+                            <input type="number" class="form-control form-control-sm" name="rooms[{{ loop.index0 }}][adults]" 
+                                   min="1" max="10" value="{{ room.adults or 2 }}">
+                        </div>
+                        <div class="col-md-1">
+                            <label class="form-label small">Children</label>
+                            <input type="number" class="form-control form-control-sm" name="rooms[{{ loop.index0 }}][children]" 
+                                   min="0" max="10" value="{{ room.children or 0 }}">
+                        </div>
+                        <div class="col-md-3">
+                            <label class="form-label small">Board Basis</label>
+                            <select class="form-select form-select-sm" name="rooms[{{ loop.index0 }}][board_basis]">
+                                <option value="Room Only" {% if room.board_basis == 'Room Only' %}selected{% endif %}>Room Only</option>
+                                <option value="Bed & Breakfast" {% if room.board_basis == 'Bed & Breakfast' %}selected{% endif %}>B&B</option>
+                                <option value="Half Board" {% if room.board_basis == 'Half Board' %}selected{% endif %}>Half Board</option>
+                                <option value="Full Board" {% if room.board_basis == 'Full Board' %}selected{% endif %}>Full Board</option>
+                                <option value="All Inclusive" {% if room.board_basis == 'All Inclusive' %}selected{% endif %}>All Inclusive</option>
+                            </select>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+        {% else %}
+            <!-- Default first room -->
+            <div class="room-entry card mb-3" data-room-index="0">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-center mb-2">
+                        <strong class="text-primary">Room 1</strong>
+                        <button type="button" class="btn btn-outline-danger btn-sm" onclick="removeRoom(this)" style="display:none;">
+                            <i class="fas fa-trash"></i>
+                        </button>
+                    </div>
+                    <div class="row g-2">
+                        <div class="col-md-3">
+                            <label class="form-label small">Guest Name</label>
+                            <input type="text" class="form-control form-control-sm" name="rooms[0][guest_name]" 
+                                   value="{{ confirmation_data.lead_guest_name or '' }}" placeholder="Guest name">
+                        </div>
+                        <div class="col-md-2">
+                            <label class="form-label small">Category</label>
+                            <select class="form-select form-select-sm" name="rooms[0][category]">
+                                <option value="Single">Single</option>
+                                <option value="Double" selected>Double</option>
+                                <option value="Twin">Twin</option>
+                                <option value="Triple">Triple</option>
+                                <option value="Suite">Suite</option>
+                                <option value="Family">Family</option>
+                            </select>
+                        </div>
+                        <div class="col-md-2">
+                            <label class="form-label small">Room Type</label>
+                            <input type="text" class="form-control form-control-sm" name="rooms[0][room_type]" 
+                                   value="" placeholder="e.g., Deluxe">
+                        </div>
+                        <div class="col-md-1">
+                            <label class="form-label small">Adults</label>
+                            <input type="number" class="form-control form-control-sm" name="rooms[0][adults]" 
+                                   min="1" max="10" value="2">
+                        </div>
+                        <div class="col-md-1">
+                            <label class="form-label small">Children</label>
+                            <input type="number" class="form-control form-control-sm" name="rooms[0][children]" 
+                                   min="0" max="10" value="0">
+                        </div>
+                        <div class="col-md-3">
+                            <label class="form-label small">Board Basis</label>
+                            <select class="form-select form-select-sm" name="rooms[0][board_basis]">
+                                <option value="Room Only">Room Only</option>
+                                <option value="Bed & Breakfast">B&B</option>
+                                <option value="Half Board">Half Board</option>
+                                <option value="Full Board">Full Board</option>
+                                <option value="All Inclusive">All Inclusive</option>
+                            </select>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        {% endif %}
     </div>
 </div>
 
@@ -216,6 +299,122 @@
 <!-- Note: hotel_scanner_modal.js is already loaded in confirmation_base.html -->
 
 <script>
+// Room management functions
+let roomCount = document.querySelectorAll('.room-entry').length;
+
+window.addRoom = function() {
+    const container = document.getElementById('roomsContainer');
+    const newIndex = roomCount;
+    roomCount++;
+    
+    const roomHtml = `
+        <div class="room-entry card mb-3" data-room-index="${newIndex}">
+            <div class="card-body">
+                <div class="d-flex justify-content-between align-items-center mb-2">
+                    <strong class="text-primary">Room ${roomCount}</strong>
+                    <button type="button" class="btn btn-outline-danger btn-sm" onclick="removeRoom(this)">
+                        <i class="fas fa-trash"></i>
+                    </button>
+                </div>
+                <div class="row g-2">
+                    <div class="col-md-3">
+                        <label class="form-label small">Guest Name</label>
+                        <input type="text" class="form-control form-control-sm" name="rooms[${newIndex}][guest_name]" 
+                               placeholder="Guest name">
+                    </div>
+                    <div class="col-md-2">
+                        <label class="form-label small">Category</label>
+                        <select class="form-select form-select-sm" name="rooms[${newIndex}][category]">
+                            <option value="Single">Single</option>
+                            <option value="Double" selected>Double</option>
+                            <option value="Twin">Twin</option>
+                            <option value="Triple">Triple</option>
+                            <option value="Suite">Suite</option>
+                            <option value="Family">Family</option>
+                        </select>
+                    </div>
+                    <div class="col-md-2">
+                        <label class="form-label small">Room Type</label>
+                        <input type="text" class="form-control form-control-sm" name="rooms[${newIndex}][room_type]" 
+                               placeholder="e.g., Deluxe">
+                    </div>
+                    <div class="col-md-1">
+                        <label class="form-label small">Adults</label>
+                        <input type="number" class="form-control form-control-sm" name="rooms[${newIndex}][adults]" 
+                               min="1" max="10" value="2">
+                    </div>
+                    <div class="col-md-1">
+                        <label class="form-label small">Children</label>
+                        <input type="number" class="form-control form-control-sm" name="rooms[${newIndex}][children]" 
+                               min="0" max="10" value="0">
+                    </div>
+                    <div class="col-md-3">
+                        <label class="form-label small">Board Basis</label>
+                        <select class="form-select form-select-sm" name="rooms[${newIndex}][board_basis]">
+                            <option value="Room Only">Room Only</option>
+                            <option value="Bed & Breakfast">B&B</option>
+                            <option value="Half Board">Half Board</option>
+                            <option value="Full Board">Full Board</option>
+                            <option value="All Inclusive">All Inclusive</option>
+                        </select>
+                    </div>
+                </div>
+            </div>
+        </div>
+    `;
+    
+    container.insertAdjacentHTML('beforeend', roomHtml);
+    
+    // Show delete button on first room if more than one room exists
+    updateDeleteButtons();
+    console.log('Added room ' + roomCount);
+};
+
+window.removeRoom = function(btn) {
+    const roomEntry = btn.closest('.room-entry');
+    if (roomEntry) {
+        roomEntry.remove();
+        renumberRooms();
+        updateDeleteButtons();
+    }
+};
+
+function renumberRooms() {
+    const rooms = document.querySelectorAll('.room-entry');
+    rooms.forEach((room, index) => {
+        // Update room label
+        const label = room.querySelector('strong.text-primary');
+        if (label) label.textContent = 'Room ' + (index + 1);
+        
+        // Update input names
+        room.querySelectorAll('input, select').forEach(input => {
+            const name = input.name;
+            if (name) {
+                input.name = name.replace(/rooms\[\d+\]/, `rooms[${index}]`);
+            }
+        });
+        
+        room.setAttribute('data-room-index', index);
+    });
+    roomCount = rooms.length;
+}
+
+function updateDeleteButtons() {
+    const rooms = document.querySelectorAll('.room-entry');
+    rooms.forEach((room, index) => {
+        const deleteBtn = room.querySelector('.btn-outline-danger');
+        if (deleteBtn) {
+            // Hide delete button if only one room, show otherwise
+            deleteBtn.style.display = rooms.length > 1 ? 'inline-block' : 'none';
+        }
+    });
+}
+
+// Initialize on page load
+document.addEventListener('DOMContentLoaded', function() {
+    updateDeleteButtons();
+});
+
 // Enhanced voucher preview functionality
 window.previewVoucher = function() {
     console.log('👁️ Opening integrated voucher preview modal...');
