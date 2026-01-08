@@ -707,14 +707,15 @@
                   {% if children_count > 0 %}
                   <div style="font-size: 12px; color: #888; margin-top: 4px;">
                     <strong>Children:</strong> 
-                    {% set child_details = [] %}
                     {% for ci in range(children_count) %}
-                      {% set child_name = room.get('child_' ~ ci ~ '_name', '') %}
-                      {% set child_age = room.get('child_' ~ ci ~ '_age', '') %}
+                      {% set child_name_key = 'child_' ~ ci ~ '_name' %}
+                      {% set child_age_key = 'child_' ~ ci ~ '_age' %}
+                      {% set child_name = room[child_name_key] if child_name_key in room else '' %}
+                      {% set child_age = room[child_age_key] if child_age_key in room else '' %}
                       {% if child_name %}
                         {% if child_age %}{{ child_name }} ({{ child_age }}y){% else %}{{ child_name }}{% endif %}{% if not loop.last %}, {% endif %}
-                        {% elif ci == 0 %}(details not specified)
-                        {% endif %}
+                      {% elif ci == 0 %}(details not specified)
+                      {% endif %}
                     {% endfor %}
                   </div>
                   {% endif %}
