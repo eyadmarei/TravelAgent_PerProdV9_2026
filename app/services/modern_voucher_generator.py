@@ -531,13 +531,39 @@ class ModernVoucherGenerator:
                 for room in rooms:
                     # Check hotel_option first (from AI scan), then room_type, then category
                     room_type = room.get('hotel_option', '') or room.get('room_type', '') or room.get('category', 'Room')
-                    lead_guest = room.get('lead_passenger', '') or room.get('lead_guest', '')
+                    lead_guest = room.get('guest_name', '') or room.get('lead_passenger', '') or room.get('lead_guest', '')
                     board_basis = room.get('board_basis', 'Room Only')
+                    adults = room.get('adults', 0)
+                    children = room.get('children', 0)
                     
                     if room_type:
                         room_desc = room_type
                         if lead_guest:
                             room_desc += f" - {lead_guest}"
+                        
+                        # Add adults/children count
+                        pax_parts = []
+                        if adults:
+                            pax_parts.append(f"{adults} Adult{'s' if adults > 1 else ''}")
+                        if children:
+                            # Get children names and ages
+                            child_details = []
+                            for ci in range(children):
+                                child_name = room.get(f'child_{ci}_name', '')
+                                child_age = room.get(f'child_{ci}_age', '')
+                                if child_name:
+                                    if child_age:
+                                        child_details.append(f"{child_name} ({child_age}y)")
+                                    else:
+                                        child_details.append(child_name)
+                            if child_details:
+                                pax_parts.append(f"{children} Child{'ren' if children > 1 else ''}: {', '.join(child_details)}")
+                            else:
+                                pax_parts.append(f"{children} Child{'ren' if children > 1 else ''}")
+                        
+                        if pax_parts:
+                            room_desc += f" [{', '.join(pax_parts)}]"
+                        
                         if board_basis and board_basis != 'Room Only':
                             room_desc += f" ({board_basis})"
                         room_info.append(room_desc)

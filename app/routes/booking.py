@@ -1922,20 +1922,32 @@ def confirm_service(item_id):
                 
                 board_basis = request.form.get(f'rooms[{room_index}][board_basis]', 'Room Only')
                 
+                num_children = int(request.form.get(f'rooms[{room_index}][children]', '0') or 0)
+                
                 room_data = {
                     'room_type': room_type,
                     'board_basis': board_basis,
-                    'adults': int(request.form.get(f'rooms[{room_index}][adults]', '2')),
-                    'children': int(request.form.get(f'rooms[{room_index}][children]', '0')),
+                    'adults': int(request.form.get(f'rooms[{room_index}][adults]', '2') or 2),
+                    'children': num_children,
                     'lead_passenger': lead_passenger,
+                    'guest_name': request.form.get(f'rooms[{room_index}][guest_name]', '') or lead_passenger,
+                    'category': request.form.get(f'rooms[{room_index}][category]', room_type),
                     # Add additional AI scan fields if present
-                    'infants': int(request.form.get(f'rooms[{room_index}][infants]', '0')),
-                    'extra_beds': int(request.form.get(f'rooms[{room_index}][extra_beds]', '0')),
+                    'infants': int(request.form.get(f'rooms[{room_index}][infants]', '0') or 0),
+                    'extra_beds': int(request.form.get(f'rooms[{room_index}][extra_beds]', '0') or 0),
                     'hotel_option': request.form.get(f'rooms[{room_index}][hotel_option]', ''),
                     'dietary': request.form.get(f'rooms[{room_index}][dietary]', ''),
                     'checkin': request.form.get(f'rooms[{room_index}][checkin]', ''),
                     'checkout': request.form.get(f'rooms[{room_index}][checkout]', '')
                 }
+                
+                # Add children details (names and ages)
+                for child_idx in range(num_children):
+                    child_name = request.form.get(f'rooms[{room_index}][child_{child_idx}_name]', '')
+                    child_age = request.form.get(f'rooms[{room_index}][child_{child_idx}_age]', '')
+                    room_data[f'child_{child_idx}_name'] = child_name
+                    room_data[f'child_{child_idx}_age'] = child_age
+                
                 rooms_data.append(room_data)
                 room_index += 1
             
