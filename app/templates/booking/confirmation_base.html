@@ -177,7 +177,7 @@
             <!-- Print Voucher and Invoice Buttons (Outside Form) -->
             <div class="mt-4 pt-3 border-top">
                 <div class="d-flex justify-content-end gap-2">
-                    <a href="{{ url_for('voucher.service_voucher_preview', service_item_id=service_item.id) }}" 
+                    <a href="{{ url_for('voucher.voucher_preview', booking_id=service_item.booking_id) }}" 
                        class="btn btn-outline-success" target="_blank">
                         <i class="fas fa-file-alt me-2"></i>Preview & Print Voucher
                     </a>
