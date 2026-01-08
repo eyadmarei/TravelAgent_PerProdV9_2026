@@ -92,6 +92,50 @@
     </div>
 </div>
 
+<!-- Room Configuration Section -->
+<div class="mb-4">
+    <h5 class="card-title text-primary mb-3">
+        <i class="fas fa-bed me-2"></i>Room Configuration
+    </h5>
+    <div class="row g-3">
+        <div class="col-md-3">
+            <label for="room_category" class="form-label">Room Category</label>
+            <select class="form-select" id="room_category" name="room_category">
+                <option value="Single" {% if confirmation_data.room_category == 'Single' %}selected{% endif %}>Single</option>
+                <option value="Double" {% if confirmation_data.room_category == 'Double' or not confirmation_data.room_category %}selected{% endif %}>Double</option>
+                <option value="Twin" {% if confirmation_data.room_category == 'Twin' %}selected{% endif %}>Twin</option>
+                <option value="Triple" {% if confirmation_data.room_category == 'Triple' %}selected{% endif %}>Triple</option>
+                <option value="Quad" {% if confirmation_data.room_category == 'Quad' %}selected{% endif %}>Quad</option>
+                <option value="Suite" {% if confirmation_data.room_category == 'Suite' %}selected{% endif %}>Suite</option>
+                <option value="Family Room" {% if confirmation_data.room_category == 'Family Room' %}selected{% endif %}>Family Room</option>
+                <option value="Studio" {% if confirmation_data.room_category == 'Studio' %}selected{% endif %}>Studio</option>
+                <option value="Apartment" {% if confirmation_data.room_category == 'Apartment' %}selected{% endif %}>Apartment</option>
+                <option value="Villa" {% if confirmation_data.room_category == 'Villa' %}selected{% endif %}>Villa</option>
+            </select>
+        </div>
+        <div class="col-md-3">
+            <label for="room_type" class="form-label">Room Type</label>
+            <input type="text" class="form-control" id="room_type" name="room_type"
+                   value="{{ confirmation_data.room_type or confirmation_data.hotel_option or '' }}" placeholder="e.g., Deluxe Sea View">
+        </div>
+        <div class="col-md-2">
+            <label for="num_adults" class="form-label">Adults</label>
+            <input type="number" class="form-control" id="num_adults" name="num_adults" min="1" max="10"
+                   value="{{ confirmation_data.num_adults or confirmation_data.adults or 2 }}">
+        </div>
+        <div class="col-md-2">
+            <label for="num_children" class="form-label">Children</label>
+            <input type="number" class="form-control" id="num_children" name="num_children" min="0" max="10"
+                   value="{{ confirmation_data.num_children or confirmation_data.children or 0 }}">
+        </div>
+        <div class="col-md-2">
+            <label for="num_rooms" class="form-label">No. of Rooms</label>
+            <input type="number" class="form-control" id="num_rooms" name="num_rooms" min="1" max="20"
+                   value="{{ confirmation_data.num_rooms or 1 }}">
+        </div>
+    </div>
+</div>
+
 <!-- Include modals -->
 {% include 'modals/hotel_scanner_modal.html' %}
 

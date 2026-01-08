@@ -2009,6 +2009,12 @@ def confirm_service(item_id):
                 'confirmation_reference': confirmation_reference,
                 'special_notes': request.form.get('special_notes', ''),
                 'rooms': rooms_data,  # Use new room array structure
+                # Room configuration fields
+                'room_category': request.form.get('room_category', 'Double'),
+                'room_type': request.form.get('room_type', ''),
+                'num_adults': int(request.form.get('num_adults', 2) or 2),
+                'num_children': int(request.form.get('num_children', 0) or 0),
+                'num_rooms': int(request.form.get('num_rooms', 1) or 1),
                 # Selling price (customer charge)
                 'selling_amount': selling_amount,
                 'selling_currency': selling_currency,
