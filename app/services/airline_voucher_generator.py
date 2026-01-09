@@ -2311,35 +2311,154 @@ class AirlineVoucherGenerator:
             doc.add_paragraph()
     
     def _add_word_transport_section(self, doc, transports):
-        """Add transport section"""
+        """Add transport section with full train and transport details"""
         if not transports:
             return
             
         # Transport section title
         transport_title = doc.add_paragraph()
-        transport_run = transport_title.add_run('TRANSPORT SERVICES')
+        is_train = transports[0].get('transport_type') == 'Train' if transports else False
+        section_label = 'TRAIN SERVICES' if is_train else 'TRANSPORT SERVICES'
+        transport_run = transport_title.add_run(section_label)
         transport_run.bold = True
         transport_run.font.size = Pt(12)
         transport_run.font.color.rgb = self._hex_to_rgb('#0B1F33')
         
         for i, transport in enumerate(transports):
-            # Transport details
+            is_train_item = transport.get('transport_type') == 'Train'
+            
+            # Transport/Train card title
             transport_para = doc.add_paragraph()
-            transport_run = transport_para.add_run(f"Transport {i+1}")
+            title_text = transport.get('train_number') or transport.get('vehicle_type') or f"Transport {i+1}"
+            if is_train_item:
+                transport_run = transport_para.add_run(f"Train {i+1}: {title_text}")
+            else:
+                transport_run = transport_para.add_run(f"Transport {i+1}: {title_text}")
             transport_run.bold = True
             transport_run.font.size = Pt(11)
             
-            # Add transport details as paragraph
-            details = []
-            if transport.get('type'):
-                details.append(f"Type: {transport['type']}")
-            if transport.get('route'):
-                details.append(f"Route: {transport['route']}")
-            if transport.get('date'):
-                details.append(f"Date: {transport['date']}")
+            # Add operator if available (for trains)
+            if transport.get('train_operator'):
+                operator_para = doc.add_paragraph()
+                operator_para.add_run(f"Operator: {transport['train_operator']}")
             
-            if details:
-                doc.add_paragraph(' | '.join(details))
+            if is_train_item:
+                # Train journey details table
+                journey_table = doc.add_table(rows=2, cols=6)
+                journey_table.style = 'Table Grid'
+                
+                # Journey headers
+                journey_headers = ['Departure', 'Arrival', 'Date', 'Dep. Time', 'Arr. Time', 'Duration']
+                for j, header in enumerate(journey_headers):
+                    cell = journey_table.cell(0, j)
+                    cell.paragraphs[0].add_run(header).bold = True
+                    self._set_cell_background(cell, '#f0f8ff')
+                
+                # Journey values
+                departure = transport.get('departure_station') or transport.get('pickup_location', '-')
+                arrival = transport.get('arrival_station') or transport.get('dropoff_location', '-')
+                journey_values = [
+                    departure,
+                    arrival,
+                    transport.get('pickup_date', '-'),
+                    transport.get('pickup_time', '-'),
+                    transport.get('dropoff_time', '-'),
+                    transport.get('duration', '-')
+                ]
+                for j, value in enumerate(journey_values):
+                    journey_table.cell(1, j).paragraphs[0].add_run(str(value) if value else '-')
+                
+                doc.add_paragraph()  # Spacing
+                
+                # Train service details table
+                service_table = doc.add_table(rows=2, cols=5)
+                service_table.style = 'Table Grid'
+                
+                # Service headers
+                service_headers = ['Class', 'Coach/Cabin', 'Seat', 'Platform', 'Meal Service']
+                for j, header in enumerate(service_headers):
+                    cell = service_table.cell(0, j)
+                    cell.paragraphs[0].add_run(header).bold = True
+                    self._set_cell_background(cell, '#e8f4e8')
+                
+                # Service values
+                service_values = [
+                    transport.get('train_class', 'Standard'),
+                    transport.get('coach_number', '-'),
+                    transport.get('seat_number', '-'),
+                    transport.get('departure_platform', '-'),
+                    transport.get('meal_service', 'None')
+                ]
+                for j, value in enumerate(service_values):
+                    service_table.cell(1, j).paragraphs[0].add_run(str(value) if value else '-')
+                
+                doc.add_paragraph()  # Spacing
+                
+                # Additional train info
+                info_para = doc.add_paragraph()
+                info_para.add_run('Passenger: ').bold = True
+                passenger = transport.get('passenger_name', 'Not specified')
+                passenger_count = transport.get('passenger_count', '')
+                if passenger_count and str(passenger_count) != '1':
+                    info_para.add_run(f"{passenger} ({passenger_count} passengers)")
+                else:
+                    info_para.add_run(passenger)
+                
+                # Confirmation
+                confirm_para = doc.add_paragraph()
+                confirm_para.add_run('Confirmation: ').bold = True
+                confirm_para.add_run(transport.get('confirmation_reference', 'N/A'))
+                
+                # Luggage if available
+                if transport.get('luggage_allowance'):
+                    luggage_para = doc.add_paragraph()
+                    luggage_para.add_run('Luggage Allowance: ').bold = True
+                    luggage_para.add_run(transport['luggage_allowance'])
+                
+                # Special requests if available
+                if transport.get('special_requests'):
+                    special_para = doc.add_paragraph()
+                    special_para.add_run('Special Requests: ').bold = True
+                    special_para.add_run(transport['special_requests'])
+                    
+            else:
+                # Regular transport (car, bus, etc.)
+                transport_table = doc.add_table(rows=2, cols=4)
+                transport_table.style = 'Table Grid'
+                
+                # Headers
+                headers = ['Pickup', 'Dropoff', 'Date', 'Time']
+                for j, header in enumerate(headers):
+                    cell = transport_table.cell(0, j)
+                    cell.paragraphs[0].add_run(header).bold = True
+                    self._set_cell_background(cell, '#f0f8ff')
+                
+                # Values
+                values = [
+                    transport.get('pickup_location', '-'),
+                    transport.get('dropoff_location', '-'),
+                    transport.get('pickup_date', '-'),
+                    transport.get('pickup_time', '-')
+                ]
+                for j, value in enumerate(values):
+                    transport_table.cell(1, j).paragraphs[0].add_run(str(value) if value else '-')
+                
+                doc.add_paragraph()  # Spacing
+                
+                # Driver info
+                driver_para = doc.add_paragraph()
+                driver_para.add_run('Driver: ').bold = True
+                driver_para.add_run(transport.get('driver_name', 'TBD'))
+                
+                contact_para = doc.add_paragraph()
+                contact_para.add_run('Contact: ').bold = True
+                contact_para.add_run(transport.get('driver_contact', 'TBD'))
+                
+                confirm_para = doc.add_paragraph()
+                confirm_para.add_run('Confirmation: ').bold = True
+                confirm_para.add_run(transport.get('confirmation_reference', 'N/A'))
+            
+            doc.add_paragraph()  # Spacing between transports
         
         doc.add_paragraph()
     
