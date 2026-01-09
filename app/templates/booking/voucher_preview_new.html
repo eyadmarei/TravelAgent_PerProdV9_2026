@@ -123,16 +123,10 @@
                         </h5>
                     </div>
                     <div class="card-body">
-                        {% set confirmation_doc = none %}
-                        {% for doc in service_item.documents %}
-                            {% if doc.document_type|upper == 'CONFIRMATION' %}
-                                {% set confirmation_doc = doc %}
-                            {% endif %}
-                        {% endfor %}
+                        {% set data = confirmation_data or {} %}
                         
                         <!-- Transport/Train Specific Display -->
                         {% if service_item.service_type == 'TRANSPORT' or service_item.service_type == 'TRAIN' %}
-                            {% set data = confirmation_doc.notes if (confirmation_doc and confirmation_doc.notes) else (service_item.details_json or {}) %}
                             {% set desc_parts = service_item.description.replace('Train ', '').split(' - ') if service_item.description else [] %}
                             {% set departure_city = data.departure_city or data.pickup_location or (desc_parts[0] if desc_parts|length > 0 else '') %}
                             {% set arrival_city = data.arrival_city or data.dropoff_location or (desc_parts[1] if desc_parts|length > 1 else '') %}
@@ -248,8 +242,7 @@
                         
                         <!-- Hotel Specific Display -->
                         {% elif service_item.service_type == 'HOTEL' %}
-                            {% if confirmation_doc and confirmation_doc.notes %}
-                                {% set data = confirmation_doc.notes %}
+                            {% if data %}
                                 <div class="row">
                                     <div class="col-md-6">
                                         <table class="table table-borderless">
@@ -259,12 +252,24 @@
                                             </tr>
                                             <tr>
                                                 <td class="text-muted">Check-in:</td>
-                                                <td><strong>{{ data.check_in_date or service_item.start_date.strftime('%d %b %Y') }}</strong></td>
+                                                <td><strong>{{ data.from_date or data.check_in_date or (service_item.start_date.strftime('%d %b %Y') if service_item.start_date else 'N/A') }}</strong></td>
                                             </tr>
                                             <tr>
                                                 <td class="text-muted">Check-out:</td>
-                                                <td><strong>{{ data.check_out_date or service_item.end_date.strftime('%d %b %Y') }}</strong></td>
+                                                <td><strong>{{ data.to_date or data.check_out_date or (service_item.end_date.strftime('%d %b %Y') if service_item.end_date else 'N/A') }}</strong></td>
                                             </tr>
+                                            {% if data.meal_plan %}
+                                            <tr>
+                                                <td class="text-muted">Meal Plan:</td>
+                                                <td><strong>{{ data.meal_plan }}</strong></td>
+                                            </tr>
+                                            {% endif %}
+                                            {% if data.lead_guest_name %}
+                                            <tr>
+                                                <td class="text-muted">Lead Guest:</td>
+                                                <td><strong>{{ data.lead_guest_name }}</strong></td>
+                                            </tr>
+                                            {% endif %}
                                         </table>
                                     </div>
                                     <div class="col-md-6">
@@ -275,10 +280,15 @@
                                                 <td><strong>{{ data.confirmation_reference }}</strong></td>
                                             </tr>
                                             {% endif %}
-                                            {% if data.supplier %}
+                                            {% if service_item.supplier %}
                                             <tr>
                                                 <td class="text-muted">Supplier:</td>
-                                                <td><strong>{{ data.supplier }}</strong></td>
+                                                <td><strong>{{ service_item.supplier.company_name or service_item.supplier.name }}</strong></td>
+                                            </tr>
+                                            {% elif data.supplier or data.supplier_name %}
+                                            <tr>
+                                                <td class="text-muted">Supplier:</td>
+                                                <td><strong>{{ data.supplier or data.supplier_name }}</strong></td>
                                             </tr>
                                             {% endif %}
                                         </table>
@@ -321,8 +331,7 @@
                         
                         <!-- Flight Specific Display -->
                         {% elif service_item.service_type == 'FLIGHT' %}
-                            {% if confirmation_doc and confirmation_doc.notes %}
-                                {% set data = confirmation_doc.notes %}
+                            {% if data %}
                                 <div class="row">
                                     <div class="col-md-12">
                                         {% if data.segments and data.segments|length > 0 %}
@@ -378,12 +387,11 @@
                             <div class="row">
                                 <div class="col-md-6">
                                     <p><strong>Description:</strong> {{ service_item.description }}</p>
-                                    <p><strong>Start Date:</strong> {{ service_item.start_date.strftime('%d %b %Y') }}</p>
-                                    <p><strong>End Date:</strong> {{ service_item.end_date.strftime('%d %b %Y') }}</p>
+                                    <p><strong>Start Date:</strong> {{ service_item.start_date.strftime('%d %b %Y') if service_item.start_date else 'N/A' }}</p>
+                                    <p><strong>End Date:</strong> {{ service_item.end_date.strftime('%d %b %Y') if service_item.end_date else 'N/A' }}</p>
                                 </div>
                                 <div class="col-md-6">
-                                    {% if confirmation_doc and confirmation_doc.notes %}
-                                        {% set data = confirmation_doc.notes %}
+                                    {% if data %}
                                         {% if data.confirmation_reference %}
                                         <p><strong>Confirmation Ref:</strong> {{ data.confirmation_reference }}</p>
                                         {% endif %}

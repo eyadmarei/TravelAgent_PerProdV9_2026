@@ -174,11 +174,38 @@ def api_generate_voucher(booking_id):
 
 def service_voucher_preview(service_item_id):
     """Show voucher preview page for a specific service item"""
+    import json
     service_item = ServiceItem.query.get_or_404(service_item_id)
     booking = service_item.booking
     
+    # Find confirmation document and parse its notes JSON
+    confirmation_data = {}
+    for doc in service_item.documents:
+        if doc.document_type and doc.document_type.upper() == 'CONFIRMATION':
+            if doc.notes:
+                try:
+                    if isinstance(doc.notes, str):
+                        confirmation_data = json.loads(doc.notes)
+                    elif isinstance(doc.notes, dict):
+                        confirmation_data = doc.notes
+                except (json.JSONDecodeError, TypeError):
+                    pass
+            break
     
-    return render_template('booking/voucher_preview_new.html', booking=booking, service_item=service_item)
+    # Also check details_json on service item as fallback
+    if not confirmation_data and service_item.details_json:
+        try:
+            if isinstance(service_item.details_json, str):
+                confirmation_data = json.loads(service_item.details_json)
+            elif isinstance(service_item.details_json, dict):
+                confirmation_data = service_item.details_json
+        except (json.JSONDecodeError, TypeError):
+            pass
+    
+    return render_template('booking/voucher_preview_new.html', 
+                         booking=booking, 
+                         service_item=service_item,
+                         confirmation_data=confirmation_data)
 
 @voucher_bp.route('/api/service/<int:service_item_id>/rooms', methods=['GET'])
 @login_required
