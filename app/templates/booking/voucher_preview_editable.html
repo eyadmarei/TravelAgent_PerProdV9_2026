@@ -1069,20 +1069,23 @@
 
         {% if extracted_data.transports %}
         <div class="section">
-          <div class="section-title">🚗 Transport Services</div>
+          <div class="section-title">{% if extracted_data.transports[0].transport_type == 'Train' %}🚂{% else %}🚗{% endif %} Transport Services</div>
           <div id="displayTransports">
             {% for transport in extracted_data.transports %}
             <div class="transport-card" id="transportCard{{ loop.index0 }}">
               <div style="font-weight:800; color:#2c5aa0; margin-bottom:10px; font-size:18px;">
-                Transport {{ loop.index }}: <span class="display-transport-vehicle editable transport-editable" contenteditable="true" data-field="transportVehicle{{ loop.index0 }}">{{ transport.vehicle_type or 'Vehicle Type' }}</span>
+                {% if transport.transport_type == 'Train' %}🚂 Train{% else %}Transport{% endif %} {{ loop.index }}: <span class="display-transport-vehicle editable transport-editable" contenteditable="true" data-field="transportVehicle{{ loop.index0 }}">{{ transport.train_number or transport.vehicle_type or 'Vehicle Type' }}</span>
               </div>
               <table style="width:100%; border-collapse: collapse; margin-top:10px; border:1px solid #ddd;">
                 <thead>
                   <tr style="background:#f0f8ff;">
-                    <th style="border:1px solid #ddd; padding:8px;">Pickup Location</th>
-                    <th style="border:1px solid #ddd; padding:8px;">Dropoff Location</th>
+                    <th style="border:1px solid #ddd; padding:8px;">{% if transport.transport_type == 'Train' %}Departure{% else %}Pickup{% endif %}</th>
+                    <th style="border:1px solid #ddd; padding:8px;">{% if transport.transport_type == 'Train' %}Arrival{% else %}Dropoff{% endif %}</th>
                     <th style="border:1px solid #ddd; padding:8px;">Date</th>
                     <th style="border:1px solid #ddd; padding:8px;">Time</th>
+                    {% if transport.transport_type == 'Train' %}
+                    <th style="border:1px solid #ddd; padding:8px;">Class</th>
+                    {% endif %}
                   </tr>
                 </thead>
                 <tbody>
@@ -1091,12 +1094,21 @@
                     <td style="border:1px solid #ddd; padding:8px;" class="display-transport-dropoff editable-table-cell" contenteditable="true" data-field="transportDropoff{{ loop.index0 }}">{{ transport.dropoff_location or 'Dropoff Location' }}</td>
                     <td style="border:1px solid #ddd; padding:8px;" class="display-transport-date editable-table-cell" contenteditable="true" data-field="transportDate{{ loop.index0 }}" data-type="date">{{ transport.pickup_date or 'Date' }}</td>
                     <td style="border:1px solid #ddd; padding:8px;" class="display-transport-time editable-table-cell" contenteditable="true" data-field="transportTime{{ loop.index0 }}" data-type="time">{{ transport.pickup_time or 'Time' }}</td>
+                    {% if transport.transport_type == 'Train' %}
+                    <td style="border:1px solid #ddd; padding:8px;" class="display-transport-class editable-table-cell" contenteditable="true" data-field="transportClass{{ loop.index0 }}">{{ transport.train_class or 'Standard' }}</td>
+                    {% endif %}
                   </tr>
                 </tbody>
               </table>
               <div style="margin-top:8px; font-size:14px;">
+                {% if transport.transport_type == 'Train' %}
+                {% if transport.coach_number %}<strong>Coach/Cabin:</strong> <span class="display-transport-coach editable transport-editable" contenteditable="true" data-field="transportCoach{{ loop.index0 }}">{{ transport.coach_number }}</span><br>{% endif %}
+                {% if transport.seat_number %}<strong>Seat:</strong> <span class="display-transport-seat editable transport-editable" contenteditable="true" data-field="transportSeat{{ loop.index0 }}">{{ transport.seat_number }}</span><br>{% endif %}
+                {% if transport.passenger_name %}<strong>Passenger:</strong> <span class="display-transport-passenger editable transport-editable" contenteditable="true" data-field="transportPassenger{{ loop.index0 }}">{{ transport.passenger_name }}</span><br>{% endif %}
+                {% else %}
                 <strong>Driver:</strong> <span class="display-transport-driver editable transport-editable" contenteditable="true" data-field="transportDriver{{ loop.index0 }}">{{ transport.driver_name or 'TBD' }}</span><br>
                 <strong>Contact:</strong> <span class="display-transport-contact editable transport-editable" contenteditable="true" data-field="transportContact{{ loop.index0 }}">{{ transport.driver_contact or 'TBD' }}</span><br>
+                {% endif %}
                 <strong>Confirmation:</strong> <span class="display-transport-confirmation editable transport-editable" contenteditable="true" data-field="transportConfirmation{{ loop.index0 }}">{{ transport.confirmation_reference or 'N/A' }}</span>
               </div>
             </div>

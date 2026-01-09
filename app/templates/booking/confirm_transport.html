@@ -26,12 +26,13 @@
             <label class="form-label">Transport Type</label>
             <select name="transport_type" class="form-select" required>
                 <option value="">-- Select Type --</option>
-                <option value="Car Rental">Car Rental</option>
-                <option value="Taxi">Taxi</option>
-                <option value="Private Transfer">Private Transfer</option>
-                <option value="Shuttle">Shuttle</option>
-                <option value="Limousine">Limousine</option>
-                <option value="Bus">Bus</option>
+                <option value="Car Rental" {% if confirmation_data.transport_type == 'Car Rental' %}selected{% endif %}>Car Rental</option>
+                <option value="Taxi" {% if confirmation_data.transport_type == 'Taxi' %}selected{% endif %}>Taxi</option>
+                <option value="Private Transfer" {% if confirmation_data.transport_type == 'Private Transfer' %}selected{% endif %}>Private Transfer</option>
+                <option value="Shuttle" {% if confirmation_data.transport_type == 'Shuttle' %}selected{% endif %}>Shuttle</option>
+                <option value="Limousine" {% if confirmation_data.transport_type == 'Limousine' %}selected{% endif %}>Limousine</option>
+                <option value="Bus" {% if confirmation_data.transport_type == 'Bus' %}selected{% endif %}>Bus</option>
+                <option value="Train" {% if confirmation_data.transport_type == 'Train' %}selected{% endif %}>Train</option>
             </select>
         </div>
         
@@ -48,18 +49,46 @@
             </div>
         </div>
         
-        <div class="mb-3">
+        <div class="mb-3" id="vehicle-class-group">
             <label class="form-label">Vehicle Class</label>
             <select name="vehicle_class" class="form-select">
                 <option value="">-- Select Vehicle Class --</option>
-                <option value="Economy">Economy</option>
-                <option value="Compact">Compact</option>
-                <option value="Midsize">Midsize</option>
-                <option value="Full-size">Full-size</option>
-                <option value="SUV">SUV</option>
-                <option value="Minivan">Minivan</option>
-                <option value="Luxury">Luxury</option>
+                <option value="Economy" {% if confirmation_data.vehicle_class == 'Economy' %}selected{% endif %}>Economy</option>
+                <option value="Compact" {% if confirmation_data.vehicle_class == 'Compact' %}selected{% endif %}>Compact</option>
+                <option value="Midsize" {% if confirmation_data.vehicle_class == 'Midsize' %}selected{% endif %}>Midsize</option>
+                <option value="Full-size" {% if confirmation_data.vehicle_class == 'Full-size' %}selected{% endif %}>Full-size</option>
+                <option value="SUV" {% if confirmation_data.vehicle_class == 'SUV' %}selected{% endif %}>SUV</option>
+                <option value="Minivan" {% if confirmation_data.vehicle_class == 'Minivan' %}selected{% endif %}>Minivan</option>
+                <option value="Luxury" {% if confirmation_data.vehicle_class == 'Luxury' %}selected{% endif %}>Luxury</option>
             </select>
+        </div>
+        
+        <!-- Train-specific fields -->
+        <div id="train-fields" style="display: none;">
+            <div class="mb-3">
+                <label class="form-label">Train Class</label>
+                <select name="train_class" class="form-select">
+                    <option value="">-- Select Class --</option>
+                    <option value="Economy" {% if confirmation_data.train_class == 'Economy' %}selected{% endif %}>Economy</option>
+                    <option value="Standard" {% if confirmation_data.train_class == 'Standard' %}selected{% endif %}>Standard</option>
+                    <option value="Business" {% if confirmation_data.train_class == 'Business' %}selected{% endif %}>Business</option>
+                    <option value="First Class" {% if confirmation_data.train_class == 'First Class' %}selected{% endif %}>First Class</option>
+                </select>
+            </div>
+            <div class="row mb-3">
+                <div class="col-md-6">
+                    <label class="form-label">Coach/Cabin Number</label>
+                    <input type="text" name="coach_number" class="form-control" placeholder="e.g., Coach 5" value="{{ confirmation_data.coach_number or '' }}">
+                </div>
+                <div class="col-md-6">
+                    <label class="form-label">Seat Number</label>
+                    <input type="text" name="seat_number" class="form-control" placeholder="e.g., 24A" value="{{ confirmation_data.seat_number or '' }}">
+                </div>
+            </div>
+            <div class="mb-3">
+                <label class="form-label">Train Name/Number</label>
+                <input type="text" name="train_number" class="form-control" placeholder="e.g., Eurostar 9014" value="{{ confirmation_data.train_number or '' }}">
+            </div>
         </div>
         
         <div class="mb-3">
@@ -122,7 +151,8 @@
 document.addEventListener('DOMContentLoaded', function() {
     // Transport type dependent fields
     const transportTypeSelect = document.querySelector('select[name="transport_type"]');
-    const vehicleClassField = document.querySelector('select[name="vehicle_class"]');
+    const vehicleClassGroup = document.getElementById('vehicle-class-group');
+    const trainFieldsGroup = document.getElementById('train-fields');
     const driverNameField = document.querySelector('input[name="driver_name"]');
     
     if (transportTypeSelect) {
@@ -130,15 +160,23 @@ document.addEventListener('DOMContentLoaded', function() {
             const transportType = this.value;
             
             // Show/hide fields based on transport type
-            if (transportType === 'Car Rental') {
-                vehicleClassField.closest('.mb-3').style.display = 'block';
-                driverNameField.closest('.mb-3').style.display = 'none';
+            if (transportType === 'Train') {
+                // Show train fields, hide vehicle class
+                if (vehicleClassGroup) vehicleClassGroup.style.display = 'none';
+                if (trainFieldsGroup) trainFieldsGroup.style.display = 'block';
+                if (driverNameField) driverNameField.closest('.mb-3').style.display = 'none';
+            } else if (transportType === 'Car Rental') {
+                if (vehicleClassGroup) vehicleClassGroup.style.display = 'block';
+                if (trainFieldsGroup) trainFieldsGroup.style.display = 'none';
+                if (driverNameField) driverNameField.closest('.mb-3').style.display = 'none';
             } else if (transportType === 'Taxi' || transportType === 'Private Transfer' || transportType === 'Limousine') {
-                vehicleClassField.closest('.mb-3').style.display = 'none';
-                driverNameField.closest('.mb-3').style.display = 'block';
+                if (vehicleClassGroup) vehicleClassGroup.style.display = 'none';
+                if (trainFieldsGroup) trainFieldsGroup.style.display = 'none';
+                if (driverNameField) driverNameField.closest('.mb-3').style.display = 'block';
             } else {
-                vehicleClassField.closest('.mb-3').style.display = 'block';
-                driverNameField.closest('.mb-3').style.display = 'block';
+                if (vehicleClassGroup) vehicleClassGroup.style.display = 'block';
+                if (trainFieldsGroup) trainFieldsGroup.style.display = 'none';
+                if (driverNameField) driverNameField.closest('.mb-3').style.display = 'block';
             }
         });
         

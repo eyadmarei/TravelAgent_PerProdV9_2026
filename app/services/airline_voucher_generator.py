@@ -1643,6 +1643,7 @@ class AirlineVoucherGenerator:
             # Initialize with dynamic defaults from service item data
             transport_data = {
                 'vehicle_type': transport.description or 'Transport service',
+                'transport_type': '',
                 'confirmation_reference': 'Not provided',
                 'pickup_location': 'Location not specified',
                 'dropoff_location': 'Destination not specified', 
@@ -1650,7 +1651,12 @@ class AirlineVoucherGenerator:
                 'pickup_time': 'Time not specified',
                 'driver_name': 'Driver not assigned',
                 'driver_contact': 'Contact not provided',
-                'description': transport.description or 'Ground transport'
+                'description': transport.description or 'Ground transport',
+                'train_class': '',
+                'coach_number': '',
+                'seat_number': '',
+                'train_number': '',
+                'passenger_name': ''
             }
             
             print(f"DEBUG: Transport description from ServiceItem: {transport.description}")
@@ -1697,9 +1703,27 @@ class AirlineVoucherGenerator:
                             
                         if 'driver_contact' in parsed_data and parsed_data['driver_contact']:
                             transport_data['driver_contact'] = parsed_data['driver_contact']
+                        
+                        # Extract transport type
+                        if 'transport_type' in parsed_data and parsed_data['transport_type']:
+                            transport_data['transport_type'] = parsed_data['transport_type']
+                        
+                        # Train-specific fields
+                        if 'train_class' in parsed_data and parsed_data['train_class']:
+                            transport_data['train_class'] = parsed_data['train_class']
+                        if 'coach_number' in parsed_data and parsed_data['coach_number']:
+                            transport_data['coach_number'] = parsed_data['coach_number']
+                        if 'seat_number' in parsed_data and parsed_data['seat_number']:
+                            transport_data['seat_number'] = parsed_data['seat_number']
+                        if 'train_number' in parsed_data and parsed_data['train_number']:
+                            transport_data['train_number'] = parsed_data['train_number']
+                        if 'passenger_name' in parsed_data and parsed_data['passenger_name']:
+                            transport_data['passenger_name'] = parsed_data['passenger_name']
                             
-                        # Use confirmation reference from document
-                        if hasattr(document, 'document_number') and document.document_number:
+                        # Use confirmation reference from document or parsed data
+                        if 'confirmation_reference' in parsed_data and parsed_data['confirmation_reference']:
+                            transport_data['confirmation_reference'] = parsed_data['confirmation_reference']
+                        elif hasattr(document, 'document_number') and document.document_number:
                             transport_data['confirmation_reference'] = document.document_number
                         
                         print(f"DEBUG: Set transport details from confirmation")
