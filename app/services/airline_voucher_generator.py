@@ -1652,6 +1652,7 @@ class AirlineVoucherGenerator:
                 'dropoff_location': 'Destination not specified', 
                 'pickup_date': transport.start_date.strftime("%d-%b-%Y") if transport.start_date else "Date not specified",
                 'pickup_time': 'Time not specified',
+                'dropoff_time': '',
                 'driver_name': '',
                 'driver_contact': '',
                 'description': transport.description or ('Train journey' if is_train else 'Ground transport'),
@@ -1659,7 +1660,18 @@ class AirlineVoucherGenerator:
                 'coach_number': '',
                 'seat_number': '',
                 'train_number': '',
-                'passenger_name': ''
+                'passenger_name': '',
+                # Additional train-specific fields
+                'train_operator': '',
+                'departure_station': '',
+                'arrival_station': '',
+                'departure_platform': '',
+                'meal_service': '',
+                'luggage_allowance': '',
+                'duration': '',
+                'passenger_count': '',
+                'additional_passengers': '',
+                'special_requests': ''
             }
             
             print(f"DEBUG: Transport description from ServiceItem: {transport.description}")
@@ -1738,6 +1750,28 @@ class AirlineVoucherGenerator:
                             transport_data['pickup_time'] = parsed_data['departure_time']
                         if parsed_data.get('arrival_time'):
                             transport_data['dropoff_time'] = parsed_data['arrival_time']
+                        
+                        # Additional train-specific fields
+                        if parsed_data.get('train_operator'):
+                            transport_data['train_operator'] = parsed_data['train_operator']
+                        if parsed_data.get('departure_station'):
+                            transport_data['departure_station'] = parsed_data['departure_station']
+                        if parsed_data.get('arrival_station'):
+                            transport_data['arrival_station'] = parsed_data['arrival_station']
+                        if parsed_data.get('departure_platform'):
+                            transport_data['departure_platform'] = parsed_data['departure_platform']
+                        if parsed_data.get('meal_service'):
+                            transport_data['meal_service'] = parsed_data['meal_service']
+                        if parsed_data.get('luggage_allowance'):
+                            transport_data['luggage_allowance'] = parsed_data['luggage_allowance']
+                        if parsed_data.get('duration'):
+                            transport_data['duration'] = parsed_data['duration']
+                        if parsed_data.get('passenger_count'):
+                            transport_data['passenger_count'] = parsed_data['passenger_count']
+                        if parsed_data.get('additional_passengers'):
+                            transport_data['additional_passengers'] = parsed_data['additional_passengers']
+                        if parsed_data.get('special_requests'):
+                            transport_data['special_requests'] = parsed_data['special_requests']
                             
                         # Use confirmation reference from document or parsed data
                         if 'confirmation_reference' in parsed_data and parsed_data['confirmation_reference']:
