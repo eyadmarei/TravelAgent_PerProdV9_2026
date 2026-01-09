@@ -738,11 +738,118 @@
 
       <!-- Transport Information - Dynamic for Multiple Transports -->
       <div class="form-group">
-        <h2>🚗 Transport Information</h2>
+        <h2>{% if extracted_data.transports and extracted_data.transports[0].transport_type == 'Train' %}🚂 Train{% else %}🚗 Transport{% endif %} Information</h2>
         <div id="transportSections">
           {% for transport in extracted_data.transports %}
           <div class="transport-section" style="border: 1px solid #ddd; border-radius: 8px; padding: 15px; margin-bottom: 15px; background: #f0f8ff;">
-            <h3 style="color: #4169e1; margin-bottom: 10px;">Transport {{ loop.index }}</h3>
+            <h3 style="color: #4169e1; margin-bottom: 10px;">{% if transport.transport_type == 'Train' %}🚂 Train{% else %}🚗 Transport{% endif %} {{ loop.index }}</h3>
+            <input type="hidden" id="transportType{{ loop.index0 }}" value="{{ transport.transport_type or '' }}"/>
+            
+            {% if transport.transport_type == 'Train' %}
+            <!-- Train-specific fields -->
+            <div class="form-row">
+              <div>
+                <label>Train Number / Service</label>
+                <input id="transportVehicle{{ loop.index0 }}" type="text" value="{{ transport.train_number or transport.vehicle_type or '' }}"/>
+              </div>
+              <div>
+                <label>Train Operator</label>
+                <input id="transportOperator{{ loop.index0 }}" type="text" value="{{ transport.train_operator or '' }}"/>
+              </div>
+            </div>
+            <div class="form-row">
+              <div>
+                <label>Departure Station</label>
+                <input id="transportPickup{{ loop.index0 }}" type="text" value="{{ transport.departure_station or transport.pickup_location or '' }}"/>
+              </div>
+              <div>
+                <label>Arrival Station</label>
+                <input id="transportDropoff{{ loop.index0 }}" type="text" value="{{ transport.arrival_station or transport.dropoff_location or '' }}"/>
+              </div>
+            </div>
+            <div class="form-row">
+              <div>
+                <label>Departure Date</label>
+                <input id="transportDate{{ loop.index0 }}" type="date" value="{% if transport.pickup_date %}{{ transport.pickup_date|replace('-Sep-', '-09-')|replace('-Oct-', '-10-')|replace('-Nov-', '-11-')|replace('-Dec-', '-12-')|replace('-Jan-', '-01-')|replace('-Feb-', '-02-')|replace('-Mar-', '-03-')|replace('-Apr-', '-04-')|replace('-May-', '-05-')|replace('-Jun-', '-06-')|replace('-Jul-', '-07-')|replace('-Aug-', '-08-') }}{% endif %}"/>
+              </div>
+              <div>
+                <label>Departure Time</label>
+                <input id="transportTime{{ loop.index0 }}" type="time" value="{{ transport.pickup_time or '' }}"/>
+              </div>
+            </div>
+            <div class="form-row">
+              <div>
+                <label>Arrival Time</label>
+                <input id="transportArrTime{{ loop.index0 }}" type="time" value="{{ transport.dropoff_time or '' }}"/>
+              </div>
+              <div>
+                <label>Duration</label>
+                <input id="transportDuration{{ loop.index0 }}" type="text" value="{{ transport.duration or '' }}" placeholder="e.g., 2h 15m"/>
+              </div>
+            </div>
+            <div class="form-row">
+              <div>
+                <label>Class</label>
+                <select id="transportClass{{ loop.index0 }}">
+                  <option value="Standard" {% if transport.train_class == 'Standard' %}selected{% endif %}>Standard</option>
+                  <option value="First Class" {% if transport.train_class == 'First Class' %}selected{% endif %}>First Class</option>
+                  <option value="Business" {% if transport.train_class == 'Business' %}selected{% endif %}>Business Class</option>
+                  <option value="Premium Economy" {% if transport.train_class == 'Premium Economy' %}selected{% endif %}>Premium Economy</option>
+                  <option value="Economy" {% if transport.train_class == 'Economy' %}selected{% endif %}>Economy</option>
+                  <option value="Sleeper" {% if transport.train_class == 'Sleeper' %}selected{% endif %}>Sleeper</option>
+                  <option value="Couchette" {% if transport.train_class == 'Couchette' %}selected{% endif %}>Couchette</option>
+                  <option value="VIP" {% if transport.train_class == 'VIP' %}selected{% endif %}>VIP</option>
+                </select>
+              </div>
+              <div>
+                <label>Coach/Cabin Number</label>
+                <input id="transportCoach{{ loop.index0 }}" type="text" value="{{ transport.coach_number or '' }}"/>
+              </div>
+            </div>
+            <div class="form-row">
+              <div>
+                <label>Seat Number</label>
+                <input id="transportSeat{{ loop.index0 }}" type="text" value="{{ transport.seat_number or '' }}"/>
+              </div>
+              <div>
+                <label>Platform</label>
+                <input id="transportPlatform{{ loop.index0 }}" type="text" value="{{ transport.departure_platform or '' }}"/>
+              </div>
+            </div>
+            <div class="form-row">
+              <div>
+                <label>Meal Service</label>
+                <select id="transportMeal{{ loop.index0 }}">
+                  <option value="None" {% if transport.meal_service == 'None' or not transport.meal_service %}selected{% endif %}>None</option>
+                  <option value="Light Refreshments" {% if transport.meal_service == 'Light Refreshments' %}selected{% endif %}>Light Refreshments</option>
+                  <option value="Breakfast" {% if transport.meal_service == 'Breakfast' %}selected{% endif %}>Breakfast</option>
+                  <option value="Lunch" {% if transport.meal_service == 'Lunch' %}selected{% endif %}>Lunch</option>
+                  <option value="Dinner" {% if transport.meal_service == 'Dinner' %}selected{% endif %}>Dinner</option>
+                  <option value="Full Catering" {% if transport.meal_service == 'Full Catering' %}selected{% endif %}>Full Catering</option>
+                </select>
+              </div>
+              <div>
+                <label>Luggage Allowance</label>
+                <input id="transportLuggage{{ loop.index0 }}" type="text" value="{{ transport.luggage_allowance or '' }}" placeholder="e.g., 2 suitcases"/>
+              </div>
+            </div>
+            <div class="form-row">
+              <div>
+                <label>Passenger Name</label>
+                <input id="transportPassenger{{ loop.index0 }}" type="text" value="{{ transport.passenger_name or '' }}"/>
+              </div>
+              <div>
+                <label>Confirmation / PNR</label>
+                <input id="transportConfirmation{{ loop.index0 }}" type="text" value="{{ transport.confirmation_reference or '' }}"/>
+              </div>
+            </div>
+            <div>
+              <label>Special Requests</label>
+              <textarea id="transportSpecial{{ loop.index0 }}" style="width: 100%; height: 40px; padding: 5px;" placeholder="e.g., wheelchair, quiet coach">{{ transport.special_requests or '' }}</textarea>
+            </div>
+            
+            {% else %}
+            <!-- Regular Transport (Car/Bus) fields -->
             <div>
               <label>Vehicle Type</label>
               <input id="transportVehicle{{ loop.index0 }}" type="text" value="{{ transport.vehicle_type or '' }}"/>
@@ -781,6 +888,7 @@
               <label>Confirmation Reference</label>
               <input id="transportConfirmation{{ loop.index0 }}" type="text" value="{{ transport.confirmation_reference or '' }}"/>
             </div>
+            {% endif %}
           </div>
           {% endfor %}
         </div>
@@ -1848,30 +1956,47 @@
           }
         }
 
-        // Update transports dynamically
+        // Update transports dynamically (including train-specific fields)
         for (let i = 0; i < transportCount; i++) {
           const transportCard = document.getElementById(`transportCard${i}`);
           if (transportCard) {
+            // Common fields
             const transportVehicle = document.getElementById(`transportVehicle${i}`);
             const transportPickup = document.getElementById(`transportPickup${i}`);
             const transportDropoff = document.getElementById(`transportDropoff${i}`);
             const transportDate = document.getElementById(`transportDate${i}`);
             const transportTime = document.getElementById(`transportTime${i}`);
+            const transportConfirmation = document.getElementById(`transportConfirmation${i}`);
+            
+            // Train-specific fields
+            const transportArrTime = document.getElementById(`transportArrTime${i}`);
+            const transportDuration = document.getElementById(`transportDuration${i}`);
+            const transportClass = document.getElementById(`transportClass${i}`);
+            const transportCoach = document.getElementById(`transportCoach${i}`);
+            const transportSeat = document.getElementById(`transportSeat${i}`);
+            const transportPlatform = document.getElementById(`transportPlatform${i}`);
+            const transportMeal = document.getElementById(`transportMeal${i}`);
+            const transportLuggage = document.getElementById(`transportLuggage${i}`);
+            const transportPassenger = document.getElementById(`transportPassenger${i}`);
+            const transportSpecial = document.getElementById(`transportSpecial${i}`);
+            const transportOperator = document.getElementById(`transportOperator${i}`);
+            
+            // Regular transport fields
             const transportDriver = document.getElementById(`transportDriver${i}`);
             const transportContact = document.getElementById(`transportContact${i}`);
-            const transportConfirmation = document.getElementById(`transportConfirmation${i}`);
 
+            // Update common display elements
             if (transportVehicle) {
               const displayElement = transportCard.querySelector('.display-transport-vehicle');
               if (displayElement) displayElement.textContent = transportVehicle.value || 'Vehicle Type';
             }
             if (transportPickup) {
               const displayElement = transportCard.querySelector('.display-transport-pickup');
-              if (displayElement) displayElement.textContent = transportPickup.value || 'Pickup Location';
+              if (displayElement) displayElement.textContent = transportPickup.value || 'Departure Station';
             }
             if (transportDropoff) {
               const displayElement = transportCard.querySelector('.display-transport-dropoff');
-              if (displayElement) displayElement.textContent = transportDropoff.value || 'Dropoff Location';
+              if (displayElement) displayElement.textContent = transportDropoff.value || 'Arrival Station';
             }
             if (transportDate) {
               const displayElement = transportCard.querySelector('.display-transport-date');
@@ -1881,6 +2006,54 @@
               const displayElement = transportCard.querySelector('.display-transport-time');
               if (displayElement) displayElement.textContent = transportTime.value || 'Time';
             }
+            if (transportConfirmation) {
+              const displayElement = transportCard.querySelector('.display-transport-confirmation');
+              if (displayElement) displayElement.textContent = transportConfirmation.value || 'N/A';
+            }
+            
+            // Train-specific display updates
+            if (transportArrTime) {
+              const displayElement = transportCard.querySelector('.display-transport-arrtime');
+              if (displayElement) displayElement.textContent = transportArrTime.value || '-';
+            }
+            if (transportDuration) {
+              const displayElement = transportCard.querySelector('.display-transport-duration');
+              if (displayElement) displayElement.textContent = transportDuration.value || '-';
+            }
+            if (transportClass) {
+              const displayElement = transportCard.querySelector('.display-transport-class');
+              if (displayElement) displayElement.textContent = transportClass.value || 'Standard';
+            }
+            if (transportCoach) {
+              const displayElement = transportCard.querySelector('.display-transport-coach');
+              if (displayElement) displayElement.textContent = transportCoach.value || '-';
+            }
+            if (transportSeat) {
+              const displayElement = transportCard.querySelector('.display-transport-seat');
+              if (displayElement) displayElement.textContent = transportSeat.value || '-';
+            }
+            if (transportPlatform) {
+              const displayElement = transportCard.querySelector('.display-transport-platform');
+              if (displayElement) displayElement.textContent = transportPlatform.value || '-';
+            }
+            if (transportMeal) {
+              const displayElement = transportCard.querySelector('.display-transport-meal');
+              if (displayElement) displayElement.textContent = transportMeal.value || 'None';
+            }
+            if (transportLuggage) {
+              const displayElement = transportCard.querySelector('.display-transport-luggage');
+              if (displayElement) displayElement.textContent = transportLuggage.value || '';
+            }
+            if (transportPassenger) {
+              const displayElement = transportCard.querySelector('.display-transport-passenger');
+              if (displayElement) displayElement.textContent = transportPassenger.value || 'Not specified';
+            }
+            if (transportSpecial) {
+              const displayElement = transportCard.querySelector('.display-transport-special');
+              if (displayElement) displayElement.textContent = transportSpecial.value || '';
+            }
+            
+            // Regular transport display updates
             if (transportDriver) {
               const displayElement = transportCard.querySelector('.display-transport-driver');
               if (displayElement) displayElement.textContent = transportDriver.value || 'TBD';
@@ -1888,10 +2061,6 @@
             if (transportContact) {
               const displayElement = transportCard.querySelector('.display-transport-contact');
               if (displayElement) displayElement.textContent = transportContact.value || 'TBD';
-            }
-            if (transportConfirmation) {
-              const displayElement = transportCard.querySelector('.display-transport-confirmation');
-              if (displayElement) displayElement.textContent = transportConfirmation.value || 'N/A';
             }
           }
         }
