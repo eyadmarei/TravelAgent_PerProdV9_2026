@@ -38,10 +38,11 @@
             <label class="form-label">Class / Service Type</label>
             <select name="class_type" class="form-select">
                 <option value="">-- Select Class --</option>
+                <option value="Economy" {% if confirmation_data.class_type == 'Economy' %}selected{% endif %}>Economy Class</option>
                 <option value="Standard" {% if confirmation_data.class_type == 'Standard' %}selected{% endif %}>Standard Class</option>
-                <option value="First Class" {% if confirmation_data.class_type == 'First Class' %}selected{% endif %}>First Class</option>
-                <option value="Business" {% if confirmation_data.class_type == 'Business' %}selected{% endif %}>Business Class</option>
                 <option value="Premium Economy" {% if confirmation_data.class_type == 'Premium Economy' %}selected{% endif %}>Premium Economy</option>
+                <option value="Business" {% if confirmation_data.class_type == 'Business' %}selected{% endif %}>Business Class</option>
+                <option value="First Class" {% if confirmation_data.class_type == 'First Class' %}selected{% endif %}>First Class</option>
                 <option value="Sleeper" {% if confirmation_data.class_type == 'Sleeper' %}selected{% endif %}>Sleeper</option>
                 <option value="Couchette" {% if confirmation_data.class_type == 'Couchette' %}selected{% endif %}>Couchette</option>
                 <option value="VIP" {% if confirmation_data.class_type == 'VIP' %}selected{% endif %}>VIP</option>
