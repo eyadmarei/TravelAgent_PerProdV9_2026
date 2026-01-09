@@ -1631,8 +1631,8 @@ class AirlineVoucherGenerator:
         return {'multiple_hotels': all_hotels, 'hotel_count': len(all_hotels)}
     
     def _extract_transport_data(self, service_items):
-        """Extract transport data from service items and confirmation documents"""
-        transport_items = [item for item in service_items if item.service_type == 'TRANSPORT']
+        """Extract transport data from service items and confirmation documents (includes TRAIN)"""
+        transport_items = [item for item in service_items if item.service_type in ['TRANSPORT', 'TRAIN']]
         
         if not transport_items:
             return []
@@ -1640,18 +1640,21 @@ class AirlineVoucherGenerator:
         all_transports = []
         
         for transport in transport_items:
+            # Determine if this is a train service
+            is_train = transport.service_type == 'TRAIN'
+            
             # Initialize with dynamic defaults from service item data
             transport_data = {
-                'vehicle_type': transport.description or 'Transport service',
-                'transport_type': '',
+                'vehicle_type': transport.description or ('Train service' if is_train else 'Transport service'),
+                'transport_type': 'Train' if is_train else '',
                 'confirmation_reference': 'Not provided',
-                'pickup_location': 'Location not specified',
+                'pickup_location': 'Departure not specified',
                 'dropoff_location': 'Destination not specified', 
                 'pickup_date': transport.start_date.strftime("%d-%b-%Y") if transport.start_date else "Date not specified",
                 'pickup_time': 'Time not specified',
-                'driver_name': 'Driver not assigned',
-                'driver_contact': 'Contact not provided',
-                'description': transport.description or 'Ground transport',
+                'driver_name': '',
+                'driver_contact': '',
+                'description': transport.description or ('Train journey' if is_train else 'Ground transport'),
                 'train_class': '',
                 'coach_number': '',
                 'seat_number': '',
@@ -1708,17 +1711,33 @@ class AirlineVoucherGenerator:
                         if 'transport_type' in parsed_data and parsed_data['transport_type']:
                             transport_data['transport_type'] = parsed_data['transport_type']
                         
-                        # Train-specific fields
-                        if 'train_class' in parsed_data and parsed_data['train_class']:
-                            transport_data['train_class'] = parsed_data['train_class']
-                        if 'coach_number' in parsed_data and parsed_data['coach_number']:
+                        # Train-specific fields - handle multiple field name variations
+                        if parsed_data.get('train_class') or parsed_data.get('class_type'):
+                            transport_data['train_class'] = parsed_data.get('train_class') or parsed_data.get('class_type')
+                        if parsed_data.get('coach_number'):
                             transport_data['coach_number'] = parsed_data['coach_number']
-                        if 'seat_number' in parsed_data and parsed_data['seat_number']:
+                        if parsed_data.get('seat_number'):
                             transport_data['seat_number'] = parsed_data['seat_number']
-                        if 'train_number' in parsed_data and parsed_data['train_number']:
+                        if parsed_data.get('train_number'):
                             transport_data['train_number'] = parsed_data['train_number']
-                        if 'passenger_name' in parsed_data and parsed_data['passenger_name']:
+                        if parsed_data.get('passenger_name'):
                             transport_data['passenger_name'] = parsed_data['passenger_name']
+                        if parsed_data.get('pnr'):
+                            transport_data['confirmation_reference'] = parsed_data['pnr']
+                        
+                        # Map departure_city/arrival_city to pickup/dropoff locations for trains
+                        if parsed_data.get('departure_city') and not transport_data.get('pickup_location') == 'Departure not specified':
+                            transport_data['pickup_location'] = parsed_data['departure_city']
+                        elif parsed_data.get('departure_city'):
+                            transport_data['pickup_location'] = parsed_data['departure_city']
+                        if parsed_data.get('arrival_city'):
+                            transport_data['dropoff_location'] = parsed_data['arrival_city']
+                        
+                        # Handle departure/arrival times for trains
+                        if parsed_data.get('departure_time'):
+                            transport_data['pickup_time'] = parsed_data['departure_time']
+                        if parsed_data.get('arrival_time'):
+                            transport_data['dropoff_time'] = parsed_data['arrival_time']
                             
                         # Use confirmation reference from document or parsed data
                         if 'confirmation_reference' in parsed_data and parsed_data['confirmation_reference']:
