@@ -65,35 +65,17 @@
                             <h5 class="text-muted mb-1">Voucher Details:</h5>
                             <table class="ms-md-auto">
                                 <tr>
-                                    <td class="pe-3"><strong>Voucher Number:</strong></td>
-                                    <td>{{ booking.reference_number }}-{{ service_item.id }}</td>
+                                    <td class="pe-3"><strong>Booking Ref:</strong></td>
+                                    <td>{{ booking.reference_number }}</td>
                                 </tr>
                                 <tr>
-                                    <td class="pe-3"><strong>Service Type:</strong></td>
-                                    <td>{{ service_item.service_type }}</td>
-                                </tr>
-                                <tr>
-                                    <td class="pe-3"><strong>Dates:</strong></td>
-                                    <td>
-                                        {% if service_item.start_date and service_item.end_date %}
-                                            {{ service_item.start_date.strftime('%d %b') }} - {{ service_item.end_date.strftime('%d %b %Y') }}
-                                        {% elif service_item.start_date %}
-                                            {{ service_item.start_date.strftime('%d %b %Y') }}
-                                        {% else %}
-                                            N/A
-                                        {% endif %}
-                                    </td>
+                                    <td class="pe-3"><strong>Issue Date:</strong></td>
+                                    <td>{{ booking.created_at.strftime('%d %b %Y') if booking.created_at else 'N/A' }}</td>
                                 </tr>
                                 <tr>
                                     <td class="pe-3"><strong>Status:</strong></td>
                                     <td>
-                                        {% if service_item.status == 'COMPLETED' %}
-                                            <span class="badge bg-success">Confirmed</span>
-                                        {% elif service_item.status == 'IN_PROGRESS' %}
-                                            <span class="badge bg-warning text-dark">Processing</span>
-                                        {% else %}
-                                            <span class="badge bg-secondary">{{ service_item.status }}</span>
-                                        {% endif %}
+                                        <span class="badge bg-success">CONFIRMED</span>
                                     </td>
                                 </tr>
                             </table>
@@ -220,15 +202,16 @@
                                             <td><strong>{{ data.duration }}</strong></td>
                                         </tr>
                                         {% endif %}
-                                        {% if service_item.supplier %}
+                                        {% if data.operator or data.train_operator %}
                                         <tr>
-                                            <td class="text-muted">Supplier:</td>
-                                            <td><strong>{{ service_item.supplier.company_name or service_item.supplier.name }}</strong></td>
+                                            <td class="text-muted">Operator:</td>
+                                            <td><strong>{{ data.operator or data.train_operator }}</strong></td>
                                         </tr>
-                                        {% elif data.supplier_name or data.supplier %}
+                                        {% endif %}
+                                        {% if data.platform %}
                                         <tr>
-                                            <td class="text-muted">Supplier:</td>
-                                            <td><strong>{{ data.supplier_name or data.supplier }}</strong></td>
+                                            <td class="text-muted">Platform:</td>
+                                            <td><strong>{{ data.platform }}</strong></td>
                                         </tr>
                                         {% endif %}
                                     </table>
@@ -236,7 +219,7 @@
                             </div>
                             {% if data.notes and data.notes != '' %}
                             <div class="mt-3 p-3 bg-light rounded">
-                                <strong>Notes:</strong> {{ data.notes }}
+                                <strong><i class="fas fa-info-circle me-1" style="color: #F36B21;"></i>Notes:</strong> {{ data.notes }}
                             </div>
                             {% endif %}
                         
@@ -250,24 +233,24 @@
                                                 <td class="text-muted" style="width: 40%;">Hotel Name:</td>
                                                 <td><strong>{{ data.hotel_name or service_item.description }}</strong></td>
                                             </tr>
+                                            {% if data.hotel_address or data.address %}
+                                            <tr>
+                                                <td class="text-muted">Address:</td>
+                                                <td><strong>{{ data.hotel_address or data.address }}</strong></td>
+                                            </tr>
+                                            {% endif %}
                                             <tr>
                                                 <td class="text-muted">Check-in:</td>
-                                                <td><strong>{{ data.from_date or data.check_in_date or (service_item.start_date.strftime('%d %b %Y') if service_item.start_date else 'N/A') }}</strong></td>
+                                                <td><strong>{{ data.from_date or data.check_in_date or (service_item.start_date.strftime('%d %b %Y') if service_item.start_date else 'N/A') }}{% if data.check_in_time %} at {{ data.check_in_time }}{% endif %}</strong></td>
                                             </tr>
                                             <tr>
                                                 <td class="text-muted">Check-out:</td>
-                                                <td><strong>{{ data.to_date or data.check_out_date or (service_item.end_date.strftime('%d %b %Y') if service_item.end_date else 'N/A') }}</strong></td>
+                                                <td><strong>{{ data.to_date or data.check_out_date or (service_item.end_date.strftime('%d %b %Y') if service_item.end_date else 'N/A') }}{% if data.check_out_time %} at {{ data.check_out_time }}{% endif %}</strong></td>
                                             </tr>
-                                            {% if data.meal_plan %}
+                                            {% if service_item.start_date and service_item.end_date %}
                                             <tr>
-                                                <td class="text-muted">Meal Plan:</td>
-                                                <td><strong>{{ data.meal_plan }}</strong></td>
-                                            </tr>
-                                            {% endif %}
-                                            {% if data.lead_guest_name %}
-                                            <tr>
-                                                <td class="text-muted">Lead Guest:</td>
-                                                <td><strong>{{ data.lead_guest_name }}</strong></td>
+                                                <td class="text-muted">Number of Nights:</td>
+                                                <td><strong>{{ (service_item.end_date - service_item.start_date).days }}</strong></td>
                                             </tr>
                                             {% endif %}
                                         </table>
@@ -276,24 +259,37 @@
                                         <table class="table table-borderless">
                                             {% if data.confirmation_reference %}
                                             <tr>
-                                                <td class="text-muted" style="width: 40%;">Confirmation Ref:</td>
+                                                <td class="text-muted" style="width: 40%;">Confirmation No:</td>
                                                 <td><strong>{{ data.confirmation_reference }}</strong></td>
                                             </tr>
                                             {% endif %}
-                                            {% if service_item.supplier %}
+                                            {% if data.lead_guest_name %}
                                             <tr>
-                                                <td class="text-muted">Supplier:</td>
-                                                <td><strong>{{ service_item.supplier.company_name or service_item.supplier.name }}</strong></td>
+                                                <td class="text-muted">Lead Guest:</td>
+                                                <td><strong>{{ data.lead_guest_name }}</strong></td>
                                             </tr>
-                                            {% elif data.supplier or data.supplier_name %}
+                                            {% endif %}
+                                            {% if data.meal_plan or data.board_basis %}
                                             <tr>
-                                                <td class="text-muted">Supplier:</td>
-                                                <td><strong>{{ data.supplier or data.supplier_name }}</strong></td>
+                                                <td class="text-muted">Meal Plan:</td>
+                                                <td><strong>{{ data.meal_plan or data.board_basis }}</strong></td>
+                                            </tr>
+                                            {% endif %}
+                                            {% if data.hotel_phone or data.phone %}
+                                            <tr>
+                                                <td class="text-muted">Hotel Contact:</td>
+                                                <td><strong>{{ data.hotel_phone or data.phone }}</strong></td>
                                             </tr>
                                             {% endif %}
                                         </table>
                                     </div>
                                 </div>
+                                
+                                {% if data.special_requests %}
+                                <div class="mt-3 p-3 bg-light rounded">
+                                    <strong><i class="fas fa-star me-1" style="color: #F36B21;"></i>Special Requests:</strong> {{ data.special_requests }}
+                                </div>
+                                {% endif %}
                                 
                                 <!-- Room Details -->
                                 {% if data.rooms and data.rooms|length > 0 %}
@@ -332,10 +328,46 @@
                         <!-- Flight Specific Display -->
                         {% elif service_item.service_type == 'FLIGHT' %}
                             {% if data %}
+                                <!-- Booking Reference Header -->
+                                {% if data.pnr or data.booking_reference or data.confirmation_reference %}
+                                <div class="row mb-3">
+                                    <div class="col-md-6">
+                                        <table class="table table-borderless mb-0">
+                                            <tr>
+                                                <td class="text-muted" style="width: 40%;">Booking Reference:</td>
+                                                <td><strong style="font-size: 1.1em;">{{ data.pnr or data.booking_reference or data.confirmation_reference }}</strong></td>
+                                            </tr>
+                                            {% if data.airline %}
+                                            <tr>
+                                                <td class="text-muted">Airline:</td>
+                                                <td><strong>{{ data.airline }}</strong></td>
+                                            </tr>
+                                            {% endif %}
+                                        </table>
+                                    </div>
+                                    <div class="col-md-6">
+                                        <table class="table table-borderless mb-0">
+                                            {% if data.baggage_allowance or data.baggage %}
+                                            <tr>
+                                                <td class="text-muted" style="width: 40%;">Baggage:</td>
+                                                <td><strong>{{ data.baggage_allowance or data.baggage }}</strong></td>
+                                            </tr>
+                                            {% endif %}
+                                            {% if data.fare_class or data.class %}
+                                            <tr>
+                                                <td class="text-muted">Fare Class:</td>
+                                                <td><strong>{{ data.fare_class or data.class }}</strong></td>
+                                            </tr>
+                                            {% endif %}
+                                        </table>
+                                    </div>
+                                </div>
+                                {% endif %}
+                                
                                 <div class="row">
                                     <div class="col-md-12">
                                         {% if data.segments and data.segments|length > 0 %}
-                                        <h6 class="mb-3"><i class="fas fa-route me-2"></i>Flight Segments</h6>
+                                        <h6 class="mb-3"><i class="fas fa-route me-2"></i>Flight Itinerary</h6>
                                         <div class="table-responsive">
                                             <table class="table table-bordered">
                                                 <thead class="table-light">
@@ -355,8 +387,8 @@
                                                     <tr>
                                                         <td>{{ loop.index }}</td>
                                                         <td>{{ segment.flight_number or 'N/A' }}</td>
-                                                        <td>{{ segment.departure_city or segment.from or 'N/A' }}</td>
-                                                        <td>{{ segment.arrival_city or segment.to or 'N/A' }}</td>
+                                                        <td>{{ segment.departure_city or segment.from or 'N/A' }}{% if segment.departure_terminal %} (T{{ segment.departure_terminal }}){% endif %}</td>
+                                                        <td>{{ segment.arrival_city or segment.to or 'N/A' }}{% if segment.arrival_terminal %} (T{{ segment.arrival_terminal }}){% endif %}</td>
                                                         <td>{{ segment.date or 'N/A' }}</td>
                                                         <td>{{ segment.departure_time or 'N/A' }}</td>
                                                         <td>{{ segment.arrival_time or 'N/A' }}</td>
@@ -370,11 +402,26 @@
                                         
                                         {% if data.passengers and data.passengers|length > 0 %}
                                         <h6 class="mt-4 mb-3"><i class="fas fa-users me-2"></i>Passengers</h6>
-                                        <ul class="list-group">
-                                            {% for pax in data.passengers %}
-                                            <li class="list-group-item">{{ pax.name or pax }} {% if pax.ticket_number %}<span class="text-muted">- Ticket: {{ pax.ticket_number }}</span>{% endif %}</li>
-                                            {% endfor %}
-                                        </ul>
+                                        <div class="table-responsive">
+                                            <table class="table table-bordered">
+                                                <thead class="table-light">
+                                                    <tr>
+                                                        <th>#</th>
+                                                        <th>Passenger Name</th>
+                                                        <th>Ticket Number</th>
+                                                    </tr>
+                                                </thead>
+                                                <tbody>
+                                                    {% for pax in data.passengers %}
+                                                    <tr>
+                                                        <td>{{ loop.index }}</td>
+                                                        <td>{{ pax.name if pax.name else pax }}</td>
+                                                        <td>{{ pax.ticket_number if pax.ticket_number else 'E-Ticket' }}</td>
+                                                    </tr>
+                                                    {% endfor %}
+                                                </tbody>
+                                            </table>
+                                        </div>
                                         {% endif %}
                                     </div>
                                 </div>
@@ -386,70 +433,67 @@
                         {% else %}
                             <div class="row">
                                 <div class="col-md-6">
-                                    <p><strong>Description:</strong> {{ service_item.description }}</p>
-                                    <p><strong>Start Date:</strong> {{ service_item.start_date.strftime('%d %b %Y') if service_item.start_date else 'N/A' }}</p>
-                                    <p><strong>End Date:</strong> {{ service_item.end_date.strftime('%d %b %Y') if service_item.end_date else 'N/A' }}</p>
+                                    <table class="table table-borderless">
+                                        <tr>
+                                            <td class="text-muted" style="width: 40%;">Service:</td>
+                                            <td><strong>{{ service_item.description }}</strong></td>
+                                        </tr>
+                                        <tr>
+                                            <td class="text-muted">Date:</td>
+                                            <td><strong>{{ service_item.start_date.strftime('%d %b %Y') if service_item.start_date else 'N/A' }}{% if service_item.end_date and service_item.end_date != service_item.start_date %} - {{ service_item.end_date.strftime('%d %b %Y') }}{% endif %}</strong></td>
+                                        </tr>
+                                    </table>
                                 </div>
                                 <div class="col-md-6">
-                                    {% if data %}
-                                        {% if data.confirmation_reference %}
-                                        <p><strong>Confirmation Ref:</strong> {{ data.confirmation_reference }}</p>
+                                    <table class="table table-borderless">
+                                        {% if data and data.confirmation_reference %}
+                                        <tr>
+                                            <td class="text-muted" style="width: 40%;">Confirmation No:</td>
+                                            <td><strong>{{ data.confirmation_reference }}</strong></td>
+                                        </tr>
                                         {% endif %}
-                                        {% if data.supplier %}
-                                        <p><strong>Supplier:</strong> {{ data.supplier }}</p>
+                                        {% if data and data.notes %}
+                                        <tr>
+                                            <td class="text-muted">Notes:</td>
+                                            <td>{{ data.notes }}</td>
+                                        </tr>
                                         {% endif %}
-                                    {% endif %}
+                                    </table>
                                 </div>
                             </div>
                         {% endif %}
                     </div>
                 </div>
 
-                <!-- Amount Section -->
+                <!-- Important Travel Instructions -->
                 <div class="row mt-4">
-                    <div class="col-md-8">
+                    <div class="col-md-12">
                         <div class="card bg-light">
                             <div class="card-body">
-                                <h5>Travel Information</h5>
-                                <p class="mb-0">Please keep this voucher with you during travel. Present it at check-in and to service providers as confirmation of your booking.</p>
-                            </div>
-                        </div>
-                    </div>
-                    <div class="col-md-4">
-                        <div class="card">
-                            <div class="card-header text-white" style="background-color: #0B1F3B;">
-                                <h6 class="mb-0">Service Amount</h6>
-                            </div>
-                            <div class="card-body">
-                                <div class="d-flex justify-content-between">
-                                    <span><strong>Amount:</strong></span>
-                                    <strong style="color: #F36B21;">${{ "%.2f"|format(service_item.amount or 0) }}</strong>
-                                </div>
+                                <h5><i class="fas fa-info-circle me-2" style="color: #F36B21;"></i>Important Instructions</h5>
+                                <ul class="mb-0">
+                                    <li>Please present this voucher at check-in as confirmation of your booking.</li>
+                                    <li>Carry a valid government-issued ID or passport during travel.</li>
+                                    <li>Contact our support team if you need any assistance.</li>
+                                </ul>
                             </div>
                         </div>
                     </div>
                 </div>
 
-                <!-- Company Footer -->
-                <div class="row mt-4 pt-4" style="border-top: 1px solid #dee2e6;">
+                <!-- Agency Footer -->
+                <div class="row mt-4 pt-4" style="border-top: 2px solid #0B1F3B;">
                     <div class="col-md-12 text-center">
                         <h5 class="mb-3" style="color: #0B1F3B;">Arab Office for Travel and Tourism | المكتب العربي للسياحة والسفر</h5>
-                        <div class="row">
-                            <div class="col-md-6">
-                                <h6 class="text-muted">Banking Information</h6>
-                                <p class="small mb-1"><strong>Arab Bank:</strong> USD ACC: 9070-142464-510 | IBAN: PS76 ARAB 0000 0000 9070 1424 6451 0</p>
-                                <p class="small mb-1"><strong>Bank Of Palestine:</strong> USD ACC: 2220908 | IBAN: PS58 PALS 0458 2220 9080 0130 0000 0</p>
-                                <p class="small mb-0"><strong>بنك القدس (Al-Quds Bank):</strong> ACC: 0402/8052590/002/0010/000</p>
-                            </div>
-                            <div class="col-md-6">
-                                <h6 class="text-muted">Contact Information</h6>
-                                <p class="small mb-1">📍 رام الله – ش.الارسال – مقابل مجمع المعراج</p>
-                                <p class="small mb-1">📞 Tel: +970 2 2956640 | Mob: +970 599 440441</p>
-                                <p class="small mb-1">📧 Info@arabtravel.ps</p>
-                                <p class="small mb-0">🌐 www.arabtravel.ps</p>
+                        <div class="row justify-content-center">
+                            <div class="col-md-8">
+                                <p class="small mb-1"><i class="fas fa-map-marker-alt me-1" style="color: #F36B21;"></i> رام الله – ش.الارسال – مقابل مجمع المعراج</p>
+                                <p class="small mb-1"><i class="fas fa-phone me-1" style="color: #F36B21;"></i> Tel: +970 2 2956640 | Mob: +970 599 440441</p>
+                                <p class="small mb-1"><i class="fas fa-envelope me-1" style="color: #F36B21;"></i> Info@arabtravel.ps</p>
+                                <p class="small mb-0"><i class="fas fa-globe me-1" style="color: #F36B21;"></i> www.arabtravel.ps</p>
                             </div>
                         </div>
-                        <p class="text-muted mt-3 mb-0"><em>Thank you for choosing Arabi Travel for your journey</em></p>
+                        <p class="text-muted mt-3 mb-0"><em>Thank you for choosing Arab Travel for your journey</em></p>
                     </div>
                 </div>
             </div>
