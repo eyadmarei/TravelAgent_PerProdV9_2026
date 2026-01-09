@@ -27,13 +27,15 @@ def ensure_upload_dir(directory):
 @customer_bp.route('/')
 def list_customers():
     """Display list of customers with filtering options"""
+    from sqlalchemy.orm import joinedload
+    
     # Get search parameters
     query = request.args.get('query', '')
     customer_type = request.args.get('customer_type', '')
     country = request.args.get('country', '')
     
-    # Create base query
-    customers_query = Customer.query
+    # Create base query with eager loading for documents to avoid N+1 queries
+    customers_query = Customer.query.options(joinedload(Customer.documents))
     
     # Apply filters
     if query:
