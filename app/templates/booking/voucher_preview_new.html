@@ -8,8 +8,8 @@
                 <i class="fas fa-plane me-2"></i>Flight Voucher
             {% elif service_item.service_type == 'HOTEL' %}
                 <i class="fas fa-hotel me-2"></i>Hotel Voucher
-            {% elif service_item.service_type == 'TRANSPORT' %}
-                <i class="fas fa-car me-2"></i>Transport Voucher
+            {% elif service_item.service_type == 'TRANSPORT' or service_item.service_type == 'TRAIN' %}
+                <i class="fas fa-train me-2"></i>Transport Voucher
             {% elif service_item.service_type == 'VISA' %}
                 <i class="fas fa-passport me-2"></i>Visa Voucher
             {% elif service_item.service_type == 'INSURANCE' %}
@@ -101,8 +101,8 @@
                                 <i class="fas fa-plane me-2"></i>Flight Details
                             {% elif service_item.service_type == 'HOTEL' %}
                                 <i class="fas fa-hotel me-2"></i>Hotel Details
-                            {% elif service_item.service_type == 'TRANSPORT' %}
-                                <i class="fas fa-car me-2"></i>Transport Details
+                            {% elif service_item.service_type == 'TRANSPORT' or service_item.service_type == 'TRAIN' %}
+                                <i class="fas fa-train me-2"></i>Train/Transport Details
                             {% elif service_item.service_type == 'VISA' %}
                                 <i class="fas fa-passport me-2"></i>Visa Details
                             {% elif service_item.service_type == 'INSURANCE' %}
@@ -115,101 +115,94 @@
                         </h5>
                     </div>
                     <div class="card-body">
-                        {% set confirmation_doc = service_item.documents|selectattr('document_type', 'equalto', 'confirmation')|first %}
-                        {% if confirmation_doc %}
-                            {% set notes = confirmation_doc.notes %}
-                            {% if notes %}
-                                {% set conf_data = notes|tojson|default('{}') %}
-                                {% if notes is mapping %}
-                                    {% set conf_data = notes %}
-                                {% endif %}
+                        {% set confirmation_doc = none %}
+                        {% for doc in service_item.documents %}
+                            {% if doc.document_type|upper == 'CONFIRMATION' %}
+                                {% set confirmation_doc = doc %}
                             {% endif %}
-                        {% endif %}
+                        {% endfor %}
                         
                         <!-- Transport/Train Specific Display -->
-                        {% if service_item.service_type == 'TRANSPORT' %}
+                        {% if service_item.service_type == 'TRANSPORT' or service_item.service_type == 'TRAIN' %}
                             {% if confirmation_doc and confirmation_doc.notes %}
                                 {% set data = confirmation_doc.notes %}
                                 <div class="row">
                                     <div class="col-md-6">
                                         <table class="table table-borderless">
                                             <tr>
-                                                <td class="text-muted" style="width: 40%;">Transport Type:</td>
-                                                <td><strong>{{ data.transport_type or 'N/A' }}</strong></td>
+                                                <td class="text-muted" style="width: 40%;">Train Number:</td>
+                                                <td><strong>{{ data.train_number or 'N/A' }}</strong></td>
                                             </tr>
-                                            {% if data.transport_type == 'Train' %}
-                                                <tr>
-                                                    <td class="text-muted">Train Name/Number:</td>
-                                                    <td><strong>{{ data.train_number or 'N/A' }}</strong></td>
-                                                </tr>
-                                                <tr>
-                                                    <td class="text-muted">Class:</td>
-                                                    <td><strong>{{ data.train_class or 'N/A' }}</strong></td>
-                                                </tr>
-                                                <tr>
-                                                    <td class="text-muted">Coach/Cabin:</td>
-                                                    <td><strong>{{ data.coach_number or 'N/A' }}</strong></td>
-                                                </tr>
-                                                <tr>
-                                                    <td class="text-muted">Seat Number:</td>
-                                                    <td><strong>{{ data.seat_number or 'N/A' }}</strong></td>
-                                                </tr>
-                                            {% else %}
-                                                <tr>
-                                                    <td class="text-muted">Vehicle Class:</td>
-                                                    <td><strong>{{ data.vehicle_class or 'N/A' }}</strong></td>
-                                                </tr>
-                                                {% if data.driver_name %}
-                                                <tr>
-                                                    <td class="text-muted">Driver:</td>
-                                                    <td><strong>{{ data.driver_name }}</strong></td>
-                                                </tr>
-                                                {% endif %}
+                                            {% if data.pnr %}
+                                            <tr>
+                                                <td class="text-muted">PNR/Booking Ref:</td>
+                                                <td><strong>{{ data.pnr }}</strong></td>
+                                            </tr>
                                             {% endif %}
                                             <tr>
+                                                <td class="text-muted">Class:</td>
+                                                <td><strong>{{ data.class_type or data.train_class or 'N/A' }}</strong></td>
+                                            </tr>
+                                            {% if data.coach_number %}
+                                            <tr>
+                                                <td class="text-muted">Coach/Cabin:</td>
+                                                <td><strong>{{ data.coach_number }}</strong></td>
+                                            </tr>
+                                            {% endif %}
+                                            <tr>
+                                                <td class="text-muted">Seat Number:</td>
+                                                <td><strong>{{ data.seat_number or 'N/A' }}</strong></td>
+                                            </tr>
+                                            <tr>
                                                 <td class="text-muted">Passenger:</td>
-                                                <td><strong>{{ data.passenger_name or booking.customer.name if booking.customer else 'N/A' }}</strong></td>
+                                                <td><strong>{{ data.passenger_name or (booking.customer.name if booking.customer else 'N/A') }}</strong></td>
                                             </tr>
                                             <tr>
                                                 <td class="text-muted">Passengers Count:</td>
                                                 <td><strong>{{ data.passenger_count or '1' }}</strong></td>
                                             </tr>
+                                            {% if data.luggage_allowance %}
+                                            <tr>
+                                                <td class="text-muted">Luggage:</td>
+                                                <td><strong>{{ data.luggage_allowance }}</strong></td>
+                                            </tr>
+                                            {% endif %}
                                         </table>
                                     </div>
                                     <div class="col-md-6">
                                         <table class="table table-borderless">
                                             <tr>
-                                                <td class="text-muted" style="width: 40%;">Pickup Location:</td>
-                                                <td><strong>{{ data.pickup_location or 'N/A' }}</strong></td>
+                                                <td class="text-muted" style="width: 40%;">Departure:</td>
+                                                <td><strong>{{ data.departure_city or data.pickup_location or 'N/A' }}</strong></td>
                                             </tr>
                                             <tr>
-                                                <td class="text-muted">Pickup Date/Time:</td>
-                                                <td><strong>{{ data.pickup_date or '' }} {{ data.pickup_time or '' }}</strong></td>
+                                                <td class="text-muted">Departure Date/Time:</td>
+                                                <td><strong>{{ data.departure_date or data.pickup_date or '' }} {{ data.departure_time or data.pickup_time or '' }}</strong></td>
                                             </tr>
                                             <tr>
-                                                <td class="text-muted">Dropoff Location:</td>
-                                                <td><strong>{{ data.dropoff_location or 'N/A' }}</strong></td>
+                                                <td class="text-muted">Arrival:</td>
+                                                <td><strong>{{ data.arrival_city or data.dropoff_location or 'N/A' }}</strong></td>
                                             </tr>
                                             <tr>
-                                                <td class="text-muted">Dropoff Date/Time:</td>
-                                                <td><strong>{{ data.dropoff_date or '' }} {{ data.dropoff_time or '' }}</strong></td>
+                                                <td class="text-muted">Arrival Date/Time:</td>
+                                                <td><strong>{{ data.arrival_date or data.dropoff_date or '' }} {{ data.arrival_time or data.dropoff_time or '' }}</strong></td>
                                             </tr>
-                                            {% if data.confirmation_reference %}
+                                            {% if data.duration %}
                                             <tr>
-                                                <td class="text-muted">Confirmation Ref:</td>
-                                                <td><strong>{{ data.confirmation_reference }}</strong></td>
+                                                <td class="text-muted">Duration:</td>
+                                                <td><strong>{{ data.duration }}</strong></td>
                                             </tr>
                                             {% endif %}
-                                            {% if data.supplier %}
+                                            {% if data.supplier_name or data.supplier %}
                                             <tr>
                                                 <td class="text-muted">Supplier:</td>
-                                                <td><strong>{{ data.supplier }}</strong></td>
+                                                <td><strong>{{ data.supplier_name or data.supplier }}</strong></td>
                                             </tr>
                                             {% endif %}
                                         </table>
                                     </div>
                                 </div>
-                                {% if data.notes %}
+                                {% if data.notes and data.notes != '' %}
                                 <div class="mt-3 p-3 bg-light rounded">
                                     <strong>Notes:</strong> {{ data.notes }}
                                 </div>
