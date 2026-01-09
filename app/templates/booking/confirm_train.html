@@ -48,11 +48,19 @@
             </select>
         </div>
         
-        <div class="mb-3">
-            <label class="form-label">Seat / Compartment Number(s)</label>
-            <input type="text" name="seat_number" class="form-control" 
-                   value="{{ confirmation_data.seat_number or '' }}"
-                   placeholder="e.g., 15A, Coach 5 Seat 12">
+        <div class="row mb-3">
+            <div class="col-md-6">
+                <label class="form-label">Coach / Cabin Number</label>
+                <input type="text" name="coach_number" class="form-control" 
+                       value="{{ confirmation_data.coach_number or '' }}"
+                       placeholder="e.g., Coach 5, Car 3">
+            </div>
+            <div class="col-md-6">
+                <label class="form-label">Seat Number(s)</label>
+                <input type="text" name="seat_number" class="form-control" 
+                       value="{{ confirmation_data.seat_number or '' }}"
+                       placeholder="e.g., 15A, 21-23">
+            </div>
         </div>
         
         <div class="mb-3">
