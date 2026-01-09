@@ -155,15 +155,32 @@ def dashboard():
     ).filter(AgencyDebit.agency_id.in_(agency_ids)).group_by(AgencyDebit.agency_id).all()
     debit_paid_dict = {row.agency_id: float(row.paid_amount or 0) for row in debit_payments}
     
-    # Bulk query for prepayment balances - just sum total prepayments per agency
-    # Note: For simplicity, we sum all prepayment amounts (full tracking of used amounts requires application joins)
-    prepayment_balances = db.session.query(
+    # Bulk query for prepayment balances - calculate AVAILABLE credit (total - allocated)
+    # Total prepayments per agency
+    prepayment_totals = db.session.query(
         AgencyPrepayment.agency_id,
-        func.coalesce(func.sum(AgencyPrepayment.amount), 0).label('available')
+        func.coalesce(func.sum(AgencyPrepayment.amount), 0).label('total')
     ).filter(
         AgencyPrepayment.agency_id.in_(agency_ids)
     ).group_by(AgencyPrepayment.agency_id).all()
-    prepayment_dict = {row.agency_id: float(row.available or 0) for row in prepayment_balances}
+    prepayment_total_dict = {row.agency_id: float(row.total or 0) for row in prepayment_totals}
+    
+    # Allocated prepayments (used as invoice payments)
+    prepayment_allocated = db.session.query(
+        AgencyPrepayment.agency_id,
+        func.coalesce(func.sum(AgencyInvoicePayment.amount), 0).label('allocated')
+    ).join(AgencyInvoicePayment, AgencyPrepayment.id == AgencyInvoicePayment.prepayment_id
+    ).filter(
+        AgencyPrepayment.agency_id.in_(agency_ids)
+    ).group_by(AgencyPrepayment.agency_id).all()
+    prepayment_allocated_dict = {row.agency_id: float(row.allocated or 0) for row in prepayment_allocated}
+    
+    # Available credit = total prepayments - allocated prepayments
+    prepayment_dict = {}
+    for agency_id in agency_ids:
+        total = prepayment_total_dict.get(agency_id, 0)
+        allocated = prepayment_allocated_dict.get(agency_id, 0)
+        prepayment_dict[agency_id] = max(0, total - allocated)
     
     # Enrich agency_stats with payment status info
     agency_stats = []
