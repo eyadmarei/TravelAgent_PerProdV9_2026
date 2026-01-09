@@ -4,44 +4,43 @@
 <div class="row mb-4">
     <div class="col-md-9">
         <h2 class="fw-bold">
-            <i class="fas fa-file-contract me-2"></i>Travel Voucher #{{ booking.reference_number }}
+            {% if service_item.service_type == 'FLIGHT' %}
+                <i class="fas fa-plane me-2"></i>Flight Voucher
+            {% elif service_item.service_type == 'HOTEL' %}
+                <i class="fas fa-hotel me-2"></i>Hotel Voucher
+            {% elif service_item.service_type == 'TRANSPORT' %}
+                <i class="fas fa-car me-2"></i>Transport Voucher
+            {% elif service_item.service_type == 'VISA' %}
+                <i class="fas fa-passport me-2"></i>Visa Voucher
+            {% elif service_item.service_type == 'INSURANCE' %}
+                <i class="fas fa-shield-alt me-2"></i>Insurance Voucher
+            {% elif service_item.service_type == 'SPORTS_TICKET' %}
+                <i class="fas fa-ticket-alt me-2"></i>Sports Ticket Voucher
+            {% else %}
+                <i class="fas fa-file-contract me-2"></i>Service Voucher
+            {% endif %}
+            #{{ booking.reference_number }}
         </h2>
         <p class="text-muted">
-            Generated on {{ booking.created_at.strftime('%d %b %Y') }} for Booking #{{ booking.reference_number }}
+            {{ service_item.service_type }} - {{ service_item.description }}
         </p>
     </div>
     <div class="col-md-3 text-end">
-        <div class="btn-group">
-            <form method="POST" action="{{ url_for('voucher.generate_voucher', booking_id=booking.id) }}" style="display: inline;">
-                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
-                <button type="submit" class="btn btn-primary">
-                    <i class="fas fa-print me-2"></i>Print PDF
-                </button>
-            </form>
-            <button type="button" class="btn btn-primary dropdown-toggle dropdown-toggle-split" data-bs-toggle="dropdown">
-                <span class="visually-hidden">Toggle Dropdown</span>
-            </button>
-            <ul class="dropdown-menu dropdown-menu-end">
-                <li>
-                    <form method="POST" action="{{ url_for('voucher.generate_voucher', booking_id=booking.id) }}" style="display: inline; width: 100%;">
-                        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
-                        <button type="submit" class="dropdown-item" style="border: none; background: none; width: 100%; text-align: left;">
-                            <i class="fas fa-print me-2"></i>Print PDF
-                        </button>
-                    </form>
-                </li>
-                <li><a class="dropdown-item" href="#" onclick="shareToWhatsApp()"><i class="fab fa-whatsapp me-2"></i>Share via WhatsApp</a></li>
-                <li><a class="dropdown-item" href="#" onclick="window.print()"><i class="fas fa-print me-2"></i>Print Voucher</a></li>
-            </ul>
-        </div>
+        <a href="{{ url_for('booking.details', booking_id=booking.id) }}" class="btn btn-outline-secondary me-2">
+            <i class="fas fa-arrow-left me-1"></i>Back to Booking
+        </a>
+        <button type="button" class="btn btn-primary" onclick="window.print()">
+            <i class="fas fa-print me-2"></i>Print Voucher
+        </button>
     </div>
 </div>
 
-<!-- Voucher Content using EXACT Invoice Layout -->
+<!-- Voucher Content -->
 <div class="row">
     <div class="col-md-12">
         <div class="card mb-4" id="voucherContent">
             <div class="card-body p-4">
+                <!-- Header Section -->
                 <div class="row mb-4">
                     <div class="col-md-6">
                         <div class="mb-3">
@@ -54,12 +53,6 @@
                                 {% endif %}
                                 {% if booking.customer.customer_type == 'Corporate' and booking.customer.company_name %}
                                     <p class="mb-0">{{ booking.customer.company_name }}</p>
-                                    {% if booking.customer.tax_number %}
-                                        <p class="mb-0">Tax ID: {{ booking.customer.tax_number }}</p>
-                                    {% endif %}
-                                {% endif %}
-                                {% if booking.customer.address %}
-                                    <p class="mb-0">{{ booking.customer.get_full_address() }}</p>
                                 {% endif %}
                             {% else %}
                                 <h4>{{ booking.requester.username }}</h4>
@@ -73,75 +66,310 @@
                             <table class="ms-md-auto">
                                 <tr>
                                     <td class="pe-3"><strong>Voucher Number:</strong></td>
-                                    <td>{{ booking.reference_number }}</td>
+                                    <td>{{ booking.reference_number }}-{{ service_item.id }}</td>
                                 </tr>
                                 <tr>
-                                    <td class="pe-3"><strong>Booking Date:</strong></td>
-                                    <td>{{ booking.created_at.strftime('%d %b %Y') }}</td>
+                                    <td class="pe-3"><strong>Service Type:</strong></td>
+                                    <td>{{ service_item.service_type }}</td>
                                 </tr>
                                 <tr>
-                                    <td class="pe-3"><strong>Total Pax:</strong></td>
-                                    <td>{{ '%02d'|format(booking.service_items|length if booking.service_items else 1) }}</td>
+                                    <td class="pe-3"><strong>Dates:</strong></td>
+                                    <td>{{ service_item.start_date.strftime('%d %b') }} - {{ service_item.end_date.strftime('%d %b %Y') }}</td>
                                 </tr>
                                 <tr>
                                     <td class="pe-3"><strong>Status:</strong></td>
-                                    <td><span class="badge bg-success">Confirmed</span></td>
+                                    <td>
+                                        {% if service_item.status == 'COMPLETED' %}
+                                            <span class="badge bg-success">Confirmed</span>
+                                        {% elif service_item.status == 'IN_PROGRESS' %}
+                                            <span class="badge bg-warning text-dark">Processing</span>
+                                        {% else %}
+                                            <span class="badge bg-secondary">{{ service_item.status }}</span>
+                                        {% endif %}
+                                    </td>
                                 </tr>
                             </table>
                         </div>
                     </div>
                 </div>
 
-                <div class="table-responsive">
-                    <table class="table table-bordered">
-                        <thead class="table-light">
-                            <tr>
-                                <th>Service</th>
-                                <th>Description</th>
-                                <th>Dates</th>
-                                <th>Status</th>
-                                <th class="text-end">Amount</th>
-                            </tr>
-                        </thead>
-                        <tbody>
-                            {% for item in booking.service_items %}
-                            <tr>
-                                <td>
-                                    <div class="d-flex align-items-center">
-                                        {% if item.service_type == 'FLIGHT' %}
-                                            <i class="fas fa-plane service-icon-table text-primary me-2"></i>
-                                        {% elif item.service_type == 'HOTEL' %}
-                                            <i class="fas fa-hotel service-icon-table text-primary me-2"></i>
-                                        {% elif item.service_type == 'TRANSPORT' %}
-                                            <i class="fas fa-taxi service-icon-table text-primary me-2"></i>
-                                        {% elif item.service_type == 'VISA' %}
-                                            <i class="fas fa-passport service-icon-table text-primary me-2"></i>
-                                        {% elif item.service_type == 'INSURANCE' %}
-                                            <i class="fas fa-shield-alt service-icon-table text-primary me-2"></i>
-                                        {% elif item.service_type == 'SPORTS_TICKET' %}
-                                            <i class="fas fa-ticket-alt service-icon-table text-primary me-2"></i>
-                                        {% endif %}
-                                        {{ item.service_type }}
+                <!-- Service Details Section -->
+                <div class="card mb-4" style="border: 2px solid #0B1F3B;">
+                    <div class="card-header text-white" style="background-color: #0B1F3B;">
+                        <h5 class="mb-0">
+                            {% if service_item.service_type == 'FLIGHT' %}
+                                <i class="fas fa-plane me-2"></i>Flight Details
+                            {% elif service_item.service_type == 'HOTEL' %}
+                                <i class="fas fa-hotel me-2"></i>Hotel Details
+                            {% elif service_item.service_type == 'TRANSPORT' %}
+                                <i class="fas fa-car me-2"></i>Transport Details
+                            {% elif service_item.service_type == 'VISA' %}
+                                <i class="fas fa-passport me-2"></i>Visa Details
+                            {% elif service_item.service_type == 'INSURANCE' %}
+                                <i class="fas fa-shield-alt me-2"></i>Insurance Details
+                            {% elif service_item.service_type == 'SPORTS_TICKET' %}
+                                <i class="fas fa-ticket-alt me-2"></i>Sports Ticket Details
+                            {% else %}
+                                <i class="fas fa-info-circle me-2"></i>Service Details
+                            {% endif %}
+                        </h5>
+                    </div>
+                    <div class="card-body">
+                        {% set confirmation_doc = service_item.documents|selectattr('document_type', 'equalto', 'confirmation')|first %}
+                        {% if confirmation_doc %}
+                            {% set notes = confirmation_doc.notes %}
+                            {% if notes %}
+                                {% set conf_data = notes|tojson|default('{}') %}
+                                {% if notes is mapping %}
+                                    {% set conf_data = notes %}
+                                {% endif %}
+                            {% endif %}
+                        {% endif %}
+                        
+                        <!-- Transport/Train Specific Display -->
+                        {% if service_item.service_type == 'TRANSPORT' %}
+                            {% if confirmation_doc and confirmation_doc.notes %}
+                                {% set data = confirmation_doc.notes %}
+                                <div class="row">
+                                    <div class="col-md-6">
+                                        <table class="table table-borderless">
+                                            <tr>
+                                                <td class="text-muted" style="width: 40%;">Transport Type:</td>
+                                                <td><strong>{{ data.transport_type or 'N/A' }}</strong></td>
+                                            </tr>
+                                            {% if data.transport_type == 'Train' %}
+                                                <tr>
+                                                    <td class="text-muted">Train Name/Number:</td>
+                                                    <td><strong>{{ data.train_number or 'N/A' }}</strong></td>
+                                                </tr>
+                                                <tr>
+                                                    <td class="text-muted">Class:</td>
+                                                    <td><strong>{{ data.train_class or 'N/A' }}</strong></td>
+                                                </tr>
+                                                <tr>
+                                                    <td class="text-muted">Coach/Cabin:</td>
+                                                    <td><strong>{{ data.coach_number or 'N/A' }}</strong></td>
+                                                </tr>
+                                                <tr>
+                                                    <td class="text-muted">Seat Number:</td>
+                                                    <td><strong>{{ data.seat_number or 'N/A' }}</strong></td>
+                                                </tr>
+                                            {% else %}
+                                                <tr>
+                                                    <td class="text-muted">Vehicle Class:</td>
+                                                    <td><strong>{{ data.vehicle_class or 'N/A' }}</strong></td>
+                                                </tr>
+                                                {% if data.driver_name %}
+                                                <tr>
+                                                    <td class="text-muted">Driver:</td>
+                                                    <td><strong>{{ data.driver_name }}</strong></td>
+                                                </tr>
+                                                {% endif %}
+                                            {% endif %}
+                                            <tr>
+                                                <td class="text-muted">Passenger:</td>
+                                                <td><strong>{{ data.passenger_name or booking.customer.name if booking.customer else 'N/A' }}</strong></td>
+                                            </tr>
+                                            <tr>
+                                                <td class="text-muted">Passengers Count:</td>
+                                                <td><strong>{{ data.passenger_count or '1' }}</strong></td>
+                                            </tr>
+                                        </table>
                                     </div>
-                                </td>
-                                <td>{{ item.description }}</td>
-                                <td>{{ item.start_date.strftime('%d %b') }} - {{ item.end_date.strftime('%d %b %Y') }}</td>
-                                <td>
-                                    {% if item.status == 'COMPLETED' %}
-                                        <span class="badge bg-success">Confirmed</span>
-                                    {% elif item.status == 'IN_PROGRESS' %}
-                                        <span class="badge bg-warning text-dark">Processing</span>
-                                    {% else %}
-                                        <span class="badge bg-secondary">Pending</span>
+                                    <div class="col-md-6">
+                                        <table class="table table-borderless">
+                                            <tr>
+                                                <td class="text-muted" style="width: 40%;">Pickup Location:</td>
+                                                <td><strong>{{ data.pickup_location or 'N/A' }}</strong></td>
+                                            </tr>
+                                            <tr>
+                                                <td class="text-muted">Pickup Date/Time:</td>
+                                                <td><strong>{{ data.pickup_date or '' }} {{ data.pickup_time or '' }}</strong></td>
+                                            </tr>
+                                            <tr>
+                                                <td class="text-muted">Dropoff Location:</td>
+                                                <td><strong>{{ data.dropoff_location or 'N/A' }}</strong></td>
+                                            </tr>
+                                            <tr>
+                                                <td class="text-muted">Dropoff Date/Time:</td>
+                                                <td><strong>{{ data.dropoff_date or '' }} {{ data.dropoff_time or '' }}</strong></td>
+                                            </tr>
+                                            {% if data.confirmation_reference %}
+                                            <tr>
+                                                <td class="text-muted">Confirmation Ref:</td>
+                                                <td><strong>{{ data.confirmation_reference }}</strong></td>
+                                            </tr>
+                                            {% endif %}
+                                            {% if data.supplier %}
+                                            <tr>
+                                                <td class="text-muted">Supplier:</td>
+                                                <td><strong>{{ data.supplier }}</strong></td>
+                                            </tr>
+                                            {% endif %}
+                                        </table>
+                                    </div>
+                                </div>
+                                {% if data.notes %}
+                                <div class="mt-3 p-3 bg-light rounded">
+                                    <strong>Notes:</strong> {{ data.notes }}
+                                </div>
+                                {% endif %}
+                            {% else %}
+                                <p class="text-muted">No confirmation details available yet.</p>
+                            {% endif %}
+                        
+                        <!-- Hotel Specific Display -->
+                        {% elif service_item.service_type == 'HOTEL' %}
+                            {% if confirmation_doc and confirmation_doc.notes %}
+                                {% set data = confirmation_doc.notes %}
+                                <div class="row">
+                                    <div class="col-md-6">
+                                        <table class="table table-borderless">
+                                            <tr>
+                                                <td class="text-muted" style="width: 40%;">Hotel Name:</td>
+                                                <td><strong>{{ data.hotel_name or service_item.description }}</strong></td>
+                                            </tr>
+                                            <tr>
+                                                <td class="text-muted">Check-in:</td>
+                                                <td><strong>{{ data.check_in_date or service_item.start_date.strftime('%d %b %Y') }}</strong></td>
+                                            </tr>
+                                            <tr>
+                                                <td class="text-muted">Check-out:</td>
+                                                <td><strong>{{ data.check_out_date or service_item.end_date.strftime('%d %b %Y') }}</strong></td>
+                                            </tr>
+                                        </table>
+                                    </div>
+                                    <div class="col-md-6">
+                                        <table class="table table-borderless">
+                                            {% if data.confirmation_reference %}
+                                            <tr>
+                                                <td class="text-muted" style="width: 40%;">Confirmation Ref:</td>
+                                                <td><strong>{{ data.confirmation_reference }}</strong></td>
+                                            </tr>
+                                            {% endif %}
+                                            {% if data.supplier %}
+                                            <tr>
+                                                <td class="text-muted">Supplier:</td>
+                                                <td><strong>{{ data.supplier }}</strong></td>
+                                            </tr>
+                                            {% endif %}
+                                        </table>
+                                    </div>
+                                </div>
+                                
+                                <!-- Room Details -->
+                                {% if data.rooms and data.rooms|length > 0 %}
+                                <h6 class="mt-4 mb-3"><i class="fas fa-bed me-2"></i>Room Details</h6>
+                                <div class="table-responsive">
+                                    <table class="table table-bordered">
+                                        <thead class="table-light">
+                                            <tr>
+                                                <th>#</th>
+                                                <th>Room Type</th>
+                                                <th>Guest Name</th>
+                                                <th>Adults</th>
+                                                <th>Children</th>
+                                                <th>Board Basis</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody>
+                                            {% for room in data.rooms %}
+                                            <tr>
+                                                <td>{{ loop.index }}</td>
+                                                <td>{{ room.room_type or 'Standard' }}</td>
+                                                <td>{{ room.guest_name or 'N/A' }}</td>
+                                                <td>{{ room.adults or '2' }}</td>
+                                                <td>{{ room.children or '0' }}</td>
+                                                <td>{{ room.board_basis or 'Room Only' }}</td>
+                                            </tr>
+                                            {% endfor %}
+                                        </tbody>
+                                    </table>
+                                </div>
+                                {% endif %}
+                            {% else %}
+                                <p class="text-muted">No confirmation details available yet.</p>
+                            {% endif %}
+                        
+                        <!-- Flight Specific Display -->
+                        {% elif service_item.service_type == 'FLIGHT' %}
+                            {% if confirmation_doc and confirmation_doc.notes %}
+                                {% set data = confirmation_doc.notes %}
+                                <div class="row">
+                                    <div class="col-md-12">
+                                        {% if data.segments and data.segments|length > 0 %}
+                                        <h6 class="mb-3"><i class="fas fa-route me-2"></i>Flight Segments</h6>
+                                        <div class="table-responsive">
+                                            <table class="table table-bordered">
+                                                <thead class="table-light">
+                                                    <tr>
+                                                        <th>#</th>
+                                                        <th>Flight</th>
+                                                        <th>From</th>
+                                                        <th>To</th>
+                                                        <th>Date</th>
+                                                        <th>Departure</th>
+                                                        <th>Arrival</th>
+                                                        <th>Class</th>
+                                                    </tr>
+                                                </thead>
+                                                <tbody>
+                                                    {% for segment in data.segments %}
+                                                    <tr>
+                                                        <td>{{ loop.index }}</td>
+                                                        <td>{{ segment.flight_number or 'N/A' }}</td>
+                                                        <td>{{ segment.departure_city or segment.from or 'N/A' }}</td>
+                                                        <td>{{ segment.arrival_city or segment.to or 'N/A' }}</td>
+                                                        <td>{{ segment.date or 'N/A' }}</td>
+                                                        <td>{{ segment.departure_time or 'N/A' }}</td>
+                                                        <td>{{ segment.arrival_time or 'N/A' }}</td>
+                                                        <td>{{ segment.class or 'Economy' }}</td>
+                                                    </tr>
+                                                    {% endfor %}
+                                                </tbody>
+                                            </table>
+                                        </div>
+                                        {% endif %}
+                                        
+                                        {% if data.passengers and data.passengers|length > 0 %}
+                                        <h6 class="mt-4 mb-3"><i class="fas fa-users me-2"></i>Passengers</h6>
+                                        <ul class="list-group">
+                                            {% for pax in data.passengers %}
+                                            <li class="list-group-item">{{ pax.name or pax }} {% if pax.ticket_number %}<span class="text-muted">- Ticket: {{ pax.ticket_number }}</span>{% endif %}</li>
+                                            {% endfor %}
+                                        </ul>
+                                        {% endif %}
+                                    </div>
+                                </div>
+                            {% else %}
+                                <p class="text-muted">No confirmation details available yet.</p>
+                            {% endif %}
+                        
+                        <!-- Generic Service Display -->
+                        {% else %}
+                            <div class="row">
+                                <div class="col-md-6">
+                                    <p><strong>Description:</strong> {{ service_item.description }}</p>
+                                    <p><strong>Start Date:</strong> {{ service_item.start_date.strftime('%d %b %Y') }}</p>
+                                    <p><strong>End Date:</strong> {{ service_item.end_date.strftime('%d %b %Y') }}</p>
+                                </div>
+                                <div class="col-md-6">
+                                    {% if confirmation_doc and confirmation_doc.notes %}
+                                        {% set data = confirmation_doc.notes %}
+                                        {% if data.confirmation_reference %}
+                                        <p><strong>Confirmation Ref:</strong> {{ data.confirmation_reference }}</p>
+                                        {% endif %}
+                                        {% if data.supplier %}
+                                        <p><strong>Supplier:</strong> {{ data.supplier }}</p>
+                                        {% endif %}
                                     {% endif %}
-                                </td>
-                                <td class="text-end">${{ "%.2f"|format(item.amount) if item.amount else "0.00" }}</td>
-                            </tr>
-                            {% endfor %}
-                        </tbody>
-                    </table>
+                                </div>
+                            </div>
+                        {% endif %}
+                    </div>
                 </div>
-                
+
+                <!-- Amount Section -->
                 <div class="row mt-4">
                     <div class="col-md-8">
                         <div class="card bg-light">
@@ -152,27 +380,14 @@
                         </div>
                     </div>
                     <div class="col-md-4">
-                        {% set total_amount = booking.total_amount or 0 %}
-                        {% set paid_amount = booking.payments|sum(attribute='amount') if booking.payments else 0 %}
-                        {% set balance = total_amount - paid_amount %}
-                        
                         <div class="card">
-                            <div class="card-header bg-primary text-white">
-                                <h6 class="mb-0">Payment Summary</h6>
+                            <div class="card-header text-white" style="background-color: #0B1F3B;">
+                                <h6 class="mb-0">Service Amount</h6>
                             </div>
                             <div class="card-body">
-                                <div class="d-flex justify-content-between mb-2">
-                                    <span>Total Amount:</span>
-                                    <strong>${{ "%.2f"|format(total_amount) }}</strong>
-                                </div>
-                                <div class="d-flex justify-content-between mb-2">
-                                    <span>Amount Paid:</span>
-                                    <strong class="text-success">${{ "%.2f"|format(paid_amount) }}</strong>
-                                </div>
-                                <hr>
                                 <div class="d-flex justify-content-between">
-                                    <span><strong>Balance Due:</strong></span>
-                                    <strong class="text-primary">${{ "%.2f"|format(balance) }}</strong>
+                                    <span><strong>Amount:</strong></span>
+                                    <strong style="color: #F36B21;">${{ "%.2f"|format(service_item.amount or 0) }}</strong>
                                 </div>
                             </div>
                         </div>
@@ -182,20 +397,20 @@
                 <!-- Company Footer -->
                 <div class="row mt-4 pt-4" style="border-top: 1px solid #dee2e6;">
                     <div class="col-md-12 text-center">
-                        <h5 class="text-primary mb-3">Arab Office for Travel and Tourism | المكتب العربي للسياحة والسفر</h5>
+                        <h5 class="mb-3" style="color: #0B1F3B;">Arab Office for Travel and Tourism | المكتب العربي للسياحة والسفر</h5>
                         <div class="row">
                             <div class="col-md-6">
                                 <h6 class="text-muted">Banking Information</h6>
                                 <p class="small mb-1"><strong>Arab Bank:</strong> USD ACC: 9070-142464-510 | IBAN: PS76 ARAB 0000 0000 9070 1424 6451 0</p>
                                 <p class="small mb-1"><strong>Bank Of Palestine:</strong> USD ACC: 2220908 | IBAN: PS58 PALS 0458 2220 9080 0130 0000 0</p>
-                                <p class="small mb-0"><strong>بنك القدس (Al-Quds Bank):</strong> ACC: 0402/8052590/002/0010/000 | IBAN: PS57 ALDN 0402 8052 5900 0200 1000 0</p>
+                                <p class="small mb-0"><strong>بنك القدس (Al-Quds Bank):</strong> ACC: 0402/8052590/002/0010/000</p>
                             </div>
                             <div class="col-md-6">
                                 <h6 class="text-muted">Contact Information</h6>
-                                <p class="small mb-1">📍 رام الله – ش.الارسال – مقابل مجمع المعراج – بجانب الطريفي مول – ط1</p>
-                                <p class="small mb-1">📞 Tel: +970 2 2956640 | +970 2 2953537 | Fax: +970 2 2951331 | Mob: +970 599 440441</p>
-                                <p class="small mb-1">📧 Corporate (للشركات): Arabi@nowworld.com | Customers (للزباين): Info@arabtravel.ps</p>
-                                <p class="small mb-0">🌐 www.arabtravel.ps | P.O.Box: 27</p>
+                                <p class="small mb-1">📍 رام الله – ش.الارسال – مقابل مجمع المعراج</p>
+                                <p class="small mb-1">📞 Tel: +970 2 2956640 | Mob: +970 599 440441</p>
+                                <p class="small mb-1">📧 Info@arabtravel.ps</p>
+                                <p class="small mb-0">🌐 www.arabtravel.ps</p>
                             </div>
                         </div>
                         <p class="text-muted mt-3 mb-0"><em>Thank you for choosing Arabi Travel for your journey</em></p>
@@ -205,76 +420,12 @@
         </div>
     </div>
 </div>
-{% endblock %}
 
-{% block scripts %}
-<script>
-async function shareToWhatsApp() {
-    const bookingRef = '{{ booking.reference_number }}';
-    const customerName = '{{ booking.requester.username if booking.requester else "Customer" }}';
-    const amount = '{{ "%.2f"|format(booking.total_amount or 0) }}';
-    
-    try {
-        // First, download the PDF
-        console.log('⏳ Preparing PDF for sharing...');
-        
-        const response = await fetch('/booking/{{ booking.id }}/voucher', {
-            method: 'POST',
-            headers: {
-                'Content-Type': 'application/x-www-form-urlencoded',
-            },
-            body: 'csrf_token={{ csrf_token() }}'
-        });
-        
-        if (response.ok) {
-            const blob = await response.blob();
-            const url = window.URL.createObjectURL(blob);
-            const a = document.createElement('a');
-            a.href = url;
-            a.download = `Voucher_${bookingRef}.pdf`;
-            document.body.appendChild(a);
-            a.click();
-            document.body.removeChild(a);
-            window.URL.revokeObjectURL(url);
-            
-            console.log('✅ PDF Downloaded! Opening WhatsApp...');
-            
-            // After download, open WhatsApp with message
-            setTimeout(() => {
-                const message = `🎫 *Travel Voucher Ready*\n\n` +
-                               `📋 Booking: ${bookingRef}\n` +
-                               `👤 Customer: ${customerName}\n` +
-                               `💰 Total: $${amount}\n\n` +
-                               `📎 PDF voucher downloaded to your device\n` +
-                               `📤 Please attach the PDF file manually\n\n` +
-                               `🌟 *Arabi Travel* - Your trusted travel partner\n` +
-                               `📞 +97022956640\n` +
-                               `🌐 www.arabtravel.ps`;
-                
-                const whatsappUrl = `https://api.whatsapp.com/send?text=${encodeURIComponent(message)}`;
-                window.open(whatsappUrl, '_blank');
-            }, 1000);
-            
-        } else {
-            throw new Error('Failed to generate PDF');
-        }
-    } catch (error) {
-        console.error('Error downloading PDF:', error);
-        console.log('❌ Failed to prepare PDF. Opening WhatsApp without attachment.');
-        
-        // Fallback to original message
-        const message = `🎫 *Travel Voucher Generated*\n\n` +
-                       `📋 Booking: ${bookingRef}\n` +
-                       `👤 Customer: ${customerName}\n` +
-                       `💰 Total: $${amount}\n\n` +
-                       `✅ Your travel voucher is ready! Download it from: ${window.location.origin}/booking/{{ booking.id }}/voucher\n\n` +
-                       `🌟 *Arabi Travel* - Your trusted travel partner\n` +
-                       `📞 +97022956640\n` +
-                       `🌐 www.arabtravel.ps`;
-        
-        const whatsappUrl = `https://api.whatsapp.com/send?text=${encodeURIComponent(message)}`;
-        window.open(whatsappUrl, '_blank');
-    }
+<style>
+@media print {
+    .btn, nav, .breadcrumb, footer { display: none !important; }
+    .card { border: none !important; box-shadow: none !important; }
+    .container { max-width: 100% !important; }
 }
-</script>
+</style>
 {% endblock %}
