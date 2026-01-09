@@ -1898,6 +1898,11 @@ def confirm_service(item_id):
             import sys
             print("Processing HOTEL confirmation form submission", file=sys.stderr)
             
+            # Debug: log all form keys to see what's being submitted
+            print(f"🏨 HOTEL FORM KEYS: {list(request.form.keys())}", file=sys.stderr)
+            room_related_keys = [k for k in request.form.keys() if 'room' in k.lower()]
+            print(f"🏨 ROOM-RELATED KEYS: {room_related_keys}", file=sys.stderr)
+            
             # Get lead guest name from form field (new field)
             lead_guest_name = request.form.get('lead_guest_name', '').strip() or None
             

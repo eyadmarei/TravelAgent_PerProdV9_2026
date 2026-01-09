@@ -650,12 +650,16 @@
               </div>
               <div>
                 <label>Room Type</label>
+                {% set room_types_list = ['Single', 'Double', 'Twin', 'Triple', 'Suite', 'Family', 'Deluxe', 'Standard', 'Superior'] %}
+                {% set current_room_type = hotel.room_type or '' %}
+                {% set has_match = current_room_type in room_types_list %}
                 <select id="hotelRoomType{{ loop.index0 }}">
-                  <option value="Single" {% if hotel.room_type == 'Single' %}selected{% endif %}>Single</option>
-                  <option value="Double" {% if hotel.room_type == 'Double' %}selected{% endif %}>Double</option>
-                  <option value="Twin" {% if hotel.room_type == 'Twin' %}selected{% endif %}>Twin</option>
-                  <option value="Suite" {% if hotel.room_type == 'Suite' %}selected{% endif %}>Suite</option>
-                  <option value="Standard Room" {% if hotel.room_type == 'Standard Room' %}selected{% endif %}>Standard Room</option>
+                  {% if not has_match and current_room_type and current_room_type != 'Room type not specified' %}
+                  <option value="{{ current_room_type }}" selected>{{ current_room_type }}</option>
+                  {% endif %}
+                  {% for rt in room_types_list %}
+                  <option value="{{ rt }}" {% if current_room_type == rt %}selected{% endif %}>{{ rt }}</option>
+                  {% endfor %}
                 </select>
               </div>
             </div>
