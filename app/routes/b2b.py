@@ -699,11 +699,34 @@ def generate_invoice():
         
         agency_invoice.total_amount = total_amount
         
-        # Calculate opening balance for display (previous debits - available credits)
-        # Note: opening_balance is computed on-the-fly in templates to avoid double-counting
+        # Calculate opening balance from previous UNPAID invoices
+        # This is the proper accounting approach: sum of outstanding balances from prior invoices
+        previous_invoices = AgencyInvoice.query.filter(
+            AgencyInvoice.agency_id == agency_id,
+            AgencyInvoice.id != agency_invoice.id,  # Exclude current invoice
+            AgencyInvoice.payment_status.in_(['UNPAID', 'PARTIAL'])
+        ).all()
+        
+        opening_balance = 0.0
+        for prev_inv in previous_invoices:
+            outstanding = prev_inv.get_outstanding_balance()
+            if outstanding > 0:
+                opening_balance += outstanding
+        
+        # Also include any debit balances not tied to invoices
         debit_balance = AgencyDebit.get_agency_debit_balance(agency_id)
         credit_balance = AgencyPrepayment.get_agency_credit_balance(agency_id)
-        opening_balance = debit_balance - credit_balance
+        net_debits_credits = debit_balance - credit_balance
+        
+        # Only add net debits if positive (credits reduce opening balance)
+        if net_debits_credits > 0:
+            opening_balance += net_debits_credits
+        elif net_debits_credits < 0:
+            # Credits available - reduce opening balance but not below 0
+            opening_balance = max(0, opening_balance + net_debits_credits)
+        
+        # CRITICAL: Save the opening balance to the invoice!
+        agency_invoice.opening_balance = opening_balance
         
         db.session.commit()
         
@@ -818,8 +841,25 @@ def invoice_details(invoice_id):
     available_prepayments = AgencyPrepayment.get_agency_prepayments_with_balance(invoice.agency_id)
     credit_balance = AgencyPrepayment.get_agency_credit_balance(invoice.agency_id)
     
-    # Get outstanding debit balance for this agency
-    debit_balance = AgencyDebit.get_agency_debit_balance(invoice.agency_id)
+    # Calculate previous balance from UNPAID invoices (not just debits)
+    # This is the proper accounting approach
+    previous_invoices = AgencyInvoice.query.filter(
+        AgencyInvoice.agency_id == invoice.agency_id,
+        AgencyInvoice.id != invoice.id,  # Exclude current invoice
+        AgencyInvoice.payment_status.in_(['UNPAID', 'PARTIAL'])
+    ).all()
+    
+    unpaid_invoice_balance = 0.0
+    for prev_inv in previous_invoices:
+        outstanding = prev_inv.get_outstanding_balance()
+        if outstanding > 0:
+            unpaid_invoice_balance += outstanding
+    
+    # Also include any debit memos not tied to invoices
+    debit_memo_balance = AgencyDebit.get_agency_debit_balance(invoice.agency_id)
+    
+    # Total previous balance = unpaid invoices + debit memos
+    debit_balance = unpaid_invoice_balance + debit_memo_balance
     
     return render_template('b2b/invoice_details.html',
                          invoice=invoice,
@@ -827,6 +867,8 @@ def invoice_details(invoice_id):
                          available_prepayments=available_prepayments,
                          credit_balance=credit_balance,
                          debit_balance=debit_balance,
+                         unpaid_invoice_balance=unpaid_invoice_balance,
+                         debit_memo_balance=debit_memo_balance,
                          today=datetime.now().strftime('%Y-%m-%d'))
 
 
