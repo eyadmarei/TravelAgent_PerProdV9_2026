@@ -1023,8 +1023,27 @@ def download_invoice_pdf(invoice_id):
         bookings = invoice.get_bookings()
         agency = invoice.agency
         
-        # Get outstanding debit balance for this agency
-        debit_balance = AgencyDebit.get_agency_debit_balance(invoice.agency_id)
+        # Calculate previous balance from UNPAID invoices (same as web view)
+        previous_invoices = AgencyInvoice.query.filter(
+            AgencyInvoice.agency_id == invoice.agency_id,
+            AgencyInvoice.id != invoice.id,  # Exclude current invoice
+            AgencyInvoice.payment_status.in_(['UNPAID', 'PARTIAL'])
+        ).all()
+        
+        unpaid_invoice_balance = 0.0
+        for prev_inv in previous_invoices:
+            outstanding = prev_inv.get_outstanding_balance()
+            if outstanding > 0:
+                unpaid_invoice_balance += outstanding
+        
+        # Also include any debit memos
+        debit_memo_balance = AgencyDebit.get_agency_debit_balance(invoice.agency_id)
+        
+        # Total previous balance = unpaid invoices + debit memos
+        debit_balance = unpaid_invoice_balance + debit_memo_balance
+        
+        # Get credit balance for display
+        credit_balance = AgencyPrepayment.get_agency_credit_balance(invoice.agency_id)
         
         # Create PDF in memory
         buffer = io.BytesIO()
@@ -1539,8 +1558,27 @@ def download_invoice_word(invoice_id):
         bookings = invoice.get_bookings()
         agency = invoice.agency
         
-        # Get outstanding debit balance for this agency
-        debit_balance = AgencyDebit.get_agency_debit_balance(invoice.agency_id)
+        # Calculate previous balance from UNPAID invoices (same as web view)
+        previous_invoices = AgencyInvoice.query.filter(
+            AgencyInvoice.agency_id == invoice.agency_id,
+            AgencyInvoice.id != invoice.id,  # Exclude current invoice
+            AgencyInvoice.payment_status.in_(['UNPAID', 'PARTIAL'])
+        ).all()
+        
+        unpaid_invoice_balance = 0.0
+        for prev_inv in previous_invoices:
+            outstanding = prev_inv.get_outstanding_balance()
+            if outstanding > 0:
+                unpaid_invoice_balance += outstanding
+        
+        # Also include any debit memos
+        debit_memo_balance = AgencyDebit.get_agency_debit_balance(invoice.agency_id)
+        
+        # Total previous balance = unpaid invoices + debit memos
+        debit_balance = unpaid_invoice_balance + debit_memo_balance
+        
+        # Get credit balance for display
+        credit_balance = AgencyPrepayment.get_agency_credit_balance(invoice.agency_id)
         
         # Brand colors - Navy theme (RGB values)
         navy_primary_hex = '0B1F3B'
