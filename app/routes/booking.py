@@ -1200,11 +1200,53 @@ def cancel_service_item(item_id):
         flash('Invalid credit amount or cancellation fee entered', 'error')
         return redirect(url_for('booking.details', booking_id=booking.id))
     
+    # Get supplier cancellation fee from form
+    supplier_fee_str = request.form.get('supplier_cancellation_fee', '0')
+    supplier_cancellation_fee = float(supplier_fee_str) if supplier_fee_str else 0
+    
+    # Get the new customer amount (what they should pay after cancellation)
+    new_customer_amount_str = request.form.get('new_customer_amount', '')
+    
+    # Store original amounts before cancellation
+    service_item.original_selling_amount = service_item.amount
+    service_item.original_cost_amount = service_item.cost_price or 0
+    if service_item.confirmation:
+        service_item.original_cost_amount = service_item.confirmation.cost_amount or 0
+    
+    # Store cancellation details
+    service_item.cancellation_date = datetime.utcnow()
+    service_item.cancellation_reason = reason
+    service_item.supplier_cancellation_fee = supplier_cancellation_fee
+    
     # Mark item as cancelled
     service_item.is_cancelled = True
     
+    # If the booking is NOT YET INVOICED, we can directly update the amounts
+    if not service_item.is_invoiced:
+        if new_customer_amount_str:
+            new_customer_amount = float(new_customer_amount_str)
+            service_item.customer_cancellation_fee = new_customer_amount  # What customer pays after cancellation
+            service_item.refund_amount = service_item.original_selling_amount - new_customer_amount
+            
+            # Update the service item amount to the new customer amount
+            service_item.amount = new_customer_amount
+            
+            # Update cost price to supplier cancellation fee
+            service_item.cost_price = supplier_cancellation_fee
+            if service_item.confirmation:
+                service_item.confirmation.cost_amount = supplier_cancellation_fee
+                service_item.confirmation.selling_amount = new_customer_amount
+            
+            # Recalculate booking total
+            booking.total_amount = sum(item.amount for item in booking.service_items)
+            
+            print(f"CANCEL SERVICE: Updated amounts - selling: {new_customer_amount}, cost: {supplier_cancellation_fee}", file=sys.stderr)
+            print(f"CANCEL SERVICE: New booking total: {booking.total_amount}", file=sys.stderr)
+        
+        flash(f'Service cancelled. Customer amount updated from ${service_item.original_selling_amount:.2f} to ${service_item.amount:.2f}', 'success')
+    
     # If the item was invoiced, generate a credit memo
-    if service_item.is_invoiced and service_item.invoice_number:
+    elif service_item.is_invoiced and service_item.invoice_number:
         credit_memo_number = booking.generate_credit_memo_number()
         service_item.credit_memo_number = credit_memo_number
         

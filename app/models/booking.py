@@ -123,11 +123,27 @@ class Booking(db.Model):
     
     def get_total_cost(self):
         """Get total cost from all confirmed service items (what we pay suppliers)"""
+        import json
         from app.models.service import ServiceConfirmation
         total_cost = 0
         for item in self.service_items:
-            if item.confirmation:
-                total_cost += item.confirmation.cost_amount or 0
+            # First try ServiceConfirmation record
+            if item.confirmation and item.confirmation.cost_amount:
+                total_cost += item.confirmation.cost_amount
+            # Fallback: check service_item.cost_price
+            elif item.cost_price and item.cost_price > 0:
+                total_cost += item.cost_price
+            # Fallback: check document notes for cost_amount
+            else:
+                for doc in item.documents:
+                    if doc.document_type == 'CONFIRMATION' and doc.notes:
+                        try:
+                            conf_data = json.loads(doc.notes) if isinstance(doc.notes, str) else doc.notes
+                            if conf_data and conf_data.get('cost_amount'):
+                                total_cost += float(conf_data.get('cost_amount', 0))
+                                break  # Only count once per service item
+                        except:
+                            pass
         return total_cost
     
     def get_total_selling(self):

@@ -1583,6 +1583,42 @@
                             Fee will be deducted from the credit amount.
                         </div>
                     </div>
+                    {% else %}
+                    <!-- For non-invoiced items - adjust amounts directly -->
+                    <div class="alert alert-info mb-3">
+                        <i class="fas fa-info-circle me-2"></i>
+                        <strong>This booking is not yet invoiced.</strong> You can adjust the amounts directly.
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label for="supplier_cancellation_fee_{{ item.id }}" class="form-label">
+                            <strong>Supplier Cancellation Fee</strong>
+                            <small class="text-muted">(What supplier charged you)</small>
+                        </label>
+                        <div class="input-group">
+                            <span class="input-group-text">$</span>
+                            <input type="number" class="form-control" id="supplier_cancellation_fee_{{ item.id }}" 
+                                   name="supplier_cancellation_fee" value="0" step="0.01" min="0">
+                        </div>
+                        <div class="form-text">
+                            e.g., If original cost was $1,083.70 and supplier charged $460 cancellation fee
+                        </div>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label for="new_customer_amount_{{ item.id }}" class="form-label">
+                            <strong>New Customer Amount</strong>
+                            <small class="text-muted">(What customer should pay after cancellation)</small>
+                        </label>
+                        <div class="input-group">
+                            <span class="input-group-text">$</span>
+                            <input type="number" class="form-control" id="new_customer_amount_{{ item.id }}" 
+                                   name="new_customer_amount" value="0" step="0.01" min="0">
+                        </div>
+                        <div class="form-text">
+                            Original amount: ${{ "%.2f"|format(item.amount) }} - Enter the cancellation fee to charge customer
+                        </div>
+                    </div>
                     {% endif %}
                     
                     <div class="mb-3">
@@ -2634,14 +2670,29 @@ function toggleCreditForm() {
                     </div>
                     
                     <div class="mb-3">
-                        <label for="cancellationFee{{ item.id }}" class="form-label">Cancellation Fee (Optional)</label>
+                        <label for="supplier_cancellation_fee{{ item.id }}" class="form-label">
+                            <strong>Supplier Cancellation Fee</strong>
+                            <small class="text-muted">(What supplier charged you)</small>
+                        </label>
+                        <div class="input-group">
+                            <span class="input-group-text">$</span>
+                            <input type="number" class="form-control" id="supplier_cancellation_fee{{ item.id }}" 
+                                   name="supplier_cancellation_fee" value="0" step="0.01" min="0">
+                        </div>
+                        <div class="form-text">
+                            The cost amount to record for this cancelled service
+                        </div>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label for="cancellationFee{{ item.id }}" class="form-label">Customer Cancellation Fee (Optional)</label>
                         <div class="input-group">
                             <span class="input-group-text">$</span>
                             <input type="number" class="form-control" id="cancellationFee{{ item.id }}" name="cancellation_fee" 
                                    value="0" step="0.01" min="0" max="{{ item.amount }}">
                         </div>
                         <div class="form-text">
-                            Fee will be deducted from the credit amount.
+                            Fee will be deducted from the credit amount issued to customer.
                         </div>
                     </div>
                     

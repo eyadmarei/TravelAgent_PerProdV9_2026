@@ -50,6 +50,16 @@ class ServiceItem(db.Model):
     is_cancelled = db.Column(db.Boolean, default=False)
     credit_memo_number = db.Column(db.String(20), nullable=True)
     
+    # Cancellation tracking fields
+    cancellation_date = db.Column(db.DateTime, nullable=True)
+    cancellation_reason = db.Column(db.Text, nullable=True)
+    original_selling_amount = db.Column(db.Float, nullable=True)  # Original price before cancellation
+    original_cost_amount = db.Column(db.Float, nullable=True)  # Original cost before cancellation
+    supplier_cancellation_fee = db.Column(db.Float, nullable=True)  # What supplier charges for cancellation
+    customer_cancellation_fee = db.Column(db.Float, nullable=True)  # What we charge customer for cancellation
+    refund_amount = db.Column(db.Float, nullable=True)  # Amount refunded to customer
+    cost_price = db.Column(db.Float, nullable=True)  # Current cost price for profit calculation
+    
     # Documents/confirmations for this service item
     documents = db.relationship('Document', backref='service_item', lazy=True, cascade="all, delete-orphan")
     
