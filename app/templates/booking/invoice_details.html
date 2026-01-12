@@ -224,22 +224,25 @@
                             </tr>
                             
                             <!-- Payments Section -->
-                            {% if booking.payments %}
-                                {% for payment in booking.payments %}
-                                <tr>
-                                    {% if payment.amount < 0 %}
-                                    <td colspan="4" class="text-end text-info">
-                                        <strong>Refund Issued ({{ payment.payment_date.strftime('%d %b %Y') }}):</strong>
-                                    </td>
-                                    <td class="text-end text-info">+${{ "%.2f"|format(payment.amount|abs) }}</td>
-                                    {% else %}
-                                    <td colspan="4" class="text-end text-success">
-                                        <strong>Payment Received ({{ payment.payment_date.strftime('%d %b %Y') }}):</strong>
-                                    </td>
-                                    <td class="text-end text-success">-${{ "%.2f"|format(payment.amount) }}</td>
-                                    {% endif %}
-                                </tr>
-                                {% endfor %}
+                            {% set total_payments = booking.payments|selectattr('amount', 'gt', 0)|sum(attribute='amount') if booking.payments else 0 %}
+                            {% set total_refunds = booking.payments|selectattr('amount', 'lt', 0)|sum(attribute='amount')|abs if booking.payments else 0 %}
+                            
+                            {% if total_payments > 0 %}
+                            <tr>
+                                <td colspan="4" class="text-end text-success">
+                                    <strong>Less: Payments Applied:</strong>
+                                </td>
+                                <td class="text-end text-success">-${{ "%.2f"|format(total_payments) }}</td>
+                            </tr>
+                            {% endif %}
+                            
+                            {% if total_refunds > 0 %}
+                            <tr>
+                                <td colspan="4" class="text-end text-info">
+                                    <strong>Add: Refund Issued:</strong>
+                                </td>
+                                <td class="text-end text-info">+${{ "%.2f"|format(total_refunds) }}</td>
+                            </tr>
                             {% endif %}
                             
                             {% set total_paid = booking.payments|sum(attribute='amount') if booking.payments else 0 %}
