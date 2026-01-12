@@ -226,13 +226,13 @@
                                 {% for payment in booking.payments %}
                                 <tr>
                                     {% if payment.amount < 0 %}
-                                    <td colspan="4" class="text-end text-danger">
-                                        <strong>Refund ({{ payment.payment_date.strftime('%d %b %Y') }}):</strong>
+                                    <td colspan="4" class="text-end text-info">
+                                        <strong>Refund Issued ({{ payment.payment_date.strftime('%d %b %Y') }}):</strong>
                                     </td>
-                                    <td class="text-end text-danger">-${{ "%.2f"|format(payment.amount|abs) }}</td>
+                                    <td class="text-end text-info">+${{ "%.2f"|format(payment.amount|abs) }}</td>
                                     {% else %}
                                     <td colspan="4" class="text-end text-success">
-                                        <strong>Payment ({{ payment.payment_date.strftime('%d %b %Y') }}):</strong>
+                                        <strong>Payment Received ({{ payment.payment_date.strftime('%d %b %Y') }}):</strong>
                                     </td>
                                     <td class="text-end text-success">-${{ "%.2f"|format(payment.amount) }}</td>
                                     {% endif %}
