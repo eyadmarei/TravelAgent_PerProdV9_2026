@@ -995,10 +995,18 @@
                             </div>
                         </div>
                         <div class="col-md-6">
-                            {% set actual_payments = booking.payments|sum(attribute='amount') %}
+                            {% set payments_applied = namespace(total=0) %}
+                            {% set refunds_issued = namespace(total=0) %}
+                            {% for payment in booking.payments %}
+                                {% if payment.amount > 0 %}
+                                    {% set payments_applied.total = payments_applied.total + payment.amount %}
+                                {% else %}
+                                    {% set refunds_issued.total = refunds_issued.total + (payment.amount|abs) %}
+                                {% endif %}
+                            {% endfor %}
                             {% set total_credits = booking.get_total_credits() %}
                             {% set total_debits = booking.get_total_debits() %}
-                            {% set balance_due = invoice_amount + total_debits - total_credits - actual_payments %}
+                            {% set balance_due = invoice_amount + total_debits - total_credits - payments_applied.total + refunds_issued.total %}
                             <div class="card border-secondary bg-light">
                                 <div class="card-body">
                                     <h6 class="card-title text-secondary">
@@ -1012,7 +1020,12 @@
                                         {% if total_credits > 0 %}
                                         <span class="badge bg-danger">- Credit Memos: ${{ "%.2f"|format(total_credits) }}</span>
                                         {% endif %}
-                                        <span class="badge bg-success">- Payments: ${{ "%.2f"|format(actual_payments) }}</span>
+                                        {% if payments_applied.total > 0 %}
+                                        <span class="badge bg-success">- Payments: ${{ "%.2f"|format(payments_applied.total) }}</span>
+                                        {% endif %}
+                                        {% if refunds_issued.total > 0 %}
+                                        <span class="badge bg-warning text-dark">+ Refunds: ${{ "%.2f"|format(refunds_issued.total) }}</span>
+                                        {% endif %}
                                     </div>
                                     <p class="card-text mb-0">
                                         {% if balance_due > 0 %}
