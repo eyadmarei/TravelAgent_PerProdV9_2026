@@ -1254,7 +1254,6 @@ def cancel_service_item(item_id):
         
         # Create a credit memo with negative amount
         # This is a record of the refund that would be issued
-        from datetime import datetime
         credit_memo_date = datetime.utcnow()
         
         # Create a separate invoice record for the credit memo
