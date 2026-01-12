@@ -217,7 +217,9 @@
                             {% endif %}
                             
                             <tr class="table-active">
-                                <td colspan="4" class="text-end"><strong>Invoice Total:</strong></td>
+                                <td colspan="4" class="text-end">
+                                    <strong>{% if total_credited > 0 %}Invoice Total (Cancellation Fee):{% else %}Invoice Total:{% endif %}</strong>
+                                </td>
                                 <td class="text-end"><strong>${{ "%.2f"|format(booking.total_amount + total_debits - total_credited) }}</strong></td>
                             </tr>
                             
