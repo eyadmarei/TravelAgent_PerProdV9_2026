@@ -9,8 +9,12 @@ class GenerateInvoiceForm(FlaskForm):
     submit = SubmitField('Generate Invoice')
 
 class PaymentForm(FlaskForm):
-    """Form for processing payments"""
-    amount = FloatField('Payment Amount', validators=[DataRequired()])
+    """Form for processing payments and refunds"""
+    payment_type = SelectField('Payment Type', choices=[
+        ('PAYMENT', 'Payment Received'),
+        ('REFUND', 'Refund to Customer')
+    ], validators=[DataRequired()])
+    amount = FloatField('Amount', validators=[DataRequired()])
     payment_method = SelectField('Payment Method', choices=[
         ('CREDIT_CARD', 'Credit Card'),
         ('BANK_TRANSFER', 'Bank Transfer'),
@@ -24,11 +28,21 @@ class PaymentForm(FlaskForm):
     submit = SubmitField('Process Payment')
     
     def validate_amount(self, field):
-        """Validate that payment amount doesn't exceed the invoice amount"""
+        """Validate payment amount - allow refunds (will be stored as negative)"""
         from flask import request
         from app.models.booking import Booking
         
         if request.method == 'POST':
+            payment_type = request.form.get('payment_type', 'PAYMENT')
+            
+            # For refunds, just ensure amount is positive (will be negated when saved)
+            if payment_type == 'REFUND':
+                if field.data <= 0:
+                    from wtforms.validators import ValidationError
+                    raise ValidationError('Refund amount must be greater than zero.')
+                return
+            
+            # For regular payments, check against remaining balance
             booking_id = request.view_args.get('booking_id')
             if booking_id:
                 booking = Booking.query.get(booking_id)

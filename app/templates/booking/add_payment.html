@@ -15,6 +15,31 @@ window.existingPayments = [
     }{% if not loop.last %},{% endif %}
     {% endfor %}
 ];
+
+// Toggle labels based on payment type
+document.addEventListener('DOMContentLoaded', function() {
+    const paymentRadio = document.getElementById('type_payment');
+    const refundRadio = document.getElementById('type_refund');
+    const amountLabel = document.getElementById('amount_label');
+    const helpText = document.getElementById('payment_help');
+    
+    function updateLabels() {
+        if (refundRadio.checked) {
+            amountLabel.textContent = 'Refund Amount';
+            helpText.textContent = 'Money going OUT to customer';
+            helpText.classList.add('text-danger');
+            helpText.classList.remove('text-muted');
+        } else {
+            amountLabel.textContent = 'Payment Amount';
+            helpText.textContent = 'Money coming IN from customer';
+            helpText.classList.remove('text-danger');
+            helpText.classList.add('text-muted');
+        }
+    }
+    
+    paymentRadio.addEventListener('change', updateLabels);
+    refundRadio.addEventListener('change', updateLabels);
+});
 </script>
 {% endblock %}
 
@@ -40,10 +65,25 @@ window.existingPayments = [
                 <form method="POST" action="{{ url_for('booking.add_payment', booking_id=booking.id) }}">
                     {{ form.hidden_tag() }}
                     
+                    <div class="mb-3">
+                        <label class="form-label fw-bold">Transaction Type</label>
+                        <div class="btn-group w-100" role="group">
+                            <input type="radio" class="btn-check" name="payment_type" id="type_payment" value="PAYMENT" checked>
+                            <label class="btn btn-outline-success" for="type_payment">
+                                <i class="fas fa-arrow-down me-2"></i>Payment Received
+                            </label>
+                            <input type="radio" class="btn-check" name="payment_type" id="type_refund" value="REFUND">
+                            <label class="btn btn-outline-danger" for="type_refund">
+                                <i class="fas fa-arrow-up me-2"></i>Refund to Customer
+                            </label>
+                        </div>
+                        <div class="form-text" id="payment_help">Money coming IN from customer</div>
+                    </div>
+                    
                     <div class="row mb-3">
                         <div class="col-md-6">
                             <div class="mb-3">
-                                {{ form.amount.label(class="form-label") }}
+                                <label class="form-label" id="amount_label">Payment Amount</label>
                                 <div class="input-group">
                                     <span class="input-group-text">$</span>
                                     {{ form.amount(class="form-control") }}
@@ -153,10 +193,17 @@ window.existingPayments = [
                             </thead>
                             <tbody>
                                 {% for payment in booking.payments %}
-                                <tr>
+                                <tr{% if payment.amount < 0 %} class="table-danger"{% endif %}>
                                     <td>{{ payment.payment_date.strftime('%d/%m/%Y') if payment.payment_date else 'N/A' }}</td>
                                     <td>{{ payment.payment_method }}</td>
-                                    <td>${{ "%.2f"|format(payment.amount) }}</td>
+                                    <td>
+                                        {% if payment.amount < 0 %}
+                                            <span class="text-danger">-${{ "%.2f"|format(payment.amount|abs) }}</span>
+                                            <small class="text-muted">(Refund)</small>
+                                        {% else %}
+                                            ${{ "%.2f"|format(payment.amount) }}
+                                        {% endif %}
+                                    </td>
                                 </tr>
                                 {% endfor %}
                             </tbody>

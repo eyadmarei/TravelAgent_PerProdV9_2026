@@ -3358,9 +3358,15 @@ def add_payment(booking_id):
         form.amount.data = remaining if remaining > 0 else booking.total_amount
     
     if form.validate_on_submit():
+        # Determine if this is a refund - store as negative amount
+        payment_type = form.payment_type.data
+        amount = form.amount.data
+        if payment_type == 'REFUND':
+            amount = -abs(amount)  # Ensure negative for refunds
+        
         payment = Payment(
             booking_id=booking.id,
-            amount=form.amount.data,
+            amount=amount,
             payment_date=form.payment_date.data,
             payment_method=form.payment_method.data,
             transaction_id=form.transaction_id.data,
@@ -3368,7 +3374,10 @@ def add_payment(booking_id):
         )
         
         import sys
-        print(f"Processing payment of ${form.amount.data} for booking #{booking.id}", file=sys.stderr)
+        if payment_type == 'REFUND':
+            print(f"Processing REFUND of ${abs(amount)} for booking #{booking.id}", file=sys.stderr)
+        else:
+            print(f"Processing payment of ${amount} for booking #{booking.id}", file=sys.stderr)
         
         db.session.add(payment)
         
@@ -3388,7 +3397,10 @@ def add_payment(booking_id):
         # Commit again to save the payment status updates
         db.session.commit()
         
-        flash(f'Payment of ${form.amount.data:.2f} processed successfully', 'success')
+        if payment_type == 'REFUND':
+            flash(f'Refund of ${abs(amount):.2f} recorded successfully', 'success')
+        else:
+            flash(f'Payment of ${amount:.2f} processed successfully', 'success')
         return redirect(url_for('booking.details', booking_id=booking.id))
     
     return render_template('booking/add_payment.html', form=form, booking=booking)
