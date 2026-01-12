@@ -1209,9 +1209,11 @@ def cancel_service_item(item_id):
     
     # Store original amounts before cancellation
     service_item.original_selling_amount = service_item.amount
-    service_item.original_cost_amount = service_item.cost_price or 0
-    if service_item.confirmation:
-        service_item.original_cost_amount = service_item.confirmation.cost_amount or 0
+    # Preserve original cost - use confirmation.cost_amount if available and not None, else cost_price
+    if service_item.confirmation and service_item.confirmation.cost_amount is not None:
+        service_item.original_cost_amount = service_item.confirmation.cost_amount
+    else:
+        service_item.original_cost_amount = service_item.cost_price or 0
     
     # Store cancellation details
     service_item.cancellation_date = datetime.utcnow()
@@ -1271,6 +1273,15 @@ def cancel_service_item(item_id):
             final_credit_amount = service_item.amount
             cancellation_fee_amount = 0
             net_credit_amount = service_item.amount
+        
+        # CRITICAL: Update cost and fee fields for invoiced cancellations too
+        service_item.customer_cancellation_fee = cancellation_fee_amount
+        service_item.refund_amount = net_credit_amount
+        
+        # Update cost_price to supplier cancellation fee for accurate supplier statement
+        service_item.cost_price = supplier_cancellation_fee
+        if service_item.confirmation:
+            service_item.confirmation.cost_amount = supplier_cancellation_fee
         
         # Build notes for the credit memo
         credit_notes = f"Credit memo for cancelled service: {service_item.service_type} - {service_item.description}"
