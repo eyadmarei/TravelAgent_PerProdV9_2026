@@ -235,15 +235,22 @@ def generate_invoice_pdf(booking_id):
         if total_credited > 0:
             summary_data.append(['Less: Credit Memos:', f"-${total_credited:.2f}"])
         
-        # Invoice total
-        summary_data.append(['INVOICE TOTAL:', f"${total_amount + total_debits - total_credited:.2f}"])
+        # Invoice total - show cancellation fee label if there are credits
+        if total_credited > 0:
+            summary_data.append(['INVOICE TOTAL (Cancellation Fee):', f"${total_amount + total_debits - total_credited:.2f}"])
+        else:
+            summary_data.append(['INVOICE TOTAL:', f"${total_amount + total_debits - total_credited:.2f}"])
         
-        # Add individual payments with dates
+        # Calculate payment totals (positive = payments, negative = refunds)
         if booking.payments:
-            for payment in booking.payments:
-                payment_date = payment.payment_date.strftime('%d %b %Y') if payment.payment_date else 'N/A'
-                payment_amount = abs(payment.amount) if payment.amount else 0
-                summary_data.append([f'Payment ({payment_date}):', f"-${payment_amount:.2f}"])
+            total_payments_amount = sum(p.amount for p in booking.payments if p.amount > 0)
+            total_refunds_amount = sum(abs(p.amount) for p in booking.payments if p.amount < 0)
+            
+            if total_payments_amount > 0:
+                summary_data.append(['Less: Payments Applied:', f"-${total_payments_amount:.2f}"])
+            
+            if total_refunds_amount > 0:
+                summary_data.append(['Add: Refund Issued:', f"+${total_refunds_amount:.2f}"])
         
         # Net amount due
         summary_data.append(['NET AMOUNT DUE:', f"${net_amount_due:.2f}"])
@@ -545,15 +552,22 @@ def generate_invoice_word(booking_id):
         if total_credited > 0:
             summary_data.append(['Less: Credit Memos:', f"-${total_credited:.2f}"])
         
-        # Invoice total
-        summary_data.append(['INVOICE TOTAL:', f"${total_amount + total_debits - total_credited:.2f}"])
+        # Invoice total - show cancellation fee label if there are credits
+        if total_credited > 0:
+            summary_data.append(['INVOICE TOTAL (Cancellation Fee):', f"${total_amount + total_debits - total_credited:.2f}"])
+        else:
+            summary_data.append(['INVOICE TOTAL:', f"${total_amount + total_debits - total_credited:.2f}"])
         
-        # Add individual payments with dates
+        # Calculate payment totals (positive = payments, negative = refunds)
         if booking.payments:
-            for payment in booking.payments:
-                payment_date = payment.payment_date.strftime('%d %b %Y') if payment.payment_date else 'N/A'
-                payment_amount = abs(payment.amount) if payment.amount else 0
-                summary_data.append([f'Payment ({payment_date}):', f"-${payment_amount:.2f}"])
+            total_payments_amount = sum(p.amount for p in booking.payments if p.amount > 0)
+            total_refunds_amount = sum(abs(p.amount) for p in booking.payments if p.amount < 0)
+            
+            if total_payments_amount > 0:
+                summary_data.append(['Less: Payments Applied:', f"-${total_payments_amount:.2f}"])
+            
+            if total_refunds_amount > 0:
+                summary_data.append(['Add: Refund Issued:', f"+${total_refunds_amount:.2f}"])
         
         # Net amount due
         summary_data.append(['NET AMOUNT DUE:', f"${net_amount_due:.2f}"])
