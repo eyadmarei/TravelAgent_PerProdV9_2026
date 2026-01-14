@@ -461,14 +461,32 @@
                                         {% endfor %}
                                     </tbody>
                                     <tfoot>
+                                        {% set payments_applied = namespace(total=0) %}
+                                        {% set refunds_issued = namespace(total=0) %}
+                                        {% for payment in booking.payments %}
+                                            {% if payment.amount > 0 %}
+                                                {% set payments_applied.total = payments_applied.total + payment.amount %}
+                                            {% else %}
+                                                {% set refunds_issued.total = refunds_issued.total + (payment.amount|abs) %}
+                                            {% endif %}
+                                        {% endfor %}
+                                        {% set total_credits = booking.get_total_credits() %}
+                                        {% set total_debits = booking.get_total_debits() %}
+                                        {% set invoice_total = booking.total_amount + total_debits - total_credits %}
+                                        {% set balance = invoice_total - payments_applied.total + refunds_issued.total %}
                                         <tr class="table-active">
-                                            <td colspan="5" class="text-end"><strong>Total Paid:</strong></td>
-                                            <td class="text-end text-success"><strong>${{ "%.2f"|format(booking.payments|sum(attribute='amount')) }}</strong></td>
+                                            <td colspan="5" class="text-end"><strong>Total Payments Applied:</strong></td>
+                                            <td class="text-end text-success"><strong>${{ "%.2f"|format(payments_applied.total) }}</strong></td>
                                         </tr>
+                                        {% if refunds_issued.total > 0 %}
+                                        <tr class="table-active">
+                                            <td colspan="5" class="text-end"><strong>Total Refunds Issued:</strong></td>
+                                            <td class="text-end text-danger"><strong>${{ "%.2f"|format(refunds_issued.total) }}</strong></td>
+                                        </tr>
+                                        {% endif %}
                                         <tr class="table-active">
                                             <td colspan="5" class="text-end"><strong>Balance Due:</strong></td>
                                             <td class="text-end">
-                                                {% set balance = booking.total_amount - booking.payments|sum(attribute='amount') %}
                                                 <strong>${{ "%.2f"|format(balance) }}</strong>
                                             </td>
                                         </tr>

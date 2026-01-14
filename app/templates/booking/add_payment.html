@@ -154,16 +154,34 @@ document.addEventListener('DOMContentLoaded', function() {
             <div class="card-body">
                 <p class="mb-2"><strong>Invoice Number:</strong> {{ booking.invoice_number or 'N/A' }}</p>
                 <p class="mb-2"><strong>Invoice Date:</strong> {{ booking.invoice_date.strftime('%d %b %Y') if booking.invoice_date else 'N/A' }}</p>
-                <p class="mb-2"><strong>Total Amount:</strong> ${{ "%.2f"|format(booking.total_amount) }}</p>
-                
-                {% if booking.payments %}
-                    {% set total_paid = booking.payments|sum(attribute='amount') %}
-                    <p class="mb-2"><strong>Amount Paid:</strong> ${{ "%.2f"|format(total_paid) }}</p>
-                    <p class="mb-2"><strong>Balance Due:</strong> ${{ "%.2f"|format(booking.total_amount - total_paid) }}</p>
-                {% else %}
-                    <p class="mb-2"><strong>Amount Paid:</strong> $0.00</p>
-                    <p class="mb-2"><strong>Balance Due:</strong> ${{ "%.2f"|format(booking.total_amount) }}</p>
+                {% set total_credits = booking.get_total_credits() %}
+                {% set total_debits = booking.get_total_debits() %}
+                {% set invoice_total = booking.total_amount + total_debits - total_credits %}
+                <p class="mb-2"><strong>Invoice Amount:</strong> ${{ "%.2f"|format(booking.total_amount) }}</p>
+                {% if total_credits > 0 %}
+                <p class="mb-2"><strong>Less Credit Memos:</strong> <span class="text-danger">-${{ "%.2f"|format(total_credits) }}</span></p>
                 {% endif %}
+                {% if total_debits > 0 %}
+                <p class="mb-2"><strong>Add Debit Memos:</strong> <span class="text-info">+${{ "%.2f"|format(total_debits) }}</span></p>
+                {% endif %}
+                <p class="mb-2"><strong>Invoice Total:</strong> ${{ "%.2f"|format(invoice_total) }}</p>
+                
+                {% set payments_applied = namespace(total=0) %}
+                {% set refunds_issued = namespace(total=0) %}
+                {% for payment in booking.payments %}
+                    {% if payment.amount > 0 %}
+                        {% set payments_applied.total = payments_applied.total + payment.amount %}
+                    {% else %}
+                        {% set refunds_issued.total = refunds_issued.total + (payment.amount|abs) %}
+                    {% endif %}
+                {% endfor %}
+                {% set balance = invoice_total - payments_applied.total + refunds_issued.total %}
+                
+                <p class="mb-2"><strong>Payments Applied:</strong> ${{ "%.2f"|format(payments_applied.total) }}</p>
+                {% if refunds_issued.total > 0 %}
+                <p class="mb-2"><strong>Refunds Issued:</strong> <span class="text-warning">+${{ "%.2f"|format(refunds_issued.total) }}</span></p>
+                {% endif %}
+                <p class="mb-2"><strong>Balance Due:</strong> ${{ "%.2f"|format(balance) }}</p>
                 
                 <hr>
                 <p class="mb-2"><strong>Payment Status:</strong> 

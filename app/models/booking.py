@@ -56,18 +56,30 @@ class Booking(db.Model):
         return all(item.status == STATUS_CONFIRMED for item in self.service_items if self.service_items)
     
     def update_payment_status(self):
-        """Update payment status based on payments received"""
-        total_paid = sum(payment.amount for payment in self.payments if self.payments) if self.payments else 0
+        """Update payment status based on payments received, accounting for credit memos and refunds"""
+        # Calculate payments (positive) and refunds (negative) separately
+        payments_applied = sum(p.amount for p in self.payments if p.amount > 0) if self.payments else 0
+        refunds_issued = sum(abs(p.amount) for p in self.payments if p.amount < 0) if self.payments else 0
         
-        if total_paid <= 0:
-            self.payment_status = PAYMENT_NONE
-        elif total_paid >= self.total_amount:
+        # Get credit/debit memo adjustments
+        total_credits = self.get_total_credits()
+        total_debits = self.get_total_debits()
+        
+        # Calculate the adjusted invoice total (after credit/debit memos)
+        invoice_total = self.total_amount + total_debits - total_credits
+        
+        # Calculate net balance due: invoice_total - payments + refunds
+        balance_due = invoice_total - payments_applied + refunds_issued
+        
+        if balance_due <= 0:
             self.payment_status = PAYMENT_FULL
             # If payment is complete and status is BOOKED, automatically move to IN_PROGRESS
             if self.status == STATUS_BOOKED:
                 self.status = STATUS_IN_PROGRESS
-        else:
+        elif payments_applied > 0:
             self.payment_status = PAYMENT_PARTIAL
+        else:
+            self.payment_status = PAYMENT_NONE
         
         return self.payment_status
     
