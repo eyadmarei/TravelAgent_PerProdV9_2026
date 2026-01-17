@@ -1637,9 +1637,9 @@ def confirm_service(item_id):
                     flash('Cannot confirm B2B service items. Booking must be IN_PROGRESS or CONFIRMED status.', 'danger')
                     return redirect(url_for('booking.details', booking_id=service_item.booking_id))
             else:
-                # Regular bookings: Must be IN_PROGRESS only
-                if service_item.booking.status != STATUS_IN_PROGRESS:
-                    flash('Cannot confirm service items until booking operations are started. The booking must be in IN_PROGRESS status first.', 'danger')
+                # Regular bookings: Allow IN_PROGRESS or CONFIRMED (for confirming items added after booking was marked CONFIRMED)
+                if service_item.booking.status not in [STATUS_IN_PROGRESS, STATUS_CONFIRMED]:
+                    flash('Cannot confirm service items until booking operations are started. The booking must be in IN_PROGRESS or CONFIRMED status first.', 'danger')
                     return redirect(url_for('booking.details', booking_id=service_item.booking_id))
             
             # Set item status to CONFIRMED when confirming
