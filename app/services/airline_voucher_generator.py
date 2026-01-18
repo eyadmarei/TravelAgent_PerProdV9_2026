@@ -1712,15 +1712,26 @@ class AirlineVoucherGenerator:
                         if parsed_data.get('pnr'):
                             transport_data['confirmation_reference'] = parsed_data['pnr']
                         
-                        # Map departure_city/arrival_city to pickup/dropoff locations for trains
-                        if parsed_data.get('departure_city') and not transport_data.get('pickup_location') == 'Departure not specified':
+                        # Map departure_city/arrival_city to pickup/dropoff and departure/arrival stations for trains
+                        if parsed_data.get('departure_city'):
                             transport_data['pickup_location'] = parsed_data['departure_city']
-                        elif parsed_data.get('departure_city'):
-                            transport_data['pickup_location'] = parsed_data['departure_city']
+                            # Also use as departure_station if not already set
+                            if not parsed_data.get('departure_station'):
+                                transport_data['departure_station'] = parsed_data['departure_city']
                         if parsed_data.get('arrival_city'):
                             transport_data['dropoff_location'] = parsed_data['arrival_city']
+                            # Also use as arrival_station if not already set
+                            if not parsed_data.get('arrival_station'):
+                                transport_data['arrival_station'] = parsed_data['arrival_city']
                         
-                        # Handle departure/arrival times for trains
+                        # Handle departure/arrival dates and times for trains
+                        if parsed_data.get('departure_date'):
+                            try:
+                                from_date = datetime.strptime(parsed_data['departure_date'], '%Y-%m-%d')
+                                transport_data['pickup_date'] = from_date.strftime("%d-%b-%Y")
+                            except Exception as e:
+                                logging.warning(f"Failed to parse departure_date: {e}")
+                                transport_data['pickup_date'] = parsed_data['departure_date']
                         if parsed_data.get('departure_time'):
                             transport_data['pickup_time'] = parsed_data['departure_time']
                         if parsed_data.get('arrival_time'):
