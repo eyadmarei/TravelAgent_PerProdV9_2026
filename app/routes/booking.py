@@ -3282,6 +3282,9 @@ def generate_invoice(booking_id):
                 booking.total_amount = new_total
                 print(f"Package pricing: Using manual total: {new_total}", file=sys.stderr)
             
+            # Check if this is an update or new generation
+            is_update = booking.invoice_number is not None
+            
             # Generate invoice number if not already set
             if not booking.invoice_number:
                 booking.generate_invoice_number()
@@ -3300,10 +3303,13 @@ def generate_invoice(booking_id):
             
             # Note: Invoice data is stored in the booking table as the primary source
             # The separate invoice table is only used for credit memos and special cases
-            print(f"Invoice data stored in booking table: {booking.invoice_number}", file=sys.stderr)
+            print(f"Invoice data stored in booking table: {booking.invoice_number}, total: {booking.total_amount}", file=sys.stderr)
             
             db.session.commit()
-            flash(f'Invoice {booking.invoice_number} generated successfully', 'success')
+            if is_update:
+                flash(f'Invoice {booking.invoice_number} updated successfully with total: ${booking.total_amount:.2f}', 'success')
+            else:
+                flash(f'Invoice {booking.invoice_number} generated successfully', 'success')
             
             # Check if this is from the new booking form by looking at the referrer or a flag
             if 'save_action' in request.form:
