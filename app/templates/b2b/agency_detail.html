@@ -55,6 +55,10 @@
                         <button type="button" class="btn btn-sm btn-gold-gradient" onclick="addService('INSURANCE')" title="Add Insurance">
                             <i class="fas fa-shield-alt"></i>
                         </button>
+                        <button type="button" class="btn btn-success ms-2" data-bs-toggle="modal" data-bs-target="#addPrepaymentModal" 
+                                title="Record advance payment from agency">
+                            <i class="fas fa-wallet me-2"></i>Record Prepayment
+                        </button>
                         {% if bookings %}
                         <button type="button" class="btn btn-gold-gradient ms-2" onclick="generateInvoice()" 
                                 {% if current_period.status == 'CLOSED' %}disabled title="Cannot generate invoice - period is closed"{% endif %}>
@@ -496,6 +500,60 @@ document.addEventListener('DOMContentLoaded', function() {
     </div>
 </div>
 {% endif %}
+
+<!-- Add Prepayment Modal -->
+<div class="modal fade" id="addPrepaymentModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header" style="background-color: #0B1F3B; color: white;">
+                <h5 class="modal-title"><i class="fas fa-wallet me-2"></i>Record Prepayment</h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+            </div>
+            <form method="POST" action="{{ url_for('b2b.add_prepayment', agency_id=agency.id) }}">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <div class="modal-body">
+                    <div class="alert alert-info">
+                        <i class="fas fa-info-circle me-2"></i>
+                        <strong>Prepayment:</strong> Record an advance payment received from the agency before invoice generation. This will create a credit balance that can be applied to future invoices.
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label for="prepayment_amount" class="form-label"><strong>Amount Received</strong></label>
+                        <div class="input-group">
+                            <span class="input-group-text">$</span>
+                            <input type="number" class="form-control" id="prepayment_amount" name="amount" 
+                                   step="0.01" min="0.01" required placeholder="Enter amount">
+                        </div>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label for="prepayment_date" class="form-label">Payment Date</label>
+                        <input type="date" class="form-control" id="prepayment_date" name="payment_date" 
+                               value="{{ today.strftime('%Y-%m-%d') if today else '' }}">
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label for="prepayment_reference" class="form-label">Reference / Check Number</label>
+                        <input type="text" class="form-control" id="prepayment_reference" name="reference" 
+                               placeholder="e.g., Check #1234, Wire Transfer">
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label for="prepayment_notes" class="form-label">Notes</label>
+                        <textarea class="form-control" id="prepayment_notes" name="notes" rows="2" 
+                                  placeholder="Optional notes about this payment"></textarea>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                    <button type="submit" class="btn btn-success">
+                        <i class="fas fa-check me-2"></i>Record Prepayment
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
 
 <style>
 .hover-card {
