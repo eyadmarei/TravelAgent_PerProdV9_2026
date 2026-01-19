@@ -654,13 +654,17 @@ document.addEventListener('DOMContentLoaded', function() {
             if (depTimeField) depTimeField.value = segment.departure_time || '';
             if (arrTimeField) arrTimeField.value = segment.arrival_time || '';
             
-            // Also populate PNR, aircraft type, and baggage allowance for segment 0
+            // Also populate PNR, aircraft type, baggage allowance, and pricing for segment 0
             const pnrField = document.querySelector('[name="segments[0][pnr]"]');
             const aircraftField = document.querySelector('[name="segments[0][aircraft_type]"]');
             const baggageField = document.querySelector('[name="segments[0][baggage_allowance]"]');
+            const sellingPriceField = document.querySelector('[name="segments[0][selling_price]"]');
+            const costPriceField = document.querySelector('[name="segments[0][cost_price]"]');
             if (pnrField) pnrField.value = segment.pnr || '';
             if (aircraftField) aircraftField.value = segment.aircraft_type || '';
             if (baggageField) baggageField.value = segment.baggage_allowance || '';
+            if (sellingPriceField) sellingPriceField.value = segment.selling_price || '';
+            if (costPriceField) costPriceField.value = segment.cost_price || '';
             
             // Populate passengers for segment 0 after a short delay to ensure DOM is ready
             setTimeout(() => {
