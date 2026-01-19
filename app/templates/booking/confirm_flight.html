@@ -150,6 +150,19 @@
                                     
                                     <div class="row mb-3">
                                         <div class="col-md-6">
+                                            <label class="form-label"><i class="fas fa-building me-1"></i>Departure Terminal</label>
+                                            <input type="text" name="segments[0][departure_terminal]" id="departure-terminal-0" class="form-control" 
+                                                   placeholder="e.g., Terminal 1, T2">
+                                        </div>
+                                        <div class="col-md-6">
+                                            <label class="form-label"><i class="fas fa-building me-1"></i>Arrival Terminal</label>
+                                            <input type="text" name="segments[0][arrival_terminal]" id="arrival-terminal-0" class="form-control" 
+                                                   placeholder="e.g., Terminal 3, T1">
+                                        </div>
+                                    </div>
+                                    
+                                    <div class="row mb-3">
+                                        <div class="col-md-6">
                                             <label class="form-label">Airline</label>
                                             <input type="text" name="segments[0][airline]" id="airline-0" class="form-control airline-autocomplete" 
                                                    value="{{ confirmation_data.airline|default('') }}" placeholder="Enter airline code (e.g. QR) or start typing name for suggestions">
@@ -654,15 +667,19 @@ document.addEventListener('DOMContentLoaded', function() {
             if (depTimeField) depTimeField.value = segment.departure_time || '';
             if (arrTimeField) arrTimeField.value = segment.arrival_time || '';
             
-            // Also populate PNR, aircraft type, baggage allowance, and pricing for segment 0
+            // Also populate PNR, aircraft type, baggage allowance, terminals, and pricing for segment 0
             const pnrField = document.querySelector('[name="segments[0][pnr]"]');
             const aircraftField = document.querySelector('[name="segments[0][aircraft_type]"]');
             const baggageField = document.querySelector('[name="segments[0][baggage_allowance]"]');
+            const depTerminalField = document.querySelector('[name="segments[0][departure_terminal]"]');
+            const arrTerminalField = document.querySelector('[name="segments[0][arrival_terminal]"]');
             const sellingPriceField = document.querySelector('[name="segments[0][selling_price]"]');
             const costPriceField = document.querySelector('[name="segments[0][cost_price]"]');
             if (pnrField) pnrField.value = segment.pnr || '';
             if (aircraftField) aircraftField.value = segment.aircraft_type || '';
             if (baggageField) baggageField.value = segment.baggage_allowance || '';
+            if (depTerminalField) depTerminalField.value = segment.departure_terminal || '';
+            if (arrTerminalField) arrTerminalField.value = segment.arrival_terminal || '';
             if (sellingPriceField) sellingPriceField.value = segment.selling_price || '';
             if (costPriceField) costPriceField.value = segment.cost_price || '';
             
@@ -988,6 +1005,19 @@ function addFlightSegmentUI(segmentData, index) {
         
         <div class="row mb-3">
             <div class="col-md-6">
+                <label class="form-label"><i class="fas fa-building me-1"></i>Departure Terminal</label>
+                <input type="text" name="segments[${index}][departure_terminal]" class="form-control" 
+                       value="${segmentData.departure_terminal || ''}" placeholder="e.g., Terminal 1, T2">
+            </div>
+            <div class="col-md-6">
+                <label class="form-label"><i class="fas fa-building me-1"></i>Arrival Terminal</label>
+                <input type="text" name="segments[${index}][arrival_terminal]" class="form-control" 
+                       value="${segmentData.arrival_terminal || ''}" placeholder="e.g., Terminal 3, T1">
+            </div>
+        </div>
+        
+        <div class="row mb-3">
+            <div class="col-md-6">
                 <label class="form-label">Airline</label>
                 <input type="text" name="segments[${index}][airline]" class="form-control airline-autocomplete" 
                        value="${segmentData.airline || ''}" placeholder="Enter airline code or name">
@@ -1300,6 +1330,19 @@ function addFlightSegmentUI(segmentData, index) {
                     <label class="form-label">Arrival Airport</label>
                     <input type="text" name="segments[${index}][arrival_airport]" class="form-control airport-autocomplete" 
                            value="${segmentData.arrival_airport || ''}" placeholder="Enter airport code or name">
+                </div>
+            </div>
+            
+            <div class="row mb-3">
+                <div class="col-md-6">
+                    <label class="form-label"><i class="fas fa-building me-1"></i>Departure Terminal</label>
+                    <input type="text" name="segments[${index}][departure_terminal]" class="form-control" 
+                           value="${segmentData.departure_terminal || ''}" placeholder="e.g., Terminal 1, T2">
+                </div>
+                <div class="col-md-6">
+                    <label class="form-label"><i class="fas fa-building me-1"></i>Arrival Terminal</label>
+                    <input type="text" name="segments[${index}][arrival_terminal]" class="form-control" 
+                           value="${segmentData.arrival_terminal || ''}" placeholder="e.g., Terminal 3, T1">
                 </div>
             </div>
             

@@ -1746,6 +1746,8 @@ def confirm_service(item_id):
                     'flight_number': request.form.get(f'segments[{segment_index}][flight_number]', ''),
                     'departure_airport': request.form.get(f'segments[{segment_index}][departure_airport]', ''),
                     'arrival_airport': request.form.get(f'segments[{segment_index}][arrival_airport]', ''),
+                    'departure_terminal': request.form.get(f'segments[{segment_index}][departure_terminal]', ''),
+                    'arrival_terminal': request.form.get(f'segments[{segment_index}][arrival_terminal]', ''),
                     'flight_date': request.form.get(f'segments[{segment_index}][flight_date]', ''),
                     'departure_time': request.form.get(f'segments[{segment_index}][departure_time]', ''),
                     'arrival_time': request.form.get(f'segments[{segment_index}][arrival_time]', ''),

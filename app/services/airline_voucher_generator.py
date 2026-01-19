@@ -1064,13 +1064,15 @@ class AirlineVoucherGenerator:
                     # Extract additional segment data - only show if data exists
                     travel_class = str(segment.get('travel_class', '')).strip()
                     baggage = str(segment.get('baggage_allowance', '')).strip()
-                    terminal = str(segment.get('terminal', '')).strip()
+                    departure_terminal = str(segment.get('departure_terminal', segment.get('terminal', ''))).strip()
+                    arrival_terminal = str(segment.get('arrival_terminal', '')).strip()
                     aircraft = str(segment.get('aircraft_type', '')).strip()
                     connection_type = str(segment.get('connection_type', '')).strip()
                     duration = str(segment.get('duration', '')).strip()
                     
                     # Build conditional display elements - only show if data exists
-                    terminal_display = f'<div class="terminal-info">Terminal: {terminal}</div>' if terminal else ''
+                    dep_terminal_display = f'<div class="terminal-info">Terminal: {departure_terminal}</div>' if departure_terminal else ''
+                    arr_terminal_display = f'<div class="terminal-info">Terminal: {arrival_terminal}</div>' if arrival_terminal else ''
                     aircraft_display = f'<div class="aircraft-info">{aircraft}</div>' if aircraft else ''
                     duration_display = f'<div class="duration-info">{duration}</div>' if duration else ''
                     baggage_display = f'<div class="baggage">Baggage: {baggage}</div>' if baggage else ''
@@ -1085,7 +1087,7 @@ class AirlineVoucherGenerator:
                         <div class="airport-time">{dep_code} | {departure_time}</div>
                         <div class="flight-date">{flight_date}</div>
                         <div class="airport-code">{departure_airport}</div>
-                        {terminal_display}
+                        {dep_terminal_display}
                     </div>
                     <div class="flight-middle">
                         {connection_display}
@@ -1101,6 +1103,7 @@ class AirlineVoucherGenerator:
                         <div class="airport-time">{arr_code} | {arrival_time}</div>
                         <div class="flight-date">{flight_date}</div>
                         <div class="airport-code">{arrival_airport}</div>
+                        {arr_terminal_display}
                     </div>
                 </div>
                 {passenger_ticket_info}
