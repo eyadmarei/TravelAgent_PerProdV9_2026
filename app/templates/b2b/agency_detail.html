@@ -528,7 +528,20 @@ document.addEventListener('DOMContentLoaded', function() {
                     
                     <div class="mb-3">
                         <label for="prepayment_date" class="form-label">Payment Date</label>
-                        <input type="date" class="form-control" id="prepayment_date" name="payment_date">
+                        <input type="date" class="form-control" id="prepayment_date" name="payment_date" required>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label for="prepayment_method" class="form-label"><strong>Payment Method</strong></label>
+                        <select class="form-select" id="prepayment_method" name="payment_method" required>
+                            <option value="">-- Select Method --</option>
+                            <option value="Cash">Cash</option>
+                            <option value="Check">Check</option>
+                            <option value="Bank Transfer">Bank Transfer</option>
+                            <option value="Wire Transfer">Wire Transfer</option>
+                            <option value="Credit Card">Credit Card</option>
+                            <option value="Other">Other</option>
+                        </select>
                     </div>
                     
                     <div class="mb-3">
