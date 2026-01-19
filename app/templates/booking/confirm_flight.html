@@ -654,11 +654,13 @@ document.addEventListener('DOMContentLoaded', function() {
             if (depTimeField) depTimeField.value = segment.departure_time || '';
             if (arrTimeField) arrTimeField.value = segment.arrival_time || '';
             
-            // Also populate PNR and aircraft type for segment 0
+            // Also populate PNR, aircraft type, and baggage allowance for segment 0
             const pnrField = document.querySelector('[name="segments[0][pnr]"]');
             const aircraftField = document.querySelector('[name="segments[0][aircraft_type]"]');
+            const baggageField = document.querySelector('[name="segments[0][baggage_allowance]"]');
             if (pnrField) pnrField.value = segment.pnr || '';
             if (aircraftField) aircraftField.value = segment.aircraft_type || '';
+            if (baggageField) baggageField.value = segment.baggage_allowance || '';
             
             // Populate passengers for segment 0 after a short delay to ensure DOM is ready
             setTimeout(() => {
@@ -1043,7 +1045,7 @@ function addFlightSegmentUI(segmentData, index) {
             <div class="col-md-6">
                 <label class="form-label">Aircraft Type</label>
                 <input type="text" name="segments[${index}][aircraft_type]" class="form-control" 
-                       placeholder="e.g., Boeing 777, Airbus A350">
+                       value="${segmentData.aircraft_type || ''}" placeholder="e.g., Boeing 777, Airbus A350">
             </div>
         </div>
         
@@ -1051,7 +1053,7 @@ function addFlightSegmentUI(segmentData, index) {
             <div class="col-md-6">
                 <label class="form-label"><i class="fas fa-suitcase me-1"></i>Baggage Allowance</label>
                 <input type="text" name="segments[${index}][baggage_allowance]" class="form-control" 
-                       placeholder="e.g., 23kg checked + 7kg cabin">
+                       value="${segmentData.baggage_allowance || ''}" placeholder="e.g., 23kg checked + 7kg cabin">
             </div>
         </div>
         
@@ -1360,7 +1362,7 @@ function addFlightSegmentUI(segmentData, index) {
                 <div class="col-md-6">
                     <label class="form-label">Aircraft Type</label>
                     <input type="text" name="segments[${index}][aircraft_type]" class="form-control" 
-                           placeholder="e.g., Boeing 777, Airbus A350">
+                           value="${segmentData.aircraft_type || ''}" placeholder="e.g., Boeing 777, Airbus A350">
                 </div>
             </div>
             
@@ -1368,7 +1370,7 @@ function addFlightSegmentUI(segmentData, index) {
                 <div class="col-md-6">
                     <label class="form-label"><i class="fas fa-suitcase me-1"></i>Baggage Allowance</label>
                     <input type="text" name="segments[${index}][baggage_allowance]" class="form-control" 
-                           placeholder="e.g., 23kg checked + 7kg cabin">
+                           value="${segmentData.baggage_allowance || ''}" placeholder="e.g., 23kg checked + 7kg cabin">
                 </div>
             </div>
             
