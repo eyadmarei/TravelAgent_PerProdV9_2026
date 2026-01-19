@@ -1752,6 +1752,7 @@ def confirm_service(item_id):
                     'duration': request.form.get(f'segments[{segment_index}][duration]', ''),
                     'connection_type': request.form.get(f'segments[{segment_index}][connection_type]', ''),
                     'aircraft_type': request.form.get(f'segments[{segment_index}][aircraft_type]', ''),
+                    'baggage_allowance': request.form.get(f'segments[{segment_index}][baggage_allowance]', ''),
                     'pnr': request.form.get(f'segments[{segment_index}][pnr]', ''),
                     'passenger_names': segment_passenger_names,
                     'passenger_types': segment_passenger_types,

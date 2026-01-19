@@ -94,7 +94,7 @@ class AirlineVoucherGenerator:
                         'arrival': f"{segment.get('flight_date', '')} {segment.get('arrival_time', '')}".strip(),
                         'class': segment.get('travel_class', 'Economy'),
                         'aircraft': segment.get('aircraft_type', ''),
-                        'baggage': flight_data.get('baggage_allowance', '20KG'),
+                        'baggage': segment.get('baggage_allowance') or flight_data.get('baggage_allowance', ''),
                         'passengers': passengers_with_tickets  # Now includes ticket numbers
                     }
                     flights.append(flight_dict)

@@ -215,6 +215,14 @@
                                         </div>
                                     </div>
                                     
+                                    <div class="row mb-3">
+                                        <div class="col-md-6">
+                                            <label class="form-label"><i class="fas fa-suitcase me-1"></i>Baggage Allowance</label>
+                                            <input type="text" name="segments[0][baggage_allowance]" id="baggage-allowance-0" class="form-control" 
+                                                   placeholder="e.g., 23kg checked + 7kg cabin">
+                                        </div>
+                                    </div>
+                                    
                                     <!-- Segment Pricing -->
                                     <div class="mt-3 p-3" style="background-color: #e8f5e9; border-radius: 8px; border: 1px solid #28a745;">
                                         <div class="row g-2 align-items-end">
@@ -1039,6 +1047,14 @@ function addFlightSegmentUI(segmentData, index) {
             </div>
         </div>
         
+        <div class="row mb-3">
+            <div class="col-md-6">
+                <label class="form-label"><i class="fas fa-suitcase me-1"></i>Baggage Allowance</label>
+                <input type="text" name="segments[${index}][baggage_allowance]" class="form-control" 
+                       placeholder="e.g., 23kg checked + 7kg cabin">
+            </div>
+        </div>
+        
         <!-- Segment Pricing -->
         <div class="mt-3 p-3" style="background-color: #e8f5e9; border-radius: 8px; border: 1px solid #28a745;">
             <div class="row g-2 align-items-end">
@@ -1345,6 +1361,14 @@ function addFlightSegmentUI(segmentData, index) {
                     <label class="form-label">Aircraft Type</label>
                     <input type="text" name="segments[${index}][aircraft_type]" class="form-control" 
                            placeholder="e.g., Boeing 777, Airbus A350">
+                </div>
+            </div>
+            
+            <div class="row mb-3">
+                <div class="col-md-6">
+                    <label class="form-label"><i class="fas fa-suitcase me-1"></i>Baggage Allowance</label>
+                    <input type="text" name="segments[${index}][baggage_allowance]" class="form-control" 
+                           placeholder="e.g., 23kg checked + 7kg cabin">
                 </div>
             </div>
             
