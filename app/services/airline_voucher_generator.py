@@ -87,6 +87,8 @@ class AirlineVoucherGenerator:
                         'route': f"{departure_airport} → {arrival_airport}".strip(' →'),
                         'departure_airport': departure_airport,
                         'arrival_airport': arrival_airport,
+                        'departure_terminal': segment.get('departure_terminal', ''),
+                        'arrival_terminal': segment.get('arrival_terminal', ''),
                         'pnr': segment.get('pnr', ''),
                         'eticket': first_ticket,
                         'ticket_number': first_ticket,
@@ -1257,6 +1259,8 @@ class AirlineVoucherGenerator:
                                     # Add safe fallbacks for missing data
                                     segment_with_pnr.setdefault('departure_airport', '')
                                     segment_with_pnr.setdefault('arrival_airport', '')
+                                    segment_with_pnr.setdefault('departure_terminal', '')
+                                    segment_with_pnr.setdefault('arrival_terminal', '')
                                     segment_with_pnr.setdefault('flight_date', '')
                                     segment_with_pnr.setdefault('departure_time', '')
                                     segment_with_pnr.setdefault('arrival_time', '')
@@ -1279,6 +1283,8 @@ class AirlineVoucherGenerator:
                                     'flight_number': parsed_data.get('flight_number', ''),
                                     'departure_airport': parsed_data.get('departure_airport', ''),
                                     'arrival_airport': parsed_data.get('arrival_airport', ''),
+                                    'departure_terminal': parsed_data.get('departure_terminal', ''),
+                                    'arrival_terminal': parsed_data.get('arrival_terminal', ''),
                                     'flight_date': parsed_data.get('flight_date', ''),
                                     'departure_time': parsed_data.get('flight_time', ''),
                                     'arrival_time': parsed_data.get('arrival_time', ''),
@@ -1860,6 +1866,8 @@ class AirlineVoucherGenerator:
                             
                         if 'status' in parsed_data and parsed_data['status']:
                             visa_data['status'] = parsed_data['status']
+                        elif 'application_status' in parsed_data and parsed_data['application_status']:
+                            visa_data['status'] = parsed_data['application_status']
                             
                         # Use confirmation reference from document
                         if hasattr(document, 'document_number') and document.document_number:
