@@ -345,26 +345,27 @@ def generate_invoice_pdf(booking_id):
         ]))
         story.append(bank_header_table)
         
-        # Bank details data - three banks
+        # Bank details data - three banks (simplified layout)
         bank_data = [
-            ['Arab Bank', '', 'Bank of Palestine', '', 'Al-Quds Bank (بنك القدس)', ''],
-            ['USD ACC:', '9070-142464-510', 'USD ACC:', '2220908', 'ACC:', '0402/8052590/002/0010/000'],
-            ['IBAN:', 'PS76 ARAB 0000 0000 9070 1424 6451 0', 'IBAN:', 'PS58 PALS 0458 2220 9080 0130 0000 0', 'IBAN:', 'PS57 ALDN 0402 8052 5900 0200 1000 0'],
+            ['Arab Bank', 'Bank of Palestine', 'Al-Quds Bank'],
+            ['USD ACC: 9070-142464-510', 'USD ACC: 2220908', 'ACC: 0402/8052590/002/0010/000'],
+            ['IBAN: PS76 ARAB 0000 0000', 'IBAN: PS58 PALS 0458 2220', 'IBAN: PS57 ALDN 0402 8052'],
+            ['9070 1424 6451 0', '9080 0130 0000 0', '5900 0200 1000 0'],
         ]
         
-        bank_table = Table(bank_data, colWidths=[0.7*inch, 1.8*inch, 0.7*inch, 1.8*inch, 1.0*inch, 1.5*inch])
+        bank_table = Table(bank_data, colWidths=[2.5*inch, 2.5*inch, 2.5*inch])
         bank_table.setStyle(TableStyle([
             ('FONTNAME', (0, 0), (-1, -1), 'Helvetica'),
             ('FONTSIZE', (0, 0), (-1, -1), 8),
-            ('FONTNAME', (0, 0), (1, 0), 'Helvetica-Bold'),
-            ('FONTNAME', (2, 0), (3, 0), 'Helvetica-Bold'),
-            ('FONTNAME', (4, 0), (5, 0), 'Helvetica-Bold'),
-            ('ALIGN', (0, 0), (-1, -1), 'LEFT'),
-            ('VALIGN', (0, 0), (-1, -1), 'TOP'),
-            ('BACKGROUND', (0, 0), (-1, -1), colors.HexColor('#f8f8f8')),
+            ('FONTNAME', (0, 0), (-1, 0), 'Helvetica-Bold'),
+            ('ALIGN', (0, 0), (-1, -1), 'CENTER'),
+            ('VALIGN', (0, 0), (-1, -1), 'MIDDLE'),
+            ('BACKGROUND', (0, 0), (-1, 0), colors.HexColor('#e8e8e8')),
+            ('BACKGROUND', (0, 1), (-1, -1), colors.HexColor('#f8f8f8')),
             ('BOX', (0, 0), (-1, -1), 1, colors.HexColor('#cccccc')),
-            ('TOPPADDING', (0, 0), (-1, -1), 5),
-            ('BOTTOMPADDING', (0, 0), (-1, -1), 5),
+            ('INNERGRID', (0, 0), (-1, -1), 0.5, colors.HexColor('#dddddd')),
+            ('TOPPADDING', (0, 0), (-1, -1), 6),
+            ('BOTTOMPADDING', (0, 0), (-1, -1), 6),
             ('LEFTPADDING', (0, 0), (-1, -1), 5),
             ('RIGHTPADDING', (0, 0), (-1, -1), 5),
         ]))
@@ -388,10 +389,10 @@ def generate_invoice_pdf(booking_id):
         
         # Professional Footer with company information - Customer email for regular invoices
         footer_data = [
-            ['Arab Office Travel & Tourism | المكتب العربي للسياحة والسفر'],
-            ['رام الله – ش.الارسال – مقابل مجمع المعراج – بجانب الطريفي مول – ط1'],
+            ['Arab Office Travel & Tourism'],
+            ['Ramallah, Palestine'],
             ['Tel: +970 2 2956640 | +970 2 2953537 | Fax: +970 2 2951331 | Mob: +970 599 440441 | P.O.Box: 27'],
-            ['Customer Email (للزبائن): Info@arabtravel.ps'],
+            ['Email: Info@arabtravel.ps'],
             ['Web: www.arabtravel.ps']
         ]
         
