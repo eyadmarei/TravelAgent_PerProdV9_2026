@@ -167,10 +167,17 @@ def generate_invoice_pdf(booking_id):
             date_range = ''
             
             # Try to get dates from confirmation document
-            if item.confirmation_document:
+            confirmation_doc = None
+            if hasattr(item, 'documents') and item.documents:
+                for doc in item.documents:
+                    if doc.document_type == 'CONFIRMATION':
+                        confirmation_doc = doc
+                        break
+            
+            if confirmation_doc:
                 try:
                     import json
-                    conf_data = json.loads(item.confirmation_document.notes) if item.confirmation_document.notes else {}
+                    conf_data = json.loads(confirmation_doc.notes) if confirmation_doc.notes else {}
                     
                     if item.service_type == 'FLIGHT':
                         segments = conf_data.get('segments', [])
