@@ -934,11 +934,11 @@
             <div class="form-row">
               <div>
                 <label>Application Date</label>
-                <input id="visaAppDate{{ loop.index0 }}" type="date" value="{% if visa.application_date %}{{ visa.application_date|replace('-Sep-', '-09-')|replace('-Oct-', '-10-')|replace('-Nov-', '-11-')|replace('-Dec-', '-12-')|replace('-Jan-', '-01-')|replace('-Feb-', '-02-')|replace('-Mar-', '-03-')|replace('-Apr-', '-04-')|replace('-May-', '-05-')|replace('-Jun-', '-06-')|replace('-Jul-', '-07-')|replace('-Aug-', '-08-') }}{% endif %}"/>
+                <input id="visaAppDate{{ loop.index0 }}" type="date" value="{{ visa.application_date_iso or '' }}"/>
               </div>
               <div>
                 <label>Validity Date</label>
-                <input id="visaValidDate{{ loop.index0 }}" type="date" value="{% if visa.validity_date %}{{ visa.validity_date|replace('-Sep-', '-09-')|replace('-Oct-', '-10-')|replace('-Nov-', '-11-')|replace('-Dec-', '-12-')|replace('-Jan-', '-01-')|replace('-Feb-', '-02-')|replace('-Mar-', '-03-')|replace('-Apr-', '-04-')|replace('-May-', '-05-')|replace('-Jun-', '-06-')|replace('-Jul-', '-07-')|replace('-Aug-', '-08-') }}{% endif %}"/>
+                <input id="visaValidDate{{ loop.index0 }}" type="date" value="{{ visa.validity_date_iso or '' }}"/>
               </div>
             </div>
             <div class="form-row">

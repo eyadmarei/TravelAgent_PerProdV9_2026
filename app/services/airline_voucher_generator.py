@@ -1846,9 +1846,11 @@ class AirlineVoucherGenerator:
                             try:
                                 app_date = datetime.strptime(parsed_data['application_date'], '%Y-%m-%d')
                                 visa_data['application_date'] = app_date.strftime("%d-%b-%Y")
+                                visa_data['application_date_iso'] = parsed_data['application_date']
                             except Exception as e:
                                 logging.warning(f"Failed to parse application_date '{parsed_data['application_date']}': {e}")
                                 visa_data['application_date'] = parsed_data['application_date']
+                                visa_data['application_date_iso'] = parsed_data['application_date']
                                 
                         # Check for validity date using multiple possible field names
                         validity_value = parsed_data.get('validity_date') or parsed_data.get('valid_until') or parsed_data.get('valid_from')
@@ -1856,9 +1858,11 @@ class AirlineVoucherGenerator:
                             try:
                                 valid_date = datetime.strptime(validity_value, '%Y-%m-%d')
                                 visa_data['validity_date'] = valid_date.strftime("%d-%b-%Y")
+                                visa_data['validity_date_iso'] = validity_value
                             except Exception as e:
                                 logging.warning(f"Failed to parse validity_date '{validity_value}': {e}")
                                 visa_data['validity_date'] = validity_value
+                                visa_data['validity_date_iso'] = validity_value
                                 
                         if 'passport_number' in parsed_data and parsed_data['passport_number']:
                             visa_data['passport_number'] = parsed_data['passport_number']
