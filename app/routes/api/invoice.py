@@ -165,8 +165,39 @@ def generate_invoice_pdf(booking_id):
                 continue  # Skip items without invoice numbers
                 
             date_range = ''
-            if item.start_date and item.end_date:
-                date_range = f"{item.start_date} to {item.end_date}"
+            
+            # Try to get dates from confirmation document for flights/hotels
+            if item.service_type in ['FLIGHT', 'HOTEL'] and item.confirmation_document:
+                try:
+                    import json
+                    conf_data = json.loads(item.confirmation_document.notes) if item.confirmation_document.notes else {}
+                    
+                    if item.service_type == 'FLIGHT':
+                        segments = conf_data.get('segments', [])
+                        if segments:
+                            first_date = segments[0].get('flight_date', '')
+                            last_date = segments[-1].get('flight_date', '') if len(segments) > 1 else first_date
+                            if first_date and last_date and first_date != last_date:
+                                date_range = f"{first_date} to {last_date}"
+                            elif first_date:
+                                date_range = first_date
+                    elif item.service_type == 'HOTEL':
+                        checkin = conf_data.get('checkin_date', '')
+                        checkout = conf_data.get('checkout_date', '')
+                        if checkin and checkout:
+                            date_range = f"{checkin} to {checkout}"
+                        elif checkin:
+                            date_range = checkin
+                except Exception:
+                    pass
+            
+            # Fallback to service item dates
+            if not date_range and item.start_date and item.end_date:
+                start = item.start_date.strftime('%Y-%m-%d') if hasattr(item.start_date, 'strftime') else str(item.start_date)
+                end = item.end_date.strftime('%Y-%m-%d') if hasattr(item.end_date, 'strftime') else str(item.end_date)
+                date_range = f"{start} to {end}"
+            elif not date_range and item.start_date:
+                date_range = item.start_date.strftime('%Y-%m-%d') if hasattr(item.start_date, 'strftime') else str(item.start_date)
             
             # For package pricing, don't show individual amounts for invoice items
             if booking.is_package_pricing and type_flag == 'Invoice':
