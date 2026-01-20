@@ -95,7 +95,8 @@ class AirlineVoucherGenerator:
                         'class': segment.get('travel_class', 'Economy'),
                         'aircraft': segment.get('aircraft_type', ''),
                         'baggage': segment.get('baggage_allowance') or flight_data.get('baggage_allowance', ''),
-                        'passengers': passengers_with_tickets  # Now includes ticket numbers
+                        'passengers': passengers_with_tickets,  # Now includes ticket numbers
+                        'notes': flight_data.get('notes', '')  # Flight notes/special instructions
                     }
                     flights.append(flight_dict)
             
@@ -1345,6 +1346,10 @@ class AirlineVoucherGenerator:
                             flight_data['baggage_allowance'] = parsed_data.get('baggage_allowance', '')
                         if not flight_data.get('seat_assignment'):
                             flight_data['seat_assignment'] = parsed_data.get('seat_assignment', '')
+                        
+                        # Extract notes from confirmation data
+                        if not flight_data.get('notes'):
+                            flight_data['notes'] = parsed_data.get('notes', '')
                         
                     except (json.JSONDecodeError, TypeError) as e:
                         logging.warning(f"Failed to parse JSON from document {document.id}: {e}")

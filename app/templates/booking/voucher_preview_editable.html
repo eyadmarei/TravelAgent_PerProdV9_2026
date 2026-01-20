@@ -617,6 +617,10 @@
               <textarea id="flightPassengers{{ loop.index0 }}" style="width: 100%; height: 60px; padding: 5px;" placeholder="Enter passenger names, one per line">{% if flight.passengers %}{% for p in flight.passengers %}{% if p is mapping %}{{ p.name }}{% else %}{{ p }}{% endif %}{% if not loop.last %}
 {% endif %}{% endfor %}{% endif %}</textarea>
             </div>
+            <div>
+              <label>Notes / Special Instructions</label>
+              <textarea id="flightNotes{{ loop.index0 }}" style="width: 100%; height: 50px; padding: 5px; background: #fff8e7;" placeholder="e.g., late check-in, special assistance...">{{ flight.notes or '' }}</textarea>
+            </div>
           </div>
           {% endfor %}
         </div>
@@ -1113,6 +1117,13 @@
                   <div style="font-weight:600; color:#555; margin-bottom:5px;">Passengers:</div>
                   <div class="display-flight-passengers editable flight-editable" contenteditable="true" data-field="flightPassengers{{ loop.index0 }}" style="color:#333;">{% if flight.passengers %}{% for p in flight.passengers %}{% if p is mapping %}{{ p.name }}{% else %}{{ p }}{% endif %}{% if not loop.last %}, {% endif %}{% endfor %}{% else %}Passenger Names{% endif %}</div>
                 </div>
+                
+                {% if flight.notes %}
+                <div style="font-size:14px; margin-top:10px; padding:10px; background:#fff8e7; border-left:4px solid #f0ad4e; border-radius:4px;">
+                  <div style="font-weight:600; color:#8a6d3b; margin-bottom:5px;"><i class="fas fa-sticky-note"></i> Notes:</div>
+                  <div class="display-flight-notes editable flight-editable" contenteditable="true" data-field="flightNotes{{ loop.index0 }}" style="color:#333;">{{ flight.notes }}</div>
+                </div>
+                {% endif %}
               </div>
             </div>
             {% endfor %}
@@ -1865,6 +1876,13 @@
             if (flightPassengers) {
               const displayElement = flightCard.querySelector('.display-flight-passengers');
               if (displayElement) displayElement.textContent = flightPassengers.value.replace(/\n/g, ', ') || 'Passengers';
+            }
+            
+            // Update flight notes
+            const flightNotes = document.getElementById(`flightNotes${i}`);
+            if (flightNotes && flightNotes.value.trim()) {
+              const displayElement = flightCard.querySelector('.display-flight-notes');
+              if (displayElement) displayElement.textContent = flightNotes.value;
             }
 
             // Update new flight fields
