@@ -1342,6 +1342,149 @@
         </div>
         {% endif %}
 
+        {% if extracted_data.insurance %}
+        <div class="section">
+          <div class="section-title">🛡️ Insurance Coverage</div>
+          <div id="displayInsurance">
+            {% for insurance in extracted_data.insurance %}
+            <div class="insurance-card" style="background:#f8fff8; border-left:3px solid #28a745; padding:14px; margin-top:10px;">
+              <div style="font-weight:800; color:#2c5aa0; margin-bottom:10px; font-size:18px;">
+                Insurance Policy: {{ insurance.policy_number or 'Policy Number' }}
+              </div>
+              
+              <!-- Policy Information -->
+              <div style="display: flex; gap: 20px; margin-bottom: 15px;">
+                <div style="flex: 1;">
+                  <div style="font-size: 12px; color: #666;">Destination</div>
+                  <div style="font-weight: 600;">{{ insurance.destination_countries or 'N/A' }}</div>
+                </div>
+                <div style="flex: 1;">
+                  <div style="font-size: 12px; color: #666;">Coverage Period</div>
+                  <div style="font-weight: 600;">{{ insurance.coverage_start }} to {{ insurance.coverage_end }}</div>
+                </div>
+                <div style="flex: 1;">
+                  <div style="font-size: 12px; color: #666;">Insurance Type</div>
+                  <div style="font-weight: 600;">{{ insurance.insurance_type or 'Comprehensive' }}</div>
+                </div>
+              </div>
+              
+              <!-- Insured Persons -->
+              {% if insurance.insured_persons and insurance.insured_persons|length > 0 %}
+              <div style="margin-bottom: 15px;">
+                <div style="font-weight: 600; margin-bottom: 8px;">Insured Persons ({{ insurance.insured_persons|length }})</div>
+                <table style="width:100%; border-collapse: collapse; border:1px solid #ddd;">
+                  <thead>
+                    <tr style="background:#e8f5e9;">
+                      <th style="border:1px solid #ddd; padding:8px; text-align:left;">Full Name</th>
+                      <th style="border:1px solid #ddd; padding:8px; text-align:left;">Date of Birth</th>
+                      <th style="border:1px solid #ddd; padding:8px; text-align:left;">Passport Number</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {% for person in insurance.insured_persons %}
+                    <tr>
+                      <td style="border:1px solid #ddd; padding:8px;">{{ person.name }}</td>
+                      <td style="border:1px solid #ddd; padding:8px;">{{ person.dob }}</td>
+                      <td style="border:1px solid #ddd; padding:8px;">{{ person.passport }}</td>
+                    </tr>
+                    {% endfor %}
+                  </tbody>
+                </table>
+              </div>
+              {% endif %}
+              
+              <!-- Coverage Benefits -->
+              <div style="margin-bottom: 15px;">
+                <div style="font-weight: 600; margin-bottom: 8px;">Coverage Benefits</div>
+                <table style="width:100%; border-collapse: collapse; border:1px solid #ddd; font-size: 13px;">
+                  <thead>
+                    <tr style="background:#f0f0f0;">
+                      <th style="border:1px solid #ddd; padding:6px; text-align:left;">Benefit</th>
+                      <th style="border:1px solid #ddd; padding:6px; text-align:right;">Sum Insured</th>
+                      <th style="border:1px solid #ddd; padding:6px; text-align:right;">Excess</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {% if insurance.cov_medical %}
+                    <tr><td style="border:1px solid #ddd; padding:6px;">Emergency Medical Expenses</td><td style="border:1px solid #ddd; padding:6px; text-align:right;">Up to ${{ insurance.cov_medical_limit }}</td><td style="border:1px solid #ddd; padding:6px; text-align:right;">${{ insurance.cov_medical_excess }}</td></tr>
+                    {% endif %}
+                    {% if insurance.cov_evacuation %}
+                    <tr><td style="border:1px solid #ddd; padding:6px;">Emergency Evacuation & Repatriation</td><td style="border:1px solid #ddd; padding:6px; text-align:right;">{{ insurance.cov_evacuation_limit }}</td><td style="border:1px solid #ddd; padding:6px; text-align:right;">${{ insurance.cov_evacuation_excess }}</td></tr>
+                    {% endif %}
+                    {% if insurance.cov_repatriation %}
+                    <tr><td style="border:1px solid #ddd; padding:6px;">Repatriation of Mortal Remains</td><td style="border:1px solid #ddd; padding:6px; text-align:right;">{{ insurance.cov_repatriation_limit }}</td><td style="border:1px solid #ddd; padding:6px; text-align:right;">${{ insurance.cov_repatriation_excess }}</td></tr>
+                    {% endif %}
+                    {% if insurance.cov_dental %}
+                    <tr><td style="border:1px solid #ddd; padding:6px;">Emergency Dental</td><td style="border:1px solid #ddd; padding:6px; text-align:right;">Up to ${{ insurance.cov_dental_limit }}</td><td style="border:1px solid #ddd; padding:6px; text-align:right;">${{ insurance.cov_dental_excess }}</td></tr>
+                    {% endif %}
+                    {% if insurance.cov_flight_cancel %}
+                    <tr><td style="border:1px solid #ddd; padding:6px;">Flight Cancellation</td><td style="border:1px solid #ddd; padding:6px; text-align:right;">Up to ${{ insurance.cov_flight_cancel_limit }}</td><td style="border:1px solid #ddd; padding:6px; text-align:right;">{{ insurance.cov_flight_cancel_wait }} Hours</td></tr>
+                    {% endif %}
+                    {% if insurance.cov_baggage_loss %}
+                    <tr><td style="border:1px solid #ddd; padding:6px;">Loss of Baggage</td><td style="border:1px solid #ddd; padding:6px; text-align:right;">Up to ${{ insurance.cov_baggage_loss_limit }}</td><td style="border:1px solid #ddd; padding:6px; text-align:right;">${{ insurance.cov_baggage_loss_excess }}</td></tr>
+                    {% endif %}
+                    {% if insurance.cov_baggage_delay %}
+                    <tr><td style="border:1px solid #ddd; padding:6px;">Delay of Baggage</td><td style="border:1px solid #ddd; padding:6px; text-align:right;">Up to ${{ insurance.cov_baggage_delay_limit }}</td><td style="border:1px solid #ddd; padding:6px; text-align:right;">{{ insurance.cov_baggage_delay_wait }} Hours</td></tr>
+                    {% endif %}
+                    {% if insurance.cov_trip_cancel %}
+                    <tr><td style="border:1px solid #ddd; padding:6px;">Trip Cancellation</td><td style="border:1px solid #ddd; padding:6px; text-align:right;">Up to ${{ insurance.cov_trip_cancel_limit }}</td><td style="border:1px solid #ddd; padding:6px; text-align:right;">${{ insurance.cov_trip_cancel_excess }}</td></tr>
+                    {% endif %}
+                    {% if insurance.cov_trip_curtail %}
+                    <tr><td style="border:1px solid #ddd; padding:6px;">Trip Curtailment</td><td style="border:1px solid #ddd; padding:6px; text-align:right;">Up to ${{ insurance.cov_trip_curtail_limit }}</td><td style="border:1px solid #ddd; padding:6px; text-align:right;">${{ insurance.cov_trip_curtail_excess }}</td></tr>
+                    {% endif %}
+                    {% if insurance.cov_passport_loss %}
+                    <tr><td style="border:1px solid #ddd; padding:6px;">Loss of Passport</td><td style="border:1px solid #ddd; padding:6px; text-align:right;">Up to ${{ insurance.cov_passport_loss_limit }}</td><td style="border:1px solid #ddd; padding:6px; text-align:right;">${{ insurance.cov_passport_loss_excess }}</td></tr>
+                    {% endif %}
+                    {% if insurance.cov_personal_accident %}
+                    <tr><td style="border:1px solid #ddd; padding:6px;">Personal Accident - Death</td><td style="border:1px solid #ddd; padding:6px; text-align:right;">Up to ${{ insurance.cov_personal_accident_limit }}</td><td style="border:1px solid #ddd; padding:6px; text-align:right;">${{ insurance.cov_personal_accident_excess }}</td></tr>
+                    {% endif %}
+                    {% if insurance.cov_personal_liability %}
+                    <tr><td style="border:1px solid #ddd; padding:6px;">Personal Liability</td><td style="border:1px solid #ddd; padding:6px; text-align:right;">Up to ${{ insurance.cov_personal_liability_limit }}</td><td style="border:1px solid #ddd; padding:6px; text-align:right;">${{ insurance.cov_personal_liability_excess }}</td></tr>
+                    {% endif %}
+                    {% if insurance.cov_winter_sports %}
+                    <tr><td style="border:1px solid #ddd; padding:6px;">Winter Sports</td><td style="border:1px solid #ddd; padding:6px; text-align:right;">Up to ${{ insurance.cov_winter_sports_limit }}</td><td style="border:1px solid #ddd; padding:6px; text-align:right;">${{ insurance.cov_winter_sports_excess }}</td></tr>
+                    {% endif %}
+                    {% if insurance.cov_mugging %}
+                    <tr><td style="border:1px solid #ddd; padding:6px;">Mugging - Loss of Credit Card</td><td style="border:1px solid #ddd; padding:6px; text-align:right;">Up to ${{ insurance.cov_mugging_limit }}</td><td style="border:1px solid #ddd; padding:6px; text-align:right;">${{ insurance.cov_mugging_excess }}</td></tr>
+                    {% endif %}
+                  </tbody>
+                </table>
+                <div style="font-size: 11px; color: #666; margin-top: 5px;">Above sums insured are per person & per period of cover.</div>
+              </div>
+              
+              <!-- Provider Information -->
+              <div style="display: flex; gap: 20px; padding: 10px; background: #f8f9fa; border-radius: 5px;">
+                <div style="flex: 1;">
+                  <div style="font-size: 11px; color: #666;">Underwriter</div>
+                  <div style="font-weight: 600; font-size: 13px;">{{ insurance.underwriter or 'N/A' }}</div>
+                </div>
+                <div style="flex: 1;">
+                  <div style="font-size: 11px; color: #666;">Assistance Provider</div>
+                  <div style="font-weight: 600; font-size: 13px;">{{ insurance.assistance_provider or 'N/A' }}</div>
+                </div>
+                <div style="flex: 1;">
+                  <div style="font-size: 11px; color: #666;">Emergency Contact</div>
+                  <div style="font-weight: 600; font-size: 13px;">{{ insurance.emergency_phone or 'N/A' }}</div>
+                </div>
+              </div>
+              
+              {% if insurance.policy_notes %}
+              <div style="margin-top: 10px; padding: 10px; background: #fff8e7; border-left: 3px solid #f0ad4e; font-size: 12px;">
+                <strong>Important:</strong> {{ insurance.policy_notes }}
+              </div>
+              {% endif %}
+              
+              <div style="margin-top: 10px; padding: 10px; background: #f5f5f5; border-radius: 5px; font-size: 11px; color: #666;">
+                <strong>PLEASE KEEP THIS CERTIFICATE WITH YOU AT ALL TIMES.</strong><br>
+                Claims must be reported within 48 hours from occurrence of the event.
+                {% if insurance.non_refundable %}<br><span style="color: #dc3545;"><strong>This purchase is non-refundable.</strong></span>{% endif %}
+              </div>
+            </div>
+            {% endfor %}
+          </div>
+        </div>
+        {% endif %}
+
         <!-- Comments Section Display -->
         <div class="comments-section" id="displayComments" style="margin-top: 20px; padding: 15px; background: #f8f9fa; border-left: 4px solid #2c5aa0; border-radius: 5px; display: none;">
           <div style="font-weight: 600; color: #2c5aa0; margin-bottom: 8px; font-size: 14px;">

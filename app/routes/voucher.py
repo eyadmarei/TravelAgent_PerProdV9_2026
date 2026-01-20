@@ -28,9 +28,32 @@ def voucher_preview(booking_id):
     logging.info(f"ROUTE DEBUG: Calling extract_voucher_data()")
     extracted_data = generator.extract_voucher_data()
     
+    # Also extract insurance data from confirmation documents
+    insurance_data = []
+    for service_item in booking.service_items:
+        if service_item.service_type == 'INSURANCE':
+            for doc in service_item.documents:
+                if doc.document_type and doc.document_type.upper() == 'CONFIRMATION':
+                    if doc.notes:
+                        try:
+                            if isinstance(doc.notes, str):
+                                ins_data = json.loads(doc.notes)
+                            elif isinstance(doc.notes, dict):
+                                ins_data = doc.notes
+                            else:
+                                ins_data = {}
+                            ins_data['service_item_id'] = service_item.id
+                            insurance_data.append(ins_data)
+                        except (json.JSONDecodeError, TypeError):
+                            pass
+                    break
+    
+    extracted_data['insurance'] = insurance_data
+    
     logging.info(f"ROUTE DEBUG: Extracted data: {extracted_data}")
     logging.info(f"ROUTE DEBUG: Flights count: {len(extracted_data.get('flights', []))}")
     logging.info(f"ROUTE DEBUG: Hotels count: {len(extracted_data.get('hotels', []))}")
+    logging.info(f"ROUTE DEBUG: Insurance count: {len(extracted_data.get('insurance', []))}")
     
     # Import company configuration
     from app.config import CompanyConfig
