@@ -437,6 +437,257 @@
                                 <p class="text-muted">No confirmation details available yet.</p>
                             {% endif %}
                         
+                        <!-- Insurance Specific Display -->
+                        {% elif service_item.service_type == 'INSURANCE' %}
+                            {% if data %}
+                                <!-- Policy Header -->
+                                <div class="text-center mb-4 p-3" style="background: linear-gradient(135deg, #0B1F3B 0%, #1a3a5c 100%); border-radius: 8px;">
+                                    <h4 class="text-white mb-1"><i class="fas fa-shield-alt me-2"></i>INTERNATIONAL INSURANCE CERTIFICATE</h4>
+                                    <p class="text-white-50 mb-0">Travel Assistance Coverage</p>
+                                </div>
+                                
+                                <!-- Policy Information -->
+                                <div class="row mb-4">
+                                    <div class="col-md-6">
+                                        <table class="table table-borderless table-sm">
+                                            <tr>
+                                                <td class="text-muted" style="width: 40%;">Reference:</td>
+                                                <td><strong style="color: #0B1F3B; font-size: 1.1em;">{{ data.policy_number }}</strong></td>
+                                            </tr>
+                                            <tr>
+                                                <td class="text-muted">Issuing Date:</td>
+                                                <td><strong>{{ data.issuing_date }}</strong></td>
+                                            </tr>
+                                            <tr>
+                                                <td class="text-muted">Insurance Type:</td>
+                                                <td><strong>{{ data.insurance_type }}</strong></td>
+                                            </tr>
+                                        </table>
+                                    </div>
+                                    <div class="col-md-6">
+                                        <table class="table table-borderless table-sm">
+                                            <tr>
+                                                <td class="text-muted" style="width: 40%;">Destination:</td>
+                                                <td><strong>{{ data.destination_countries }}</strong></td>
+                                            </tr>
+                                            <tr>
+                                                <td class="text-muted">Coverage Period:</td>
+                                                <td><strong>{{ data.coverage_start }} to {{ data.coverage_end }}</strong></td>
+                                            </tr>
+                                            <tr>
+                                                <td class="text-muted">Country of Residence:</td>
+                                                <td><strong>{{ data.country_of_residence }}</strong></td>
+                                            </tr>
+                                        </table>
+                                    </div>
+                                </div>
+                                
+                                <!-- Insured Persons -->
+                                <h6 class="border-bottom pb-2 mb-3" style="color: #0B1F3B;"><i class="fas fa-users me-2"></i>Insured Persons</h6>
+                                <div class="table-responsive mb-4">
+                                    <table class="table table-bordered table-sm">
+                                        <thead style="background: #f8f9fa;">
+                                            <tr>
+                                                <th>Full Name</th>
+                                                <th>Date of Birth</th>
+                                                <th>Passport Number</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody>
+                                            {% if data.insured_persons %}
+                                                {% for person in data.insured_persons %}
+                                                <tr>
+                                                    <td><strong>{{ person.name }}</strong></td>
+                                                    <td>{{ person.dob }}</td>
+                                                    <td>{{ person.passport }}</td>
+                                                </tr>
+                                                {% endfor %}
+                                            {% else %}
+                                                <tr>
+                                                    <td colspan="3" class="text-muted">No insured persons recorded</td>
+                                                </tr>
+                                            {% endif %}
+                                        </tbody>
+                                    </table>
+                                </div>
+                                
+                                <!-- Coverage Benefits Table -->
+                                <h6 class="border-bottom pb-2 mb-3" style="color: #0B1F3B;"><i class="fas fa-list-check me-2"></i>Benefits & Limits</h6>
+                                <div class="table-responsive mb-4">
+                                    <table class="table table-bordered table-sm">
+                                        <thead style="background: #f8f9fa;">
+                                            <tr>
+                                                <th>Benefit</th>
+                                                <th>Sum Insured</th>
+                                                <th>Excess</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody>
+                                            {% if data.cov_medical %}
+                                            <tr>
+                                                <td><i class="fas fa-hospital me-2 text-primary"></i>Emergency Medical Expenses</td>
+                                                <td>Up to ${{ data.cov_medical_limit|default('100,000') }}</td>
+                                                <td>${{ data.cov_medical_excess|default('0') }}</td>
+                                            </tr>
+                                            {% endif %}
+                                            {% if data.cov_evacuation %}
+                                            <tr>
+                                                <td><i class="fas fa-ambulance me-2 text-danger"></i>Emergency Medical Evacuation & Repatriation</td>
+                                                <td>{{ data.cov_evacuation_limit|default('Real Cost') }}</td>
+                                                <td>${{ data.cov_evacuation_excess|default('0') }}</td>
+                                            </tr>
+                                            {% endif %}
+                                            {% if data.cov_repatriation %}
+                                            <tr>
+                                                <td><i class="fas fa-cross me-2 text-secondary"></i>Repatriation of Mortal Remains</td>
+                                                <td>{{ data.cov_repatriation_limit|default('Real Cost') }}</td>
+                                                <td>${{ data.cov_repatriation_excess|default('0') }}</td>
+                                            </tr>
+                                            {% endif %}
+                                            {% if data.cov_dental %}
+                                            <tr>
+                                                <td><i class="fas fa-tooth me-2 text-info"></i>Emergency Dental Coverage</td>
+                                                <td>Up to ${{ data.cov_dental_limit|default('600') }}</td>
+                                                <td>${{ data.cov_dental_excess|default('60') }}</td>
+                                            </tr>
+                                            {% endif %}
+                                            {% if data.cov_flight_cancel %}
+                                            <tr>
+                                                <td><i class="fas fa-plane-slash me-2 text-warning"></i>Flight Cancellation</td>
+                                                <td>Up to ${{ data.cov_flight_cancel_limit|default('200') }}</td>
+                                                <td>{{ data.cov_flight_cancel_wait|default('6') }} Hours</td>
+                                            </tr>
+                                            {% endif %}
+                                            {% if data.cov_baggage_loss %}
+                                            <tr>
+                                                <td><i class="fas fa-suitcase me-2 text-primary"></i>Loss of Baggage</td>
+                                                <td>Up to ${{ data.cov_baggage_loss_limit|default('1,000') }}</td>
+                                                <td>${{ data.cov_baggage_loss_excess|default('25') }}</td>
+                                            </tr>
+                                            {% endif %}
+                                            {% if data.cov_baggage_delay %}
+                                            <tr>
+                                                <td><i class="fas fa-clock me-2 text-warning"></i>Delay of Baggage</td>
+                                                <td>Up to ${{ data.cov_baggage_delay_limit|default('300') }}</td>
+                                                <td>{{ data.cov_baggage_delay_wait|default('12') }} Hours</td>
+                                            </tr>
+                                            {% endif %}
+                                            {% if data.cov_trip_cancel %}
+                                            <tr>
+                                                <td><i class="fas fa-calendar-times me-2 text-danger"></i>Trip Cancellation (Up to 70 years)</td>
+                                                <td>Up to ${{ data.cov_trip_cancel_limit|default('5,000') }}</td>
+                                                <td>${{ data.cov_trip_cancel_excess|default('75') }}</td>
+                                            </tr>
+                                            {% endif %}
+                                            {% if data.cov_trip_curtail %}
+                                            <tr>
+                                                <td><i class="fas fa-arrow-left me-2 text-warning"></i>Trip Curtailment (Up to 70 years)</td>
+                                                <td>Up to ${{ data.cov_trip_curtail_limit|default('500') }}</td>
+                                                <td>${{ data.cov_trip_curtail_excess|default('75') }}</td>
+                                            </tr>
+                                            {% endif %}
+                                            {% if data.cov_passport_loss %}
+                                            <tr>
+                                                <td><i class="fas fa-passport me-2 text-success"></i>Loss of Passport</td>
+                                                <td>Up to ${{ data.cov_passport_loss_limit|default('200') }}</td>
+                                                <td>${{ data.cov_passport_loss_excess|default('0') }}</td>
+                                            </tr>
+                                            {% endif %}
+                                            {% if data.cov_personal_accident %}
+                                            <tr>
+                                                <td><i class="fas fa-user-injured me-2 text-danger"></i>Personal Accident - Death (Common Carrier)</td>
+                                                <td>Up to ${{ data.cov_personal_accident_limit|default('10,000') }}</td>
+                                                <td>${{ data.cov_personal_accident_excess|default('0') }}</td>
+                                            </tr>
+                                            {% endif %}
+                                            {% if data.cov_personal_liability %}
+                                            <tr>
+                                                <td><i class="fas fa-balance-scale me-2 text-info"></i>Personal Liability</td>
+                                                <td>Up to ${{ data.cov_personal_liability_limit|default('20,000') }}</td>
+                                                <td>${{ data.cov_personal_liability_excess|default('200') }}</td>
+                                            </tr>
+                                            {% endif %}
+                                            {% if data.cov_winter_sports %}
+                                            <tr>
+                                                <td><i class="fas fa-skiing me-2 text-primary"></i>Winter Sports</td>
+                                                <td>Up to ${{ data.cov_winter_sports_limit|default('5,000') }}</td>
+                                                <td>${{ data.cov_winter_sports_excess|default('0') }}</td>
+                                            </tr>
+                                            {% endif %}
+                                            {% if data.cov_mugging %}
+                                            <tr>
+                                                <td><i class="fas fa-credit-card me-2 text-danger"></i>Mugging - Loss of Credit Card</td>
+                                                <td>Up to ${{ data.cov_mugging_limit|default('200') }} each</td>
+                                                <td>${{ data.cov_mugging_excess|default('0') }}</td>
+                                            </tr>
+                                            {% endif %}
+                                        </tbody>
+                                    </table>
+                                    <p class="small text-muted mt-2">Above sums insured are per person & per period of cover.</p>
+                                </div>
+                                
+                                <!-- Provider Information -->
+                                <h6 class="border-bottom pb-2 mb-3" style="color: #0B1F3B;"><i class="fas fa-building me-2"></i>Insurance Provider</h6>
+                                <div class="row mb-4">
+                                    <div class="col-md-6">
+                                        <table class="table table-borderless table-sm">
+                                            {% if data.underwriter %}
+                                            <tr>
+                                                <td class="text-muted" style="width: 40%;">Underwritten by:</td>
+                                                <td><strong>{{ data.underwriter }}</strong></td>
+                                            </tr>
+                                            {% endif %}
+                                            {% if data.assistance_provider %}
+                                            <tr>
+                                                <td class="text-muted">Assistance Services:</td>
+                                                <td><strong>{{ data.assistance_provider }}</strong></td>
+                                            </tr>
+                                            {% endif %}
+                                        </table>
+                                    </div>
+                                    <div class="col-md-6">
+                                        <table class="table table-borderless table-sm">
+                                            {% if data.emergency_phone %}
+                                            <tr>
+                                                <td class="text-muted" style="width: 40%;">Emergency Tel:</td>
+                                                <td><strong>{{ data.emergency_phone }}</strong></td>
+                                            </tr>
+                                            {% endif %}
+                                            {% if data.emergency_email %}
+                                            <tr>
+                                                <td class="text-muted">Emergency Email:</td>
+                                                <td><strong>{{ data.emergency_email }}</strong></td>
+                                            </tr>
+                                            {% endif %}
+                                        </table>
+                                    </div>
+                                </div>
+                                
+                                <!-- Important Notes -->
+                                {% if data.policy_notes or data.exclusions %}
+                                <div class="p-3 rounded mb-3" style="background: #fff8e7; border-left: 4px solid #f0ad4e;">
+                                    <h6 style="color: #8a6d3b;"><i class="fas fa-exclamation-triangle me-2"></i>Important Notes</h6>
+                                    {% if data.policy_notes %}
+                                    <p class="mb-1 small">{{ data.policy_notes }}</p>
+                                    {% endif %}
+                                    {% if data.exclusions %}
+                                    <p class="mb-0 small"><strong>Exclusions:</strong> {{ data.exclusions }}</p>
+                                    {% endif %}
+                                </div>
+                                {% endif %}
+                                
+                                <!-- Standard Notice -->
+                                <div class="p-3 rounded" style="background: #f8f9fa; border: 1px solid #dee2e6;">
+                                    <p class="small mb-1"><strong>PLEASE KEEP THIS CERTIFICATE WITH YOU AT ALL TIMES.</strong></p>
+                                    <p class="small mb-1">Claims must be reported within 48 hours from occurrence of the event.</p>
+                                    {% if data.non_refundable %}
+                                    <p class="small mb-0 text-danger"><strong>This purchase is non-refundable.</strong></p>
+                                    {% endif %}
+                                </div>
+                            {% else %}
+                                <p class="text-muted">No confirmation details available yet.</p>
+                            {% endif %}
+                        
                         <!-- Generic Service Display -->
                         {% else %}
                             <div class="row">
