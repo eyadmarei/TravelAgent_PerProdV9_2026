@@ -612,19 +612,32 @@ function updateFlightTotals() {
     const mainCostInput = document.getElementById('cost_amount');
     const totalDisplay = document.getElementById('total_amount_display');
     
-    if (mainSellingInput) mainSellingInput.value = totalSelling.toFixed(2);
-    if (mainCostInput) mainCostInput.value = totalCost.toFixed(2);
+    // Only overwrite if segments have prices OR if main fields are empty
+    // This preserves saved values when segment-level prices weren't set
+    const existingSelling = parseFloat(mainSellingInput?.value) || 0;
+    const existingCost = parseFloat(mainCostInput?.value) || 0;
     
-    // Also update the header total display
-    if (totalDisplay) totalDisplay.value = totalSelling.toFixed(2);
+    if (totalSelling > 0 || existingSelling === 0) {
+        if (mainSellingInput) mainSellingInput.value = totalSelling.toFixed(2);
+    }
+    if (totalCost > 0 || existingCost === 0) {
+        if (mainCostInput) mainCostInput.value = totalCost.toFixed(2);
+    }
+    
+    // Also update the header total display - use actual values for display
+    const displaySelling = totalSelling > 0 ? totalSelling : existingSelling;
+    const displayCost = totalCost > 0 ? totalCost : existingCost;
+    const displayProfit = displaySelling - displayCost;
+    
+    if (totalDisplay) totalDisplay.value = displaySelling.toFixed(2);
     
     // Update header profit displays
     updateHeaderProfit();
     
     const profitDisplay = document.getElementById('calculated_profit');
     if (profitDisplay) {
-        profitDisplay.textContent = '$' + totalProfit.toFixed(2);
-        profitDisplay.style.color = totalProfit > 0 ? '#28a745' : (totalProfit < 0 ? '#dc3545' : '#6c757d');
+        profitDisplay.textContent = '$' + displayProfit.toFixed(2);
+        profitDisplay.style.color = displayProfit > 0 ? '#28a745' : (displayProfit < 0 ? '#dc3545' : '#6c757d');
     }
 }
 
