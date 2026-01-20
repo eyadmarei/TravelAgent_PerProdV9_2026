@@ -166,8 +166,8 @@ def generate_invoice_pdf(booking_id):
                 
             date_range = ''
             
-            # Try to get dates from confirmation document for flights/hotels
-            if item.service_type in ['FLIGHT', 'HOTEL'] and item.confirmation_document:
+            # Try to get dates from confirmation document
+            if item.confirmation_document:
                 try:
                     import json
                     conf_data = json.loads(item.confirmation_document.notes) if item.confirmation_document.notes else {}
@@ -188,6 +188,20 @@ def generate_invoice_pdf(booking_id):
                             date_range = f"{checkin} to {checkout}"
                         elif checkin:
                             date_range = checkin
+                    elif item.service_type == 'INSURANCE':
+                        start_date = conf_data.get('start_date', '') or conf_data.get('policy_start_date', '')
+                        end_date = conf_data.get('end_date', '') or conf_data.get('policy_end_date', '')
+                        if start_date and end_date:
+                            date_range = f"{start_date} to {end_date}"
+                        elif start_date:
+                            date_range = start_date
+                    elif item.service_type == 'VISA':
+                        app_date = conf_data.get('application_date', '')
+                        valid_date = conf_data.get('validity_date', '') or conf_data.get('valid_until', '')
+                        if app_date and valid_date:
+                            date_range = f"{app_date} to {valid_date}"
+                        elif app_date:
+                            date_range = app_date
                 except Exception:
                     pass
             
@@ -209,10 +223,15 @@ def generate_invoice_pdf(booking_id):
                 else:
                     amount_display = f"${item.amount:.2f}" if item.amount else "$0.00"
             
+            # Truncate long descriptions for cleaner PDF display
+            description = item.description or 'N/A'
+            if len(description) > 50:
+                description = description[:47] + '...'
+            
             service_data.append([
                 type_flag,
                 item.service_type,
-                item.description or 'N/A',
+                Paragraph(description, styles['Normal']),
                 date_range,
                 amount_display
             ])
