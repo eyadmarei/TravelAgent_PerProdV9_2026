@@ -2355,37 +2355,126 @@ def confirm_service(item_id):
                 booking.total_amount = sum(item.amount for item in booking.service_items)
                 print(f"🔄 Recalculated booking total_amount: {booking.total_amount}", file=sys.stderr)
             
-            # Update service description with insured name and policy type
-            insured_name = request.form.get('insured_name', '')
-            policy_type = request.form.get('policy_type', '')
-            if insured_name and policy_type:
-                service_item.description = f"{policy_type} Insurance - {insured_name}"
-            elif insured_name:
-                service_item.description = f"Insurance - {insured_name}"
-            elif policy_type:
-                service_item.description = f"{policy_type} Insurance"
+            # Collect insured persons from form
+            insured_persons = []
+            index = 0
+            while True:
+                name = request.form.get(f'insured_name_{index}')
+                if name is None:
+                    break
+                if name.strip():
+                    insured_persons.append({
+                        'name': name.strip(),
+                        'dob': request.form.get(f'insured_dob_{index}', ''),
+                        'passport': request.form.get(f'insured_passport_{index}', '')
+                    })
+                index += 1
             
+            # Get primary insured name for description
+            primary_insured = insured_persons[0]['name'] if insured_persons else ''
+            insurance_type = request.form.get('insurance_type', '')
+            destination = request.form.get('destination_countries', '')
+            
+            # Update service description
+            if primary_insured and insurance_type:
+                service_item.description = f"{insurance_type} Insurance - {primary_insured}"
+                if destination:
+                    service_item.description += f" ({destination})"
+            elif primary_insured:
+                service_item.description = f"Insurance - {primary_insured}"
+            elif insurance_type:
+                service_item.description = f"{insurance_type} Insurance"
+            
+            # Comprehensive insurance details
             insurance_details = {
+                # General Information
                 'policy_number': request.form.get('policy_number', ''),
-                'insurance_company': request.form.get('insurance_company', ''),
-                'policy_type': policy_type,
-                'coverage_type': request.form.get('coverage_type', ''),
-                'insured_name': insured_name,
-                'start_date': request.form.get('start_date', ''),
-                'end_date': request.form.get('end_date', ''),
-                'coverage_amount': request.form.get('coverage_amount', ''),
-                'currency': request.form.get('currency', ''),
-                'premium_amount': request.form.get('premium_amount', ''),
-                'deductible': request.form.get('deductible', ''),
-                'emergency_contact': request.form.get('emergency_contact', ''),
-                'special_conditions': request.form.get('special_conditions', ''),
+                'issuing_date': request.form.get('issuing_date', ''),
+                'insurance_type': insurance_type,
+                
+                # Destination & Coverage Period
+                'destination_countries': destination,
+                'country_of_residence': request.form.get('country_of_residence', ''),
+                'telephone_number': request.form.get('telephone_number', ''),
+                'coverage_start': request.form.get('coverage_start', ''),
+                'coverage_end': request.form.get('coverage_end', ''),
+                'currency': request.form.get('currency', 'USD'),
+                
+                # Insured Persons
+                'insured_persons': insured_persons,
+                'num_insured': len(insured_persons),
+                
+                # Coverage Benefits - Medical
+                'cov_medical': 'cov_medical' in request.form,
+                'cov_medical_limit': request.form.get('cov_medical_limit', ''),
+                'cov_medical_excess': request.form.get('cov_medical_excess', ''),
+                'cov_evacuation': 'cov_evacuation' in request.form,
+                'cov_evacuation_limit': request.form.get('cov_evacuation_limit', ''),
+                'cov_evacuation_excess': request.form.get('cov_evacuation_excess', ''),
+                'cov_repatriation': 'cov_repatriation' in request.form,
+                'cov_repatriation_limit': request.form.get('cov_repatriation_limit', ''),
+                'cov_repatriation_excess': request.form.get('cov_repatriation_excess', ''),
+                'cov_dental': 'cov_dental' in request.form,
+                'cov_dental_limit': request.form.get('cov_dental_limit', ''),
+                'cov_dental_excess': request.form.get('cov_dental_excess', ''),
+                
+                # Coverage Benefits - Travel
+                'cov_flight_cancel': 'cov_flight_cancel' in request.form,
+                'cov_flight_cancel_limit': request.form.get('cov_flight_cancel_limit', ''),
+                'cov_flight_cancel_wait': request.form.get('cov_flight_cancel_wait', ''),
+                'cov_trip_cancel': 'cov_trip_cancel' in request.form,
+                'cov_trip_cancel_limit': request.form.get('cov_trip_cancel_limit', ''),
+                'cov_trip_cancel_excess': request.form.get('cov_trip_cancel_excess', ''),
+                'cov_trip_curtail': 'cov_trip_curtail' in request.form,
+                'cov_trip_curtail_limit': request.form.get('cov_trip_curtail_limit', ''),
+                'cov_trip_curtail_excess': request.form.get('cov_trip_curtail_excess', ''),
+                
+                # Coverage Benefits - Baggage
+                'cov_baggage_loss': 'cov_baggage_loss' in request.form,
+                'cov_baggage_loss_limit': request.form.get('cov_baggage_loss_limit', ''),
+                'cov_baggage_loss_excess': request.form.get('cov_baggage_loss_excess', ''),
+                'cov_baggage_delay': 'cov_baggage_delay' in request.form,
+                'cov_baggage_delay_limit': request.form.get('cov_baggage_delay_limit', ''),
+                'cov_baggage_delay_wait': request.form.get('cov_baggage_delay_wait', ''),
+                
+                # Coverage Benefits - Personal
+                'cov_passport_loss': 'cov_passport_loss' in request.form,
+                'cov_passport_loss_limit': request.form.get('cov_passport_loss_limit', ''),
+                'cov_passport_loss_excess': request.form.get('cov_passport_loss_excess', ''),
+                'cov_personal_accident': 'cov_personal_accident' in request.form,
+                'cov_personal_accident_limit': request.form.get('cov_personal_accident_limit', ''),
+                'cov_personal_accident_excess': request.form.get('cov_personal_accident_excess', ''),
+                'cov_personal_liability': 'cov_personal_liability' in request.form,
+                'cov_personal_liability_limit': request.form.get('cov_personal_liability_limit', ''),
+                'cov_personal_liability_excess': request.form.get('cov_personal_liability_excess', ''),
+                
+                # Coverage Benefits - Additional
+                'cov_winter_sports': 'cov_winter_sports' in request.form,
+                'cov_winter_sports_limit': request.form.get('cov_winter_sports_limit', ''),
+                'cov_winter_sports_excess': request.form.get('cov_winter_sports_excess', ''),
+                'cov_mugging': 'cov_mugging' in request.form,
+                'cov_mugging_limit': request.form.get('cov_mugging_limit', ''),
+                'cov_mugging_excess': request.form.get('cov_mugging_excess', ''),
+                
+                # Provider Information
+                'underwriter': request.form.get('underwriter', ''),
+                'assistance_provider': request.form.get('assistance_provider', ''),
+                'confirmation_code': request.form.get('confirmation_code', ''),
+                'emergency_phone': request.form.get('emergency_phone', ''),
+                'emergency_email': request.form.get('emergency_email', ''),
+                
+                # Notes & Exclusions
+                'policy_notes': request.form.get('policy_notes', ''),
+                'exclusions': request.form.get('exclusions', ''),
+                'non_refundable': 'non_refundable' in request.form,
+                'preexisting_excluded': 'preexisting_excluded' in request.form,
+                
+                # Supplier & Financials
                 'supplier': supplier_code,
                 'supplier_id': supplier_object.id if supplier_object else None,
                 'supplier_name': supplier_object.name if supplier_object else 'Unknown Supplier',
-                # Selling price (customer charge)
                 'selling_amount': selling_amount,
                 'selling_currency': selling_currency,
-                # Add cost tracking fields
                 'cost_amount': cost_amount,
                 'cost_currency': cost_currency,
                 'payment_due_date': payment_due_date,

@@ -14,6 +14,7 @@
 {% endfor %}
 {% if not suppliers %}
 <!-- Fallback options if no suppliers in database -->
+<option value="SIMA" {% if confirmation_data.supplier == 'SIMA' %}selected{% endif %}>SIMA Ltd.</option>
 <option value="SafetyWing" {% if confirmation_data.supplier == 'SafetyWing' %}selected{% endif %}>SafetyWing</option>
 {% endif %}
 {% endblock %}
@@ -24,154 +25,562 @@
 <input type="hidden" name="insurance_type_value" value="{{ confirmation_data.insurance_type }}">
 <input type="hidden" name="currency_value" value="{{ confirmation_data.currency }}">
 
-<div class="row mb-4">
-    <div class="col-md-6">
-        <h5>Policy Information</h5>
-        <div class="mb-3">
-            <label class="form-label">Insurance Type</label>
-            <select name="insurance_type" class="form-select" required>
-                <option value="">-- Select Type --</option>
-                <option value="Travel Medical" {% if confirmation_data.insurance_type == 'Travel Medical' %}selected{% endif %}>Travel Medical</option>
-                <option value="Trip Cancellation" {% if confirmation_data.insurance_type == 'Trip Cancellation' %}selected{% endif %}>Trip Cancellation</option>
-                <option value="Comprehensive" {% if confirmation_data.insurance_type == 'Comprehensive' %}selected{% endif %}>Comprehensive Travel</option>
-                <option value="Baggage" {% if confirmation_data.insurance_type == 'Baggage' %}selected{% endif %}>Baggage Loss/Delay</option>
-                <option value="Flight" {% if confirmation_data.insurance_type == 'Flight' %}selected{% endif %}>Flight Insurance</option>
-                <option value="Adventure" {% if confirmation_data.insurance_type == 'Adventure' %}selected{% endif %}>Adventure/Sports</option>
-                <option value="Business" {% if confirmation_data.insurance_type == 'Business' %}selected{% endif %}>Business Travel</option>
-            </select>
-        </div>
-        
-        <div class="mb-3">
-            <label class="form-label">Policy Number</label>
-            <input type="text" name="policy_number" class="form-control" required>
-        </div>
-        
-        <div class="row mb-3">
-            <div class="col-md-6">
-                <label class="form-label">Coverage Start</label>
-                <input type="date" name="coverage_start" class="form-control" required 
-                       value="{{ service_item.start_date.strftime('%Y-%m-%d') }}">
-            </div>
-            <div class="col-md-6">
-                <label class="form-label">Coverage End</label>
-                <input type="date" name="coverage_end" class="form-control" required 
-                       value="{{ service_item.end_date.strftime('%Y-%m-%d') }}">
-            </div>
-        </div>
-        
-        <div class="mb-3">
-            <label class="form-label">Coverage Amount</label>
-            <div class="input-group">
-                <select name="currency" class="form-select" style="max-width: 100px;">
-                    <option value="USD" {% if confirmation_data.currency == 'USD' %}selected{% endif %}>USD</option>
-                    <option value="EUR" {% if confirmation_data.currency == 'EUR' %}selected{% endif %}>EUR</option>
-                    <option value="GBP" {% if confirmation_data.currency == 'GBP' %}selected{% endif %}>GBP</option>
-                </select>
-                <input type="number" name="coverage_amount" class="form-control" required min="0" step="0.01">
-            </div>
-        </div>
+<!-- Section 1: General Information -->
+<div class="card mb-4" style="border-left: 4px solid #0B1F3B;">
+    <div class="card-header" style="background: #f8f9fa;">
+        <h5 class="mb-0"><i class="fas fa-info-circle me-2" style="color: #0B1F3B;"></i>General Information</h5>
     </div>
-    
-    <div class="col-md-6">
-        <h5>Insured Details</h5>
-        <div class="mb-3">
-            <label class="form-label">Primary Insured</label>
-            <input type="text" name="primary_insured" class="form-control" required>
-        </div>
-        
-        <div class="mb-3">
-            <label class="form-label">Additional Insured Persons</label>
-            <div id="additionalInsured">
-                <div class="input-group mb-2">
-                    <input type="text" name="additional_insured[]" class="form-control" placeholder="Full name">
-                    <button type="button" class="btn btn-outline-danger remove-person">
-                        <i class="fas fa-times"></i>
-                    </button>
-                </div>
+    <div class="card-body">
+        <div class="row">
+            <div class="col-md-4 mb-3">
+                <label class="form-label">Policy Reference Number <span class="text-danger">*</span></label>
+                <input type="text" name="policy_number" class="form-control" required
+                       value="{{ confirmation_data.policy_number or '' }}"
+                       placeholder="e.g., PAL-26-0000256">
             </div>
-            <button type="button" class="btn btn-sm btn-outline-secondary" id="addInsured">
-                <i class="fas fa-plus-circle"></i> Add Person
-            </button>
-        </div>
-        
-        <div class="mb-3">
-            <label class="form-label">Destination Countries</label>
-            <input type="text" name="destination_countries" class="form-control" required>
-            <small class="text-muted">Separate multiple countries with commas</small>
-        </div>
-        
-        <div class="mb-3">
-            <label class="form-label">Emergency Contact Number</label>
-            <input type="text" name="emergency_contact" class="form-control" required>
+            <div class="col-md-4 mb-3">
+                <label class="form-label">Issuing Date <span class="text-danger">*</span></label>
+                <input type="date" name="issuing_date" class="form-control" required
+                       value="{{ confirmation_data.issuing_date or '' }}">
+            </div>
+            <div class="col-md-4 mb-3">
+                <label class="form-label">Insurance Type <span class="text-danger">*</span></label>
+                <select name="insurance_type" class="form-select" required>
+                    <option value="">-- Select Type --</option>
+                    <option value="Travel Medical" {% if confirmation_data.insurance_type == 'Travel Medical' %}selected{% endif %}>Travel Medical</option>
+                    <option value="Comprehensive" {% if confirmation_data.insurance_type == 'Comprehensive' %}selected{% endif %}>Comprehensive Travel</option>
+                    <option value="Trip Cancellation" {% if confirmation_data.insurance_type == 'Trip Cancellation' %}selected{% endif %}>Trip Cancellation</option>
+                    <option value="Baggage" {% if confirmation_data.insurance_type == 'Baggage' %}selected{% endif %}>Baggage Loss/Delay</option>
+                    <option value="Flight" {% if confirmation_data.insurance_type == 'Flight' %}selected{% endif %}>Flight Insurance</option>
+                    <option value="Adventure" {% if confirmation_data.insurance_type == 'Adventure' %}selected{% endif %}>Adventure/Sports</option>
+                    <option value="Business" {% if confirmation_data.insurance_type == 'Business' %}selected{% endif %}>Business Travel</option>
+                    <option value="Schengen Visa" {% if confirmation_data.insurance_type == 'Schengen Visa' %}selected{% endif %}>Schengen Visa</option>
+                </select>
+            </div>
         </div>
     </div>
 </div>
 
-<div class="row mb-4">
-    <div class="col-12">
-        <h5>Coverage Details</h5>
+<!-- Section 2: Destination & Coverage Period -->
+<div class="card mb-4" style="border-left: 4px solid #F36B21;">
+    <div class="card-header" style="background: #f8f9fa;">
+        <h5 class="mb-0"><i class="fas fa-globe me-2" style="color: #F36B21;"></i>Destination & Coverage Period</h5>
+    </div>
+    <div class="card-body">
+        <div class="row">
+            <div class="col-md-4 mb-3">
+                <label class="form-label">Destination Countries <span class="text-danger">*</span></label>
+                <input type="text" name="destination_countries" class="form-control" required
+                       value="{{ confirmation_data.destination_countries or '' }}"
+                       placeholder="e.g., Thailand, Singapore">
+                <small class="text-muted">Separate multiple countries with commas</small>
+            </div>
+            <div class="col-md-4 mb-3">
+                <label class="form-label">Country of Residence <span class="text-danger">*</span></label>
+                <input type="text" name="country_of_residence" class="form-control" required
+                       value="{{ confirmation_data.country_of_residence or 'Palestine' }}"
+                       placeholder="e.g., Palestine">
+            </div>
+            <div class="col-md-4 mb-3">
+                <label class="form-label">Telephone Number <span class="text-danger">*</span></label>
+                <input type="text" name="telephone_number" class="form-control" required
+                       value="{{ confirmation_data.telephone_number or '' }}"
+                       placeholder="e.g., 0599440441">
+            </div>
+        </div>
         <div class="row">
             <div class="col-md-3 mb-3">
+                <label class="form-label">Coverage Start <span class="text-danger">*</span></label>
+                <input type="date" name="coverage_start" class="form-control" required 
+                       value="{{ confirmation_data.coverage_start or service_item.start_date.strftime('%Y-%m-%d') }}">
+            </div>
+            <div class="col-md-3 mb-3">
+                <label class="form-label">Coverage End <span class="text-danger">*</span></label>
+                <input type="date" name="coverage_end" class="form-control" required 
+                       value="{{ confirmation_data.coverage_end or service_item.end_date.strftime('%Y-%m-%d') }}">
+            </div>
+            <div class="col-md-3 mb-3">
+                <label class="form-label">Coverage Duration</label>
+                <input type="text" id="coverage_duration" class="form-control" readonly>
+            </div>
+            <div class="col-md-3 mb-3">
+                <label class="form-label">Currency</label>
+                <select name="currency" class="form-select">
+                    <option value="USD" {% if confirmation_data.currency == 'USD' %}selected{% endif %}>USD</option>
+                    <option value="EUR" {% if confirmation_data.currency == 'EUR' %}selected{% endif %}>EUR</option>
+                    <option value="GBP" {% if confirmation_data.currency == 'GBP' %}selected{% endif %}>GBP</option>
+                </select>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Section 3: Insured Persons -->
+<div class="card mb-4" style="border-left: 4px solid #0B1F3B;">
+    <div class="card-header" style="background: #f8f9fa;">
+        <h5 class="mb-0"><i class="fas fa-users me-2" style="color: #0B1F3B;"></i>Insured Persons</h5>
+    </div>
+    <div class="card-body">
+        <div id="insuredPersonsContainer">
+            <!-- Primary Insured Person -->
+            <div class="insured-person-row mb-3 p-3 border rounded" data-index="0">
+                <div class="d-flex justify-content-between align-items-center mb-2">
+                    <span class="badge" style="background: #0B1F3B;">Primary Insured</span>
+                </div>
+                <div class="row">
+                    <div class="col-md-4 mb-2">
+                        <label class="form-label">Full Name <span class="text-danger">*</span></label>
+                        <input type="text" name="insured_name_0" class="form-control" required
+                               placeholder="e.g., SAMEER WADDAH WASFI ABU DAYAH">
+                    </div>
+                    <div class="col-md-4 mb-2">
+                        <label class="form-label">Date of Birth <span class="text-danger">*</span></label>
+                        <input type="date" name="insured_dob_0" class="form-control" required>
+                    </div>
+                    <div class="col-md-4 mb-2">
+                        <label class="form-label">Passport Number <span class="text-danger">*</span></label>
+                        <input type="text" name="insured_passport_0" class="form-control" required
+                               placeholder="e.g., T1170228">
+                    </div>
+                </div>
+            </div>
+        </div>
+        <button type="button" class="btn btn-outline-primary" id="addInsuredPerson">
+            <i class="fas fa-plus-circle me-1"></i> Add Insured Person
+        </button>
+    </div>
+</div>
+
+<!-- Section 4: Coverage Benefits & Limits -->
+<div class="card mb-4" style="border-left: 4px solid #F36B21;">
+    <div class="card-header" style="background: #f8f9fa;">
+        <h5 class="mb-0"><i class="fas fa-list-check me-2" style="color: #F36B21;"></i>Coverage Benefits & Limits</h5>
+    </div>
+    <div class="card-body">
+        <p class="text-muted small mb-3">Check applicable coverage and enter limits. All amounts are per person per period.</p>
+        
+        <div class="table-responsive">
+            <table class="table table-bordered">
+                <thead class="table-light">
+                    <tr>
+                        <th style="width: 5%;">Include</th>
+                        <th style="width: 40%;">Benefit</th>
+                        <th style="width: 25%;">Sum Insured</th>
+                        <th style="width: 15%;">Excess/Deductible</th>
+                        <th style="width: 15%;">Waiting Period</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <!-- Medical Coverage -->
+                    <tr>
+                        <td class="text-center">
+                            <input type="checkbox" name="cov_medical" class="form-check-input" 
+                                   {% if confirmation_data.cov_medical %}checked{% endif %}>
+                        </td>
+                        <td><i class="fas fa-hospital me-2 text-primary"></i>Emergency Medical Expenses</td>
+                        <td>
+                            <div class="input-group input-group-sm">
+                                <span class="input-group-text">Up to $</span>
+                                <input type="number" name="cov_medical_limit" class="form-control" 
+                                       value="{{ confirmation_data.cov_medical_limit or '100000' }}" placeholder="100,000">
+                            </div>
+                        </td>
+                        <td>
+                            <div class="input-group input-group-sm">
+                                <span class="input-group-text">$</span>
+                                <input type="number" name="cov_medical_excess" class="form-control" 
+                                       value="{{ confirmation_data.cov_medical_excess or '0' }}" placeholder="0">
+                            </div>
+                        </td>
+                        <td>-</td>
+                    </tr>
+                    <tr>
+                        <td class="text-center">
+                            <input type="checkbox" name="cov_evacuation" class="form-check-input"
+                                   {% if confirmation_data.cov_evacuation %}checked{% endif %}>
+                        </td>
+                        <td><i class="fas fa-ambulance me-2 text-danger"></i>Emergency Medical Evacuation & Repatriation</td>
+                        <td>
+                            <select name="cov_evacuation_limit" class="form-select form-select-sm">
+                                <option value="Real Cost" {% if confirmation_data.cov_evacuation_limit == 'Real Cost' %}selected{% endif %}>Real Cost</option>
+                                <option value="50000" {% if confirmation_data.cov_evacuation_limit == '50000' %}selected{% endif %}>Up to $50,000</option>
+                                <option value="100000" {% if confirmation_data.cov_evacuation_limit == '100000' %}selected{% endif %}>Up to $100,000</option>
+                            </select>
+                        </td>
+                        <td>
+                            <div class="input-group input-group-sm">
+                                <span class="input-group-text">$</span>
+                                <input type="number" name="cov_evacuation_excess" class="form-control" 
+                                       value="{{ confirmation_data.cov_evacuation_excess or '0' }}" placeholder="0">
+                            </div>
+                        </td>
+                        <td>-</td>
+                    </tr>
+                    <tr>
+                        <td class="text-center">
+                            <input type="checkbox" name="cov_repatriation" class="form-check-input"
+                                   {% if confirmation_data.cov_repatriation %}checked{% endif %}>
+                        </td>
+                        <td><i class="fas fa-cross me-2 text-secondary"></i>Repatriation of Mortal Remains</td>
+                        <td>
+                            <select name="cov_repatriation_limit" class="form-select form-select-sm">
+                                <option value="Real Cost" {% if confirmation_data.cov_repatriation_limit == 'Real Cost' %}selected{% endif %}>Real Cost</option>
+                                <option value="25000" {% if confirmation_data.cov_repatriation_limit == '25000' %}selected{% endif %}>Up to $25,000</option>
+                                <option value="50000" {% if confirmation_data.cov_repatriation_limit == '50000' %}selected{% endif %}>Up to $50,000</option>
+                            </select>
+                        </td>
+                        <td>
+                            <div class="input-group input-group-sm">
+                                <span class="input-group-text">$</span>
+                                <input type="number" name="cov_repatriation_excess" class="form-control" 
+                                       value="{{ confirmation_data.cov_repatriation_excess or '0' }}" placeholder="0">
+                            </div>
+                        </td>
+                        <td>-</td>
+                    </tr>
+                    <tr>
+                        <td class="text-center">
+                            <input type="checkbox" name="cov_dental" class="form-check-input"
+                                   {% if confirmation_data.cov_dental %}checked{% endif %}>
+                        </td>
+                        <td><i class="fas fa-tooth me-2 text-info"></i>Emergency Dental Coverage</td>
+                        <td>
+                            <div class="input-group input-group-sm">
+                                <span class="input-group-text">Up to $</span>
+                                <input type="number" name="cov_dental_limit" class="form-control" 
+                                       value="{{ confirmation_data.cov_dental_limit or '600' }}" placeholder="600">
+                            </div>
+                        </td>
+                        <td>
+                            <div class="input-group input-group-sm">
+                                <span class="input-group-text">$</span>
+                                <input type="number" name="cov_dental_excess" class="form-control" 
+                                       value="{{ confirmation_data.cov_dental_excess or '60' }}" placeholder="60">
+                            </div>
+                        </td>
+                        <td>-</td>
+                    </tr>
+                    
+                    <!-- Travel Coverage -->
+                    <tr class="table-light">
+                        <td colspan="5"><strong>Travel Protection</strong></td>
+                    </tr>
+                    <tr>
+                        <td class="text-center">
+                            <input type="checkbox" name="cov_flight_cancel" class="form-check-input"
+                                   {% if confirmation_data.cov_flight_cancel %}checked{% endif %}>
+                        </td>
+                        <td><i class="fas fa-plane-slash me-2 text-warning"></i>Flight Cancellation</td>
+                        <td>
+                            <div class="input-group input-group-sm">
+                                <span class="input-group-text">Up to $</span>
+                                <input type="number" name="cov_flight_cancel_limit" class="form-control" 
+                                       value="{{ confirmation_data.cov_flight_cancel_limit or '200' }}" placeholder="200">
+                            </div>
+                        </td>
+                        <td>-</td>
+                        <td>
+                            <div class="input-group input-group-sm">
+                                <input type="number" name="cov_flight_cancel_wait" class="form-control" 
+                                       value="{{ confirmation_data.cov_flight_cancel_wait or '6' }}" placeholder="6">
+                                <span class="input-group-text">Hours</span>
+                            </div>
+                        </td>
+                    </tr>
+                    <tr>
+                        <td class="text-center">
+                            <input type="checkbox" name="cov_trip_cancel" class="form-check-input"
+                                   {% if confirmation_data.cov_trip_cancel %}checked{% endif %}>
+                        </td>
+                        <td><i class="fas fa-calendar-times me-2 text-danger"></i>Trip Cancellation (Up to 70 years)</td>
+                        <td>
+                            <div class="input-group input-group-sm">
+                                <span class="input-group-text">Up to $</span>
+                                <input type="number" name="cov_trip_cancel_limit" class="form-control" 
+                                       value="{{ confirmation_data.cov_trip_cancel_limit or '5000' }}" placeholder="5,000">
+                            </div>
+                        </td>
+                        <td>
+                            <div class="input-group input-group-sm">
+                                <span class="input-group-text">$</span>
+                                <input type="number" name="cov_trip_cancel_excess" class="form-control" 
+                                       value="{{ confirmation_data.cov_trip_cancel_excess or '75' }}" placeholder="75">
+                            </div>
+                        </td>
+                        <td>-</td>
+                    </tr>
+                    <tr>
+                        <td class="text-center">
+                            <input type="checkbox" name="cov_trip_curtail" class="form-check-input"
+                                   {% if confirmation_data.cov_trip_curtail %}checked{% endif %}>
+                        </td>
+                        <td><i class="fas fa-arrow-left me-2 text-warning"></i>Trip Curtailment (Up to 70 years)</td>
+                        <td>
+                            <div class="input-group input-group-sm">
+                                <span class="input-group-text">Up to $</span>
+                                <input type="number" name="cov_trip_curtail_limit" class="form-control" 
+                                       value="{{ confirmation_data.cov_trip_curtail_limit or '500' }}" placeholder="500">
+                            </div>
+                        </td>
+                        <td>
+                            <div class="input-group input-group-sm">
+                                <span class="input-group-text">$</span>
+                                <input type="number" name="cov_trip_curtail_excess" class="form-control" 
+                                       value="{{ confirmation_data.cov_trip_curtail_excess or '75' }}" placeholder="75">
+                            </div>
+                        </td>
+                        <td>-</td>
+                    </tr>
+                    
+                    <!-- Baggage Coverage -->
+                    <tr class="table-light">
+                        <td colspan="5"><strong>Baggage Protection</strong></td>
+                    </tr>
+                    <tr>
+                        <td class="text-center">
+                            <input type="checkbox" name="cov_baggage_loss" class="form-check-input"
+                                   {% if confirmation_data.cov_baggage_loss %}checked{% endif %}>
+                        </td>
+                        <td><i class="fas fa-suitcase me-2 text-primary"></i>Loss of Baggage</td>
+                        <td>
+                            <div class="input-group input-group-sm">
+                                <span class="input-group-text">Up to $</span>
+                                <input type="number" name="cov_baggage_loss_limit" class="form-control" 
+                                       value="{{ confirmation_data.cov_baggage_loss_limit or '1000' }}" placeholder="1,000">
+                            </div>
+                        </td>
+                        <td>
+                            <div class="input-group input-group-sm">
+                                <span class="input-group-text">$</span>
+                                <input type="number" name="cov_baggage_loss_excess" class="form-control" 
+                                       value="{{ confirmation_data.cov_baggage_loss_excess or '25' }}" placeholder="25">
+                            </div>
+                        </td>
+                        <td>-</td>
+                    </tr>
+                    <tr>
+                        <td class="text-center">
+                            <input type="checkbox" name="cov_baggage_delay" class="form-check-input"
+                                   {% if confirmation_data.cov_baggage_delay %}checked{% endif %}>
+                        </td>
+                        <td><i class="fas fa-clock me-2 text-warning"></i>Delay of Baggage</td>
+                        <td>
+                            <div class="input-group input-group-sm">
+                                <span class="input-group-text">Up to $</span>
+                                <input type="number" name="cov_baggage_delay_limit" class="form-control" 
+                                       value="{{ confirmation_data.cov_baggage_delay_limit or '300' }}" placeholder="300">
+                            </div>
+                        </td>
+                        <td>-</td>
+                        <td>
+                            <div class="input-group input-group-sm">
+                                <input type="number" name="cov_baggage_delay_wait" class="form-control" 
+                                       value="{{ confirmation_data.cov_baggage_delay_wait or '12' }}" placeholder="12">
+                                <span class="input-group-text">Hours</span>
+                            </div>
+                        </td>
+                    </tr>
+                    
+                    <!-- Personal Protection -->
+                    <tr class="table-light">
+                        <td colspan="5"><strong>Personal Protection</strong></td>
+                    </tr>
+                    <tr>
+                        <td class="text-center">
+                            <input type="checkbox" name="cov_passport_loss" class="form-check-input"
+                                   {% if confirmation_data.cov_passport_loss %}checked{% endif %}>
+                        </td>
+                        <td><i class="fas fa-passport me-2 text-success"></i>Loss of Passport</td>
+                        <td>
+                            <div class="input-group input-group-sm">
+                                <span class="input-group-text">Up to $</span>
+                                <input type="number" name="cov_passport_loss_limit" class="form-control" 
+                                       value="{{ confirmation_data.cov_passport_loss_limit or '200' }}" placeholder="200">
+                            </div>
+                        </td>
+                        <td>
+                            <div class="input-group input-group-sm">
+                                <span class="input-group-text">$</span>
+                                <input type="number" name="cov_passport_loss_excess" class="form-control" 
+                                       value="{{ confirmation_data.cov_passport_loss_excess or '0' }}" placeholder="0">
+                            </div>
+                        </td>
+                        <td>-</td>
+                    </tr>
+                    <tr>
+                        <td class="text-center">
+                            <input type="checkbox" name="cov_personal_accident" class="form-check-input"
+                                   {% if confirmation_data.cov_personal_accident %}checked{% endif %}>
+                        </td>
+                        <td><i class="fas fa-user-injured me-2 text-danger"></i>Personal Accident - Death (Common Carrier)</td>
+                        <td>
+                            <div class="input-group input-group-sm">
+                                <span class="input-group-text">Up to $</span>
+                                <input type="number" name="cov_personal_accident_limit" class="form-control" 
+                                       value="{{ confirmation_data.cov_personal_accident_limit or '10000' }}" placeholder="10,000">
+                            </div>
+                        </td>
+                        <td>
+                            <div class="input-group input-group-sm">
+                                <span class="input-group-text">$</span>
+                                <input type="number" name="cov_personal_accident_excess" class="form-control" 
+                                       value="{{ confirmation_data.cov_personal_accident_excess or '0' }}" placeholder="0">
+                            </div>
+                        </td>
+                        <td>-</td>
+                    </tr>
+                    <tr>
+                        <td class="text-center">
+                            <input type="checkbox" name="cov_personal_liability" class="form-check-input"
+                                   {% if confirmation_data.cov_personal_liability %}checked{% endif %}>
+                        </td>
+                        <td><i class="fas fa-balance-scale me-2 text-info"></i>Personal Liability</td>
+                        <td>
+                            <div class="input-group input-group-sm">
+                                <span class="input-group-text">Up to $</span>
+                                <input type="number" name="cov_personal_liability_limit" class="form-control" 
+                                       value="{{ confirmation_data.cov_personal_liability_limit or '20000' }}" placeholder="20,000">
+                            </div>
+                        </td>
+                        <td>
+                            <div class="input-group input-group-sm">
+                                <span class="input-group-text">$</span>
+                                <input type="number" name="cov_personal_liability_excess" class="form-control" 
+                                       value="{{ confirmation_data.cov_personal_liability_excess or '200' }}" placeholder="200">
+                            </div>
+                        </td>
+                        <td>-</td>
+                    </tr>
+                    
+                    <!-- Sports & Other -->
+                    <tr class="table-light">
+                        <td colspan="5"><strong>Additional Coverage</strong></td>
+                    </tr>
+                    <tr>
+                        <td class="text-center">
+                            <input type="checkbox" name="cov_winter_sports" class="form-check-input"
+                                   {% if confirmation_data.cov_winter_sports %}checked{% endif %}>
+                        </td>
+                        <td><i class="fas fa-skiing me-2 text-primary"></i>Winter Sports</td>
+                        <td>
+                            <div class="input-group input-group-sm">
+                                <span class="input-group-text">Up to $</span>
+                                <input type="number" name="cov_winter_sports_limit" class="form-control" 
+                                       value="{{ confirmation_data.cov_winter_sports_limit or '5000' }}" placeholder="5,000">
+                            </div>
+                        </td>
+                        <td>
+                            <div class="input-group input-group-sm">
+                                <span class="input-group-text">$</span>
+                                <input type="number" name="cov_winter_sports_excess" class="form-control" 
+                                       value="{{ confirmation_data.cov_winter_sports_excess or '0' }}" placeholder="0">
+                            </div>
+                        </td>
+                        <td>-</td>
+                    </tr>
+                    <tr>
+                        <td class="text-center">
+                            <input type="checkbox" name="cov_mugging" class="form-check-input"
+                                   {% if confirmation_data.cov_mugging %}checked{% endif %}>
+                        </td>
+                        <td><i class="fas fa-credit-card me-2 text-danger"></i>Mugging - Loss of Credit Card</td>
+                        <td>
+                            <div class="input-group input-group-sm">
+                                <span class="input-group-text">Up to $</span>
+                                <input type="number" name="cov_mugging_limit" class="form-control" 
+                                       value="{{ confirmation_data.cov_mugging_limit or '200' }}" placeholder="200">
+                            </div>
+                        </td>
+                        <td>
+                            <div class="input-group input-group-sm">
+                                <span class="input-group-text">$</span>
+                                <input type="number" name="cov_mugging_excess" class="form-control" 
+                                       value="{{ confirmation_data.cov_mugging_excess or '0' }}" placeholder="0">
+                            </div>
+                        </td>
+                        <td>-</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<!-- Section 5: Provider Information -->
+<div class="card mb-4" style="border-left: 4px solid #0B1F3B;">
+    <div class="card-header" style="background: #f8f9fa;">
+        <h5 class="mb-0"><i class="fas fa-building me-2" style="color: #0B1F3B;"></i>Insurance Provider Details</h5>
+    </div>
+    <div class="card-body">
+        <div class="row">
+            <div class="col-md-4 mb-3">
+                <label class="form-label">Insurance Underwriter</label>
+                <input type="text" name="underwriter" class="form-control"
+                       value="{{ confirmation_data.underwriter or 'SIMA Ltd.' }}"
+                       placeholder="e.g., SIMA Ltd.">
+            </div>
+            <div class="col-md-4 mb-3">
+                <label class="form-label">Assistance Provider</label>
+                <input type="text" name="assistance_provider" class="form-control"
+                       value="{{ confirmation_data.assistance_provider or 'Swan International Assistance' }}"
+                       placeholder="e.g., Swan International Assistance">
+            </div>
+            <div class="col-md-4 mb-3">
+                <label class="form-label">Confirmation Code</label>
+                <input type="text" name="confirmation_code" class="form-control"
+                       value="{{ confirmation_data.confirmation_code or '' }}"
+                       placeholder="For official validation">
+            </div>
+        </div>
+        <div class="row">
+            <div class="col-md-6 mb-3">
+                <label class="form-label">Emergency Assistance Phone</label>
+                <input type="text" name="emergency_phone" class="form-control"
+                       value="{{ confirmation_data.emergency_phone or '+33 9 75 18 52 99' }}"
+                       placeholder="e.g., +33 9 75 18 52 99">
+            </div>
+            <div class="col-md-6 mb-3">
+                <label class="form-label">Emergency Assistance Email</label>
+                <input type="email" name="emergency_email" class="form-control"
+                       value="{{ confirmation_data.emergency_email or 'request@swanassistance.com' }}"
+                       placeholder="e.g., request@swanassistance.com">
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Section 6: Important Notes -->
+<div class="card mb-4" style="border-left: 4px solid #F36B21;">
+    <div class="card-header" style="background: #f8f9fa;">
+        <h5 class="mb-0"><i class="fas fa-exclamation-triangle me-2" style="color: #F36B21;"></i>Important Notes & Exclusions</h5>
+    </div>
+    <div class="card-body">
+        <div class="mb-3">
+            <label class="form-label">Policy Notes</label>
+            <textarea name="policy_notes" class="form-control" rows="3"
+                      placeholder="e.g., Claims must be reported within 48 hours from occurrence...">{{ confirmation_data.policy_notes or '' }}</textarea>
+        </div>
+        <div class="mb-3">
+            <label class="form-label">Exclusions</label>
+            <textarea name="exclusions" class="form-control" rows="2"
+                      placeholder="e.g., Pre-existing medical conditions, extreme sports...">{{ confirmation_data.exclusions or '' }}</textarea>
+        </div>
+        <div class="row">
+            <div class="col-md-6 mb-3">
                 <div class="form-check">
-                    <input class="form-check-input" type="checkbox" name="coverage_medical" id="coverage_medical" checked>
-                    <label class="form-check-label" for="coverage_medical">
-                        Medical Expenses
+                    <input class="form-check-input" type="checkbox" name="non_refundable" id="non_refundable"
+                           {% if confirmation_data.non_refundable %}checked{% endif %}>
+                    <label class="form-check-label" for="non_refundable">
+                        This purchase is non-refundable
                     </label>
                 </div>
             </div>
-            <div class="col-md-3 mb-3">
+            <div class="col-md-6 mb-3">
                 <div class="form-check">
-                    <input class="form-check-input" type="checkbox" name="coverage_evacuation" id="coverage_evacuation">
-                    <label class="form-check-label" for="coverage_evacuation">
-                        Emergency Evacuation
-                    </label>
-                </div>
-            </div>
-            <div class="col-md-3 mb-3">
-                <div class="form-check">
-                    <input class="form-check-input" type="checkbox" name="coverage_cancellation" id="coverage_cancellation">
-                    <label class="form-check-label" for="coverage_cancellation">
-                        Trip Cancellation
-                    </label>
-                </div>
-            </div>
-            <div class="col-md-3 mb-3">
-                <div class="form-check">
-                    <input class="form-check-input" type="checkbox" name="coverage_baggage" id="coverage_baggage">
-                    <label class="form-check-label" for="coverage_baggage">
-                        Baggage Loss
-                    </label>
-                </div>
-            </div>
-            <div class="col-md-3 mb-3">
-                <div class="form-check">
-                    <input class="form-check-input" type="checkbox" name="coverage_delay" id="coverage_delay">
-                    <label class="form-check-label" for="coverage_delay">
-                        Trip Delay
-                    </label>
-                </div>
-            </div>
-            <div class="col-md-3 mb-3">
-                <div class="form-check">
-                    <input class="form-check-input" type="checkbox" name="coverage_personal" id="coverage_personal">
-                    <label class="form-check-label" for="coverage_personal">
-                        Personal Liability
-                    </label>
-                </div>
-            </div>
-            <div class="col-md-3 mb-3">
-                <div class="form-check">
-                    <input class="form-check-input" type="checkbox" name="coverage_activities" id="coverage_activities">
-                    <label class="form-check-label" for="coverage_activities">
-                        Adventure Activities
-                    </label>
-                </div>
-            </div>
-            <div class="col-md-3 mb-3">
-                <div class="form-check">
-                    <input class="form-check-input" type="checkbox" name="coverage_preexisting" id="coverage_preexisting">
-                    <label class="form-check-label" for="coverage_preexisting">
-                        Pre-existing Conditions
+                    <input class="form-check-input" type="checkbox" name="preexisting_excluded" id="preexisting_excluded"
+                           {% if confirmation_data.preexisting_excluded %}checked{% endif %}>
+                    <label class="form-check-label" for="preexisting_excluded">
+                        Pre-existing conditions excluded
                     </label>
                 </div>
             </div>
@@ -181,5 +590,90 @@
 {% endblock %}
 
 {% block service_script %}
-<script src="{{ url_for('static', filename='js/confirm_insurance.js') }}"></script>
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    let insuredCount = 1;
+    
+    // Calculate coverage duration
+    function calculateDuration() {
+        const startDate = document.querySelector('input[name="coverage_start"]').value;
+        const endDate = document.querySelector('input[name="coverage_end"]').value;
+        if (startDate && endDate) {
+            const start = new Date(startDate);
+            const end = new Date(endDate);
+            const diffTime = Math.abs(end - start);
+            const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24)) + 1;
+            document.getElementById('coverage_duration').value = diffDays + ' Days';
+        }
+    }
+    
+    document.querySelector('input[name="coverage_start"]').addEventListener('change', calculateDuration);
+    document.querySelector('input[name="coverage_end"]').addEventListener('change', calculateDuration);
+    calculateDuration();
+    
+    // Add insured person
+    document.getElementById('addInsuredPerson').addEventListener('click', function() {
+        const container = document.getElementById('insuredPersonsContainer');
+        const newRow = document.createElement('div');
+        newRow.className = 'insured-person-row mb-3 p-3 border rounded';
+        newRow.setAttribute('data-index', insuredCount);
+        newRow.innerHTML = `
+            <div class="d-flex justify-content-between align-items-center mb-2">
+                <span class="badge bg-secondary">Additional Insured #${insuredCount}</span>
+                <button type="button" class="btn btn-sm btn-outline-danger remove-insured">
+                    <i class="fas fa-times"></i> Remove
+                </button>
+            </div>
+            <div class="row">
+                <div class="col-md-4 mb-2">
+                    <label class="form-label">Full Name <span class="text-danger">*</span></label>
+                    <input type="text" name="insured_name_${insuredCount}" class="form-control" required
+                           placeholder="e.g., JOHN DOE">
+                </div>
+                <div class="col-md-4 mb-2">
+                    <label class="form-label">Date of Birth <span class="text-danger">*</span></label>
+                    <input type="date" name="insured_dob_${insuredCount}" class="form-control" required>
+                </div>
+                <div class="col-md-4 mb-2">
+                    <label class="form-label">Passport Number <span class="text-danger">*</span></label>
+                    <input type="text" name="insured_passport_${insuredCount}" class="form-control" required
+                           placeholder="e.g., A12345678">
+                </div>
+            </div>
+        `;
+        container.appendChild(newRow);
+        insuredCount++;
+    });
+    
+    // Remove insured person
+    document.getElementById('insuredPersonsContainer').addEventListener('click', function(e) {
+        if (e.target.closest('.remove-insured')) {
+            e.target.closest('.insured-person-row').remove();
+        }
+    });
+    
+    // Load existing insured persons from confirmation data
+    {% if confirmation_data.insured_persons %}
+    const existingPersons = {{ confirmation_data.insured_persons | tojson | safe }};
+    if (existingPersons && existingPersons.length > 0) {
+        // First person is already in the form as primary
+        const firstPerson = existingPersons[0];
+        if (firstPerson) {
+            document.querySelector('input[name="insured_name_0"]').value = firstPerson.name || '';
+            document.querySelector('input[name="insured_dob_0"]').value = firstPerson.dob || '';
+            document.querySelector('input[name="insured_passport_0"]').value = firstPerson.passport || '';
+        }
+        
+        // Add additional persons
+        for (let i = 1; i < existingPersons.length; i++) {
+            document.getElementById('addInsuredPerson').click();
+            const person = existingPersons[i];
+            document.querySelector(`input[name="insured_name_${i}"]`).value = person.name || '';
+            document.querySelector(`input[name="insured_dob_${i}"]`).value = person.dob || '';
+            document.querySelector(`input[name="insured_passport_${i}"]`).value = person.passport || '';
+        }
+    }
+    {% endif %}
+});
+</script>
 {% endblock %}
