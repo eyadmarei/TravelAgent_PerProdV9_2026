@@ -3401,7 +3401,23 @@ def generate_invoice(booking_id):
             # The separate invoice table is only used for credit memos and special cases
             print(f"Invoice data stored in booking table: {booking.invoice_number}, total: {booking.total_amount}", file=sys.stderr)
             
-            db.session.commit()
+            # Retry logic for transient database connection errors
+            max_retries = 3
+            for attempt in range(max_retries):
+                try:
+                    db.session.commit()
+                    break
+                except Exception as e:
+                    if 'SSL connection' in str(e) or 'connection' in str(e).lower():
+                        if attempt < max_retries - 1:
+                            db.session.rollback()
+                            import time
+                            time.sleep(0.5)
+                            continue
+                    db.session.rollback()
+                    flash(f'Error generating invoice: {str(e)}', 'danger')
+                    return redirect(url_for('booking.view_booking', booking_id=booking.id))
+            
             if is_update:
                 flash(f'Invoice {booking.invoice_number} updated successfully with total: ${booking.total_amount:.2f}', 'success')
             else:
