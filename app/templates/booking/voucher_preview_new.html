@@ -321,6 +321,14 @@
                                     </table>
                                 </div>
                                 {% endif %}
+                                
+                                <!-- Special Notes Section for Hotel -->
+                                {% if data.notes or data.special_notes %}
+                                <div class="mt-4 p-3 rounded" style="background: #fff8e7; border-left: 4px solid #f0ad4e;">
+                                    <h6 class="mb-2" style="color: #8a6d3b;"><i class="fas fa-sticky-note me-2"></i>Special Notes:</h6>
+                                    <p class="mb-0">{{ data.notes or data.special_notes }}</p>
+                                </div>
+                                {% endif %}
                             {% else %}
                                 <p class="text-muted">No confirmation details available yet.</p>
                             {% endif %}
@@ -452,10 +460,10 @@
                                             <td><strong>{{ data.confirmation_reference }}</strong></td>
                                         </tr>
                                         {% endif %}
-                                        {% if data and data.notes %}
+                                        {% if data and (data.notes or data.special_notes) %}
                                         <tr>
                                             <td class="text-muted">Notes:</td>
-                                            <td>{{ data.notes }}</td>
+                                            <td>{{ data.notes or data.special_notes }}</td>
                                         </tr>
                                         {% endif %}
                                     </table>
