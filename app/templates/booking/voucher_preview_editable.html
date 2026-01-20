@@ -522,7 +522,7 @@
         <div class="form-row">
           <div>
             <label>Full Name</label>
-            <input id="passengerName" type="text" value="{% if extracted_data.flights and extracted_data.flights[0].passengers %}{{ extracted_data.flights[0].passengers[0] }}{% else %}{% if booking.customer %}{{ booking.customer.name }}{% else %}{{ booking.requester.username }}{% endif %}{% endif %}"/>
+            <input id="passengerName" type="text" value="{% if extracted_data.flights and extracted_data.flights[0].passengers %}{% if extracted_data.flights[0].passengers[0] is mapping %}{{ extracted_data.flights[0].passengers[0].name }}{% else %}{{ extracted_data.flights[0].passengers[0] }}{% endif %}{% else %}{% if booking.customer %}{{ booking.customer.name }}{% else %}{{ booking.requester.username }}{% endif %}{% endif %}"/>
           </div>
           <div>
             <label>Ticket Number</label>
@@ -614,7 +614,8 @@
             </div>
             <div>
               <label>Passengers</label>
-              <textarea id="flightPassengers{{ loop.index0 }}" style="width: 100%; height: 60px; padding: 5px;" placeholder="Enter passenger names, one per line">{{ flight.passengers|join('\n') if flight.passengers else '' }}</textarea>
+              <textarea id="flightPassengers{{ loop.index0 }}" style="width: 100%; height: 60px; padding: 5px;" placeholder="Enter passenger names, one per line">{% if flight.passengers %}{% for p in flight.passengers %}{% if p is mapping %}{{ p.name }}{% else %}{{ p }}{% endif %}{% if not loop.last %}
+{% endif %}{% endfor %}{% endif %}</textarea>
             </div>
           </div>
           {% endfor %}
@@ -1008,11 +1009,21 @@
           <table>
             <thead><tr><th>Name</th><th>Type</th><th>Ticket No</th></tr></thead>
             <tbody>
+              {% if extracted_data.flights and extracted_data.flights[0].passengers %}
+                {% for p in extracted_data.flights[0].passengers %}
               <tr>
-                <td id="displayPassengerName" class="editable-table-cell" contenteditable="true" data-field="passengerName">{% if extracted_data.flights and extracted_data.flights[0].passengers %}{{ extracted_data.flights[0].passengers[0] }}{% else %}{% if booking.customer %}{{ booking.customer.name }}{% else %}{{ booking.requester.username }}{% endif %}{% endif %}</td>
-                <td>Adult</td>
-                <td id="displayTicketNumber" class="editable-table-cell" contenteditable="true" data-field="ticketNumber">{% if extracted_data.flights and extracted_data.flights[0].eticket %}{{ extracted_data.flights[0].eticket }}{% endif %}</td>
+                <td class="editable-table-cell" contenteditable="true">{% if p is mapping %}{{ p.name }}{% else %}{{ p }}{% endif %}</td>
+                <td>{% if p is mapping %}{{ p.type|default('Adult') }}{% else %}Adult{% endif %}</td>
+                <td class="editable-table-cell" contenteditable="true">{% if p is mapping %}{{ p.ticket_number|default('') }}{% else %}{% endif %}</td>
               </tr>
+                {% endfor %}
+              {% else %}
+              <tr>
+                <td class="editable-table-cell" contenteditable="true" data-field="passengerName">{% if booking.customer %}{{ booking.customer.name }}{% else %}{{ booking.requester.username }}{% endif %}</td>
+                <td>Adult</td>
+                <td class="editable-table-cell" contenteditable="true" data-field="ticketNumber">{% if extracted_data.flights and extracted_data.flights[0].eticket %}{{ extracted_data.flights[0].eticket }}{% endif %}</td>
+              </tr>
+              {% endif %}
             </tbody>
           </table>
         </div>
@@ -1100,7 +1111,7 @@
                 
                 <div style="font-size:14px;">
                   <div style="font-weight:600; color:#555; margin-bottom:5px;">Passengers:</div>
-                  <div class="display-flight-passengers editable flight-editable" contenteditable="true" data-field="flightPassengers{{ loop.index0 }}" style="color:#333;">{{ flight.passengers|join(', ') if flight.passengers else 'Passenger Names' }}</div>
+                  <div class="display-flight-passengers editable flight-editable" contenteditable="true" data-field="flightPassengers{{ loop.index0 }}" style="color:#333;">{% if flight.passengers %}{% for p in flight.passengers %}{% if p is mapping %}{{ p.name }}{% else %}{{ p }}{% endif %}{% if not loop.last %}, {% endif %}{% endfor %}{% else %}Passenger Names{% endif %}</div>
                 </div>
               </div>
             </div>
