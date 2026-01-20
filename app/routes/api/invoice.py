@@ -169,9 +169,9 @@ def generate_invoice_pdf(booking_id):
             # Try to get dates from confirmation document
             confirmation_doc = None
             if hasattr(item, 'documents') and item.documents:
-                for doc in item.documents:
-                    if doc.document_type == 'CONFIRMATION':
-                        confirmation_doc = doc
+                for service_doc in item.documents:
+                    if service_doc.document_type == 'CONFIRMATION':
+                        confirmation_doc = service_doc
                         break
             
             if confirmation_doc:
