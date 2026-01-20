@@ -1220,8 +1220,45 @@ class AirlineVoucherGenerator:
             'ticket_numbers': []
         }
         
-        # Process ALL flight items and their confirmation documents
+        # Process ALL flight items - PRIORITIZE confirmation_data over document notes
         for flight_item in flight_items:
+            # First check if service item has confirmation_data (manually entered/edited data)
+            if flight_item.confirmation_data:
+                try:
+                    conf_data = json.loads(flight_item.confirmation_data) if isinstance(flight_item.confirmation_data, str) else flight_item.confirmation_data
+                    
+                    # Check for segments in confirmation_data
+                    if 'segments' in conf_data and conf_data['segments']:
+                        for segment in conf_data['segments']:
+                            # Include segment if it has any meaningful data
+                            has_airports = segment.get('departure_airport') or segment.get('arrival_airport')
+                            has_flight_info = segment.get('flight_number') or segment.get('airline')
+                            has_date = segment.get('flight_date')
+                            
+                            if has_airports or has_flight_info or has_date:
+                                segment_copy = segment.copy()
+                                # Ensure terminal fields are included
+                                segment_copy.setdefault('departure_terminal', '')
+                                segment_copy.setdefault('arrival_terminal', '')
+                                segment_copy.setdefault('baggage_allowance', '')
+                                segment_copy.setdefault('aircraft_type', '')
+                                segment_copy.setdefault('travel_class', '')
+                                flight_data['segments'].append(segment_copy)
+                        
+                        # Get passenger data from confirmation_data
+                        if conf_data.get('passenger_names'):
+                            for i, segment in enumerate(flight_data['segments']):
+                                if not segment.get('passenger_names'):
+                                    segment['passenger_names'] = conf_data.get('passenger_names', [])
+                                    segment['ticket_numbers'] = conf_data.get('ticket_numbers', [])
+                                    segment['passenger_types'] = conf_data.get('passenger_types', [])
+                        
+                        continue  # Skip document parsing for this item since we have confirmation_data
+                        
+                except (json.JSONDecodeError, TypeError) as e:
+                    print(f"DEBUG: Error parsing confirmation_data: {e}")
+            
+            # Fallback: Process confirmation documents if no confirmation_data
             for document in flight_item.documents:
                 if document.document_type == 'CONFIRMATION' and document.notes:
                     try:
