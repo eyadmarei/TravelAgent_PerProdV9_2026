@@ -47,7 +47,7 @@ class User(UserMixin, db.Model):
         """Check if user has specific permission based on role"""
         role_permissions = {
             'admin': ['all'],
-            'ops_manager': ['bookings', 'customers', 'suppliers', 'operations', 'dashboard']
+            'ops_manager': ['bookings', 'customers', 'suppliers', 'operations', 'dashboard', 'b2b']
         }
         
         user_permissions = role_permissions.get(self.role, [])

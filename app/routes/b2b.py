@@ -3209,3 +3209,163 @@ def balance_summary_word():
     filename = f'Balance_Summary_{current_period.period_name.replace(" ", "_")}.docx'
     return send_file(buffer, as_attachment=True, download_name=filename, 
                     mimetype='application/vnd.openxmlformats-officedocument.wordprocessingml.document')
+
+
+@b2b_bp.route('/cancel_service/<int:item_id>', methods=['POST'])
+@login_required
+def cancel_b2b_service(item_id):
+    """Cancel a B2B service item with full refund support and credit memo generation"""
+    import sys
+    print(f"B2B CANCEL SERVICE: Starting cancellation for item_id={item_id}", file=sys.stderr)
+    
+    try:
+        service_item = ServiceItem.query.get_or_404(item_id)
+        booking = service_item.booking
+        print(f"B2B CANCEL SERVICE: Found service item {item_id} for booking {booking.id}", file=sys.stderr)
+    except Exception as e:
+        print(f"B2B CANCEL SERVICE ERROR: Failed to get service item {item_id}: {e}", file=sys.stderr)
+        flash('Service item not found', 'error')
+        return redirect(url_for('b2b.dashboard'))
+    
+    # Authorization check - verify user has B2B permission
+    if not current_user.has_permission('b2b'):
+        flash('You do not have permission to cancel B2B services', 'error')
+        return redirect(url_for('b2b.dashboard'))
+    
+    # Verify this booking belongs to a B2B agency invoice
+    if not booking.agency_invoice_id:
+        flash('This service is not part of a B2B invoice', 'error')
+        return redirect(url_for('b2b.dashboard'))
+    
+    invoice = AgencyInvoice.query.get(booking.agency_invoice_id)
+    if not invoice:
+        flash('Invoice not found', 'error')
+        return redirect(url_for('b2b.dashboard'))
+    
+    # Check if this item can be cancelled
+    if service_item.is_cancelled:
+        flash('This service item has already been cancelled', 'warning')
+        return redirect(url_for('b2b.invoice_details', invoice_id=invoice.id))
+    
+    # Process cancellation
+    reason = request.form.get('cancel_reason', '')
+    print(f"B2B CANCEL SERVICE: Form data - reason='{reason}'", file=sys.stderr)
+    
+    # Store original amounts before validation
+    original_selling = float(service_item.amount or 0)
+    
+    try:
+        # Get cancellation amounts from form
+        new_customer_amount_str = request.form.get('new_customer_amount', '0')
+        new_customer_amount = float(new_customer_amount_str) if new_customer_amount_str else 0
+        
+        supplier_fee_str = request.form.get('supplier_cancellation_fee', '0')
+        supplier_cancellation_fee = float(supplier_fee_str) if supplier_fee_str else 0
+        
+        # Server-side validation - amounts must be non-negative
+        if new_customer_amount < 0:
+            new_customer_amount = 0
+        if supplier_cancellation_fee < 0:
+            supplier_cancellation_fee = 0
+        
+        # Validate new_customer_amount does not exceed original amount
+        if new_customer_amount > original_selling:
+            flash(f'Cancellation fee cannot exceed original amount (${original_selling:.2f})', 'error')
+            return redirect(url_for('b2b.invoice_details', invoice_id=invoice.id))
+        
+        print(f"B2B CANCEL SERVICE: New customer amount = {new_customer_amount}, Supplier fee = {supplier_cancellation_fee}", file=sys.stderr)
+    except (ValueError, TypeError) as e:
+        print(f"B2B CANCEL SERVICE ERROR: Failed to parse amounts: {e}", file=sys.stderr)
+        flash('Invalid amounts entered', 'error')
+        return redirect(url_for('b2b.invoice_details', invoice_id=invoice.id))
+    
+    # Store original amounts before cancellation
+    original_selling = service_item.amount or 0
+    original_cost = service_item.cost_price or 0
+    if service_item.confirmation and service_item.confirmation.cost_amount is not None:
+        original_cost = service_item.confirmation.cost_amount
+    
+    service_item.original_selling_amount = original_selling
+    service_item.original_cost_amount = original_cost
+    
+    # Store cancellation details
+    service_item.cancellation_date = datetime.utcnow()
+    service_item.cancellation_reason = reason
+    service_item.supplier_cancellation_fee = supplier_cancellation_fee
+    service_item.customer_cancellation_fee = new_customer_amount
+    service_item.refund_amount = original_selling - new_customer_amount
+    
+    # Mark item as cancelled
+    service_item.is_cancelled = True
+    
+    # Update the service item amounts
+    service_item.amount = new_customer_amount
+    service_item.cost_price = supplier_cancellation_fee
+    if service_item.confirmation:
+        service_item.confirmation.cost_amount = supplier_cancellation_fee
+        service_item.confirmation.selling_amount = new_customer_amount
+    
+    # Check if this is part of an agency invoice - create credit memo
+    credit_memo_number = None
+    if booking.agency_invoice_id:
+        # Generate a credit memo for B2B invoice
+        from app.models.b2b_credit_memo import B2BCreditMemo
+        
+        # Generate credit memo number
+        today = datetime.utcnow()
+        prefix = f"CM-B2B-{today.strftime('%Y%m')}"
+        existing_count = B2BCreditMemo.query.filter(
+            B2BCreditMemo.credit_memo_number.like(f"{prefix}%")
+        ).count()
+        credit_memo_number = f"{prefix}-{existing_count + 1:04d}"
+        
+        # Calculate credit amount (what agency gets credited)
+        credit_amount = original_selling - new_customer_amount
+        
+        # Create credit memo record
+        credit_memo = B2BCreditMemo(
+            credit_memo_number=credit_memo_number,
+            agency_invoice_id=booking.agency_invoice_id,
+            service_item_id=item_id,
+            booking_id=booking.id,
+            original_amount=original_selling,
+            credit_amount=credit_amount,
+            cancellation_fee=new_customer_amount,
+            supplier_fee=supplier_cancellation_fee,
+            reason=reason,
+            created_at=datetime.utcnow()
+        )
+        db.session.add(credit_memo)
+        
+        # Store credit memo number on service item
+        service_item.credit_memo_number = credit_memo_number
+        
+        print(f"B2B CANCEL SERVICE: Created credit memo {credit_memo_number} for ${credit_amount}", file=sys.stderr)
+    
+    # Recalculate booking total
+    booking.total_amount = sum(float(item.amount or 0) for item in booking.service_items)
+    
+    # Recalculate agency invoice total - sum of all booking totals linked to this invoice
+    invoice_total = 0
+    for inv_booking in Booking.query.filter_by(agency_invoice_id=invoice.id).all():
+        invoice_total += sum(float(item.amount or 0) for item in inv_booking.service_items)
+    
+    invoice.total_amount = invoice_total
+    print(f"B2B CANCEL SERVICE: Updated invoice {invoice.id} total to ${invoice_total:.2f}", file=sys.stderr)
+    
+    # Commit changes
+    try:
+        db.session.commit()
+        print(f"B2B CANCEL SERVICE: Database commit successful", file=sys.stderr)
+        
+        if credit_memo_number:
+            flash(f'Service cancelled. Credit memo {credit_memo_number} created for ${service_item.refund_amount:.2f}. Invoice total updated.', 'success')
+        else:
+            flash(f'Service cancelled. Customer amount updated from ${original_selling:.2f} to ${new_customer_amount:.2f}. Invoice total updated.', 'success')
+    except Exception as e:
+        print(f"B2B CANCEL SERVICE ERROR: Database commit failed: {e}", file=sys.stderr)
+        db.session.rollback()
+        flash('Failed to cancel service due to database error', 'error')
+    
+    # Redirect back to invoice details
+    return redirect(url_for('b2b.invoice_details', invoice_id=invoice.id))

@@ -50,3 +50,4 @@ from app.models.finance import (
 # Import B2B models
 from app.models.billing_period import BillingPeriod
 from app.models.invoice import Invoice, AgencyInvoice, AgencyInvoicePayment
+from app.models.b2b_credit_memo import B2BCreditMemo
