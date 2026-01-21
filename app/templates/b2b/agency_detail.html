@@ -59,6 +59,9 @@
                                 title="Record advance payment from agency">
                             <i class="fas fa-wallet me-2"></i>Record Prepayment
                         </button>
+                        <a href="{{ url_for('b2b.agency_invoices', agency_id=agency.id) }}" class="btn btn-info ms-2" title="View all invoices for this agency">
+                            <i class="fas fa-file-invoice me-2"></i>View Invoices
+                        </a>
                         {% if bookings %}
                         <button type="button" class="btn btn-gold-gradient ms-2" onclick="generateInvoice()" 
                                 {% if current_period.status == 'CLOSED' %}disabled title="Cannot generate invoice - period is closed"{% endif %}>
