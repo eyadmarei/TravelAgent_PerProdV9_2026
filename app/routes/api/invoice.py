@@ -189,8 +189,8 @@ def generate_invoice_pdf(booking_id):
                             elif first_date:
                                 date_range = first_date
                     elif item.service_type == 'HOTEL':
-                        checkin = conf_data.get('checkin_date', '')
-                        checkout = conf_data.get('checkout_date', '')
+                        checkin = conf_data.get('checkin_date', '') or conf_data.get('from_date', '') or conf_data.get('check_in_date', '')
+                        checkout = conf_data.get('checkout_date', '') or conf_data.get('to_date', '') or conf_data.get('check_out_date', '')
                         if checkin and checkout:
                             date_range = f"{checkin} to {checkout}"
                         elif checkin:
@@ -230,10 +230,8 @@ def generate_invoice_pdf(booking_id):
                 else:
                     amount_display = f"${item.amount:.2f}" if item.amount else "$0.00"
             
-            # Truncate long descriptions for cleaner PDF display
+            # Use full description - no truncation to preserve customer names
             description = item.description or 'N/A'
-            if len(description) > 50:
-                description = description[:47] + '...'
             
             service_data.append([
                 type_flag,
