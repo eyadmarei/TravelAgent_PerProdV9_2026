@@ -290,51 +290,6 @@
     </div>
 </div>
 
-<!-- Cost Breakdown Section -->
-<div class="row mb-4">
-    <div class="col-12">
-        <h5><i class="fas fa-calculator me-2" style="color: #ffa500;"></i>Cost Breakdown</h5>
-        <div class="row">
-            <div class="col-md-4">
-                <div class="card bg-light">
-                    <div class="card-body">
-                        <label class="form-label fw-bold">Total Cost to Client</label>
-                        <div class="input-group">
-                            <span class="input-group-text">$</span>
-                            <input type="number" name="total_client_cost" class="form-control" id="total_client_cost" value="{{ confirmation_data.total_client_cost|default('') }}" step="0.01" placeholder="0.00">
-                        </div>
-                        <small class="text-muted">Final amount charged to customer</small>
-                    </div>
-                </div>
-            </div>
-            <div class="col-md-4">
-                <div class="card bg-light">
-                    <div class="card-body">
-                        <label class="form-label fw-bold">Agency Cost</label>
-                        <div class="input-group">
-                            <span class="input-group-text">$</span>
-                            <input type="number" name="agency_cost" class="form-control" id="agency_cost" value="{{ confirmation_data.agency_cost|default('') }}" step="0.01" placeholder="0.00">
-                        </div>
-                        <small class="text-muted">Amount payable by agency</small>
-                    </div>
-                </div>
-            </div>
-            <div class="col-md-4">
-                <div class="card bg-light">
-                    <div class="card-body">
-                        <label class="form-label fw-bold">Profit Margin</label>
-                        <div class="input-group">
-                            <span class="input-group-text">$</span>
-                            <input type="number" name="profit_margin" class="form-control" id="profit_margin" value="{{ confirmation_data.profit_margin|default('') }}" step="0.01" placeholder="0.00" readonly>
-                        </div>
-                        <small class="text-muted">Auto-calculated profit</small>
-                    </div>
-                </div>
-            </div>
-        </div>
-    </div>
-</div>
-
 <!-- Special Notes/Conditions -->
 <div class="row mb-4">
     <div class="col-12">
