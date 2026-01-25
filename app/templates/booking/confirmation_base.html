@@ -27,7 +27,7 @@
         <div class="card-body">
             <p class="lead mb-4">{% block confirmation_subtitle %}Enter confirmation details for this service item{% endblock %}</p>
             
-            <form method="POST" action="{{ url_for('booking.confirm_service', item_id=service_item.id) }}">
+            <form method="POST" action="{{ url_for('booking.confirm_service', item_id=service_item.id) }}" enctype="multipart/form-data">
                 <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
                 {% if request.args.get('quick_confirm') == '1' %}
                 <input type="hidden" name="quick_confirm" value="1">

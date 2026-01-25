@@ -232,6 +232,64 @@
     </div>
 </div>
 
+<!-- Required Documents Upload Section -->
+<div class="row mb-4">
+    <div class="col-12">
+        <h5><i class="fas fa-folder-open me-2" style="color: #ffa500;"></i>Document Uploads</h5>
+        <p class="text-muted small mb-3">Upload required documents for visa processing. Accepted formats: JPG, PNG, PDF (max 5MB each)</p>
+        <div class="row">
+            <div class="col-md-4">
+                <div class="card h-100">
+                    <div class="card-body">
+                        <label class="form-label fw-bold"><i class="fas fa-passport me-2"></i>Passport Copy</label>
+                        <input type="file" name="passport_copy" class="form-control mb-2" accept=".jpg,.jpeg,.png,.pdf">
+                        {% if confirmation_data.passport_copy_path %}
+                        <div class="mt-2">
+                            <span class="badge bg-success"><i class="fas fa-check me-1"></i>Uploaded</span>
+                            <a href="{{ confirmation_data.passport_copy_path }}" target="_blank" class="ms-2 small">View</a>
+                        </div>
+                        {% else %}
+                        <small class="text-muted">Bio-data page with photo</small>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="card h-100">
+                    <div class="card-body">
+                        <label class="form-label fw-bold"><i class="fas fa-id-card me-2"></i>ID Copy</label>
+                        <input type="file" name="id_copy" class="form-control mb-2" accept=".jpg,.jpeg,.png,.pdf">
+                        {% if confirmation_data.id_copy_path %}
+                        <div class="mt-2">
+                            <span class="badge bg-success"><i class="fas fa-check me-1"></i>Uploaded</span>
+                            <a href="{{ confirmation_data.id_copy_path }}" target="_blank" class="ms-2 small">View</a>
+                        </div>
+                        {% else %}
+                        <small class="text-muted">National ID or residency card</small>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="card h-100">
+                    <div class="card-body">
+                        <label class="form-label fw-bold"><i class="fas fa-camera me-2"></i>Personal Photo</label>
+                        <input type="file" name="personal_photo" class="form-control mb-2" accept=".jpg,.jpeg,.png">
+                        {% if confirmation_data.personal_photo_path %}
+                        <div class="mt-2">
+                            <span class="badge bg-success"><i class="fas fa-check me-1"></i>Uploaded</span>
+                            <a href="{{ confirmation_data.personal_photo_path }}" target="_blank" class="ms-2 small">View</a>
+                        </div>
+                        {% else %}
+                        <small class="text-muted">White background, passport size</small>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
 <!-- Cost Breakdown Section -->
 <div class="row mb-4">
     <div class="col-12">

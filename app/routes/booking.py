@@ -2340,6 +2340,47 @@ def confirm_service(item_id):
                 'notes': form_notes
             }
             
+            # Handle visa document uploads (passport copy, ID copy, personal photo)
+            upload_dir = os.path.join('static', 'uploads', 'visa_documents', str(service_item.booking_id))
+            os.makedirs(upload_dir, exist_ok=True)
+            
+            # Process passport copy
+            passport_file = request.files.get('passport_copy')
+            if passport_file and passport_file.filename:
+                filename = secure_filename(f"passport_{service_item.id}_{passport_file.filename}")
+                file_path = os.path.join(upload_dir, filename)
+                passport_file.save(file_path)
+                visa_details['passport_copy_path'] = '/' + file_path
+                print(f"Saved passport copy: {file_path}", file=sys.stderr)
+            
+            # Process ID copy
+            id_file = request.files.get('id_copy')
+            if id_file and id_file.filename:
+                filename = secure_filename(f"id_{service_item.id}_{id_file.filename}")
+                file_path = os.path.join(upload_dir, filename)
+                id_file.save(file_path)
+                visa_details['id_copy_path'] = '/' + file_path
+                print(f"Saved ID copy: {file_path}", file=sys.stderr)
+            
+            # Process personal photo
+            photo_file = request.files.get('personal_photo')
+            if photo_file and photo_file.filename:
+                filename = secure_filename(f"photo_{service_item.id}_{photo_file.filename}")
+                file_path = os.path.join(upload_dir, filename)
+                photo_file.save(file_path)
+                visa_details['personal_photo_path'] = '/' + file_path
+                print(f"Saved personal photo: {file_path}", file=sys.stderr)
+            
+            # Preserve existing document paths if not updating
+            if document.notes:
+                try:
+                    existing_data = json.loads(document.notes)
+                    for path_key in ['passport_copy_path', 'id_copy_path', 'personal_photo_path']:
+                        if path_key not in visa_details and path_key in existing_data:
+                            visa_details[path_key] = existing_data[path_key]
+                except (json.JSONDecodeError, TypeError):
+                    pass
+            
             print(f"VISA details to save: {visa_details}", file=sys.stderr)
             document.notes = json.dumps(visa_details)
             print(f"Document notes after setting: {document.notes[:100]}...", file=sys.stderr)
