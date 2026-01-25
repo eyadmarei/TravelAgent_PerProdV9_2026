@@ -1165,11 +1165,22 @@ def download_invoice_pdf(invoice_id):
                 if item.start_date and item.end_date:
                     dates = f"{item.start_date.strftime('%d %b')} - {item.end_date.strftime('%d %b %Y')}"
                 
+                # Clean up description - extract just the service name, remove dates and guest info
+                description = item.description or ''
+                # If description contains pipe separators, take just the first part (service name)
+                if '|' in description:
+                    description = description.split('|')[0].strip()
+                # If description starts with service type, clean it up
+                if description.upper().startswith(item.service_type):
+                    description = description[len(item.service_type):].strip()
+                    if description.startswith('-'):
+                        description = description[1:].strip()
+                
                 table_data.append([
                     booking.reference_number,
                     booking.lead_guest_name or 'N/A',
                     item.service_type,
-                    item.description or '',
+                    description,
                     dates,
                     f'${item.amount:.2f}'
                 ])
