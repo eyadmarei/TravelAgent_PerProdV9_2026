@@ -226,64 +226,78 @@
                         <!-- Hotel Specific Display -->
                         {% elif service_item.service_type == 'HOTEL' %}
                             {% if data %}
-                                <div class="row">
-                                    <div class="col-md-6">
-                                        <table class="table table-borderless">
-                                            <tr>
-                                                <td class="text-muted" style="width: 40%;">Hotel Name:</td>
-                                                <td><strong>{{ data.hotel_name or service_item.description }}</strong></td>
-                                            </tr>
-                                            {% if data.hotel_address or data.address %}
-                                            <tr>
-                                                <td class="text-muted">Address:</td>
-                                                <td><strong>{{ data.hotel_address or data.address }}</strong></td>
-                                            </tr>
-                                            {% endif %}
-                                            <tr>
-                                                <td class="text-muted">Check-in:</td>
-                                                <td><strong>{{ data.from_date or data.check_in_date or (service_item.start_date.strftime('%d %b %Y') if service_item.start_date else 'N/A') }}{% if data.check_in_time %} at {{ data.check_in_time }}{% endif %}</strong></td>
-                                            </tr>
-                                            <tr>
-                                                <td class="text-muted">Check-out:</td>
-                                                <td><strong>{{ data.to_date or data.check_out_date or (service_item.end_date.strftime('%d %b %Y') if service_item.end_date else 'N/A') }}{% if data.check_out_time %} at {{ data.check_out_time }}{% endif %}</strong></td>
-                                            </tr>
-                                            {% if service_item.start_date and service_item.end_date %}
-                                            <tr>
-                                                <td class="text-muted">Number of Nights:</td>
-                                                <td><strong>{{ (service_item.end_date - service_item.start_date).days }}</strong></td>
-                                            </tr>
-                                            {% endif %}
-                                        </table>
+                                <!-- Hotel Name & Address Header -->
+                                <div class="mb-4 p-3 rounded" style="background: linear-gradient(135deg, #0B1F3B 0%, #1a365d 100%); color: white;">
+                                    <h4 class="mb-1"><i class="fas fa-hotel me-2"></i>{{ data.hotel_name or service_item.description }}</h4>
+                                    {% if data.hotel_address or data.address %}
+                                    <p class="mb-0 opacity-75"><i class="fas fa-map-marker-alt me-2"></i>{{ data.hotel_address or data.address }}</p>
+                                    {% endif %}
+                                    {% if data.hotel_phone or data.phone %}
+                                    <p class="mb-0 opacity-75"><i class="fas fa-phone me-2"></i>{{ data.hotel_phone or data.phone }}</p>
+                                    {% endif %}
+                                </div>
+                                
+                                <!-- Stay Details Grid -->
+                                <div class="row g-3 mb-4">
+                                    <div class="col-md-3">
+                                        <div class="p-3 bg-light rounded text-center h-100">
+                                            <div class="text-muted small text-uppercase mb-1">Check-in</div>
+                                            <div class="fw-bold" style="color: #0B1F3B; font-size: 1.1em;">
+                                                {% if service_item.start_date %}{{ service_item.start_date.strftime('%d %b %Y') }}{% elif data.from_date %}{{ data.from_date }}{% else %}N/A{% endif %}
+                                            </div>
+                                            {% if data.check_in_time %}<div class="text-muted small">{{ data.check_in_time }}</div>{% endif %}
+                                        </div>
                                     </div>
-                                    <div class="col-md-6">
-                                        <table class="table table-borderless">
-                                            {% if data.confirmation_reference %}
-                                            <tr>
-                                                <td class="text-muted" style="width: 40%;">Confirmation No:</td>
-                                                <td><strong>{{ data.confirmation_reference }}</strong></td>
-                                            </tr>
-                                            {% endif %}
-                                            {% if data.lead_guest_name %}
-                                            <tr>
-                                                <td class="text-muted">Lead Guest:</td>
-                                                <td><strong>{{ data.lead_guest_name }}</strong></td>
-                                            </tr>
-                                            {% endif %}
-                                            {% if data.meal_plan or data.board_basis %}
-                                            <tr>
-                                                <td class="text-muted">Meal Plan:</td>
-                                                <td><strong>{{ data.meal_plan or data.board_basis }}</strong></td>
-                                            </tr>
-                                            {% endif %}
-                                            {% if data.hotel_phone or data.phone %}
-                                            <tr>
-                                                <td class="text-muted">Hotel Contact:</td>
-                                                <td><strong>{{ data.hotel_phone or data.phone }}</strong></td>
-                                            </tr>
-                                            {% endif %}
-                                        </table>
+                                    <div class="col-md-3">
+                                        <div class="p-3 bg-light rounded text-center h-100">
+                                            <div class="text-muted small text-uppercase mb-1">Check-out</div>
+                                            <div class="fw-bold" style="color: #0B1F3B; font-size: 1.1em;">
+                                                {% if service_item.end_date %}{{ service_item.end_date.strftime('%d %b %Y') }}{% elif data.to_date %}{{ data.to_date }}{% else %}N/A{% endif %}
+                                            </div>
+                                            {% if data.check_out_time %}<div class="text-muted small">{{ data.check_out_time }}</div>{% endif %}
+                                        </div>
+                                    </div>
+                                    <div class="col-md-3">
+                                        <div class="p-3 bg-light rounded text-center h-100">
+                                            <div class="text-muted small text-uppercase mb-1">Nights</div>
+                                            <div class="fw-bold" style="color: #F36B21; font-size: 1.3em;">
+                                                {% if service_item.start_date and service_item.end_date %}{{ (service_item.end_date - service_item.start_date).days }}{% else %}N/A{% endif %}
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div class="col-md-3">
+                                        <div class="p-3 bg-light rounded text-center h-100">
+                                            <div class="text-muted small text-uppercase mb-1">Confirmation</div>
+                                            <div class="fw-bold" style="color: #0B1F3B; font-size: 1em;">
+                                                {{ data.confirmation_reference or 'Pending' }}
+                                            </div>
+                                        </div>
                                     </div>
                                 </div>
+                                
+                                <!-- Additional Details -->
+                                {% if data.lead_guest_name or data.meal_plan or data.board_basis %}
+                                <div class="row mb-3">
+                                    {% if data.lead_guest_name %}
+                                    <div class="col-md-6">
+                                        <div class="d-flex align-items-center">
+                                            <i class="fas fa-user me-2 text-muted"></i>
+                                            <span class="text-muted me-2">Lead Guest:</span>
+                                            <strong>{{ data.lead_guest_name }}</strong>
+                                        </div>
+                                    </div>
+                                    {% endif %}
+                                    {% if data.meal_plan or data.board_basis %}
+                                    <div class="col-md-6">
+                                        <div class="d-flex align-items-center">
+                                            <i class="fas fa-utensils me-2 text-muted"></i>
+                                            <span class="text-muted me-2">Meal Plan:</span>
+                                            <strong>{{ data.meal_plan or data.board_basis }}</strong>
+                                        </div>
+                                    </div>
+                                    {% endif %}
+                                </div>
+                                {% endif %}
                                 
                                 {% if data.special_requests %}
                                 <div class="mt-3 p-3 bg-light rounded">
