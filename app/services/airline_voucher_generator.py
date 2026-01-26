@@ -2271,7 +2271,7 @@ class AirlineVoucherGenerator:
             doc.add_paragraph()
     
     def _add_word_hotels_section(self, doc, hotels):
-        """Add hotels section"""
+        """Add hotels section with full room details"""
         # Hotels section title
         hotels_title = doc.add_paragraph()
         hotels_run = hotels_title.add_run('HOTEL ACCOMMODATION')
@@ -2286,8 +2286,8 @@ class AirlineVoucherGenerator:
             hotel_run.bold = True
             hotel_run.font.size = Pt(11)
             
-            # Hotel details table
-            hotel_table = doc.add_table(rows=7, cols=2)
+            # Hotel details table (reduced to 5 rows for main info)
+            hotel_table = doc.add_table(rows=5, cols=2)
             hotel_table.style = 'Table Grid'
             
             hotel_data = [
@@ -2295,9 +2295,7 @@ class AirlineVoucherGenerator:
                 ('Address', hotel.get('address', '')),
                 ('Check-in', hotel.get('checkin_date', '')),
                 ('Check-out', hotel.get('checkout_date', '')),
-                ('Nights', hotel.get('nights', '')),
-                ('Room Type', hotel.get('room_type', '')),
-                ('Meal Plan', hotel.get('meal_plan', ''))
+                ('Nights', f"{hotel.get('nights', '')} nights" if hotel.get('nights') else '')
             ]
             
             for j, (label, value) in enumerate(hotel_data):
@@ -2308,13 +2306,72 @@ class AirlineVoucherGenerator:
                 value_cell = hotel_table.cell(j, 1)
                 value_cell.paragraphs[0].add_run(str(value))
             
-            # Lead passengers
-            lead_passengers = hotel.get('lead_passengers', [])
-            if lead_passengers:
-                doc.add_paragraph().add_run('Lead Passengers:').bold = True
-                for passenger in lead_passengers:
-                    if passenger:
-                        doc.add_paragraph(f"• {passenger}", style='List Bullet')
+            # Add room details table if rooms data exists
+            rooms = hotel.get('rooms', [])
+            if rooms and isinstance(rooms, list) and len(rooms) > 0:
+                doc.add_paragraph()
+                room_title_para = doc.add_paragraph()
+                room_title_run = room_title_para.add_run(f'Room Details ({len(rooms)} room{"s" if len(rooms) > 1 else ""})')
+                room_title_run.bold = True
+                room_title_run.font.size = Pt(10)
+                
+                # Room details table with headers
+                room_table = doc.add_table(rows=len(rooms) + 1, cols=4)
+                room_table.style = 'Table Grid'
+                
+                # Headers
+                room_headers = ['Room', 'Guest Name', 'Occupancy', 'Board Basis']
+                for col_idx, header in enumerate(room_headers):
+                    cell = room_table.cell(0, col_idx)
+                    cell.paragraphs[0].add_run(header).bold = True
+                    self._set_cell_background(cell, '#fff8f0')
+                
+                # Room data rows
+                for room_idx, room in enumerate(rooms):
+                    row_num = room_idx + 1
+                    
+                    # Room type/category
+                    room_type = room.get('room_type') or room.get('category') or 'Standard'
+                    room_table.cell(row_num, 0).paragraphs[0].add_run(str(room_type))
+                    
+                    # Guest name
+                    guest_name = room.get('guest_name') or room.get('lead_passenger') or room.get('lead_guest') or 'Not specified'
+                    room_table.cell(row_num, 1).paragraphs[0].add_run(str(guest_name))
+                    
+                    # Occupancy
+                    adults = room.get('adults', 2)
+                    children = room.get('children', 0)
+                    occupancy = f"{adults} Adult{'s' if adults != 1 else ''}"
+                    if children:
+                        occupancy += f", {children} Child{'ren' if children > 1 else ''}"
+                    room_table.cell(row_num, 2).paragraphs[0].add_run(occupancy)
+                    
+                    # Board basis
+                    board_basis = room.get('board_basis') or room.get('meal_plan') or 'Room Only'
+                    room_table.cell(row_num, 3).paragraphs[0].add_run(str(board_basis))
+            else:
+                # Fallback to simple room type and meal plan if no detailed rooms
+                room_info_para = doc.add_paragraph()
+                room_info_para.add_run('Room Type: ').bold = True
+                room_info_para.add_run(hotel.get('room_type', 'Standard'))
+                room_info_para.add_run('  |  ')
+                room_info_para.add_run('Meal Plan: ').bold = True
+                room_info_para.add_run(hotel.get('meal_plan', 'Room Only'))
+                
+                # Lead passengers
+                lead_passengers = hotel.get('lead_passengers', [])
+                if lead_passengers:
+                    doc.add_paragraph().add_run('Lead Passengers:').bold = True
+                    for passenger in lead_passengers:
+                        if passenger:
+                            doc.add_paragraph(f"• {passenger}", style='List Bullet')
+            
+            # Add notes if present
+            notes = hotel.get('notes', '')
+            if notes:
+                notes_para = doc.add_paragraph()
+                notes_para.add_run('Notes: ').bold = True
+                notes_para.add_run(str(notes))
             
             doc.add_paragraph()
     
