@@ -296,9 +296,25 @@
                             </td>
                             <td>
                                 {% if booking.service_items %}
-                                <a href="{{ url_for('booking.confirm_service', item_id=booking.service_items[0].id) }}" class="btn btn-sm btn-outline-primary">
+                                {% set service = booking.service_items[0] %}
+                                <a href="{{ url_for('booking.confirm_service', item_id=service.id) }}" class="btn btn-sm btn-outline-primary me-1" title="Edit">
                                     <i class="fas fa-edit"></i>
                                 </a>
+                                {% if current_period.status == 'OPEN' and not service.is_cancelled %}
+                                <button type="button" class="btn btn-sm btn-warning" 
+                                        data-bs-toggle="modal" 
+                                        data-bs-target="#cancelServiceModal"
+                                        data-item-id="{{ service.id }}"
+                                        data-booking-ref="{{ booking.reference_number }}"
+                                        data-service-type="{{ service.service_type }}"
+                                        data-description="{{ service.description or '' }}"
+                                        data-amount="{{ service.selling_price or 0 }}"
+                                        title="Cancel & Refund">
+                                    <i class="fas fa-times"></i>
+                                </button>
+                                {% elif service.is_cancelled %}
+                                <span class="badge bg-secondary">Cancelled</span>
+                                {% endif %}
                                 {% endif %}
                             </td>
                         </tr>
@@ -569,6 +585,115 @@ document.addEventListener('DOMContentLoaded', function() {
         </div>
     </div>
 </div>
+
+<!-- Cancel Service Modal -->
+<div class="modal fade" id="cancelServiceModal" tabindex="-1">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <div class="modal-header" style="background-color: #dc3545; color: white;">
+                <h5 class="modal-title"><i class="fas fa-times-circle me-2"></i>Cancel Service & Issue Refund</h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+            </div>
+            <form method="POST" action="" id="cancelServiceForm">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}"/>
+                <div class="modal-body">
+                    <div class="alert alert-warning">
+                        <i class="fas fa-exclamation-triangle me-2"></i>
+                        <strong>Warning:</strong> This will cancel the service and create a credit memo for the agency.
+                    </div>
+                    
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="mb-3">
+                                <p><strong>Booking:</strong> <span id="cancelBookingRef"></span></p>
+                                <p><strong>Service:</strong> <span id="cancelServiceType"></span></p>
+                                <p><strong>Description:</strong> <span id="cancelDescription"></span></p>
+                                <p><strong>Original Amount:</strong> $<span id="cancelOriginalAmount"></span></p>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="mb-3">
+                                <label class="form-label fw-bold">Customer Cancellation Fee (Amount Agency Pays)</label>
+                                <div class="input-group">
+                                    <span class="input-group-text">$</span>
+                                    <input type="number" class="form-control" step="0.01" min="0" 
+                                           name="customer_cancellation_fee" id="customerFee" value="0">
+                                </div>
+                                <small class="text-muted">Set to $0 for full refund</small>
+                            </div>
+                            <div class="mb-3">
+                                <label class="form-label fw-bold">Supplier Cancellation Fee (Cost to You)</label>
+                                <div class="input-group">
+                                    <span class="input-group-text">$</span>
+                                    <input type="number" class="form-control" step="0.01" min="0" 
+                                           name="supplier_cancellation_fee" id="supplierFee" value="0">
+                                </div>
+                                <small class="text-muted">What the supplier charges you for cancellation</small>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label class="form-label fw-bold">Cancellation Reason</label>
+                        <textarea class="form-control" name="cancel_reason" rows="3" 
+                                  placeholder="e.g., Hotel didn't confirm the booking correctly..."></textarea>
+                    </div>
+                    
+                    <div class="alert alert-info" id="refundCalculation">
+                        <strong>Refund Calculation:</strong>
+                        <div>Original Amount: $<span id="calcOriginal">0.00</span></div>
+                        <div>- Cancellation Fee: $<span id="calcFee">0.00</span></div>
+                        <hr class="my-1">
+                        <div><strong>Credit Amount: $<span id="calcCredit">0.00</span></strong></div>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+                    <button type="submit" class="btn btn-danger">
+                        <i class="fas fa-times-circle me-2"></i>Cancel Service & Create Credit Memo
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<script>
+const cancelModal = document.getElementById('cancelServiceModal');
+if (cancelModal) {
+    cancelModal.addEventListener('show.bs.modal', function(event) {
+        const button = event.relatedTarget;
+        const itemId = button.getAttribute('data-item-id');
+        const bookingRef = button.getAttribute('data-booking-ref');
+        const serviceType = button.getAttribute('data-service-type');
+        const description = button.getAttribute('data-description');
+        const amount = parseFloat(button.getAttribute('data-amount')) || 0;
+        
+        document.getElementById('cancelBookingRef').textContent = bookingRef;
+        document.getElementById('cancelServiceType').textContent = serviceType;
+        document.getElementById('cancelDescription').textContent = description || 'N/A';
+        document.getElementById('cancelOriginalAmount').textContent = amount.toFixed(2);
+        document.getElementById('calcOriginal').textContent = amount.toFixed(2);
+        document.getElementById('calcCredit').textContent = amount.toFixed(2);
+        
+        document.getElementById('customerFee').value = '0';
+        document.getElementById('supplierFee').value = '0';
+        document.getElementById('calcFee').textContent = '0.00';
+        
+        document.getElementById('cancelServiceForm').action = '/b2b/cancel_service/' + itemId;
+    });
+    
+    document.getElementById('customerFee').addEventListener('input', updateRefundCalc);
+    
+    function updateRefundCalc() {
+        const original = parseFloat(document.getElementById('cancelOriginalAmount').textContent) || 0;
+        const fee = parseFloat(document.getElementById('customerFee').value) || 0;
+        const credit = Math.max(0, original - fee);
+        document.getElementById('calcFee').textContent = fee.toFixed(2);
+        document.getElementById('calcCredit').textContent = credit.toFixed(2);
+    }
+}
+</script>
 
 <style>
 .hover-card {
