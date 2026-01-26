@@ -20,7 +20,7 @@ from datetime import datetime
 
 invoice_api = Blueprint('invoice_api', __name__)
 
-@invoice_api.route('/api/invoice/<int:booking_id>/generate', methods=['POST'])
+@invoice_api.route('/api/invoice/<int:booking_id>/generate', methods=['GET', 'POST'])
 
 def generate_invoice_pdf(booking_id):
     """Generate PDF invoice for a booking"""
