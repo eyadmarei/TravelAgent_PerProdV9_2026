@@ -3243,20 +3243,28 @@ def cancel_b2b_service(item_id):
         flash('You do not have permission to cancel B2B services', 'error')
         return redirect(url_for('b2b.dashboard'))
     
-    # Verify this booking belongs to a B2B agency invoice
-    if not booking.agency_invoice_id:
-        flash('This service is not part of a B2B invoice', 'error')
+    # Check if this is a B2B booking - it should have a billing_period_id
+    if not booking.billing_period_id:
+        flash('This booking is not part of a B2B billing period', 'error')
         return redirect(url_for('b2b.dashboard'))
     
-    invoice = AgencyInvoice.query.get(booking.agency_invoice_id)
-    if not invoice:
-        flash('Invoice not found', 'error')
+    # Get the billing period
+    billing_period = BillingPeriod.query.get(booking.billing_period_id)
+    if not billing_period:
+        flash('Billing period not found', 'error')
         return redirect(url_for('b2b.dashboard'))
+    
+    # Get the invoice if it exists (may be None for non-invoiced bookings)
+    invoice = None
+    if booking.agency_invoice_id:
+        invoice = AgencyInvoice.query.get(booking.agency_invoice_id)
     
     # Check if this item can be cancelled
     if service_item.is_cancelled:
         flash('This service item has already been cancelled', 'warning')
-        return redirect(url_for('b2b.invoice_details', invoice_id=invoice.id))
+        if invoice:
+            return redirect(url_for('b2b.invoice_details', invoice_id=invoice.id))
+        return redirect(url_for('b2b.agency_detail', agency_id=billing_period.agency_id))
     
     # Process cancellation
     reason = request.form.get('cancel_reason', '')
@@ -3356,27 +3364,31 @@ def cancel_b2b_service(item_id):
     # Recalculate booking total
     booking.total_amount = sum(float(item.amount or 0) for item in booking.service_items)
     
-    # Recalculate agency invoice total - sum of all booking totals linked to this invoice
-    invoice_total = 0
-    for inv_booking in Booking.query.filter_by(agency_invoice_id=invoice.id).all():
-        invoice_total += sum(float(item.amount or 0) for item in inv_booking.service_items)
-    
-    invoice.total_amount = invoice_total
-    print(f"B2B CANCEL SERVICE: Updated invoice {invoice.id} total to ${invoice_total:.2f}", file=sys.stderr)
+    # Recalculate agency invoice total if there's an invoice
+    if invoice:
+        invoice_total = 0
+        for inv_booking in Booking.query.filter_by(agency_invoice_id=invoice.id).all():
+            invoice_total += sum(float(item.amount or 0) for item in inv_booking.service_items)
+        
+        invoice.total_amount = invoice_total
+        print(f"B2B CANCEL SERVICE: Updated invoice {invoice.id} total to ${invoice_total:.2f}", file=sys.stderr)
     
     # Commit changes
     try:
         db.session.commit()
         print(f"B2B CANCEL SERVICE: Database commit successful", file=sys.stderr)
         
+        refund_amt = service_item.refund_amount or 0
         if credit_memo_number:
-            flash(f'Service cancelled. Credit memo {credit_memo_number} created for ${service_item.refund_amount:.2f}. Invoice total updated.', 'success')
+            flash(f'Service cancelled. Credit memo {credit_memo_number} created for ${refund_amt:.2f}. Invoice total updated.', 'success')
         else:
-            flash(f'Service cancelled. Customer amount updated from ${original_selling:.2f} to ${new_customer_amount:.2f}. Invoice total updated.', 'success')
+            flash(f'Service cancelled successfully. Refund amount: ${refund_amt:.2f}', 'success')
     except Exception as e:
         print(f"B2B CANCEL SERVICE ERROR: Database commit failed: {e}", file=sys.stderr)
         db.session.rollback()
         flash('Failed to cancel service due to database error', 'error')
     
-    # Redirect back to invoice details
-    return redirect(url_for('b2b.invoice_details', invoice_id=invoice.id))
+    # Redirect back - invoice details if invoiced, agency detail if not
+    if invoice:
+        return redirect(url_for('b2b.invoice_details', invoice_id=invoice.id))
+    return redirect(url_for('b2b.agency_detail', agency_id=billing_period.agency_id))
