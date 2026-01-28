@@ -228,7 +228,7 @@
                             {% if data %}
                                 <!-- Hotel Name & Address Header -->
                                 <div class="mb-4 p-3 rounded" style="background: linear-gradient(135deg, #0B1F3B 0%, #1a365d 100%); color: white;">
-                                    <h4 class="mb-1"><i class="fas fa-hotel me-2"></i>{{ data.hotel_name or service_item.description }}</h4>
+                                    <h4 class="mb-1" style="color: #FFD700; font-weight: 700; text-shadow: 1px 1px 2px rgba(0,0,0,0.3);"><i class="fas fa-hotel me-2" style="color: #F36B21;"></i>{{ data.hotel_name or service_item.description }}</h4>
                                     {% if data.hotel_address or data.address %}
                                     <p class="mb-0 opacity-75"><i class="fas fa-map-marker-alt me-2"></i>{{ data.hotel_address or data.address }}</p>
                                     {% endif %}
