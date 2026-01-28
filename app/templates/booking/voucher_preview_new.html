@@ -831,14 +831,20 @@ document.addEventListener('DOMContentLoaded', function() {
 
 <style>
 @media print {
-    .btn, nav, .breadcrumb, footer, .sidebar, .navbar { display: none !important; }
+    .btn, nav, .breadcrumb, footer, .sidebar, .navbar, .top-bar, .theme-toggle, .help-btn, .logout-btn, 
+    a[href*="logout"], a[href*="help"], .fa-sign-out-alt, .fa-question-circle,
+    header, .header, #header, .nav-container, .navigation,
+    .burger-toggle-container, .burger-menu-btn, .theme-btn, #sidebar, #main-sidebar-toggle,
+    .app-container > nav { display: none !important; visibility: hidden !important; height: 0 !important; overflow: hidden !important; }
     .card { border: none !important; box-shadow: none !important; }
-    .container, .container-fluid { max-width: 100% !important; padding: 0 !important; }
-    body { background: white !important; }
-    .col-md-9, .col-md-12 { width: 100% !important; max-width: 100% !important; }
+    .container, .container-fluid { max-width: 100% !important; padding: 0 !important; margin: 0 !important; }
+    body { background: white !important; padding-top: 0 !important; margin-top: 0 !important; }
+    .col-md-9, .col-md-12, .col-md-3 { width: 100% !important; max-width: 100% !important; }
     * { -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; }
     .table { page-break-inside: avoid; }
     .row.mt-4.pt-4 { page-break-inside: avoid; }
+    .main-content { margin-left: 0 !important; padding-top: 0 !important; }
+    .app-container { display: block !important; }
 }
 @page {
     size: A4 portrait;
