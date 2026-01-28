@@ -238,12 +238,22 @@
                                 </div>
                                 
                                 <!-- Stay Details Grid -->
+                                {% set checkin_date = service_item.start_date or (data.from_date if data.from_date else None) %}
+                                {% set checkout_date = service_item.end_date or (data.to_date if data.to_date else None) %}
                                 <div class="row g-3 mb-4">
                                     <div class="col-md-3">
                                         <div class="p-3 bg-light rounded text-center h-100">
                                             <div class="text-muted small text-uppercase mb-1">Check-in</div>
-                                            <div class="fw-bold" style="color: #0B1F3B; font-size: 1.1em;">
-                                                {% if service_item.start_date %}{{ service_item.start_date.strftime('%d %b %Y') }}{% elif data.from_date %}{{ data.from_date }}{% else %}N/A{% endif %}
+                                            <div class="fw-bold display-hotel-checkin" style="color: #0B1F3B; font-size: 1.1em;" data-raw-date="{{ checkin_date }}">
+                                                {% if checkin_date %}
+                                                    {% if checkin_date is string %}
+                                                        {% set parts = checkin_date.split('-') %}
+                                                        {% if parts|length == 3 %}
+                                                            {% set months = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'] %}
+                                                            {{ parts[2]|int }} {{ months[parts[1]|int - 1] }} {{ parts[0] }}
+                                                        {% else %}{{ checkin_date }}{% endif %}
+                                                    {% else %}{{ checkin_date.strftime('%d %b %Y') }}{% endif %}
+                                                {% else %}N/A{% endif %}
                                             </div>
                                             {% if data.check_in_time %}<div class="text-muted small">{{ data.check_in_time }}</div>{% endif %}
                                         </div>
@@ -251,8 +261,16 @@
                                     <div class="col-md-3">
                                         <div class="p-3 bg-light rounded text-center h-100">
                                             <div class="text-muted small text-uppercase mb-1">Check-out</div>
-                                            <div class="fw-bold" style="color: #0B1F3B; font-size: 1.1em;">
-                                                {% if service_item.end_date %}{{ service_item.end_date.strftime('%d %b %Y') }}{% elif data.to_date %}{{ data.to_date }}{% else %}N/A{% endif %}
+                                            <div class="fw-bold display-hotel-checkout" style="color: #0B1F3B; font-size: 1.1em;" data-raw-date="{{ checkout_date }}">
+                                                {% if checkout_date %}
+                                                    {% if checkout_date is string %}
+                                                        {% set parts = checkout_date.split('-') %}
+                                                        {% if parts|length == 3 %}
+                                                            {% set months = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'] %}
+                                                            {{ parts[2]|int }} {{ months[parts[1]|int - 1] }} {{ parts[0] }}
+                                                        {% else %}{{ checkout_date }}{% endif %}
+                                                    {% else %}{{ checkout_date.strftime('%d %b %Y') }}{% endif %}
+                                                {% else %}N/A{% endif %}
                                             </div>
                                             {% if data.check_out_time %}<div class="text-muted small">{{ data.check_out_time }}</div>{% endif %}
                                         </div>
@@ -260,8 +278,8 @@
                                     <div class="col-md-3">
                                         <div class="p-3 bg-light rounded text-center h-100">
                                             <div class="text-muted small text-uppercase mb-1">Nights</div>
-                                            <div class="fw-bold" style="color: #F36B21; font-size: 1.3em;">
-                                                {% if service_item.start_date and service_item.end_date %}{{ (service_item.end_date - service_item.start_date).days }}{% else %}N/A{% endif %}
+                                            <div class="fw-bold display-hotel-nights" style="color: #F36B21; font-size: 1.3em;" data-checkin="{{ checkin_date }}" data-checkout="{{ checkout_date }}">
+                                                <span class="calc-nights"></span>
                                             </div>
                                         </div>
                                     </div>
@@ -779,6 +797,37 @@
         </div>
     </div>
 </div>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    function parseDate(dateStr) {
+        if (!dateStr || dateStr === 'None') return null;
+        const ymdMatch = dateStr.match(/^(\d{4})-(\d{2})-(\d{2})/);
+        if (ymdMatch) {
+            return new Date(parseInt(ymdMatch[1]), parseInt(ymdMatch[2]) - 1, parseInt(ymdMatch[3]));
+        }
+        return null;
+    }
+    
+    document.querySelectorAll('.display-hotel-nights').forEach(function(el) {
+        const checkin = el.getAttribute('data-checkin');
+        const checkout = el.getAttribute('data-checkout');
+        const checkinDate = parseDate(checkin);
+        const checkoutDate = parseDate(checkout);
+        
+        if (checkinDate && checkoutDate) {
+            const nights = Math.round((checkoutDate - checkinDate) / (1000 * 60 * 60 * 24));
+            if (nights > 0) {
+                el.textContent = nights + ' Night' + (nights > 1 ? 's' : '');
+            } else {
+                el.textContent = 'N/A';
+            }
+        } else {
+            el.textContent = 'N/A';
+        }
+    });
+});
+</script>
 
 <style>
 @media print {
