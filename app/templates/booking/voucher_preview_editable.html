@@ -303,14 +303,30 @@
     @media print {
       html, body { height: auto; }
       body { background:#fff; padding:0; margin:0; }
-      .container { display:block; }
-      .editor-panel, .status { display:none !important; }
-      .preview-panel { box-shadow:none; }
+      .container { display:block; max-width: none; }
+      .editor-panel, .status, .popup-close, .toolbar { display:none !important; }
+      .preview-panel { box-shadow:none; padding: 0; margin: 0; }
       .voucher {
-        padding:15px;
+        padding: 20px;
         box-shadow: none;
         width: 100%;
         min-height: auto;
+        border: none;
+      }
+      .voucher-header { page-break-inside: avoid; }
+      .section { page-break-inside: avoid; }
+      .hotel-card, .flight-card, .transport-card { page-break-inside: avoid; }
+      table { page-break-inside: avoid; }
+      .thank-you-message { 
+        page-break-inside: avoid;
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
+      }
+      .footer { page-break-inside: avoid; }
+      /* Keep colors in print */
+      * {
+        -webkit-print-color-adjust: exact !important;
+        print-color-adjust: exact !important;
       }
     }
 
@@ -1152,9 +1168,33 @@
                 </thead>
                 <tbody>
                   <tr>
-                    <td style="border:1px solid #ddd; padding:8px;" class="display-hotel-checkin editable-table-cell" contenteditable="true" data-field="hotelCheckin{{ loop.index0 }}" data-type="date">{{ hotel.checkin_date or 'Check-in' }}</td>
-                    <td style="border:1px solid #ddd; padding:8px;" class="display-hotel-checkout editable-table-cell" contenteditable="true" data-field="hotelCheckout{{ loop.index0 }}" data-type="date">{{ hotel.checkout_date or 'Check-out' }}</td>
-                    <td style="border:1px solid #ddd; padding:8px;" class="display-hotel-nights editable-table-cell" contenteditable="true" data-field="hotelNights{{ loop.index0 }}" data-auto-calc="true">{{ hotel.nights or 'Nights' }} nights</td>
+                    {% set checkin_formatted = hotel.checkin_date %}
+                    {% if hotel.checkin_date and '-' in hotel.checkin_date|string %}
+                    {% set parts = hotel.checkin_date.split('-') %}
+                    {% if parts|length == 3 and parts[0]|length == 4 %}
+                    {% set months = ['', 'Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'] %}
+                    {% set month_idx = parts[1]|int %}
+                    {% set checkin_formatted = parts[2] ~ ' ' ~ months[month_idx] ~ ' ' ~ parts[0] %}
+                    {% endif %}
+                    {% endif %}
+                    {% set checkout_formatted = hotel.checkout_date %}
+                    {% if hotel.checkout_date and '-' in hotel.checkout_date|string %}
+                    {% set parts = hotel.checkout_date.split('-') %}
+                    {% if parts|length == 3 and parts[0]|length == 4 %}
+                    {% set months = ['', 'Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'] %}
+                    {% set month_idx = parts[1]|int %}
+                    {% set checkout_formatted = parts[2] ~ ' ' ~ months[month_idx] ~ ' ' ~ parts[0] %}
+                    {% endif %}
+                    {% endif %}
+                    {% set nights_val = hotel.nights %}
+                    {% if not nights_val or nights_val == '' or nights_val == 'N/A' %}
+                    {% if hotel.checkin_date and hotel.checkout_date %}
+                    {% set nights_val = 'auto' %}
+                    {% endif %}
+                    {% endif %}
+                    <td style="border:1px solid #ddd; padding:8px;" class="display-hotel-checkin editable-table-cell" contenteditable="true" data-field="hotelCheckin{{ loop.index0 }}" data-type="date" data-raw-date="{{ hotel.checkin_date or '' }}">{{ checkin_formatted or 'Check-in' }}</td>
+                    <td style="border:1px solid #ddd; padding:8px;" class="display-hotel-checkout editable-table-cell" contenteditable="true" data-field="hotelCheckout{{ loop.index0 }}" data-type="date" data-raw-date="{{ hotel.checkout_date or '' }}">{{ checkout_formatted or 'Check-out' }}</td>
+                    <td style="border:1px solid #ddd; padding:8px;" class="display-hotel-nights editable-table-cell" contenteditable="true" data-field="hotelNights{{ loop.index0 }}" data-auto-calc="true" data-checkin="{{ hotel.checkin_date or '' }}" data-checkout="{{ hotel.checkout_date or '' }}">{% if nights_val and nights_val != 'auto' and nights_val != '' %}{{ nights_val }} night{% if nights_val|int > 1 %}s{% endif %}{% else %}<span class="calc-nights"></span>{% endif %}</td>
                     <td style="border:1px solid #ddd; padding:8px;" class="display-hotel-roomtype editable-table-cell" contenteditable="true" data-field="hotelRoomType{{ loop.index0 }}">{{ hotel.room_type or 'Room Type' }}</td>
                     <td style="border:1px solid #ddd; padding:8px;" class="display-hotel-mealplan editable-table-cell" contenteditable="true" data-field="hotelMealPlan{{ loop.index0 }}">{% if hotel.meal_plan == 'Free Text' %}{{ hotel.custom_meal_text or 'Room Only' }}{% else %}{{ hotel.meal_plan or 'Room Only' }}{% endif %}</td>
                   </tr>
@@ -1495,9 +1535,21 @@
           </div>
         </div>
 
-        <div class="footer">
-          <div>
-            <strong>Contact:</strong> {{ company_config.email }} • {{ company_config.website }} • {{ company_config.phone }} • {{ company_config.address }}
+        <!-- Thank You Message -->
+        <div class="thank-you-message" style="margin-top: 25px; padding: 20px; background: linear-gradient(135deg, #f0f7ff 0%, #e8f4f8 100%); border-radius: 8px; text-align: center; border: 1px solid #d0e3f0;">
+          <div style="font-size: 16px; color: #2c5aa0; font-weight: 600; margin-bottom: 8px;">
+            ✨ Thank You for Choosing Us! ✨
+          </div>
+          <div style="font-size: 13px; color: #555; line-height: 1.5;">
+            We are delighted to assist you with your travel arrangements. Should you have any questions or need assistance during your trip, please do not hesitate to contact us. We wish you a wonderful and memorable journey!
+          </div>
+        </div>
+
+        <div class="footer" style="margin-top: 20px; padding-top: 15px; border-top: 2px solid #2c5aa0;">
+          <div style="text-align: center; color: #555; font-size: 12px;">
+            <strong style="color: #2c5aa0;">{{ company_config.name }}</strong><br>
+            {{ company_config.email }} • {{ company_config.website }} • {{ company_config.phone }}<br>
+            {{ company_config.address }}
           </div>
         </div>
       </div>
@@ -2322,7 +2374,87 @@
         html2pdfBtn.title = 'html2pdf library failed to load';
         html2pdfBtn.textContent = '💾 PDF Library Not Available';
       }
+      
+      // Auto-calculate nights for hotels on page load
+      calculateAllHotelNights();
+      // Setup recalculation on date edits
+      setupNightsRecalculation();
     });
+    
+    // Function to calculate nights between two dates (UTC-safe parsing)
+    function calculateNightsBetweenDates(checkinStr, checkoutStr) {
+      if (!checkinStr || !checkoutStr) return null;
+      try {
+        // Parse YYYY-MM-DD format in a timezone-safe way
+        function parseDate(dateStr) {
+          if (!dateStr) return null;
+          // Handle YYYY-MM-DD format
+          const ymdMatch = dateStr.match(/^(\d{4})-(\d{2})-(\d{2})/);
+          if (ymdMatch) {
+            return new Date(parseInt(ymdMatch[1]), parseInt(ymdMatch[2]) - 1, parseInt(ymdMatch[3]));
+          }
+          // Handle DD MMM YYYY format (e.g., "31 Jan 2026")
+          const dmyMatch = dateStr.match(/^(\d{1,2})\s+(\w{3})\s+(\d{4})/);
+          if (dmyMatch) {
+            const months = {'Jan':0,'Feb':1,'Mar':2,'Apr':3,'May':4,'Jun':5,'Jul':6,'Aug':7,'Sep':8,'Oct':9,'Nov':10,'Dec':11};
+            return new Date(parseInt(dmyMatch[3]), months[dmyMatch[2]], parseInt(dmyMatch[1]));
+          }
+          return null;
+        }
+        
+        const checkin = parseDate(checkinStr);
+        const checkout = parseDate(checkoutStr);
+        if (!checkin || !checkout) return null;
+        
+        const diffTime = checkout.getTime() - checkin.getTime();
+        const diffDays = Math.round(diffTime / (1000 * 60 * 60 * 24));
+        return diffDays > 0 ? diffDays : null;
+      } catch (e) {
+        return null;
+      }
+    }
+    
+    // Calculate and display nights for all hotels
+    function calculateAllHotelNights() {
+      document.querySelectorAll('.display-hotel-nights').forEach(nightsCell => {
+        const checkin = nightsCell.getAttribute('data-checkin');
+        const checkout = nightsCell.getAttribute('data-checkout');
+        const calcSpan = nightsCell.querySelector('.calc-nights');
+        
+        if (calcSpan || nightsCell.textContent.trim() === '' || nightsCell.textContent.includes('N/A')) {
+          const nights = calculateNightsBetweenDates(checkin, checkout);
+          if (nights) {
+            nightsCell.textContent = nights + ' night' + (nights > 1 ? 's' : '');
+          } else {
+            nightsCell.textContent = 'N/A';
+          }
+        }
+      });
+    }
+    
+    // Recalculate nights when dates are edited
+    function setupNightsRecalculation() {
+      document.querySelectorAll('.display-hotel-checkin, .display-hotel-checkout').forEach(cell => {
+        cell.addEventListener('blur', function() {
+          const hotelCard = this.closest('.hotel-card');
+          if (!hotelCard) return;
+          
+          const checkinCell = hotelCard.querySelector('.display-hotel-checkin');
+          const checkoutCell = hotelCard.querySelector('.display-hotel-checkout');
+          const nightsCell = hotelCard.querySelector('.display-hotel-nights');
+          
+          if (checkinCell && checkoutCell && nightsCell) {
+            const checkinText = checkinCell.textContent.trim();
+            const checkoutText = checkoutCell.textContent.trim();
+            const nights = calculateNightsBetweenDates(checkinText, checkoutText) || 
+                          calculateNightsBetweenDates(checkinCell.getAttribute('data-raw-date'), checkoutCell.getAttribute('data-raw-date'));
+            if (nights) {
+              nightsCell.textContent = nights + ' night' + (nights > 1 ? 's' : '');
+            }
+          }
+        });
+      });
+    }
 
     /* ===== PDF/Print Actions ===== */
 
