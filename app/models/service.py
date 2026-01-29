@@ -65,6 +65,17 @@ class ServiceItem(db.Model):
     
     def __repr__(self):
         return f'<ServiceItem {self.service_type} for Booking {self.booking_id}>'
+    
+    def get_confirmation_data(self):
+        """Get confirmation data from the associated document"""
+        import json
+        for doc in self.documents:
+            if doc.notes:
+                try:
+                    return json.loads(doc.notes)
+                except:
+                    pass
+        return None
 
 class Document(db.Model):
     """Document attachments for service items"""

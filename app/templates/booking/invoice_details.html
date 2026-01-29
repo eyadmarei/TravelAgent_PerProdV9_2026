@@ -176,6 +176,15 @@
                                         {{ item.start_date.strftime('%d %b') }} - {{ item.end_date.strftime('%d %b %Y') }}
                                     {% elif item.start_date %}
                                         {{ item.start_date.strftime('%d %b %Y') }}
+                                    {% elif item.get_confirmation_data() %}
+                                        {% set conf = item.get_confirmation_data() %}
+                                        {% if conf.from_date and conf.to_date %}
+                                            {{ conf.from_date }} - {{ conf.to_date }}
+                                        {% elif conf.flight_date %}
+                                            {{ conf.flight_date }}
+                                        {% else %}
+                                            -
+                                        {% endif %}
                                     {% else %}
                                         -
                                     {% endif %}

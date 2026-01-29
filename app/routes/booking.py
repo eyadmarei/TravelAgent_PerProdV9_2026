@@ -2020,7 +2020,7 @@ def confirm_service(item_id):
             from_date_str = request.form.get('from_date', '')
             to_date_str = request.form.get('to_date', '')
             
-            # Calculate number of nights
+            # Calculate number of nights and update service item dates
             nights = 0
             date_range_str = ""
             if from_date_str and to_date_str:
@@ -2030,6 +2030,10 @@ def confirm_service(item_id):
                     to_date = datetime.strptime(to_date_str, '%Y-%m-%d')
                     nights = (to_date - from_date).days
                     date_range_str = f"{from_date.strftime('%d-%b')} - {to_date.strftime('%d-%b')}"
+                    # Update service item dates for invoice display
+                    service_item.start_date = from_date.date()
+                    service_item.end_date = to_date.date()
+                    print(f"Updated service item dates: {service_item.start_date} - {service_item.end_date}", file=sys.stderr)
                 except:
                     date_range_str = f"{from_date_str} - {to_date_str}"
             
