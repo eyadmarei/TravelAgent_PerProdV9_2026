@@ -1204,19 +1204,19 @@ def download_invoice_pdf(invoice_id):
         # Track where service items end for styling
         service_items_count = len(table_data)
         
-        # Add totals - changed "TOTAL:" to "Current Period Charges:"
-        table_data.append(['', '', '', '', 'Current Period Charges:', f'${invoice.total_amount:.2f}'])
+        # Add totals - use column spanning by merging first 5 columns for label
+        table_data.append(['', '', '', 'Current Period Charges:', '', f'${invoice.total_amount:.2f}'])
         
         # Show payments breakdown (cash payments vs credit applications)
         cash_payments = sum(p.amount for p in invoice.payments if not p.prepayment_id)
         credit_payments = sum(p.amount for p in invoice.payments if p.prepayment_id)
         
         if credit_payments > 0:
-            table_data.append(['', '', '', '', 'Credits Applied:', f'${credit_payments:.2f}'])
+            table_data.append(['', '', '', 'Credits Applied:', '', f'${credit_payments:.2f}'])
         if cash_payments > 0:
-            table_data.append(['', '', '', '', 'Payments:', f'${cash_payments:.2f}'])
-        table_data.append(['', '', '', '', 'Total Paid:', f'${invoice.get_total_paid():.2f}'])
-        table_data.append(['', '', '', '', 'Balance Due:', f'${invoice.get_outstanding_balance():.2f}'])
+            table_data.append(['', '', '', 'Payments:', '', f'${cash_payments:.2f}'])
+        table_data.append(['', '', '', 'Total Paid:', '', f'${invoice.get_total_paid():.2f}'])
+        table_data.append(['', '', '', 'Balance Due:', '', f'${invoice.get_outstanding_balance():.2f}'])
         
         # Track position for debit row styling
         debit_row_index = None
@@ -1225,10 +1225,10 @@ def download_invoice_pdf(invoice_id):
         # Add Previous Balance (Debit) and TOTAL AMOUNT DUE if there's outstanding debit
         if debit_balance > 0:
             debit_row_index = len(table_data)
-            table_data.append(['', '', '', '', 'Previous Balance (Debit):', f'${debit_balance:.2f}'])
+            table_data.append(['', '', '', 'Previous Balance (Debit):', '', f'${debit_balance:.2f}'])
             total_due_row_index = len(table_data)
             total_amount_due = invoice.total_amount + debit_balance - invoice.get_total_paid()
-            table_data.append(['', '', '', '', 'TOTAL AMOUNT DUE:', f'${total_amount_due:.2f}'])
+            table_data.append(['', '', '', 'TOTAL AMOUNT DUE:', '', f'${total_amount_due:.2f}'])
         
         totals_start_row = service_items_count  # First row of totals section
         
@@ -1266,24 +1266,29 @@ def download_invoice_pdf(invoice_id):
             ('GRID', (0, 0), (-1, -1), 1, colors.HexColor('#CCCCCC')),
             ('FONTSIZE', (0, 1), (-1, -1), 9),
             ('ALIGN', (-1, 1), (-1, -1), 'RIGHT'),
-            ('ALIGN', (4, totals_start_row), (4, -1), 'RIGHT'),
-            ('FONTNAME', (4, totals_start_row), (-1, -1), 'Helvetica-Bold'),
-            ('BACKGROUND', (4, totals_start_row), (-1, -1), light_gray),
-            ('TEXTCOLOR', (4, totals_start_row), (-1, -1), navy_primary),
+            ('ALIGN', (3, totals_start_row), (4, -1), 'RIGHT'),
+            ('FONTNAME', (3, totals_start_row), (-1, -1), 'Helvetica-Bold'),
+            ('BACKGROUND', (3, totals_start_row), (-1, -1), light_gray),
+            ('TEXTCOLOR', (3, totals_start_row), (-1, -1), navy_primary),
+            ('SPAN', (3, totals_start_row), (4, totals_start_row)),  # Span label columns for each totals row
         ]
+        
+        # Add spanning for all totals rows
+        for row_idx in range(totals_start_row, totals_start_row + 10):  # Cover all possible totals rows
+            table_style.append(('SPAN', (3, row_idx), (4, row_idx)))
         
         # Add red/warning styling for debit row if it exists
         if debit_row_index is not None:
             table_style.extend([
-                ('BACKGROUND', (4, debit_row_index), (-1, debit_row_index), warning_red_light),
-                ('TEXTCOLOR', (4, debit_row_index), (-1, debit_row_index), warning_red),
+                ('BACKGROUND', (3, debit_row_index), (-1, debit_row_index), warning_red_light),
+                ('TEXTCOLOR', (3, debit_row_index), (-1, debit_row_index), warning_red),
             ])
         
         # Add emphasis styling for TOTAL AMOUNT DUE row if it exists
         if total_due_row_index is not None:
             table_style.extend([
-                ('BACKGROUND', (4, total_due_row_index), (-1, total_due_row_index), navy_primary),
-                ('TEXTCOLOR', (4, total_due_row_index), (-1, total_due_row_index), colors.white),
+                ('BACKGROUND', (3, total_due_row_index), (-1, total_due_row_index), navy_primary),
+                ('TEXTCOLOR', (3, total_due_row_index), (-1, total_due_row_index), colors.white),
             ])
         
         items_table.setStyle(TableStyle(table_style))
@@ -1372,8 +1377,8 @@ def download_invoice_pdf(invoice_id):
         
         # Contact footer - Corporate email for B2B with full address
         footer_text = Paragraph(
-            '<para align="center"><font size="7" color="#666666">'
-            'رام الله – ش.الارسال – مقابل مجمع المعراج – بجانب الطريفي مول – ط1<br/>'
+            '<para align="center"><font size="8" color="#666666">'
+            'Ramallah - Al-Irsal Street - Opposite Al-Miaraj Complex<br/>'
             'Tel: +970 2 2956640 | +970 2 2953537 | Fax: +970 2 2951331 | Mob: +970 599 440441 | P.O.Box: 27<br/>'
             '<b>Corporate Email: Arabi@nowworld.com</b> | Web: www.arabtravel.ps'
             '</font></para>',
