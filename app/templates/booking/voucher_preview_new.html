@@ -831,24 +831,63 @@ document.addEventListener('DOMContentLoaded', function() {
 
 <style>
 @media print {
+    /* Hide navigation and buttons */
     .btn, nav, .breadcrumb, footer, .sidebar, .navbar, .top-bar, .theme-toggle, .help-btn, .logout-btn, 
     a[href*="logout"], a[href*="help"], .fa-sign-out-alt, .fa-question-circle,
     header, .header, #header, .nav-container, .navigation,
     .burger-toggle-container, .burger-menu-btn, .theme-btn, #sidebar, #main-sidebar-toggle,
-    .app-container > nav { display: none !important; visibility: hidden !important; height: 0 !important; overflow: hidden !important; }
-    .card { border: none !important; box-shadow: none !important; }
+    .app-container > nav, .row.mb-4:first-child { display: none !important; visibility: hidden !important; height: 0 !important; overflow: hidden !important; }
+    
+    /* Force print colors */
+    * { -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; color-adjust: exact !important; }
+    
+    /* Preserve card styling */
+    .card { box-shadow: none !important; }
+    #voucherContent { border: 1px solid #ddd !important; }
+    #voucherContent .card { border: 2px solid #0B1F3B !important; }
+    
+    /* Preserve header colors */
+    .card-header[style*="background-color: #0B1F3B"] {
+        background-color: #0B1F3B !important;
+        color: #FFFFFF !important;
+    }
+    .card-header[style*="background-color: #0B1F3B"] * {
+        color: #FFFFFF !important;
+    }
+    
+    /* Preserve table styling */
+    .table thead { background-color: #f8f9fa !important; }
+    .table thead th { background-color: #f8f9fa !important; border-bottom: 2px solid #dee2e6 !important; }
+    .table td, .table th { border: 1px solid #dee2e6 !important; padding: 8px !important; }
+    
+    /* Preserve badges */
+    .badge.bg-success { background-color: #198754 !important; color: white !important; }
+    .badge.bg-primary { background-color: #0B1F3B !important; color: white !important; }
+    .badge.bg-warning { background-color: #ffc107 !important; }
+    .badge.bg-info { background-color: #0dcaf0 !important; }
+    
+    /* Preserve info boxes */
+    .bg-light { background-color: #f8f9fa !important; }
+    .text-center.p-3.rounded { border: 1px solid #dee2e6 !important; background-color: #f8f9fa !important; }
+    
+    /* Preserve colored text */
+    .text-primary, [style*="color: #F36B21"] { color: #F36B21 !important; }
+    
+    /* Layout adjustments */
     .container, .container-fluid { max-width: 100% !important; padding: 0 !important; margin: 0 !important; }
     body { background: white !important; padding-top: 0 !important; margin-top: 0 !important; }
-    .col-md-9, .col-md-12, .col-md-3 { width: 100% !important; max-width: 100% !important; }
-    * { -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; }
-    .table { page-break-inside: avoid; }
-    .row.mt-4.pt-4 { page-break-inside: avoid; }
+    .col-md-9, .col-md-12, .col-md-3, .col-md-6 { width: 100% !important; max-width: 100% !important; flex: none !important; }
     .main-content { margin-left: 0 !important; padding-top: 0 !important; }
     .app-container { display: block !important; }
+    
+    /* Page breaks */
+    .table { page-break-inside: avoid; }
+    .row.mt-4.pt-4 { page-break-inside: avoid; }
+    .card { page-break-inside: avoid; }
 }
 @page {
     size: A4 portrait;
-    margin: 15mm;
+    margin: 10mm;
 }
 </style>
 {% endblock %}
