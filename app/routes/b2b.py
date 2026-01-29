@@ -1207,14 +1207,14 @@ def download_invoice_pdf(invoice_id):
         # Add totals - use column spanning by merging first 5 columns for label
         table_data.append(['', '', '', 'Current Period Charges:', '', f'${invoice.total_amount:.2f}'])
         
-        # Show payments breakdown (cash payments vs credit applications)
+        # Show payments breakdown (cash payments vs prepayment applications)
         cash_payments = sum(p.amount for p in invoice.payments if not p.prepayment_id)
         credit_payments = sum(p.amount for p in invoice.payments if p.prepayment_id)
         
         if credit_payments > 0:
-            table_data.append(['', '', '', 'Credits Applied:', '', f'${credit_payments:.2f}'])
+            table_data.append(['', '', '', 'Payment (from Prepayment):', '', f'${credit_payments:.2f}'])
         if cash_payments > 0:
-            table_data.append(['', '', '', 'Payments:', '', f'${cash_payments:.2f}'])
+            table_data.append(['', '', '', 'Payment (Direct):', '', f'${cash_payments:.2f}'])
         table_data.append(['', '', '', 'Total Paid:', '', f'${invoice.get_total_paid():.2f}'])
         table_data.append(['', '', '', 'Balance Due:', '', f'${invoice.get_outstanding_balance():.2f}'])
         
