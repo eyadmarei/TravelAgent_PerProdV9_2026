@@ -38,6 +38,34 @@
         </div>
     </div>
 
+    {% if unlinked_bookings and unlinked_bookings|length > 0 %}
+    <div class="row mb-3">
+        <div class="col-12">
+            <div class="alert alert-warning d-flex justify-content-between align-items-center" style="border-left: 4px solid #F36B21;">
+                <div>
+                    <i class="fas fa-exclamation-triangle me-2" style="color: #F36B21;"></i>
+                    <strong>{{ unlinked_bookings|length }} confirmed booking{% if unlinked_bookings|length > 1 %}s{% endif %}</strong> 
+                    (${{ "%.2f"|format(unlinked_total) }}) confirmed after this invoice was generated.
+                    {% for b in unlinked_bookings[:3] %}
+                    <span class="badge bg-secondary ms-1">{{ b.reference_number }}</span>
+                    {% endfor %}
+                    {% if unlinked_bookings|length > 3 %}
+                    <span class="text-muted ms-1">+{{ unlinked_bookings|length - 3 }} more</span>
+                    {% endif %}
+                </div>
+                {% if invoice.billing_period and invoice.billing_period.status == 'OPEN' %}
+                <form method="POST" action="{{ url_for('b2b.regenerate_invoice', invoice_id=invoice.id) }}" class="d-inline">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}"/>
+                    <button type="submit" class="btn btn-warning">
+                        <i class="fas fa-plus-circle me-2"></i>Add to Invoice
+                    </button>
+                </form>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+    {% endif %}
+
     <div class="row">
         <div class="col-12">
             <div class="card">

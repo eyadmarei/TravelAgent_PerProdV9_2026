@@ -861,6 +861,20 @@ def invoice_details(invoice_id):
     # Total previous balance = unpaid invoices + debit memos
     debit_balance = unpaid_invoice_balance + debit_memo_balance
     
+    # Check for unlinked confirmed bookings that should be on this invoice
+    unlinked_bookings = []
+    unlinked_total = 0.0
+    if invoice.billing_period:
+        unlinked_bookings = Booking.query.filter(
+            Booking.customer_id == invoice.agency_id,
+            Booking.booking_source == 'B2B',
+            Booking.status == STATUS_CONFIRMED,
+            Booking.billing_period_id == invoice.billing_period_id,
+            Booking.agency_invoice_id.is_(None)
+        ).all()
+        for b in unlinked_bookings:
+            unlinked_total += b.total_amount
+    
     return render_template('b2b/invoice_details.html',
                          invoice=invoice,
                          service_items=service_items,
@@ -869,6 +883,8 @@ def invoice_details(invoice_id):
                          debit_balance=debit_balance,
                          unpaid_invoice_balance=unpaid_invoice_balance,
                          debit_memo_balance=debit_memo_balance,
+                         unlinked_bookings=unlinked_bookings,
+                         unlinked_total=unlinked_total,
                          today=datetime.now().strftime('%Y-%m-%d'))
 
 
