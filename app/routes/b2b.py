@@ -1232,23 +1232,27 @@ def download_invoice_pdf(invoice_id):
         
         totals_start_row = service_items_count  # First row of totals section
         
-        # Wrap long descriptions properly
+        # Wrap long text properly
         from reportlab.lib.styles import ParagraphStyle
         wrapped_table_data = []
         desc_style = ParagraphStyle('DescWrap', fontSize=9, leading=11)
+        guest_style = ParagraphStyle('GuestWrap', fontSize=9, leading=11)
         
         for i, row in enumerate(table_data):
             if i == 0:  # Header row - keep as is
                 wrapped_table_data.append(row)
             else:
-                # Wrap the description column (index 3) for service item rows
                 new_row = list(row)
+                # Wrap the lead guest column (index 1) for service item rows
+                if len(new_row) > 1 and new_row[1] and i < service_items_count:
+                    new_row[1] = Paragraph(str(new_row[1]), guest_style)
+                # Wrap the description column (index 3) for service item rows
                 if len(new_row) > 3 and new_row[3]:
                     new_row[3] = Paragraph(str(new_row[3]), desc_style)
                 wrapped_table_data.append(new_row)
         
-        # Adjusted column widths: Ref=0.7, Lead=1.0, Service=0.7, Description=3.0, Dates=1.0, Amount=1.1
-        items_table = Table(wrapped_table_data, colWidths=[0.7*inch, 1.0*inch, 0.7*inch, 3.0*inch, 1.0*inch, 1.1*inch])
+        # Adjusted column widths: Ref=0.7, Lead=1.4, Service=0.6, Description=2.5, Dates=1.2, Amount=1.1
+        items_table = Table(wrapped_table_data, colWidths=[0.7*inch, 1.4*inch, 0.6*inch, 2.5*inch, 1.2*inch, 1.1*inch])
         
         # Base table styling
         table_style = [
