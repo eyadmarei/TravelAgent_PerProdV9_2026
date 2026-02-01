@@ -1327,13 +1327,17 @@ def download_invoice_pdf(invoice_id):
         story.append(bank_title)
         story.append(Spacer(1, 0.15*inch))
         
+        # Bank info with text wrapping for long IBANs
+        bank_style = ParagraphStyle('BankInfo', fontName='Helvetica', fontSize=7, leading=9)
+        bank_header_style = ParagraphStyle('BankHeader', fontName='Helvetica-Bold', fontSize=8, leading=10, textColor=navy_primary)
+        
         bank_info_data = [
-            ['Arab Bank (USD)', 'Bank of Palestine (USD)', 'Al-Quds Bank'],
-            ['Account: 9070-142464-510', 'Account: 2220908', 'Account: 0402/8052590/002/0010/000'],
-            ['IBAN: PS76 ARAB 0000 0000 9070 1424 6457 0', 'IBAN: PS58 PALS 0458 2220 9080 0130 0000 0', 'IBAN: PS57 ALDN 0402 8052 5900 0200 1000 0'],
+            [Paragraph('Arab Bank (USD)', bank_header_style), Paragraph('Bank of Palestine (USD)', bank_header_style), Paragraph('Al-Quds Bank', bank_header_style)],
+            [Paragraph('Account: 9070-142464-510', bank_style), Paragraph('Account: 2220908', bank_style), Paragraph('Account: 0402/8052590/002/0010/000', bank_style)],
+            [Paragraph('IBAN: PS76 ARAB 0000 0000 9070 1424 6457 0', bank_style), Paragraph('IBAN: PS58 PALS 0458 2220 9080 0130 0000 0', bank_style), Paragraph('IBAN: PS57 ALDN 0402 8052 5900 0200 1000 0', bank_style)],
         ]
         
-        bank_table = Table(bank_info_data, colWidths=[2.5*inch, 2.5*inch, 2.5*inch])
+        bank_table = Table(bank_info_data, colWidths=[2.5*inch, 2.6*inch, 2.4*inch])
         bank_table.setStyle(TableStyle([
             ('BACKGROUND', (0, 0), (-1, 0), light_gray),
             ('FONTNAME', (0, 0), (-1, 0), 'Helvetica-Bold'),
