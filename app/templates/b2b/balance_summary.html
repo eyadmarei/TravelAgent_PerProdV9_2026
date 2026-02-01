@@ -7,7 +7,7 @@
     <div class="row mb-4">
         <div class="col-12">
             <div class="d-flex justify-content-between align-items-center">
-                <h2><i class="fas fa-chart-bar me-2" style="color: #ffa500;"></i>Agency Balance Summary</h2>
+                <h2><i class="fas fa-chart-bar me-2" style="color: #0B1F3B;"></i>Agency Balance Summary</h2>
                 <div class="d-flex align-items-center gap-2">
                     <form method="GET" class="d-flex align-items-center">
                         <label class="me-2 text-nowrap">Period:</label>
@@ -20,13 +20,13 @@
                         </select>
                     </form>
                     <a href="{{ url_for('b2b.balance_summary_pdf', period_id=current_period.id) }}" class="btn btn-light border">
-                        <i class="fas fa-file-pdf me-2 text-orange"></i>Download PDF
+                        <i class="fas fa-file-pdf me-2" style="color: #c0392b;"></i>Download PDF
                     </a>
                     <a href="{{ url_for('b2b.balance_summary_excel', period_id=current_period.id) }}" class="btn btn-light border">
-                        <i class="fas fa-file-excel me-2 text-navy"></i>Download Excel
+                        <i class="fas fa-file-excel me-2" style="color: #27ae60;"></i>Download Excel
                     </a>
                     <a href="{{ url_for('b2b.balance_summary_word', period_id=current_period.id) }}" class="btn btn-light border">
-                        <i class="fas fa-file-word me-2 text-primary"></i>Download Word
+                        <i class="fas fa-file-word me-2" style="color: #2980b9;"></i>Download Word
                     </a>
                     <a href="{{ url_for('b2b.dashboard') }}" class="btn btn-light border">
                         <i class="fas fa-arrow-left me-2"></i>Back
@@ -41,7 +41,7 @@
             <div class="card border-0 shadow-sm bg-white">
                 <div class="card-body text-center">
                     <h6 class="text-muted mb-1">Total Invoice Amount</h6>
-                    <h3 class="mb-0" style="color: #34495e;">${{ "%.2f"|format(totals.invoice_amount) }}</h3>
+                    <h3 class="mb-0" style="color: #0B1F3B;">${{ "%.2f"|format(totals.invoice_amount) }}</h3>
                 </div>
             </div>
         </div>
@@ -49,7 +49,7 @@
             <div class="card border-0 shadow-sm bg-white">
                 <div class="card-body text-center">
                     <h6 class="text-muted mb-1">Total Paid</h6>
-                    <h3 class="mb-0 text-success">${{ "%.2f"|format(totals.paid_amount) }}</h3>
+                    <h3 class="mb-0" style="color: #27ae60;">${{ "%.2f"|format(totals.paid_amount) }}</h3>
                 </div>
             </div>
         </div>
@@ -57,7 +57,7 @@
             <div class="card border-0 shadow-sm bg-white">
                 <div class="card-body text-center">
                     <h6 class="text-muted mb-1">Previous Balance</h6>
-                    <h3 class="mb-0 text-danger">${{ "%.2f"|format(totals.previous_balance) }}</h3>
+                    <h3 class="mb-0" style="color: #c0392b;">${{ "%.2f"|format(totals.previous_balance) }}</h3>
                 </div>
             </div>
         </div>
@@ -65,7 +65,7 @@
             <div class="card border-0 shadow-sm bg-white">
                 <div class="card-body text-center">
                     <h6 class="text-muted mb-1">Total Amount Due</h6>
-                    <h3 class="mb-0" style="color: #ffa500;">${{ "%.2f"|format(totals.total_due) }}</h3>
+                    <h3 class="mb-0" style="color: #0B1F3B; font-weight: 700;">${{ "%.2f"|format(totals.total_due) }}</h3>
                 </div>
             </div>
         </div>
@@ -74,15 +74,15 @@
     <div class="card border-0 shadow-sm bg-white">
         <div class="card-header bg-white border-bottom">
             <div class="d-flex justify-content-between align-items-center">
-                <h5 class="mb-0" style="color: #34495e;"><i class="fas fa-building me-2" style="color: #ffa500;"></i>{{ current_period.period_name }} - Agency Balances</h5>
-                <span class="badge" style="background-color: #ffa500; color: white;">{{ summary_data|length }} agencies</span>
+                <h5 class="mb-0" style="color: #0B1F3B;"><i class="fas fa-building me-2" style="color: #0B1F3B;"></i>{{ current_period.period_name }} - Agency Balances</h5>
+                <span class="badge" style="background-color: #0B1F3B; color: white;">{{ summary_data|length }} agencies</span>
             </div>
         </div>
         <div class="card-body p-0">
             {% if summary_data %}
             <div class="table-responsive">
                 <table class="table table-hover mb-0">
-                    <thead style="background-color: #34495e;">
+                    <thead style="background-color: #0B1F3B;">
                         <tr>
                             <th class="text-white">Agency</th>
                             <th class="text-end text-white">Invoice Amount</th>
@@ -98,53 +98,53 @@
                         {% for item in summary_data %}
                         <tr>
                             <td>
-                                <a href="{{ url_for('b2b.agency_detail', agency_id=item.agency.id) }}" class="text-decoration-none fw-medium">
+                                <a href="{{ url_for('b2b.agency_detail', agency_id=item.agency.id) }}" class="text-decoration-none fw-medium" style="color: #0B1F3B;">
                                     {{ item.agency.name }}
                                 </a>
                                 {% if item.agency.company_name %}
                                 <br><small class="text-muted">{{ item.agency.company_name }}</small>
                                 {% endif %}
                             </td>
-                            <td class="text-end">${{ "%.2f"|format(item.invoice_amount) }}</td>
-                            <td class="text-end text-navy">${{ "%.2f"|format(item.paid_amount) }}</td>
+                            <td class="text-end" style="color: #2c3e50;">${{ "%.2f"|format(item.invoice_amount) }}</td>
+                            <td class="text-end" style="color: #27ae60;">${{ "%.2f"|format(item.paid_amount) }}</td>
                             <td class="text-end">
                                 {% if item.credit_balance > 0 %}
-                                <span class="text-success">${{ "%.2f"|format(item.credit_balance) }}</span>
+                                <span style="color: #16a085;">${{ "%.2f"|format(item.credit_balance) }}</span>
                                 {% else %}
                                 <span class="text-muted">-</span>
                                 {% endif %}
                             </td>
                             <td class="text-end">
                                 {% if item.invoice_outstanding > 0 %}
-                                <span class="text-warning">${{ "%.2f"|format(item.invoice_outstanding) }}</span>
+                                <span style="color: #e67e22;">${{ "%.2f"|format(item.invoice_outstanding) }}</span>
                                 {% else %}
-                                <span class="text-navy">${{ "%.2f"|format(item.invoice_outstanding) }}</span>
+                                <span style="color: #27ae60;">${{ "%.2f"|format(item.invoice_outstanding) }}</span>
                                 {% endif %}
                             </td>
                             <td class="text-end">
                                 {% if item.previous_balance > 0 %}
-                                <span class="text-orange">${{ "%.2f"|format(item.previous_balance) }}</span>
+                                <span style="color: #c0392b;">${{ "%.2f"|format(item.previous_balance) }}</span>
                                 {% else %}
                                 <span class="text-muted">-</span>
                                 {% endif %}
                             </td>
                             <td class="text-end">
                                 {% if item.total_due > 0 %}
-                                <strong class="text-orange">${{ "%.2f"|format(item.total_due) }}</strong>
+                                <strong style="color: #0B1F3B;">${{ "%.2f"|format(item.total_due) }}</strong>
                                 {% else %}
-                                <strong class="text-navy">${{ "%.2f"|format(item.total_due) }}</strong>
+                                <strong style="color: #27ae60;">${{ "%.2f"|format(item.total_due) }}</strong>
                                 {% endif %}
                             </td>
                             <td class="text-center">
                                 {% if item.invoices %}
                                     {% for inv in item.invoices %}
-                                    <a href="{{ url_for('b2b.invoice_details', invoice_id=inv.id) }}" class="btn btn-sm btn-outline-primary me-1" title="View Invoice {{ inv.invoice_number }}">
+                                    <a href="{{ url_for('b2b.invoice_details', invoice_id=inv.id) }}" class="btn btn-sm btn-outline-secondary me-1" title="View Invoice {{ inv.invoice_number }}">
                                         <i class="fas fa-file-invoice"></i>
                                     </a>
                                     {% endfor %}
                                 {% endif %}
                                 {% if item.previous_balance > 0 %}
-                                <a href="{{ url_for('b2b.agency_debits', agency_id=item.agency.id) }}" class="btn btn-sm btn-outline-danger" title="View Previous Balance">
+                                <a href="{{ url_for('b2b.agency_debits', agency_id=item.agency.id) }}" class="btn btn-sm btn-outline-secondary" title="View Previous Balance">
                                     <i class="fas fa-exclamation-triangle"></i>
                                 </a>
                                 {% endif %}
@@ -154,13 +154,13 @@
                     </tbody>
                     <tfoot>
                         <tr class="fw-bold" style="background-color: #f8f9fa;">
-                            <td style="color: #34495e;">TOTALS</td>
-                            <td class="text-end" style="color: #34495e;">${{ "%.2f"|format(totals.invoice_amount) }}</td>
-                            <td class="text-end text-success">${{ "%.2f"|format(totals.paid_amount) }}</td>
-                            <td class="text-end text-success">${{ "%.2f"|format(totals.credit_balance) }}</td>
-                            <td class="text-end" style="color: #ffa500;">${{ "%.2f"|format(totals.invoice_outstanding) }}</td>
-                            <td class="text-end text-danger">${{ "%.2f"|format(totals.previous_balance) }}</td>
-                            <td class="text-end" style="color: #ffa500;">${{ "%.2f"|format(totals.total_due) }}</td>
+                            <td style="color: #0B1F3B;">TOTALS</td>
+                            <td class="text-end" style="color: #0B1F3B;">${{ "%.2f"|format(totals.invoice_amount) }}</td>
+                            <td class="text-end" style="color: #27ae60;">${{ "%.2f"|format(totals.paid_amount) }}</td>
+                            <td class="text-end" style="color: #16a085;">${{ "%.2f"|format(totals.credit_balance) }}</td>
+                            <td class="text-end" style="color: #e67e22;">${{ "%.2f"|format(totals.invoice_outstanding) }}</td>
+                            <td class="text-end" style="color: #c0392b;">${{ "%.2f"|format(totals.previous_balance) }}</td>
+                            <td class="text-end" style="color: #0B1F3B;">${{ "%.2f"|format(totals.total_due) }}</td>
                             <td></td>
                         </tr>
                     </tfoot>
