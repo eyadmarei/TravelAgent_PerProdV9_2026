@@ -1244,8 +1244,8 @@ def download_invoice_pdf(invoice_id):
                     new_row[3] = Paragraph(str(new_row[3]), desc_style)
                 wrapped_table_data.append(new_row)
         
-        # Adjusted column widths: Ref=0.7, Lead=1.4, Service=0.6, Description=2.5, Dates=1.2, Amount=1.1
-        items_table = Table(wrapped_table_data, colWidths=[0.7*inch, 1.4*inch, 0.6*inch, 2.5*inch, 1.2*inch, 1.1*inch])
+        # Adjusted column widths: Ref=0.9, Lead=1.3, Service=0.6, Description=2.3, Dates=1.2, Amount=1.2
+        items_table = Table(wrapped_table_data, colWidths=[0.9*inch, 1.3*inch, 0.6*inch, 2.3*inch, 1.2*inch, 1.2*inch])
         
         # Base table styling
         table_style = [
