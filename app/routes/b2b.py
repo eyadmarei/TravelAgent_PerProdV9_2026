@@ -2593,6 +2593,7 @@ def balance_summary():
         'paid_amount': 0,
         'invoice_outstanding': 0,
         'previous_balance': 0,
+        'credit_balance': 0,
         'total_due': 0
     }
     
@@ -2609,14 +2610,17 @@ def balance_summary():
         # Get agency debit balance (manual debits)
         agency_debit = AgencyDebit.get_agency_debit_balance(agency.id)
         
+        # Get available credit/prepayment balance
+        credit_balance = AgencyPrepayment.get_agency_credit_balance(agency.id)
+        
         # Total previous balance = per-invoice outstanding from previous periods + manual debits
         previous_balance = previous_invoice_outstanding + agency_debit
         
-        # Total amount due = current period outstanding + previous balance
-        total_due = invoice_outstanding + previous_balance
+        # Total amount due = current period outstanding + previous balance - available credits
+        total_due = max(0, invoice_outstanding + previous_balance - credit_balance)
         
-        # Include agencies with ANY outstanding balance (current or previous)
-        if invoice_amount > 0 or previous_balance > 0 or total_due > 0:
+        # Include agencies with ANY outstanding balance (current or previous) or credits
+        if invoice_amount > 0 or previous_balance > 0 or total_due > 0 or credit_balance > 0:
             # Get invoices for this agency (for action buttons)
             invoices = AgencyInvoice.query.filter_by(
                 agency_id=agency.id,
@@ -2630,6 +2634,7 @@ def balance_summary():
                 'paid_amount': paid_amount,
                 'invoice_outstanding': invoice_outstanding,
                 'previous_balance': previous_balance,
+                'credit_balance': credit_balance,
                 'total_due': total_due
             })
             
@@ -2638,6 +2643,7 @@ def balance_summary():
             totals['paid_amount'] += paid_amount
             totals['invoice_outstanding'] += invoice_outstanding
             totals['previous_balance'] += previous_balance
+            totals['credit_balance'] += credit_balance
             totals['total_due'] += total_due
     
     return render_template('b2b/balance_summary.html',

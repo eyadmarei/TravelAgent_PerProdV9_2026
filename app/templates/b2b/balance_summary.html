@@ -87,6 +87,7 @@
                             <th class="text-white">Agency</th>
                             <th class="text-end text-white">Invoice Amount</th>
                             <th class="text-end text-white">Paid</th>
+                            <th class="text-end text-white">Credits</th>
                             <th class="text-end text-white">Outstanding</th>
                             <th class="text-end text-white">Previous Balance</th>
                             <th class="text-end text-white">Total Due</th>
@@ -106,6 +107,13 @@
                             </td>
                             <td class="text-end">${{ "%.2f"|format(item.invoice_amount) }}</td>
                             <td class="text-end text-navy">${{ "%.2f"|format(item.paid_amount) }}</td>
+                            <td class="text-end">
+                                {% if item.credit_balance > 0 %}
+                                <span class="text-success">${{ "%.2f"|format(item.credit_balance) }}</span>
+                                {% else %}
+                                <span class="text-muted">-</span>
+                                {% endif %}
+                            </td>
                             <td class="text-end">
                                 {% if item.invoice_outstanding > 0 %}
                                 <span class="text-warning">${{ "%.2f"|format(item.invoice_outstanding) }}</span>
@@ -149,6 +157,7 @@
                             <td style="color: #34495e;">TOTALS</td>
                             <td class="text-end" style="color: #34495e;">${{ "%.2f"|format(totals.invoice_amount) }}</td>
                             <td class="text-end text-success">${{ "%.2f"|format(totals.paid_amount) }}</td>
+                            <td class="text-end text-success">${{ "%.2f"|format(totals.credit_balance) }}</td>
                             <td class="text-end" style="color: #ffa500;">${{ "%.2f"|format(totals.invoice_outstanding) }}</td>
                             <td class="text-end text-danger">${{ "%.2f"|format(totals.previous_balance) }}</td>
                             <td class="text-end" style="color: #ffa500;">${{ "%.2f"|format(totals.total_due) }}</td>
