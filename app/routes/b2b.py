@@ -1330,7 +1330,7 @@ def download_invoice_pdf(invoice_id):
         bank_info_data = [
             ['Arab Bank (USD)', 'Bank of Palestine (USD)', 'Al-Quds Bank'],
             ['Account: 9070-142464-510', 'Account: 2220908', 'Account: 0402/8052590/002/0010/000'],
-            ['IBAN: PS76 ARAB 0000 0000 9070 1424 6451 0', 'IBAN: PS58 PALS 0458 2220 9080 0130 0000 0', 'IBAN: PS57 ALDN 0402 8052 5900 0200 1000 0'],
+            ['IBAN: PS76 ARAB 0000 0000 9070 1424 6457 0', 'IBAN: PS58 PALS 0458 2220 9080 0130 0000 0', 'IBAN: PS57 ALDN 0402 8052 5900 0200 1000 0'],
         ]
         
         bank_table = Table(bank_info_data, colWidths=[2.5*inch, 2.5*inch, 2.5*inch])
@@ -1935,7 +1935,7 @@ def download_invoice_word(invoice_id):
         # Arab Bank column
         bank_table.rows[0].cells[0].text = 'Arab Bank (USD)'
         bank_table.rows[1].cells[0].text = 'Account: 9070-142464-510'
-        bank_table.rows[2].cells[0].text = 'IBAN: PS76 ARAB 0000 0000 9070 1424 6451 0'
+        bank_table.rows[2].cells[0].text = 'IBAN: PS76 ARAB 0000 0000 9070 1424 6457 0'
         
         # Bank of Palestine column
         bank_table.rows[0].cells[1].text = 'Bank of Palestine (USD)'

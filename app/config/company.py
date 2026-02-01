@@ -34,7 +34,7 @@ class CompanyConfig:
     @classmethod
     def get_banking_info(cls):
         return os.environ.get('COMPANY_BANKING_INFO', 
-            'Arab Bank: USD ACC 9070-142464-510 | IBAN: PS76 ARAB 0000 0000 9070 1424 6451 0 • '
+            'Arab Bank: USD ACC 9070-142464-510 | IBAN: PS76 ARAB 0000 0000 9070 1424 6457 0 • '
             'Bank of Palestine: USD ACC 2220908 | IBAN: PS58 PALS 0458 2220 9080 0130 0000 0 • '
             'Al-Quds Bank (بنك القدس): ACC: 0402/8052590/002/0010/000 | IBAN: PS57 ALDN 0402 8052 5900 0200 1000 0'
         )

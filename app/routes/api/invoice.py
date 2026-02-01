@@ -348,7 +348,7 @@ def generate_invoice_pdf(booking_id):
             ['Arab Bank', 'Bank of Palestine', 'Al-Quds Bank'],
             ['USD ACC: 9070-142464-510', 'USD ACC: 2220908', 'ACC: 0402/8052590/002/0010/000'],
             ['IBAN: PS76 ARAB 0000 0000', 'IBAN: PS58 PALS 0458 2220', 'IBAN: PS57 ALDN 0402 8052'],
-            ['9070 1424 6451 0', '9080 0130 0000 0', '5900 0200 1000 0'],
+            ['9070 1424 6457 0', '9080 0130 0000 0', '5900 0200 1000 0'],
         ]
         
         bank_table = Table(bank_data, colWidths=[2.5*inch, 2.5*inch, 2.5*inch])
@@ -658,7 +658,7 @@ def generate_invoice_word(booking_id):
         bank_info = doc.add_paragraph()
         bank_info.alignment = WD_ALIGN_PARAGRAPH.CENTER
         bank_info_run = bank_info.add_run(
-            'Arab Bank: USD ACC: 9070-142464-510 | IBAN: PS76 ARAB 0000 0000 9070 1424 6451 0\n'
+            'Arab Bank: USD ACC: 9070-142464-510 | IBAN: PS76 ARAB 0000 0000 9070 1424 6457 0\n'
             'Bank of Palestine: USD ACC: 2220908 | IBAN: PS58 PALS 0458 2220 9080 0130 0000 0\n'
             'Al-Quds Bank (بنك القدس): ACC: 0402/8052590/002/0010/000 | IBAN: PS57 ALDN 0402 8052 5900 0200 1000 0'
         )
