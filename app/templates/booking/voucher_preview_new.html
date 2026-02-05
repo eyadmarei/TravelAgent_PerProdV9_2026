@@ -2,7 +2,25 @@
 
 {% block extra_css %}
 <style>
+.print-header {
+    background-color: #0B1F3B !important;
+    color: #FFFFFF !important;
+    -webkit-print-color-adjust: exact !important;
+    print-color-adjust: exact !important;
+    color-adjust: exact !important;
+}
+
+.print-header th, .print-header td {
+    color: #FFFFFF !important;
+}
+
 @media print {
+    * {
+        -webkit-print-color-adjust: exact !important;
+        print-color-adjust: exact !important;
+        color-adjust: exact !important;
+    }
+    
     body {
         -webkit-print-color-adjust: exact !important;
         print-color-adjust: exact !important;
@@ -29,26 +47,46 @@
         background-color: #0B1F3B !important;
         -webkit-print-color-adjust: exact !important;
         print-color-adjust: exact !important;
+        color-adjust: exact !important;
     }
     
     .card-header h5, .card-header th {
         color: #FFFFFF !important;
     }
     
-    table thead tr[style*="background-color: #0B1F3B"] {
+    .print-header {
+        background-color: #0B1F3B !important;
+        -webkit-print-color-adjust: exact !important;
+        print-color-adjust: exact !important;
+        color-adjust: exact !important;
+    }
+    
+    .print-header th {
+        background-color: #0B1F3B !important;
+        color: #FFFFFF !important;
+        -webkit-print-color-adjust: exact !important;
+        print-color-adjust: exact !important;
+    }
+    
+    table thead tr[style*="background-color: #0B1F3B"],
+    table thead tr[style*="background-color:#0B1F3B"],
+    .table thead tr.print-header {
         background-color: #0B1F3B !important;
         -webkit-print-color-adjust: exact !important;
         print-color-adjust: exact !important;
     }
     
-    table thead tr[style*="background-color: #0B1F3B"] th {
+    table thead tr[style*="background-color: #0B1F3B"] th,
+    table thead tr[style*="background-color:#0B1F3B"] th {
         color: #FFFFFF !important;
+        background-color: #0B1F3B !important;
+        -webkit-print-color-adjust: exact !important;
     }
     
-    td[style*="background-color: #f8f9fa"] {
+    td[style*="background-color: #f8f9fa"],
+    td[style*="background-color:#f8f9fa"] {
         background-color: #f8f9fa !important;
         -webkit-print-color-adjust: exact !important;
-        print-color-adjust: exact !important;
     }
     
     .badge {
@@ -336,8 +374,8 @@
                                 <div class="table-responsive mb-4">
                                     <table class="table table-bordered mb-0" style="border-color: #0B1F3B;">
                                         <thead>
-                                            <tr style="background-color: #0B1F3B;">
-                                                <th colspan="4" class="text-white text-center py-3" style="font-size: 1.1em;">
+                                            <tr class="print-header" style="background-color: #0B1F3B !important;">
+                                                <th colspan="4" class="text-center py-3" style="font-size: 1.1em; background-color: #0B1F3B !important; color: #FFFFFF !important;">
                                                     <i class="fas fa-hotel me-2"></i>{{ data.hotel_name or service_item.description }}
                                                 </th>
                                             </tr>
@@ -414,18 +452,18 @@
                                 <div class="table-responsive">
                                     <table class="table table-bordered mb-0" style="border-color: #0B1F3B;">
                                         <thead>
-                                            <tr style="background-color: #0B1F3B;">
-                                                <th colspan="6" class="text-white py-2">
+                                            <tr class="print-header" style="background-color: #0B1F3B !important;">
+                                                <th colspan="6" class="py-2" style="background-color: #0B1F3B !important; color: #FFFFFF !important;">
                                                     <i class="fas fa-bed me-2"></i>Room Details
                                                 </th>
                                             </tr>
-                                            <tr style="background-color: #f8f9fa;">
-                                                <th style="color: #0B1F3B; width: 5%;">#</th>
-                                                <th style="color: #0B1F3B; width: 25%;">Room Type</th>
-                                                <th style="color: #0B1F3B; width: 30%;">Guest Name</th>
-                                                <th style="color: #0B1F3B; width: 12%;">Adults</th>
-                                                <th style="color: #0B1F3B; width: 12%;">Children</th>
-                                                <th style="color: #0B1F3B; width: 16%;">Board Basis</th>
+                                            <tr style="background-color: #f8f9fa !important;">
+                                                <th style="color: #0B1F3B; width: 5%; background-color: #f8f9fa !important;">#</th>
+                                                <th style="color: #0B1F3B; width: 25%; background-color: #f8f9fa !important;">Room Type</th>
+                                                <th style="color: #0B1F3B; width: 30%; background-color: #f8f9fa !important;">Guest Name</th>
+                                                <th style="color: #0B1F3B; width: 12%; background-color: #f8f9fa !important;">Adults</th>
+                                                <th style="color: #0B1F3B; width: 12%; background-color: #f8f9fa !important;">Children</th>
+                                                <th style="color: #0B1F3B; width: 16%; background-color: #f8f9fa !important;">Board Basis</th>
                                             </tr>
                                         </thead>
                                         <tbody>
