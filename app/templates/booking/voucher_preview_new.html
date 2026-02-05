@@ -12,6 +12,7 @@
 
 .print-header th, .print-header td {
     color: #FFFFFF !important;
+    background-color: #0B1F3B !important;
 }
 
 @media print {
@@ -25,6 +26,7 @@
         -webkit-print-color-adjust: exact !important;
         print-color-adjust: exact !important;
         color-adjust: exact !important;
+        background: white !important;
     }
     
     .no-print, .navbar, .sidebar, footer, .btn, nav {
@@ -48,6 +50,7 @@
         -webkit-print-color-adjust: exact !important;
         print-color-adjust: exact !important;
         color-adjust: exact !important;
+        border: 2px solid #0B1F3B !important;
     }
     
     .card-header h5, .card-header th {
@@ -68,24 +71,36 @@
         print-color-adjust: exact !important;
     }
     
+    table thead tr.print-header,
     table thead tr[style*="background-color: #0B1F3B"],
-    table thead tr[style*="background-color:#0B1F3B"],
-    .table thead tr.print-header {
+    table thead tr[style*="background-color:#0B1F3B"] {
         background-color: #0B1F3B !important;
         -webkit-print-color-adjust: exact !important;
         print-color-adjust: exact !important;
     }
     
+    table thead tr.print-header th,
     table thead tr[style*="background-color: #0B1F3B"] th,
     table thead tr[style*="background-color:#0B1F3B"] th {
         color: #FFFFFF !important;
         background-color: #0B1F3B !important;
         -webkit-print-color-adjust: exact !important;
+        border: 1px solid #0B1F3B !important;
+    }
+    
+    .print-subheader th {
+        background-color: #f0f0f0 !important;
+        color: #0B1F3B !important;
+        font-weight: bold !important;
+        border: 1px solid #ccc !important;
+        -webkit-print-color-adjust: exact !important;
     }
     
     td[style*="background-color: #f8f9fa"],
-    td[style*="background-color:#f8f9fa"] {
-        background-color: #f8f9fa !important;
+    td[style*="background-color:#f8f9fa"],
+    th[style*="background-color: #f8f9fa"],
+    th[style*="background-color:#f8f9fa"] {
+        background-color: #f0f0f0 !important;
         -webkit-print-color-adjust: exact !important;
     }
     
@@ -105,7 +120,7 @@
     }
     
     .table-bordered td, .table-bordered th {
-        border: 1px solid #dee2e6 !important;
+        border: 1px solid #333 !important;
     }
     
     .container-fluid {
@@ -457,13 +472,13 @@
                                                     <i class="fas fa-bed me-2"></i>Room Details
                                                 </th>
                                             </tr>
-                                            <tr style="background-color: #f8f9fa !important;">
-                                                <th style="color: #0B1F3B; width: 5%; background-color: #f8f9fa !important;">#</th>
-                                                <th style="color: #0B1F3B; width: 25%; background-color: #f8f9fa !important;">Room Type</th>
-                                                <th style="color: #0B1F3B; width: 30%; background-color: #f8f9fa !important;">Guest Name</th>
-                                                <th style="color: #0B1F3B; width: 12%; background-color: #f8f9fa !important;">Adults</th>
-                                                <th style="color: #0B1F3B; width: 12%; background-color: #f8f9fa !important;">Children</th>
-                                                <th style="color: #0B1F3B; width: 16%; background-color: #f8f9fa !important;">Board Basis</th>
+                                            <tr class="print-subheader" style="background-color: #f8f9fa !important;">
+                                                <th style="color: #0B1F3B !important; width: 5%; background-color: #f8f9fa !important;">#</th>
+                                                <th style="color: #0B1F3B !important; width: 25%; background-color: #f8f9fa !important;">Room Type</th>
+                                                <th style="color: #0B1F3B !important; width: 30%; background-color: #f8f9fa !important;">Guest Name</th>
+                                                <th style="color: #0B1F3B !important; width: 12%; background-color: #f8f9fa !important;">Adults</th>
+                                                <th style="color: #0B1F3B !important; width: 12%; background-color: #f8f9fa !important;">Children</th>
+                                                <th style="color: #0B1F3B !important; width: 16%; background-color: #f8f9fa !important;">Board Basis</th>
                                             </tr>
                                         </thead>
                                         <tbody>
