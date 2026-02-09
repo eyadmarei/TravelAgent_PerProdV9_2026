@@ -60,6 +60,12 @@
             </nav>
         </div>
         <div>
+            <a href="{{ url_for('supplier.edit_supplier', supplier_id=supplier.id) }}" class="btn btn-outline-primary btn-sm me-2">
+                <i class="fas fa-edit me-1"></i> Edit Supplier
+            </a>
+            <a href="{{ url_for('supplier.view_supplier', supplier_id=supplier.id) }}" class="btn btn-outline-info btn-sm me-2">
+                <i class="fas fa-building me-1"></i> Full View
+            </a>
             <a href="{{ url_for('finance.index') }}" class="btn btn-outline-secondary btn-sm">
                 <i class="fas fa-arrow-left me-1"></i> Back to Dashboard
             </a>
@@ -77,7 +83,18 @@
             {% if supplier.phone %}
             <p class="mb-1"><strong>Phone:</strong> {{ supplier.phone }}</p>
             {% endif %}
-            <p class="mb-0"><strong>Created:</strong> {{ supplier.created_at.strftime('%b %d, %Y') }}</p>
+            <p class="mb-1"><strong>Created:</strong> {{ supplier.created_at.strftime('%b %d, %Y') }}</p>
+            {% if supplier.linked_customer %}
+            <p class="mb-0">
+                <span class="badge bg-info text-dark" style="font-size: 0.9rem;">
+                    <i class="fas fa-link me-1"></i>Also registered as Customer:
+                    <a href="{{ url_for('customer.view_customer', customer_id=supplier.linked_customer.id) }}" class="text-dark fw-bold text-decoration-underline">
+                        {{ supplier.linked_customer.name }}
+                        {% if supplier.linked_customer.customer_type == 'Agency' %}(Agency){% endif %}
+                    </a>
+                </span>
+            </p>
+            {% endif %}
         </div>
     </div>
 
