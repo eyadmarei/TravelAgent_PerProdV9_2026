@@ -14,6 +14,7 @@ from app import db
 from app.models.supplier import Supplier, SupplierPayment, SupplierPrepaymentLine, SupplierService
 from app.models.booking import Booking
 from app.models.service import ServiceItem, Document, ServiceConfirmation
+from app.models.customer import Customer
 from app.forms.supplier import SupplierForm, SupplierPaymentForm, SupplierStatementForm, SupplierDocumentForm
 
 supplier_bp = Blueprint('supplier', __name__, url_prefix='/suppliers')
@@ -163,9 +164,17 @@ def edit_supplier(supplier_id):
     supplier = Supplier.query.get_or_404(supplier_id)
     form = SupplierForm(obj=supplier)
     
+    customers = Customer.query.order_by(Customer.first_name).all()
+    form.linked_customer_id.choices = [(0, '-- None --')] + [
+        (c.id, f"{c.name} ({c.customer_type})") for c in customers
+    ]
+    
     if form.validate_on_submit():
         try:
+            linked_val = form.linked_customer_id.data
+            form.linked_customer_id.data = None
             form.populate_obj(supplier)
+            supplier.linked_customer_id = linked_val if linked_val else None
             supplier.updated_at = datetime.utcnow()
             db.session.commit()
             flash(f'Supplier {supplier.name} updated successfully', 'success')
@@ -173,6 +182,9 @@ def edit_supplier(supplier_id):
         except Exception as e:
             db.session.rollback()
             flash(f'Error updating supplier: {str(e)}', 'error')
+    
+    if not form.is_submitted():
+        form.linked_customer_id.data = supplier.linked_customer_id or 0
     
     return render_template('supplier/edit.html', form=form, supplier=supplier, is_new=False)
 

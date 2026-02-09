@@ -24,6 +24,17 @@
                 <span class="badge bg-secondary ms-2">{{ supplier.code }}</span>
             </h1>
             <p class="lead">Supplier details and service confirmations</p>
+            {% if supplier.linked_customer %}
+            <div class="mt-2">
+                <span class="badge bg-info text-dark" style="font-size: 0.9rem;">
+                    <i class="fas fa-link me-1"></i>Also registered as Customer:
+                    <a href="{{ url_for('customer.view_customer', customer_id=supplier.linked_customer.id) }}" class="text-dark fw-bold text-decoration-underline">
+                        {{ supplier.linked_customer.name }}
+                        {% if supplier.linked_customer.customer_type == 'Agency' %}(Agency){% endif %}
+                    </a>
+                </span>
+            </div>
+            {% endif %}
         </div>
         <div class="col-lg-4 text-end">
             <a href="{{ url_for('supplier.edit_supplier', supplier_id=supplier.id) }}" class="btn btn-outline-primary">

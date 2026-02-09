@@ -46,6 +46,7 @@ class SupplierForm(FlaskForm):
     bank_name = StringField('Bank Name', validators=[Optional(), Length(max=100)])
     bank_account = StringField('Bank Account', validators=[Optional(), Length(max=100)])
     tax_number = StringField('Tax Number', validators=[Optional(), Length(max=50)])
+    linked_customer_id = SelectField('Linked Customer/Agency', validators=[Optional()], coerce=lambda x: int(x) if x and str(x) != '0' and str(x) != '' else None, choices=[])
     notes = TextAreaField('Notes', validators=[Optional()])
     submit = SubmitField('Save Supplier')
 

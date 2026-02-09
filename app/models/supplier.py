@@ -61,10 +61,13 @@ class Supplier(db.Model):
     updated_at = db.Column(db.DateTime, default=datetime.utcnow, onupdate=datetime.utcnow)
     is_active = db.Column(db.Boolean, default=True)
     
+    linked_customer_id = db.Column(db.Integer, db.ForeignKey('customer.id'), nullable=True, unique=True)
+    
     # Relationships
     services = db.relationship('SupplierService', backref='supplier', lazy=True, cascade="all, delete-orphan")
     payments = db.relationship('SupplierPayment', backref='supplier', lazy=True, cascade="all, delete-orphan")
     service_confirmations = db.relationship('ServiceConfirmation', backref='supplier', lazy=True)
+    linked_customer = db.relationship('Customer', backref=db.backref('linked_supplier', uselist=False), foreign_keys=[linked_customer_id])
     
     def __repr__(self):
         return f'<Supplier {self.name} ({self.code})>'

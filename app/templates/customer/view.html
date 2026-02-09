@@ -46,6 +46,19 @@
                   <th>Customer Type:</th>
                   <td>{{ customer.customer_type }}</td>
                 </tr>
+                {% if customer.linked_supplier %}
+                <tr>
+                  <th>Linked Supplier:</th>
+                  <td>
+                    <span class="badge bg-info text-dark" style="font-size: 0.85rem;">
+                      <i class="fas fa-link me-1"></i>
+                      <a href="{{ url_for('supplier.view_supplier', supplier_id=customer.linked_supplier.id) }}" class="text-dark fw-bold text-decoration-underline">
+                        {{ customer.linked_supplier.name }} ({{ customer.linked_supplier.code }})
+                      </a>
+                    </span>
+                  </td>
+                </tr>
+                {% endif %}
                 {% if customer.customer_type == 'Corporate' or customer.customer_type == 'Group' %}
                 <tr>
                   <th>Company Name:</th>

@@ -130,6 +130,14 @@
                     {{ form.tax_number(class="form-control") }}
                 </div>
 
+                <div class="col-md-6">
+                    <label for="linked_customer_id" class="form-label">
+                        <i class="fas fa-link me-1"></i>Linked Customer/Agency
+                    </label>
+                    {{ form.linked_customer_id(class="form-select") }}
+                    <small class="text-muted">If this supplier also buys from you, link them to their customer or agency record</small>
+                </div>
+
                 <div class="col-12">
                     <label for="notes" class="form-label">Notes</label>
                     {{ form.notes(class="form-control", rows=3) }}
