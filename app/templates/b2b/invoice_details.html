@@ -2,13 +2,258 @@
 
 {% block title %}Agency Invoice - {{ invoice.invoice_number }}{% endblock %}
 
+{% block styles %}
+{{ super() }}
+<style>
+@media print {
+    @page {
+        size: A4 landscape;
+        margin: 10mm;
+    }
+
+    body {
+        -webkit-print-color-adjust: exact !important;
+        print-color-adjust: exact !important;
+        color-adjust: exact !important;
+        font-size: 11px !important;
+    }
+
+    nav, .navbar, footer, .sidebar, #sidebar,
+    .no-print, .modal, .modal-backdrop,
+    #paymentModal, #applyCreditModal, #cancelServiceModal,
+    .alert-warning, .sidebar-toggle {
+        display: none !important;
+    }
+
+    #main-content {
+        margin-left: 0 !important;
+        width: 100% !important;
+    }
+
+    .btn, button, form .btn,
+    .d-grid, .col-md-6 .d-grid,
+    .d-flex.justify-content-between .div:last-child {
+        display: none !important;
+    }
+
+    .print-hide {
+        display: none !important;
+    }
+
+    .container-fluid {
+        width: 100% !important;
+        max-width: 100% !important;
+        padding: 0 !important;
+        margin: 0 !important;
+    }
+
+    .card {
+        border: 1px solid #dee2e6 !important;
+        box-shadow: none !important;
+        break-inside: avoid;
+    }
+
+    .card-header[style*="background-color: #0B1F3B"],
+    .card-header[style*="background-color:#0B1F3B"] {
+        background-color: #0B1F3B !important;
+        color: white !important;
+        -webkit-print-color-adjust: exact !important;
+        print-color-adjust: exact !important;
+    }
+
+    .card-header .text-white {
+        color: white !important;
+    }
+
+    tr[style*="background-color: #0B1F3B"] {
+        background-color: #0B1F3B !important;
+        color: white !important;
+        -webkit-print-color-adjust: exact !important;
+        print-color-adjust: exact !important;
+    }
+
+    tr[style*="background-color: #0B1F3B"] td {
+        color: white !important;
+    }
+
+    tr[style*="background-color: #0B1F3B"] strong[style*="color: #F36B21"] {
+        color: #F36B21 !important;
+    }
+
+    tr[style*="background-color: #fff3cd"] {
+        background-color: #fff3cd !important;
+        -webkit-print-color-adjust: exact !important;
+        print-color-adjust: exact !important;
+    }
+
+    tr[style*="background-color: #d1fae5"] {
+        background-color: #d1fae5 !important;
+        -webkit-print-color-adjust: exact !important;
+        print-color-adjust: exact !important;
+    }
+
+    .table-active {
+        background-color: #f8f9fa !important;
+        -webkit-print-color-adjust: exact !important;
+        print-color-adjust: exact !important;
+    }
+
+    .table-light th {
+        background-color: #f8f9fa !important;
+        -webkit-print-color-adjust: exact !important;
+        print-color-adjust: exact !important;
+    }
+
+    .badge {
+        border: 1px solid #333 !important;
+        padding: 2px 6px !important;
+        -webkit-print-color-adjust: exact !important;
+        print-color-adjust: exact !important;
+    }
+
+    .badge.bg-navy, .badge[style*="background-color: #0B1F3B"] {
+        background-color: #0B1F3B !important;
+        color: white !important;
+    }
+
+    .badge.bg-info {
+        background-color: #0dcaf0 !important;
+        color: #000 !important;
+    }
+
+    .badge.bg-secondary {
+        background-color: #6c757d !important;
+        color: white !important;
+    }
+
+    .badge.bg-warning {
+        background-color: #ffc107 !important;
+        color: #000 !important;
+    }
+
+    .badge.bg-orange {
+        background-color: #F36B21 !important;
+        color: white !important;
+    }
+
+    .text-orange {
+        color: #F36B21 !important;
+    }
+
+    .text-success {
+        color: #198754 !important;
+    }
+
+    .text-danger {
+        color: #dc3545 !important;
+    }
+
+    .table {
+        font-size: 10px !important;
+        width: 100% !important;
+    }
+
+    .table th, .table td {
+        padding: 4px 6px !important;
+        vertical-align: middle !important;
+    }
+
+    .table td .d-flex {
+        display: flex !important;
+    }
+
+    .table td .d-flex i {
+        color: inherit !important;
+    }
+
+    td .text-center .btn,
+    th:last-child,
+    td:last-child {
+        /* Keep Actions column hidden in print */
+    }
+
+    .print-hide-col {
+        display: none !important;
+    }
+
+    .card[style*="border: 2px solid #0B1F3B"] {
+        border: 2px solid #0B1F3B !important;
+    }
+
+    .card-body[style*="background: #0B1F3B"] {
+        background-color: #0B1F3B !important;
+        color: white !important;
+        -webkit-print-color-adjust: exact !important;
+        print-color-adjust: exact !important;
+    }
+
+    div[style*="background-color: #f5f5f5"] {
+        background-color: #f5f5f5 !important;
+        -webkit-print-color-adjust: exact !important;
+        print-color-adjust: exact !important;
+    }
+
+    div[style*="background-color: #f8f8f8"] {
+        background-color: #f8f8f8 !important;
+        -webkit-print-color-adjust: exact !important;
+        print-color-adjust: exact !important;
+    }
+
+    .row.mb-3, .row.mb-4:first-child {
+        margin-bottom: 0.5rem !important;
+    }
+
+    h2 {
+        font-size: 1.2rem !important;
+    }
+
+    .mt-4 {
+        margin-top: 1rem !important;
+    }
+
+    .mb-4 {
+        margin-bottom: 0.5rem !important;
+    }
+
+    a {
+        text-decoration: none !important;
+        color: inherit !important;
+    }
+
+    a[href]:after {
+        content: none !important;
+    }
+
+    .border-end {
+        border-right: 1px solid #dee2e6 !important;
+    }
+
+    tfoot td.print-hide {
+        display: none !important;
+    }
+
+    .payment-receipt-col {
+        display: block !important;
+    }
+
+    .table-sm {
+        font-size: 10px !important;
+    }
+
+    .table-sm th, .table-sm td {
+        padding: 3px 5px !important;
+    }
+}
+</style>
+{% endblock %}
+
 {% block content %}
 <div class="container-fluid mt-4">
     <div class="row mb-4">
         <div class="col-12">
             <div class="d-flex justify-content-between align-items-center">
-                <h2><i class="fas fa-file-invoice me-2" style="color: #1e293b;"></i>Agency Invoice: {{ invoice.invoice_number }}</h2>
-                <div>
+                <h2 class="print-hide"><i class="fas fa-file-invoice me-2" style="color: #1e293b;"></i>Agency Invoice: {{ invoice.invoice_number }}</h2>
+                <div class="print-hide">
                     {% if invoice.billing_period and invoice.billing_period.status == 'OPEN' %}
                     <form method="POST" action="{{ url_for('b2b.regenerate_invoice', invoice_id=invoice.id) }}" class="d-inline" onsubmit="return confirm('This will regenerate the invoice with the latest booking data. Continue?');">
                         <input type="hidden" name="csrf_token" value="{{ csrf_token() }}"/>
@@ -108,7 +353,7 @@
                                     <th style="width: 10%;">Dates</th>
                                     <th style="width: 10%;">Supplier Booking ID</th>
                                     <th style="width: 10%;" class="text-end">Amount</th>
-                                    <th style="width: 8%;" class="text-center">Actions</th>
+                                    <th style="width: 8%;" class="text-center print-hide">Actions</th>
                                 </tr>
                             </thead>
                             <tbody>
@@ -198,7 +443,7 @@
                                         {% endif %}
                                     </td>
                                     <td class="text-end">${{ "%.2f"|format(service_amount) }}</td>
-                                    <td class="text-center">
+                                    <td class="text-center print-hide">
                                         {% if svc.item.is_cancelled %}
                                         <span class="badge bg-secondary">
                                             <i class="fas fa-ban me-1"></i>Cancelled
@@ -320,7 +565,7 @@
 
                     <!-- Credit Balance Card -->
                     {% if credit_balance > 0 and invoice.get_outstanding_balance() > 0 %}
-                    <div class="row mt-4">
+                    <div class="row mt-4 print-hide">
                         <div class="col-12">
                             <div class="card border-0 shadow-sm">
                                 <div class="card-body d-flex justify-content-between align-items-center" style="background: #0B1F3B; border-radius: 8px;">
@@ -348,7 +593,7 @@
                             </div>
                             {% endif %}
                         </div>
-                        <div class="col-md-6">
+                        <div class="col-md-6 print-hide">
                             <div class="d-grid gap-2">
                                 <button type="button" class="btn btn-success" data-bs-toggle="modal" data-bs-target="#paymentModal">
                                     <i class="fas fa-credit-card me-2"></i>Record Payment
