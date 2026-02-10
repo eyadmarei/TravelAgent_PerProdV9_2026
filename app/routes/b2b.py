@@ -1208,11 +1208,11 @@ def download_invoice_pdf(invoice_id):
                     conf_ref = ''
                 
                 if not conf_ref and item.documents:
-                    for doc in item.documents:
-                        if doc.document_type == 'CONFIRMATION' and doc.notes:
+                    for item_doc in item.documents:
+                        if item_doc.document_type == 'CONFIRMATION' and item_doc.notes:
                             try:
                                 import json
-                                conf_data = json.loads(doc.notes)
+                                conf_data = json.loads(item_doc.notes)
                                 if not conf_ref and conf_data:
                                     conf_ref = conf_data.get('confirmation_reference', conf_data.get('confirmation_number', conf_data.get('booking_reference', '')))
                                 if not lead_guest:
@@ -1469,6 +1469,8 @@ def download_invoice_pdf(invoice_id):
         )
         
     except Exception as e:
+        import traceback
+        traceback.print_exc()
         flash(f'Error generating PDF: {str(e)}', 'danger')
         return redirect(url_for('b2b.invoice_details', invoice_id=invoice_id))
 
