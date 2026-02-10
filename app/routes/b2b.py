@@ -1172,8 +1172,8 @@ def download_invoice_pdf(invoice_id):
         story.append(info_table)
         story.append(Spacer(1, 0.3*inch))
         
-        # Service items table
-        table_data = [['Ref', 'Lead Guest', 'Service', 'Description', 'Dates', 'Amount']]
+        # Service items table - matching on-screen columns
+        table_data = [['Ref', 'Lead Guest', 'Service', 'Description', 'Dates', 'Supplier Booking ID', 'Amount']]
         
         for booking in bookings:
             for item in booking.service_items:
@@ -1192,36 +1192,104 @@ def download_invoice_pdf(invoice_id):
                     if description.startswith('-'):
                         description = description[1:].strip()
                 
+                # Use selling_amount from confirmation if available (matches on-screen view)
+                service_amount = 0
+                if hasattr(item, 'confirmation') and item.confirmation:
+                    if item.confirmation.selling_amount and item.confirmation.selling_amount > 0:
+                        service_amount = item.confirmation.selling_amount
+                if service_amount == 0 and item.amount and item.amount > 0:
+                    service_amount = item.amount
+                
+                # Get lead guest from confirmation data (matches on-screen view)
+                lead_guest = ''
+                if hasattr(item, 'confirmation') and item.confirmation:
+                    conf_ref = item.confirmation.confirmation_reference or ''
+                else:
+                    conf_ref = ''
+                
+                if not conf_ref and item.documents:
+                    for doc in item.documents:
+                        if doc.document_type == 'CONFIRMATION' and doc.notes:
+                            try:
+                                import json
+                                conf_data = json.loads(doc.notes)
+                                if not conf_ref and conf_data:
+                                    conf_ref = conf_data.get('confirmation_reference', conf_data.get('confirmation_number', conf_data.get('booking_reference', '')))
+                                if not lead_guest:
+                                    if item.service_type == 'HOTEL' and conf_data.get('rooms'):
+                                        lead_guest = conf_data['rooms'][0].get('lead_passenger', conf_data['rooms'][0].get('lead_guest', ''))
+                                    elif item.service_type == 'FLIGHT' and conf_data.get('passenger_names'):
+                                        lead_guest = conf_data['passenger_names'][0]
+                                    elif conf_data.get('applicant_name'):
+                                        lead_guest = conf_data['applicant_name']
+                                    elif conf_data.get('insured_name'):
+                                        lead_guest = conf_data['insured_name']
+                                    elif conf_data.get('passenger_name'):
+                                        lead_guest = conf_data['passenger_name']
+                            except (json.JSONDecodeError, KeyError, IndexError):
+                                pass
+                
+                if not lead_guest:
+                    lead_guest = booking.lead_guest_name or 'N/A'
+                
                 table_data.append([
                     booking.reference_number,
-                    booking.lead_guest_name or 'N/A',
+                    lead_guest,
                     item.service_type,
                     description,
                     dates,
-                    f'${item.amount:.2f}'
+                    conf_ref or '-',
+                    f'${service_amount:.2f}'
                 ])
         
         # Track where service items end for styling
         service_items_count = len(table_data)
         
-        # Add totals - span first 5 columns for labels, amount in last column
-        table_data.append(['Current Period Charges:', '', '', '', '', f'${invoice.total_amount:.2f}'])
+        # Calculate opening balance (same as on-screen view)
+        opening_bal = debit_balance - credit_balance
         
-        # Show total payments
-        table_data.append(['Total Paid:', '', '', '', '', f'${invoice.get_total_paid():.2f}'])
-        table_data.append(['Balance Due:', '', '', '', '', f'${invoice.get_outstanding_balance():.2f}'])
+        # Add totals - matching on-screen layout exactly (7 columns)
+        table_data.append(['Current Period Charges:', '', '', '', '', '', f'${invoice.total_amount:.2f}'])
         
-        # Track position for debit row styling
+        # Track position for special row styling
         debit_row_index = None
-        total_due_row_index = None
+        credit_row_index = None
+        net_amount_due_row_index = None
         
-        # Add Previous Balance (Debit) and TOTAL AMOUNT DUE if there's outstanding debit
+        # Previous Balance Due (debit) - matches on-screen
         if debit_balance > 0:
             debit_row_index = len(table_data)
-            table_data.append(['Previous Balance (Debit):', '', '', '', '', f'${debit_balance:.2f}'])
-            total_due_row_index = len(table_data)
-            total_amount_due = invoice.total_amount + debit_balance - invoice.get_total_paid()
-            table_data.append(['TOTAL AMOUNT DUE:', '', '', '', '', f'${total_amount_due:.2f}'])
+            table_data.append(['Previous Balance Due:', '', '', '', '', '', f'${debit_balance:.2f}'])
+        
+        # Available Credit - matches on-screen
+        if credit_balance > 0:
+            credit_row_index = len(table_data)
+            table_data.append(['Available Credit:', '', '', '', '', '', f'-${credit_balance:.2f}'])
+        
+        # NET AMOUNT DUE row - matches on-screen (only if there's opening balance)
+        if opening_bal != 0:
+            net_amount_due_row_index = len(table_data)
+            net_due = invoice.total_amount + opening_bal
+            table_data.append(['NET AMOUNT DUE:', '', '', '', '', '', f'${net_due:.2f}'])
+        
+        # Total Paid
+        table_data.append(['Total Paid:', '', '', '', '', '', f'${invoice.get_total_paid():.2f}'])
+        
+        # Net Balance Due / Outstanding Balance - matches on-screen
+        net_outstanding = invoice.get_outstanding_balance() + opening_bal
+        if opening_bal != 0:
+            table_data.append(['Net Balance Due:', '', '', '', '', '', f'${net_outstanding:.2f}'])
+        else:
+            table_data.append(['Outstanding Balance:', '', '', '', '', '', f'${net_outstanding:.2f}'])
+        
+        # Payment Status
+        if net_outstanding <= 0:
+            payment_status_text = 'PAID'
+        elif invoice.get_total_paid() > 0:
+            payment_status_text = 'PARTIAL'
+        else:
+            payment_status_text = 'UNPAID'
+        table_data.append(['Payment Status:', '', '', '', '', '', payment_status_text])
         
         totals_start_row = service_items_count  # First row of totals section
         
@@ -1244,8 +1312,8 @@ def download_invoice_pdf(invoice_id):
                     new_row[3] = Paragraph(str(new_row[3]), desc_style)
                 wrapped_table_data.append(new_row)
         
-        # Adjusted column widths: Ref=0.85, Lead=1.2, Service=0.55, Description=2.1, Dates=1.5, Amount=1.3
-        items_table = Table(wrapped_table_data, colWidths=[0.85*inch, 1.2*inch, 0.55*inch, 2.1*inch, 1.5*inch, 1.3*inch])
+        # Adjusted column widths: Ref=0.8, Lead=1.0, Service=0.5, Description=1.6, Dates=1.2, SupplierID=1.0, Amount=1.0
+        items_table = Table(wrapped_table_data, colWidths=[0.8*inch, 1.0*inch, 0.5*inch, 1.6*inch, 1.2*inch, 1.0*inch, 1.4*inch])
         
         # Base table styling
         table_style = [
@@ -1259,28 +1327,35 @@ def download_invoice_pdf(invoice_id):
             ('GRID', (0, 0), (-1, -1), 1, colors.HexColor('#CCCCCC')),
             ('FONTSIZE', (0, 1), (-1, -1), 9),
             ('ALIGN', (-1, 1), (-1, -1), 'RIGHT'),
-            ('ALIGN', (0, totals_start_row), (4, -1), 'RIGHT'),
+            ('ALIGN', (0, totals_start_row), (5, -1), 'RIGHT'),
             ('FONTNAME', (0, totals_start_row), (-1, -1), 'Helvetica-Bold'),
             ('BACKGROUND', (0, totals_start_row), (-1, -1), light_gray),
             ('TEXTCOLOR', (0, totals_start_row), (-1, -1), navy_primary),
         ]
         
-        # Add spanning for all totals rows - span columns 0-4 for labels
+        # Add spanning for all totals rows - span columns 0-5 for labels (amount in col 6)
         for row_idx in range(totals_start_row, totals_start_row + 10):  # Cover all possible totals rows
-            table_style.append(('SPAN', (0, row_idx), (4, row_idx)))
+            table_style.append(('SPAN', (0, row_idx), (5, row_idx)))
         
-        # Add red/warning styling for debit row if it exists
+        # Add warning styling for Previous Balance Due row
         if debit_row_index is not None:
             table_style.extend([
-                ('BACKGROUND', (0, debit_row_index), (-1, debit_row_index), warning_red_light),
-                ('TEXTCOLOR', (0, debit_row_index), (-1, debit_row_index), warning_red),
+                ('BACKGROUND', (0, debit_row_index), (-1, debit_row_index), colors.HexColor('#FFF3CD')),
+                ('TEXTCOLOR', (0, debit_row_index), (-1, debit_row_index), colors.HexColor('#F36B21')),
             ])
         
-        # Add emphasis styling for TOTAL AMOUNT DUE row if it exists
-        if total_due_row_index is not None:
+        # Add green styling for Available Credit row
+        if credit_row_index is not None:
             table_style.extend([
-                ('BACKGROUND', (0, total_due_row_index), (-1, total_due_row_index), navy_primary),
-                ('TEXTCOLOR', (0, total_due_row_index), (-1, total_due_row_index), colors.white),
+                ('BACKGROUND', (0, credit_row_index), (-1, credit_row_index), colors.HexColor('#D1FAE5')),
+                ('TEXTCOLOR', (0, credit_row_index), (-1, credit_row_index), colors.HexColor('#198754')),
+            ])
+        
+        # Add navy emphasis styling for NET AMOUNT DUE row
+        if net_amount_due_row_index is not None:
+            table_style.extend([
+                ('BACKGROUND', (0, net_amount_due_row_index), (-1, net_amount_due_row_index), navy_primary),
+                ('TEXTCOLOR', (0, net_amount_due_row_index), (-1, net_amount_due_row_index), colors.HexColor('#F36B21')),
             ])
         
         items_table.setStyle(TableStyle(table_style))
