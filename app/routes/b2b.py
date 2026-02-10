@@ -13,7 +13,7 @@ import io
 import os
 import json
 from reportlab.pdfgen import canvas
-from reportlab.lib.pagesizes import letter
+from reportlab.lib.pagesizes import letter, landscape
 from reportlab.lib import colors
 from reportlab.platypus import SimpleDocTemplate, Table, TableStyle, Paragraph, Spacer, Image
 from reportlab.lib.styles import getSampleStyleSheet, ParagraphStyle
@@ -1061,16 +1061,16 @@ def download_invoice_pdf(invoice_id):
         # Get credit balance for display
         credit_balance = AgencyPrepayment.get_agency_credit_balance(invoice.agency_id)
         
-        # Create PDF in memory
+        # Create PDF in memory - landscape for better table layout
         buffer = io.BytesIO()
-        doc = SimpleDocTemplate(buffer, pagesize=letter, 
+        doc = SimpleDocTemplate(buffer, pagesize=landscape(letter), 
                                topMargin=0.5*inch, bottomMargin=0.5*inch,
                                leftMargin=0.5*inch, rightMargin=0.5*inch)
         styles = getSampleStyleSheet()
         story = []
         
-        # Full page width (letter size with 0.5" margins on each side = 7.5")
-        page_width = 7.5*inch
+        # Full page width (landscape letter = 11" - 1" margins = 10")
+        page_width = 10.0*inch
         
         # Brand colors - Navy + Orange theme
         navy_primary = colors.HexColor('#0B1F3B')
@@ -1089,7 +1089,7 @@ def download_invoice_pdf(invoice_id):
                 # Create a table with logo and company name side by side
                 company_para = Paragraph('<para align="center"><b><font size="18" color="white">Arab Travel Group</font></b><br/><font size="14" color="white">INVOICE</font></para>', styles['Normal'])
                 header_data = [[logo, company_para]]
-                header_table = Table(header_data, colWidths=[1.5*inch, 6*inch])
+                header_table = Table(header_data, colWidths=[1.5*inch, page_width - 1.5*inch])
                 header_table.setStyle(TableStyle([
                     ('BACKGROUND', (0, 0), (-1, -1), navy_primary),
                     ('ALIGN', (0, 0), (0, 0), 'CENTER'),
@@ -1160,7 +1160,7 @@ def download_invoice_pdf(invoice_id):
             ['Payment Status:', invoice.payment_status]
         ]
         
-        info_table = Table(info_data, colWidths=[2*inch, 5.5*inch])
+        info_table = Table(info_data, colWidths=[2*inch, page_width - 2*inch])
         info_table.setStyle(TableStyle([
             ('FONTNAME', (0, 0), (0, -1), 'Helvetica-Bold'),
             ('TEXTCOLOR', (0, 0), (0, -1), navy_primary),
@@ -1298,22 +1298,27 @@ def download_invoice_pdf(invoice_id):
         wrapped_table_data = []
         desc_style = ParagraphStyle('DescWrap', fontSize=9, leading=11)
         guest_style = ParagraphStyle('GuestWrap', fontSize=9, leading=11)
+        ref_style = ParagraphStyle('RefWrap', fontSize=8, leading=10)
         
         for i, row in enumerate(table_data):
             if i == 0:  # Header row - keep as is
                 wrapped_table_data.append(row)
             else:
                 new_row = list(row)
-                # Wrap the lead guest column (index 1) for service item rows
-                if len(new_row) > 1 and new_row[1] and i < service_items_count:
-                    new_row[1] = Paragraph(str(new_row[1]), guest_style)
-                # Wrap the description column (index 3) for service item rows
-                if len(new_row) > 3 and new_row[3]:
-                    new_row[3] = Paragraph(str(new_row[3]), desc_style)
+                if i < service_items_count:
+                    # Wrap the lead guest column (index 1)
+                    if len(new_row) > 1 and new_row[1]:
+                        new_row[1] = Paragraph(str(new_row[1]), guest_style)
+                    # Wrap the description column (index 3)
+                    if len(new_row) > 3 and new_row[3]:
+                        new_row[3] = Paragraph(str(new_row[3]), desc_style)
+                    # Wrap the supplier booking ID column (index 5)
+                    if len(new_row) > 5 and new_row[5]:
+                        new_row[5] = Paragraph(str(new_row[5]), ref_style)
                 wrapped_table_data.append(new_row)
         
-        # Adjusted column widths: Ref=0.8, Lead=1.0, Service=0.5, Description=1.6, Dates=1.2, SupplierID=1.0, Amount=1.0
-        items_table = Table(wrapped_table_data, colWidths=[0.8*inch, 1.0*inch, 0.5*inch, 1.6*inch, 1.2*inch, 1.0*inch, 1.4*inch])
+        # Landscape column widths (10" usable): Ref=1.0, Lead=1.5, Service=0.7, Description=2.8, Dates=1.5, SupplierID=1.2, Amount=1.3
+        items_table = Table(wrapped_table_data, colWidths=[1.0*inch, 1.5*inch, 0.7*inch, 2.8*inch, 1.5*inch, 1.2*inch, 1.3*inch])
         
         # Base table styling
         table_style = [
@@ -1379,7 +1384,7 @@ def download_invoice_pdf(invoice_id):
                 payment_notes = payment.notes or '-'
                 payment_data.append([payment_date, payment_amount, payment_method, payment_notes[:50]])
             
-            payment_table = Table(payment_data, colWidths=[1.5*inch, 1.2*inch, 1.5*inch, 3.3*inch])
+            payment_table = Table(payment_data, colWidths=[2.0*inch, 1.5*inch, 2.0*inch, 4.5*inch])
             payment_table.setStyle(TableStyle([
                 ('BACKGROUND', (0, 0), (-1, 0), navy_primary),
                 ('TEXTCOLOR', (0, 0), (-1, 0), colors.white),
@@ -1411,7 +1416,7 @@ def download_invoice_pdf(invoice_id):
             [Paragraph('IBAN: PS76 ARAB 0000 0000 9070 1424 6457 0', bank_style), Paragraph('IBAN: PS58 PALS 0458 2220 9080 0130 0000 0', bank_style), Paragraph('IBAN: PS57 ALDN 0402 8052 5900 0200 1000 0', bank_style)],
         ]
         
-        bank_table = Table(bank_info_data, colWidths=[2.5*inch, 2.6*inch, 2.4*inch])
+        bank_table = Table(bank_info_data, colWidths=[3.3*inch, 3.4*inch, 3.3*inch])
         bank_table.setStyle(TableStyle([
             ('BACKGROUND', (0, 0), (-1, 0), light_gray),
             ('FONTNAME', (0, 0), (-1, 0), 'Helvetica-Bold'),
