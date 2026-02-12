@@ -38,7 +38,7 @@ class Customer(db.Model):
     
     # Relationships
     documents = db.relationship('CustomerDocument', backref='customer', lazy=True, cascade="all, delete-orphan")
-    bookings = db.relationship('Booking', backref='customer', lazy=True)
+    bookings = db.relationship('Booking', foreign_keys='Booking.customer_id', backref='customer', lazy=True)
     
     def __repr__(self):
         return f'<Customer {self.name}>'
