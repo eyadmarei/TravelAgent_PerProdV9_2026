@@ -103,8 +103,9 @@ def dashboard():
     
     # Check which agencies have uninvoiced bookings in current period
     # (bookings in current period that are not part of any invoice)
-    uninvoiced_bookings = db.session.query(
-        Booking.customer_id,
+    from sqlalchemy import or_, case, literal_column
+    uninvoiced_b2b = db.session.query(
+        Booking.customer_id.label('agency_id'),
         func.sum(Booking.total_amount).label('uninvoiced_amount')
     ).filter(
         Booking.billing_period_id == current_period.id,
@@ -112,7 +113,23 @@ def dashboard():
         Booking.agency_invoice_id.is_(None),
         Booking.status == 'CONFIRMED'
     ).group_by(Booking.customer_id).all()
-    uninvoiced_dict = {row.customer_id: float(row.uninvoiced_amount or 0) for row in uninvoiced_bookings}
+    
+    uninvoiced_retail_via_agency = db.session.query(
+        Booking.billing_agency_id.label('agency_id'),
+        func.sum(Booking.total_amount).label('uninvoiced_amount')
+    ).filter(
+        Booking.billing_period_id == current_period.id,
+        Booking.billing_agency_id.isnot(None),
+        Booking.booking_source != 'B2B',
+        Booking.agency_invoice_id.is_(None),
+        Booking.status == 'CONFIRMED'
+    ).group_by(Booking.billing_agency_id).all()
+    
+    uninvoiced_dict = {}
+    for row in uninvoiced_b2b:
+        uninvoiced_dict[row.agency_id] = uninvoiced_dict.get(row.agency_id, 0) + float(row.uninvoiced_amount or 0)
+    for row in uninvoiced_retail_via_agency:
+        uninvoiced_dict[row.agency_id] = uninvoiced_dict.get(row.agency_id, 0) + float(row.uninvoiced_amount or 0)
     
     # Build total outstanding balance lookup across all periods
     # Calculate per-invoice outstanding (capped at 0) to avoid double-counting overpayments
@@ -411,12 +428,18 @@ def agency_detail(agency_id):
         BillingPeriod.month.desc()
     ).all()
     
-    # Get bookings for this agency in the selected period
+    # Get B2B bookings for this agency in the selected period
     from sqlalchemy.orm import joinedload
-    bookings = Booking.query.filter_by(
-        customer_id=agency_id,
-        booking_source='B2B',
-        billing_period_id=current_period.id
+    from sqlalchemy import or_
+    bookings = Booking.query.filter(
+        or_(
+            db.and_(
+                Booking.customer_id == agency_id,
+                Booking.booking_source == 'B2B'
+            ),
+            Booking.billing_agency_id == agency_id
+        ),
+        Booking.billing_period_id == current_period.id
     ).options(joinedload(Booking.service_items)).order_by(Booking.created_at.desc()).all()
     
     # Calculate stats
@@ -556,13 +579,28 @@ def agency_invoices(agency_id):
         AgencyInvoice.invoice_date.desc()
     ).all()
     
-    # Get unbilled bookings for this agency
-    unbilled_bookings = Booking.query.filter_by(
+    # Get unbilled B2B bookings for this agency
+    unbilled_b2b = Booking.query.filter_by(
         customer_id=agency_id,
         booking_source='B2B',
         agency_invoice_id=None,
         status=STATUS_CONFIRMED
     ).all()
+    
+    # Also get unbilled retail bookings billed through this agency
+    unbilled_agency_billed = Booking.query.filter(
+        Booking.billing_agency_id == agency_id,
+        Booking.agency_invoice_id == None,
+        Booking.status == STATUS_CONFIRMED
+    ).all()
+    
+    # Combine (avoid duplicates)
+    seen_ids = set()
+    unbilled_bookings = []
+    for b in unbilled_b2b + unbilled_agency_billed:
+        if b.id not in seen_ids:
+            unbilled_bookings.append(b)
+            seen_ids.add(b.id)
     
     return render_template('b2b/agency_invoices.html',
                          agency=agency,
@@ -652,12 +690,27 @@ def generate_invoice():
         
         # Get all confirmed B2B bookings for this agency in the billing period
         # NOTE: We allow regeneration, so we don't filter by agency_invoice_id
-        bookings = Booking.query.filter(
+        b2b_bookings = Booking.query.filter(
             Booking.customer_id == agency_id,
             Booking.booking_source == 'B2B',
             Booking.status == STATUS_CONFIRMED,
             Booking.billing_period_id == billing_period.id
         ).all()
+        
+        # Also get retail bookings billed through this agency
+        agency_billed_bookings = Booking.query.filter(
+            Booking.billing_agency_id == agency_id,
+            Booking.status == STATUS_CONFIRMED,
+            Booking.billing_period_id == billing_period.id
+        ).all()
+        
+        # Combine both lists (avoid duplicates)
+        booking_ids_seen = set()
+        bookings = []
+        for b in b2b_bookings + agency_billed_bookings:
+            if b.id not in booking_ids_seen:
+                bookings.append(b)
+                booking_ids_seen.add(b.id)
         
         if not bookings:
             flash(f'No confirmed bookings found for {billing_period.period_name}', 'warning')
@@ -906,12 +959,27 @@ def regenerate_invoice(invoice_id):
             return redirect(url_for('b2b.invoice_details', invoice_id=invoice_id))
         
         # Get all confirmed B2B bookings for this agency in the same billing period
-        bookings = Booking.query.filter(
+        b2b_bookings = Booking.query.filter(
             Booking.customer_id == invoice.agency_id,
             Booking.booking_source == 'B2B',
             Booking.status == STATUS_CONFIRMED,
             Booking.billing_period_id == invoice.billing_period_id
         ).all()
+        
+        # Also get retail bookings billed through this agency
+        agency_billed_bookings = Booking.query.filter(
+            Booking.billing_agency_id == invoice.agency_id,
+            Booking.status == STATUS_CONFIRMED,
+            Booking.billing_period_id == invoice.billing_period_id
+        ).all()
+        
+        # Combine both lists (avoid duplicates)
+        booking_ids_seen = set()
+        bookings = []
+        for b in b2b_bookings + agency_billed_bookings:
+            if b.id not in booking_ids_seen:
+                bookings.append(b)
+                booking_ids_seen.add(b.id)
         
         if not bookings:
             flash('No confirmed bookings found for this period', 'warning')

@@ -26,6 +26,7 @@ class Booking(db.Model):
     lead_guest_phone = db.Column(db.String(20), nullable=True)
     billing_period_id = db.Column(db.Integer, db.ForeignKey('billing_period.id'), nullable=True)  # Links to billing period
     agency_invoice_id = db.Column(db.Integer, db.ForeignKey('agency_invoice.id'), nullable=True)  # Links to monthly agency invoice
+    billing_agency_id = db.Column(db.Integer, db.ForeignKey('customer.id'), nullable=True)  # Agency that handles payment for this retail booking
     
     # Payment tracking
     deposit_amount = db.Column(db.Float, default=0.0)
@@ -37,7 +38,7 @@ class Booking(db.Model):
     # Relationships - both requester and customer are created via backrefs from User.bookings and Customer.bookings
     service_items = db.relationship('ServiceItem', backref='booking', lazy=True, cascade="all, delete-orphan")
     payments = db.relationship('Payment', backref='booking', lazy=True, cascade="all, delete-orphan")
-    # Removed supplier_prepayment_lines relationship to fix conflict
+    billing_agency = db.relationship('Customer', foreign_keys=[billing_agency_id], backref='agency_billed_bookings', lazy=True)
     
     def __repr__(self):
         return f'<Booking {self.reference_number}>'

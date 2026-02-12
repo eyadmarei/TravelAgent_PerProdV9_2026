@@ -876,6 +876,15 @@ def details(booking_id):
     from app.models.customer import Customer
     customers = Customer.query.all()
     
+    # Get agencies for "Bill Through Agency" feature
+    agencies = Customer.query.filter(
+        Customer.customer_type.in_(['Agency', 'Corporate'])
+    ).order_by(Customer.first_name).all()
+    
+    # Get open billing periods for agency billing assignment
+    from app.models.billing_period import BillingPeriod
+    billing_periods = BillingPeriod.get_open_periods() if hasattr(BillingPeriod, 'get_open_periods') else BillingPeriod.query.filter_by(status='OPEN').all()
+    
     # Optionally add a booking form for new bookings
     booking_form = BookingRequestForm()
     
@@ -884,16 +893,14 @@ def details(booking_id):
     credit_memos = Invoice.query.filter_by(booking_id=booking.id, is_credit_memo=True).all()
     credit_memo_amount = sum(abs(memo.total_amount) for memo in credit_memos)
     
-    print(f"DEBUG: Found {len(credit_memos)} credit memos for booking {booking.id}")
-    for memo in credit_memos:
-        print(f"DEBUG: Credit memo {memo.invoice_number}: ${memo.total_amount}")
-    
     return render_template(
         'booking/booking_details_new.html',
         booking=booking,
         service_form=service_form,
         status_form=status_form,
         customers=customers,
+        agencies=agencies,
+        billing_periods=billing_periods,
         booking_form=booking_form,
         credit_memos=credit_memos,
         credit_memo_amount=credit_memo_amount
@@ -3584,6 +3591,65 @@ def edit_total(booking_id):
         flash('Invalid amount provided', 'danger')
     
     return redirect(url_for('booking.details', booking_id=booking.id))
+
+
+@booking_bp.route('/<int:booking_id>/assign_billing_agency', methods=['POST'])
+@login_required
+def assign_billing_agency(booking_id):
+    """Assign a billing agency to a retail booking so it appears on the agency's invoice"""
+    booking = Booking.query.get_or_404(booking_id)
+    
+    if booking.booking_source == 'B2B':
+        flash('B2B bookings are already assigned to an agency through the customer. Cannot assign a separate billing agency.', 'danger')
+        return redirect(url_for('booking.details', booking_id=booking.id))
+    
+    if booking.agency_invoice_id:
+        flash('This booking is already included in an agency invoice. Remove it from the invoice first before reassigning.', 'danger')
+        return redirect(url_for('booking.details', booking_id=booking.id))
+    
+    billing_agency_id = request.form.get('billing_agency_id', type=int)
+    billing_period_id = request.form.get('billing_period_id', type=int)
+    
+    if not billing_agency_id:
+        flash('Please select an agency', 'danger')
+        return redirect(url_for('booking.details', booking_id=booking.id))
+    
+    if not billing_period_id:
+        flash('Please select a billing period', 'danger')
+        return redirect(url_for('booking.details', booking_id=booking.id))
+    
+    from app.models.customer import Customer
+    agency = Customer.query.get(billing_agency_id)
+    if not agency or agency.customer_type not in ['Agency', 'Corporate']:
+        flash('Invalid agency selected', 'danger')
+        return redirect(url_for('booking.details', booking_id=booking.id))
+    
+    booking.billing_agency_id = billing_agency_id
+    booking.billing_period_id = billing_period_id
+    db.session.commit()
+    
+    flash(f'Booking {booking.reference_number} will now be billed through {agency.name}', 'success')
+    return redirect(url_for('booking.details', booking_id=booking.id))
+
+
+@booking_bp.route('/<int:booking_id>/remove_billing_agency', methods=['POST'])
+@login_required
+def remove_billing_agency(booking_id):
+    """Remove billing agency assignment from a booking"""
+    booking = Booking.query.get_or_404(booking_id)
+    
+    if booking.agency_invoice_id:
+        flash('Cannot remove agency billing - this booking is already included in an agency invoice. Remove it from the invoice first.', 'danger')
+        return redirect(url_for('booking.details', booking_id=booking.id))
+    
+    agency_name = booking.billing_agency.name if booking.billing_agency else 'Unknown'
+    booking.billing_agency_id = None
+    booking.billing_period_id = None
+    db.session.commit()
+    
+    flash(f'Agency billing through {agency_name} has been removed', 'success')
+    return redirect(url_for('booking.details', booking_id=booking.id))
+
 
 @booking_bp.route('/api/service_items/<service_type>', methods=['GET'])
 @login_required

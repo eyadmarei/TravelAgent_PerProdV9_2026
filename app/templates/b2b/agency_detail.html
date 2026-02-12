@@ -279,8 +279,13 @@
                     <tbody>
                         {% for booking in bookings %}
                         <tr>
-                            <td><strong>{{ booking.reference_number }}</strong></td>
-                            <td>{{ booking.lead_guest_name or 'N/A' }}</td>
+                            <td>
+                                <strong>{{ booking.reference_number }}</strong>
+                                {% if booking.billing_agency_id and booking.booking_source != 'B2B' %}
+                                <br><span class="badge" style="background-color: #ffa500; color: white; font-size: 0.65rem;">via {{ booking.customer.name if booking.customer else 'Customer' }}</span>
+                                {% endif %}
+                            </td>
+                            <td>{{ booking.lead_guest_name or (booking.customer.name if booking.customer else 'N/A') }}</td>
                             <td>
                                 {% if booking.service_items %}
                                     {% set service = booking.service_items[0] %}

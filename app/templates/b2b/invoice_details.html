@@ -407,6 +407,9 @@
                                         <a href="{{ url_for('booking.details', booking_id=svc.booking.id) }}" class="text-decoration-none">
                                             {{ svc.booking.reference_number }}
                                         </a>
+                                        {% if svc.booking.billing_agency_id and svc.booking.booking_source != 'B2B' %}
+                                        <br><span class="badge" style="background-color: #ffa500; color: white; font-size: 0.6rem;">Retail - via {{ svc.booking.customer.name if svc.booking.customer else 'Customer' }}</span>
+                                        {% endif %}
                                     </td>
                                     <td>{{ lead_guest }}</td>
                                     <td>
