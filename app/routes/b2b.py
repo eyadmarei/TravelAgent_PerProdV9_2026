@@ -1037,8 +1037,22 @@ def record_payment(invoice_id):
         # Calculate outstanding balance before this payment
         outstanding_before = invoice.get_outstanding_balance()
         
-        # Calculate surplus (overpayment) if any
-        surplus_amount = max(0, amount - outstanding_before) if outstanding_before > 0 else amount
+        # Calculate the FULL outstanding including previous balance from other unpaid invoices/debits
+        # This prevents false surplus creation when there's still previous balance owed
+        previous_invoices = AgencyInvoice.query.filter(
+            AgencyInvoice.agency_id == invoice.agency_id,
+            AgencyInvoice.id != invoice.id,
+            AgencyInvoice.payment_status.in_(['UNPAID', 'PARTIAL'])
+        ).all()
+        unpaid_previous = sum(max(0, inv.get_outstanding_balance()) for inv in previous_invoices)
+        debit_memo_bal = AgencyDebit.get_agency_debit_balance(invoice.agency_id)
+        credit_bal = AgencyPrepayment.get_agency_credit_balance(invoice.agency_id)
+        
+        # Net total owed across all obligations
+        total_net_outstanding = outstanding_before + unpaid_previous + debit_memo_bal - credit_bal
+        
+        # Surplus only if payment exceeds ALL outstanding obligations (not just this invoice)
+        surplus_amount = max(0, amount - total_net_outstanding) if total_net_outstanding > 0 else amount
         
         # ACCOUNTING RULE: Always record the FULL payment amount received
         # This preserves the audit trail and matches bank statements
