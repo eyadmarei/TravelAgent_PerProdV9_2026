@@ -132,15 +132,12 @@ def dashboard():
         uninvoiced_dict[row.agency_id] = uninvoiced_dict.get(row.agency_id, 0) + float(row.uninvoiced_amount or 0)
     
     # Build total outstanding balance lookup across all periods
-    # Calculate per-invoice outstanding (capped at 0) to avoid double-counting overpayments
     total_outstanding_dict = {}
     for invoice in all_invoices:
         agency_id = invoice.agency_id
         invoice_amt = float(invoice.total_amount or 0)
         paid_amt = invoice_payment_dict.get(invoice.id, 0)
-        # Cap outstanding at 0 - overpayments don't create negative balances here
-        # (they become prepayments tracked separately)
-        invoice_outstanding = max(0, invoice_amt - paid_amt)
+        invoice_outstanding = invoice_amt - paid_amt
         
         if agency_id not in total_outstanding_dict:
             total_outstanding_dict[agency_id] = {
@@ -452,13 +449,12 @@ def agency_detail(agency_id):
     # Get debit balance
     debit_balance = AgencyDebit.get_agency_debit_balance(agency_id)
     
-    # Get total outstanding from unpaid invoices (from previous periods)
-    unpaid_invoices = AgencyInvoice.query.filter(
+    # Get net outstanding from ALL invoices from previous periods (includes overpayments)
+    previous_invoices = AgencyInvoice.query.filter(
         AgencyInvoice.agency_id == agency_id,
-        AgencyInvoice.billing_period_id != current_period.id,
-        AgencyInvoice.payment_status.in_(['UNPAID', 'PARTIAL'])
+        AgencyInvoice.billing_period_id != current_period.id
     ).all()
-    unpaid_invoice_balance = sum(inv.get_outstanding_balance() for inv in unpaid_invoices)
+    unpaid_invoice_balance = sum(inv.get_outstanding_balance() for inv in previous_invoices)
     
     # Check if there's an invoice for this period
     period_invoice = AgencyInvoice.query.filter_by(
@@ -752,18 +748,17 @@ def generate_invoice():
         
         agency_invoice.total_amount = total_amount
         
-        # Calculate opening balance from previous UNPAID invoices
-        # This is the proper accounting approach: sum of outstanding balances from prior invoices
+        # Calculate opening balance from ALL other invoices
+        # Include overpaid invoices (negative outstanding) so overpayments offset underpayments
         previous_invoices = AgencyInvoice.query.filter(
             AgencyInvoice.agency_id == agency_id,
-            AgencyInvoice.id != agency_invoice.id,  # Exclude current invoice
-            AgencyInvoice.payment_status.in_(['UNPAID', 'PARTIAL'])
+            AgencyInvoice.id != agency_invoice.id
         ).all()
         
         opening_balance = 0.0
         for prev_inv in previous_invoices:
             outstanding = prev_inv.get_outstanding_balance()
-            if outstanding > 0:
+            if outstanding != 0:
                 opening_balance += outstanding
         
         # Also include any debit balances not tied to invoices
@@ -817,13 +812,12 @@ def generate_statement(agency_id):
         # Get outstanding debit balance
         debit_balance = AgencyDebit.get_agency_debit_balance(agency_id)
         
-        # Get unpaid invoices from previous periods
-        unpaid_invoices = AgencyInvoice.query.filter(
+        # Get net outstanding from ALL invoices from previous periods
+        previous_invoices = AgencyInvoice.query.filter(
             AgencyInvoice.agency_id == agency_id,
-            AgencyInvoice.billing_period_id != current_period.id,
-            AgencyInvoice.payment_status.in_(['UNPAID', 'PARTIAL'])
+            AgencyInvoice.billing_period_id != current_period.id
         ).all()
-        unpaid_invoice_balance = sum(inv.get_outstanding_balance() for inv in unpaid_invoices)
+        unpaid_invoice_balance = sum(inv.get_outstanding_balance() for inv in previous_invoices)
         
         # Total outstanding
         total_outstanding = debit_balance + unpaid_invoice_balance
@@ -894,25 +888,25 @@ def invoice_details(invoice_id):
     available_prepayments = AgencyPrepayment.get_agency_prepayments_with_balance(invoice.agency_id)
     credit_balance = AgencyPrepayment.get_agency_credit_balance(invoice.agency_id)
     
-    # Calculate previous balance from UNPAID invoices (not just debits)
-    # This is the proper accounting approach
+    # Calculate previous balance from ALL other invoices (not just UNPAID/PARTIAL)
+    # Include overpaid invoices (negative outstanding) so overpayments offset underpayments
     previous_invoices = AgencyInvoice.query.filter(
         AgencyInvoice.agency_id == invoice.agency_id,
-        AgencyInvoice.id != invoice.id,  # Exclude current invoice
-        AgencyInvoice.payment_status.in_(['UNPAID', 'PARTIAL'])
+        AgencyInvoice.id != invoice.id
     ).all()
     
     unpaid_invoice_balance = 0.0
     for prev_inv in previous_invoices:
         outstanding = prev_inv.get_outstanding_balance()
-        if outstanding > 0:
+        if outstanding != 0:
             unpaid_invoice_balance += outstanding
     
     # Also include any debit memos not tied to invoices
     debit_memo_balance = AgencyDebit.get_agency_debit_balance(invoice.agency_id)
     
-    # Total previous balance = unpaid invoices + debit memos
-    debit_balance = unpaid_invoice_balance + debit_memo_balance
+    # Total previous balance = net from all other invoices + debit memos
+    # Use max(0, ...) since negative balance means credit (shown separately)
+    debit_balance = max(0, unpaid_invoice_balance + debit_memo_balance)
     
     # Check for unlinked confirmed bookings that should be on this invoice
     unlinked_bookings = []
@@ -1041,15 +1035,14 @@ def record_payment(invoice_id):
         # This prevents false surplus creation when there's still previous balance owed
         previous_invoices = AgencyInvoice.query.filter(
             AgencyInvoice.agency_id == invoice.agency_id,
-            AgencyInvoice.id != invoice.id,
-            AgencyInvoice.payment_status.in_(['UNPAID', 'PARTIAL'])
+            AgencyInvoice.id != invoice.id
         ).all()
-        unpaid_previous = sum(max(0, inv.get_outstanding_balance()) for inv in previous_invoices)
+        net_previous = sum(inv.get_outstanding_balance() for inv in previous_invoices)
         debit_memo_bal = AgencyDebit.get_agency_debit_balance(invoice.agency_id)
         credit_bal = AgencyPrepayment.get_agency_credit_balance(invoice.agency_id)
         
-        # Net total owed across all obligations
-        total_net_outstanding = outstanding_before + unpaid_previous + debit_memo_bal - credit_bal
+        # Net total owed across all obligations (include negative outstanding from overpaid invoices)
+        total_net_outstanding = outstanding_before + net_previous + debit_memo_bal - credit_bal
         
         # Surplus only if payment exceeds ALL outstanding obligations (not just this invoice)
         surplus_amount = max(0, amount - total_net_outstanding) if total_net_outstanding > 0 else amount
@@ -1121,24 +1114,24 @@ def download_invoice_pdf(invoice_id):
         bookings = invoice.get_bookings()
         agency = invoice.agency
         
-        # Calculate previous balance from UNPAID invoices (same as web view)
+        # Calculate previous balance from ALL other invoices (same as web view)
+        # Include overpaid invoices (negative outstanding) so overpayments offset underpayments
         previous_invoices = AgencyInvoice.query.filter(
             AgencyInvoice.agency_id == invoice.agency_id,
-            AgencyInvoice.id != invoice.id,  # Exclude current invoice
-            AgencyInvoice.payment_status.in_(['UNPAID', 'PARTIAL'])
+            AgencyInvoice.id != invoice.id
         ).all()
         
         unpaid_invoice_balance = 0.0
         for prev_inv in previous_invoices:
             outstanding = prev_inv.get_outstanding_balance()
-            if outstanding > 0:
+            if outstanding != 0:
                 unpaid_invoice_balance += outstanding
         
         # Also include any debit memos
         debit_memo_balance = AgencyDebit.get_agency_debit_balance(invoice.agency_id)
         
-        # Total previous balance = unpaid invoices + debit memos
-        debit_balance = unpaid_invoice_balance + debit_memo_balance
+        # Total previous balance = net from all other invoices + debit memos
+        debit_balance = max(0, unpaid_invoice_balance + debit_memo_balance)
         
         # Get credit balance for display
         credit_balance = AgencyPrepayment.get_agency_credit_balance(invoice.agency_id)
@@ -1770,24 +1763,24 @@ def download_invoice_word(invoice_id):
         bookings = invoice.get_bookings()
         agency = invoice.agency
         
-        # Calculate previous balance from UNPAID invoices (same as web view)
+        # Calculate previous balance from ALL other invoices (same as web view)
+        # Include overpaid invoices (negative outstanding) so overpayments offset underpayments
         previous_invoices = AgencyInvoice.query.filter(
             AgencyInvoice.agency_id == invoice.agency_id,
-            AgencyInvoice.id != invoice.id,  # Exclude current invoice
-            AgencyInvoice.payment_status.in_(['UNPAID', 'PARTIAL'])
+            AgencyInvoice.id != invoice.id
         ).all()
         
         unpaid_invoice_balance = 0.0
         for prev_inv in previous_invoices:
             outstanding = prev_inv.get_outstanding_balance()
-            if outstanding > 0:
+            if outstanding != 0:
                 unpaid_invoice_balance += outstanding
         
         # Also include any debit memos
         debit_memo_balance = AgencyDebit.get_agency_debit_balance(invoice.agency_id)
         
-        # Total previous balance = unpaid invoices + debit memos
-        debit_balance = unpaid_invoice_balance + debit_memo_balance
+        # Total previous balance = net from all other invoices + debit memos
+        debit_balance = max(0, unpaid_invoice_balance + debit_memo_balance)
         
         # Get credit balance for display
         credit_balance = AgencyPrepayment.get_agency_credit_balance(invoice.agency_id)
@@ -2729,21 +2722,19 @@ def balance_summary():
         agency_id = row.agency_id
         invoice_amount = float(row.total_amount or 0)
         paid_amount = float(row.paid_amount or 0)
-        outstanding = max(0, invoice_amount - paid_amount)  # Per-invoice outstanding (never negative)
+        outstanding = invoice_amount - paid_amount
         
         if row.billing_period_id == current_period.id:
-            # Current period invoice
             agency_ids_with_current_invoices.add(agency_id)
             if agency_id not in current_invoice_dict:
                 current_invoice_dict[agency_id] = {'invoice_amount': 0, 'paid_amount': 0, 'outstanding': 0}
             current_invoice_dict[agency_id]['invoice_amount'] += invoice_amount
             current_invoice_dict[agency_id]['paid_amount'] += paid_amount
             current_invoice_dict[agency_id]['outstanding'] += outstanding
-        elif row.billing_period_id < current_period.id:
-            # Previous period invoice - sum up per-invoice outstanding (positive only)
+        elif row.billing_period_id is not None and row.billing_period_id < current_period.id:
             if agency_id not in previous_outstanding_dict:
                 previous_outstanding_dict[agency_id] = 0
-            previous_outstanding_dict[agency_id] += outstanding  # Add max(0, invoice-paid) per invoice
+            previous_outstanding_dict[agency_id] += outstanding
     
     # Get all agencies
     agencies = Customer.query.filter(
@@ -2777,8 +2768,8 @@ def balance_summary():
         # Get available credit/prepayment balance
         credit_balance = AgencyPrepayment.get_agency_credit_balance(agency.id)
         
-        # Total previous balance = per-invoice outstanding from previous periods + manual debits
-        previous_balance = previous_invoice_outstanding + agency_debit
+        # Total previous balance = net from previous period invoices + manual debits
+        previous_balance = max(0, previous_invoice_outstanding + agency_debit)
         
         # Total amount due = current period outstanding + previous balance - available credits
         total_due = max(0, invoice_outstanding + previous_balance - credit_balance)
@@ -2856,7 +2847,7 @@ def balance_summary_pdf():
         agency_id = row.agency_id
         invoice_amount = float(row.total_amount or 0)
         paid_amount = float(row.paid_amount or 0)
-        outstanding = max(0, invoice_amount - paid_amount)
+        outstanding = invoice_amount - paid_amount
         
         if row.billing_period_id == current_period.id:
             if agency_id not in current_invoice_dict:
@@ -2864,7 +2855,7 @@ def balance_summary_pdf():
             current_invoice_dict[agency_id]['invoice_amount'] += invoice_amount
             current_invoice_dict[agency_id]['paid_amount'] += paid_amount
             current_invoice_dict[agency_id]['outstanding'] += outstanding
-        elif row.billing_period_id < current_period.id:
+        elif row.billing_period_id is not None and row.billing_period_id < current_period.id:
             if agency_id not in previous_outstanding_dict:
                 previous_outstanding_dict[agency_id] = 0
             previous_outstanding_dict[agency_id] += outstanding
@@ -2881,17 +2872,19 @@ def balance_summary_pdf():
         
         previous_invoice_outstanding = previous_outstanding_dict.get(agency.id, 0)
         agency_debit = AgencyDebit.get_agency_debit_balance(agency.id)
-        previous_balance = previous_invoice_outstanding + agency_debit
+        previous_balance = max(0, previous_invoice_outstanding + agency_debit)
         
-        total_due = invoice_outstanding + previous_balance
+        credit_balance = AgencyPrepayment.get_agency_credit_balance(agency.id)
+        total_due = max(0, invoice_outstanding + previous_balance - credit_balance)
         
-        if invoice_amount > 0 or previous_balance > 0 or total_due > 0:
+        if invoice_amount > 0 or previous_balance > 0 or credit_balance > 0 or total_due > 0:
             summary_data.append({
                 'agency': agency,
                 'invoice_amount': invoice_amount,
                 'paid_amount': paid_amount,
                 'invoice_outstanding': invoice_outstanding,
                 'previous_balance': previous_balance,
+                'credit_balance': credit_balance,
                 'total_due': total_due
             })
             totals['invoice_amount'] += invoice_amount
@@ -3067,7 +3060,7 @@ def balance_summary_excel():
         agency_id = row.agency_id
         invoice_amount = float(row.total_amount or 0)
         paid_amount = float(row.paid_amount or 0)
-        outstanding = max(0, invoice_amount - paid_amount)
+        outstanding = invoice_amount - paid_amount
         
         if row.billing_period_id == current_period.id:
             if agency_id not in current_invoice_dict:
@@ -3075,7 +3068,7 @@ def balance_summary_excel():
             current_invoice_dict[agency_id]['invoice_amount'] += invoice_amount
             current_invoice_dict[agency_id]['paid_amount'] += paid_amount
             current_invoice_dict[agency_id]['outstanding'] += outstanding
-        elif row.billing_period_id < current_period.id:
+        elif row.billing_period_id is not None and row.billing_period_id < current_period.id:
             if agency_id not in previous_outstanding_dict:
                 previous_outstanding_dict[agency_id] = 0
             previous_outstanding_dict[agency_id] += outstanding
@@ -3092,17 +3085,19 @@ def balance_summary_excel():
         
         previous_invoice_outstanding = previous_outstanding_dict.get(agency.id, 0)
         agency_debit = AgencyDebit.get_agency_debit_balance(agency.id)
-        previous_balance = previous_invoice_outstanding + agency_debit
+        previous_balance = max(0, previous_invoice_outstanding + agency_debit)
         
-        total_due = invoice_outstanding + previous_balance
+        credit_balance = AgencyPrepayment.get_agency_credit_balance(agency.id)
+        total_due = max(0, invoice_outstanding + previous_balance - credit_balance)
         
-        if invoice_amount > 0 or previous_balance > 0 or total_due > 0:
+        if invoice_amount > 0 or previous_balance > 0 or credit_balance > 0 or total_due > 0:
             summary_data.append({
                 'agency': agency,
                 'invoice_amount': invoice_amount,
                 'paid_amount': paid_amount,
                 'invoice_outstanding': invoice_outstanding,
                 'previous_balance': previous_balance,
+                'credit_balance': credit_balance,
                 'total_due': total_due
             })
             totals['invoice_amount'] += invoice_amount
@@ -3237,7 +3232,7 @@ def balance_summary_word():
         agency_id = row.agency_id
         invoice_amount = float(row.total_amount or 0)
         paid_amount = float(row.paid_amount or 0)
-        outstanding = max(0, invoice_amount - paid_amount)
+        outstanding = invoice_amount - paid_amount
         
         if row.billing_period_id == current_period.id:
             if agency_id not in current_invoice_dict:
@@ -3245,7 +3240,7 @@ def balance_summary_word():
             current_invoice_dict[agency_id]['invoice_amount'] += invoice_amount
             current_invoice_dict[agency_id]['paid_amount'] += paid_amount
             current_invoice_dict[agency_id]['outstanding'] += outstanding
-        elif row.billing_period_id < current_period.id:
+        elif row.billing_period_id is not None and row.billing_period_id < current_period.id:
             if agency_id not in previous_outstanding_dict:
                 previous_outstanding_dict[agency_id] = 0
             previous_outstanding_dict[agency_id] += outstanding
@@ -3262,17 +3257,19 @@ def balance_summary_word():
         
         previous_invoice_outstanding = previous_outstanding_dict.get(agency.id, 0)
         agency_debit = AgencyDebit.get_agency_debit_balance(agency.id)
-        previous_balance = previous_invoice_outstanding + agency_debit
+        previous_balance = max(0, previous_invoice_outstanding + agency_debit)
         
-        total_due = invoice_outstanding + previous_balance
+        credit_balance = AgencyPrepayment.get_agency_credit_balance(agency.id)
+        total_due = max(0, invoice_outstanding + previous_balance - credit_balance)
         
-        if invoice_amount > 0 or previous_balance > 0 or total_due > 0:
+        if invoice_amount > 0 or previous_balance > 0 or credit_balance > 0 or total_due > 0:
             summary_data.append({
                 'agency': agency,
                 'invoice_amount': invoice_amount,
                 'paid_amount': paid_amount,
                 'invoice_outstanding': invoice_outstanding,
                 'previous_balance': previous_balance,
+                'credit_balance': credit_balance,
                 'total_due': total_due
             })
             totals['invoice_amount'] += invoice_amount
