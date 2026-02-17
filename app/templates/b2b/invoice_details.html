@@ -503,14 +503,20 @@
                                     <td colspan="7" class="text-end">Total Paid:</td>
                                     <td class="text-end">${{ "%.2f"|format(invoice.get_total_paid()) }}</td>
                                 </tr>
+                                {% set net_outstanding = invoice.get_outstanding_balance() + opening_bal %}
                                 <tr>
                                     <td colspan="7" class="text-end"><strong>{% if opening_bal != 0 %}Net Balance Due:{% else %}Outstanding Balance:{% endif %}</strong></td>
-                                    <td class="text-end"><strong>${{ "%.2f"|format(invoice.get_outstanding_balance() + opening_bal) }}</strong></td>
+                                    <td class="text-end"><strong>${{ "%.2f"|format([net_outstanding, 0] | max) }}</strong></td>
                                 </tr>
+                                {% if net_outstanding < 0 %}
+                                <tr style="background-color: #d1fae5;">
+                                    <td colspan="7" class="text-end"><span class="text-success"><i class="fas fa-info-circle me-1"></i>Overpayment (Credit):</span></td>
+                                    <td class="text-end text-success">${{ "%.2f"|format(net_outstanding | abs) }}</td>
+                                </tr>
+                                {% endif %}
                                 <tr>
                                     <td colspan="7" class="text-end">Payment Status:</td>
                                     <td class="text-end">
-                                        {% set net_outstanding = invoice.get_outstanding_balance() + opening_bal %}
                                         {% if net_outstanding <= 0 %}
                                             <span class="badge bg-navy">PAID</span>
                                         {% elif invoice.get_total_paid() > 0 %}

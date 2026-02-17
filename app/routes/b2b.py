@@ -1365,10 +1365,15 @@ def download_invoice_pdf(invoice_id):
         
         # Net Balance Due / Outstanding Balance - matches on-screen
         net_outstanding = invoice.get_outstanding_balance() + opening_bal
+        display_balance = max(0, net_outstanding)
         if opening_bal != 0:
-            table_data.append(['Net Balance Due:', '', '', '', '', '', f'${net_outstanding:.2f}'])
+            table_data.append(['Net Balance Due:', '', '', '', '', '', f'${display_balance:.2f}'])
         else:
-            table_data.append(['Outstanding Balance:', '', '', '', '', '', f'${net_outstanding:.2f}'])
+            table_data.append(['Outstanding Balance:', '', '', '', '', '', f'${display_balance:.2f}'])
+        
+        # Show overpayment as credit note if applicable
+        if net_outstanding < 0:
+            table_data.append(['Overpayment (Credit):', '', '', '', '', '', f'${abs(net_outstanding):.2f}'])
         
         # Payment Status
         if net_outstanding <= 0:
@@ -2027,23 +2032,34 @@ def download_invoice_word(invoice_id):
         row_cells[6].paragraphs[0].runs[0].font.bold = True
         
         # Row 5: Net Balance Due (or Outstanding Balance if no debit)
-        if debit_balance > 0:
-            net_balance = invoice.get_outstanding_balance() + debit_balance
+        opening_bal = debit_balance - credit_balance
+        if opening_bal != 0:
+            net_balance = invoice.get_outstanding_balance() + opening_bal
             balance_label = 'Net Balance Due:'
         else:
             net_balance = invoice.get_outstanding_balance()
             balance_label = 'Outstanding Balance:'
         
+        display_balance = max(0, net_balance)
+        
         row_cells = items_table.add_row().cells
         row_cells[5].text = balance_label
-        row_cells[6].text = f'${net_balance:.2f}'
+        row_cells[6].text = f'${display_balance:.2f}'
         row_cells[5].paragraphs[0].runs[0].font.bold = True
         row_cells[6].paragraphs[0].runs[0].font.bold = True
         
+        # Show overpayment as credit note if applicable
+        if net_balance < 0:
+            row_cells = items_table.add_row().cells
+            row_cells[5].text = 'Overpayment (Credit):'
+            row_cells[6].text = f'${abs(net_balance):.2f}'
+            row_cells[5].paragraphs[0].runs[0].font.bold = True
+            row_cells[6].paragraphs[0].runs[0].font.bold = True
+        
         # Row 6: Payment Status
-        if invoice.payment_status == 'PAID' and debit_balance == 0:
+        if net_balance <= 0:
             status_text = 'PAID'
-        elif invoice.payment_status == 'PARTIAL' or (invoice.payment_status == 'PAID' and debit_balance > 0):
+        elif invoice.get_total_paid() > 0:
             status_text = 'PARTIAL'
         else:
             status_text = 'UNPAID'
