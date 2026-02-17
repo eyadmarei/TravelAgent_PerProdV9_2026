@@ -886,7 +886,15 @@ def invoice_details(invoice_id):
     
     # Get available prepayments for this agency
     available_prepayments = AgencyPrepayment.get_agency_prepayments_with_balance(invoice.agency_id)
-    credit_balance = AgencyPrepayment.get_agency_credit_balance(invoice.agency_id)
+    
+    # Calculate credit balance EXCLUDING credits sourced from payments on THIS invoice
+    # (those are already counted in Total Paid, so including them would double-count)
+    invoice_payment_ids = [p.id for p in invoice.payments]
+    all_prepayments = AgencyPrepayment.query.filter_by(agency_id=invoice.agency_id).all()
+    credit_balance = sum(
+        p.get_available_balance() for p in all_prepayments
+        if p.source_payment_id not in invoice_payment_ids
+    )
     
     # Calculate previous balance from other invoices with outstanding amounts
     # Use max(0,...) per invoice to avoid double-counting overpayments that are tracked as prepayments
@@ -1133,8 +1141,13 @@ def download_invoice_pdf(invoice_id):
         # Total previous balance = unpaid invoices + debit memos
         debit_balance = unpaid_invoice_balance + debit_memo_balance
         
-        # Get credit balance for display
-        credit_balance = AgencyPrepayment.get_agency_credit_balance(invoice.agency_id)
+        # Get credit balance EXCLUDING credits sourced from payments on THIS invoice
+        invoice_payment_ids = [p.id for p in invoice.payments]
+        all_prepayments = AgencyPrepayment.query.filter_by(agency_id=invoice.agency_id).all()
+        credit_balance = sum(
+            p.get_available_balance() for p in all_prepayments
+            if p.source_payment_id not in invoice_payment_ids
+        )
         
         # Create PDF in memory - landscape for better table layout
         buffer = io.BytesIO()
@@ -1782,8 +1795,13 @@ def download_invoice_word(invoice_id):
         # Total previous balance = unpaid invoices + debit memos
         debit_balance = unpaid_invoice_balance + debit_memo_balance
         
-        # Get credit balance for display
-        credit_balance = AgencyPrepayment.get_agency_credit_balance(invoice.agency_id)
+        # Get credit balance EXCLUDING credits sourced from payments on THIS invoice
+        invoice_payment_ids = [p.id for p in invoice.payments]
+        all_prepayments = AgencyPrepayment.query.filter_by(agency_id=invoice.agency_id).all()
+        credit_balance = sum(
+            p.get_available_balance() for p in all_prepayments
+            if p.source_payment_id not in invoice_payment_ids
+        )
         
         # Brand colors - Navy theme (RGB values)
         navy_primary_hex = '0B1F3B'
