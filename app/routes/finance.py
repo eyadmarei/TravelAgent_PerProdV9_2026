@@ -78,49 +78,47 @@ def dashboard():
     prev_last = date(prev_month.year, prev_month.month, monthrange(prev_month.year, prev_month.month)[1])
     
     # Calculate KPIs
-    # 1. Revenue - based on invoiced bookings (single source of truth: booking table)
+    # 1. Revenue - based on B2B Agency Invoices (authoritative source for billing)
     
-    # Revenue computation - use Invoice table as the authoritative source
-    from app.models.invoice import Invoice
+    from app.models.invoice import Invoice, AgencyInvoice, AgencyInvoicePayment
     from app.models.booking import Booking
+    from app.models.b2b_credit_memo import B2BCreditMemo
     
-    # Current month invoiced revenue - from INVOICE table (authoritative source)
-    # Fix date filtering: use exclusive upper bound to include full last day
     next_day = last_day + timedelta(days=1)
-    current_month_invoices = db.session.query(func.sum(Invoice.total_amount)).filter(
-        Invoice.invoice_date >= first_day,
-        Invoice.invoice_date < next_day,
-        Invoice.is_credit_memo == False,
-        Invoice.total_amount > 0
-    ).scalar() or 0
-    
-    # Sum credit memos from Invoice table
-    current_month_credits = db.session.query(func.sum(func.abs(Invoice.total_amount))).filter(
-        Invoice.invoice_date >= first_day,
-        Invoice.invoice_date < next_day,
-        Invoice.is_credit_memo == True
-    ).scalar() or 0
-    
-    current_month_revenue = current_month_invoices - current_month_credits
-    
-    # Previous month invoiced revenue - from INVOICE table (authoritative source)
-    # Fix date filtering: use exclusive upper bound to include full last day
     prev_next_day = prev_last + timedelta(days=1)
-    prev_month_invoices = db.session.query(func.sum(Invoice.total_amount)).filter(
-        Invoice.invoice_date >= prev_first,
-        Invoice.invoice_date < prev_next_day,
-        Invoice.is_credit_memo == False,
-        Invoice.total_amount > 0
+    
+    # Current month revenue from Agency Invoices
+    current_month_agency_revenue = db.session.query(func.sum(AgencyInvoice.total_amount)).filter(
+        AgencyInvoice.invoice_date >= first_day,
+        AgencyInvoice.invoice_date < next_day,
+        AgencyInvoice.total_amount > 0
     ).scalar() or 0
     
-    # Sum credit memos from Invoice table
-    prev_month_credits = db.session.query(func.sum(func.abs(Invoice.total_amount))).filter(
-        Invoice.invoice_date >= prev_first,
-        Invoice.invoice_date < prev_next_day,
-        Invoice.is_credit_memo == True
+    # Subtract B2B credit memos aligned with their related invoice period
+    current_month_b2b_credits = db.session.query(func.sum(B2BCreditMemo.credit_amount)).join(
+        AgencyInvoice, B2BCreditMemo.agency_invoice_id == AgencyInvoice.id
+    ).filter(
+        AgencyInvoice.invoice_date >= first_day,
+        AgencyInvoice.invoice_date < next_day
     ).scalar() or 0
     
-    prev_month_revenue = prev_month_invoices - prev_month_credits
+    current_month_revenue = current_month_agency_revenue - current_month_b2b_credits
+    
+    # Previous month revenue from Agency Invoices
+    prev_month_agency_revenue = db.session.query(func.sum(AgencyInvoice.total_amount)).filter(
+        AgencyInvoice.invoice_date >= prev_first,
+        AgencyInvoice.invoice_date < prev_next_day,
+        AgencyInvoice.total_amount > 0
+    ).scalar() or 0
+    
+    prev_month_b2b_credits = db.session.query(func.sum(B2BCreditMemo.credit_amount)).join(
+        AgencyInvoice, B2BCreditMemo.agency_invoice_id == AgencyInvoice.id
+    ).filter(
+        AgencyInvoice.invoice_date >= prev_first,
+        AgencyInvoice.invoice_date < prev_next_day
+    ).scalar() or 0
+    
+    prev_month_revenue = prev_month_agency_revenue - prev_month_b2b_credits
     
     # 2. Expenses - with error handling to prevent SSL connection issues
     try:
@@ -164,16 +162,30 @@ def dashboard():
         SupplierPrepaymentLine.created_at < prev_next_day
     ).scalar() or 0
     
-    # 4. Cash Flow - Customer payments received minus supplier payments processed
-    current_month_customer_payments = db.session.query(func.sum(Payment.amount)).filter(
+    # 4. Cash Flow - All payments received (retail + B2B agency) minus supplier costs
+    current_month_retail_payments = db.session.query(func.sum(Payment.amount)).filter(
         Payment.payment_date >= first_day,
         Payment.payment_date <= last_day
     ).scalar() or 0
     
-    prev_month_customer_payments = db.session.query(func.sum(Payment.amount)).filter(
+    current_month_agency_payments = db.session.query(func.sum(AgencyInvoicePayment.amount)).filter(
+        AgencyInvoicePayment.payment_date >= first_day,
+        AgencyInvoicePayment.payment_date <= last_day
+    ).scalar() or 0
+    
+    current_month_customer_payments = current_month_retail_payments + current_month_agency_payments
+    
+    prev_month_retail_payments = db.session.query(func.sum(Payment.amount)).filter(
         Payment.payment_date >= prev_first,
         Payment.payment_date <= prev_last
     ).scalar() or 0
+    
+    prev_month_agency_payments = db.session.query(func.sum(AgencyInvoicePayment.amount)).filter(
+        AgencyInvoicePayment.payment_date >= prev_first,
+        AgencyInvoicePayment.payment_date <= prev_last
+    ).scalar() or 0
+    
+    prev_month_customer_payments = prev_month_retail_payments + prev_month_agency_payments
     
     current_month_cash_flow = current_month_customer_payments - current_month_supplier_costs
     prev_month_cash_flow = prev_month_customer_payments - prev_month_supplier_costs
@@ -221,67 +233,71 @@ def dashboard():
     ).order_by(SupplierPayment.payment_date.desc())
     detailed_supplier_payments = supplier_payments_query.all()
     
-    # Get revenue invoices for the selected period with additional filters - Invoice-based approach
+    # Get revenue invoices for the selected period - Agency Invoice-based approach
     from datetime import datetime
+    from app.models.customer import Customer
     
-    # Base query - get invoices (not bookings) for accurate revenue display
-    invoice_query = db.session.query(Invoice).join(
-        Booking, Invoice.booking_id == Booking.id
+    # Base query - get agency invoices for accurate revenue display
+    invoice_query = db.session.query(AgencyInvoice).join(
+        Customer, AgencyInvoice.agency_id == Customer.id
     ).filter(
-        Invoice.total_amount > 0,
-        Invoice.is_credit_memo == False  # Only actual invoices, not credit memos
+        AgencyInvoice.total_amount > 0
     )
     
-    # Apply date range filters from the main date selector (using invoice_date for revenue)
+    # Apply date range filters from the main date selector
     invoice_query = invoice_query.filter(
-        Invoice.invoice_date >= first_day,
-        Invoice.invoice_date <= last_day
+        AgencyInvoice.invoice_date >= first_day,
+        AgencyInvoice.invoice_date < next_day
     )
     
-    # Apply reference number filter if provided (search in booking reference)
+    # Apply reference number filter if provided (search in invoice number or agency name)
     if request.args.get('booking_reference'):
         ref_filter = request.args.get('booking_reference')
-        invoice_query = invoice_query.filter(Booking.reference_number.ilike(f'%{ref_filter}%'))
+        invoice_query = invoice_query.filter(
+            or_(
+                AgencyInvoice.invoice_number.ilike(f'%{ref_filter}%'),
+                Customer.username.ilike(f'%{ref_filter}%')
+            )
+        )
     
-    # Apply custom date range filters if provided (use invoice_date for consistency)
+    # Apply custom date range filters if provided
     if request.args.get('date_from'):
         try:
             date_from = datetime.strptime(request.args.get('date_from'), '%Y-%m-%d').date()
-            invoice_query = invoice_query.filter(Invoice.invoice_date >= date_from)
+            invoice_query = invoice_query.filter(AgencyInvoice.invoice_date >= date_from)
         except (ValueError, TypeError):
-            pass  # Invalid date format, ignore filter
+            pass
     
     if request.args.get('date_to'):
         try:
             date_to = datetime.strptime(request.args.get('date_to'), '%Y-%m-%d').date()
-            invoice_query = invoice_query.filter(Invoice.invoice_date <= date_to)
+            invoice_query = invoice_query.filter(AgencyInvoice.invoice_date <= date_to)
         except (ValueError, TypeError):
-            pass  # Invalid date format, ignore filter
+            pass
     
-    # Get the filtered results - these are now actual invoices
-    revenue_invoices = invoice_query.order_by(Invoice.total_amount.desc()).all()
+    # Get the filtered results - these are agency invoices
+    revenue_invoices = invoice_query.order_by(AgencyInvoice.total_amount.desc()).all()
     last_12_months = []
     for i in range(11, -1, -1):
         month_date = date.today() - relativedelta(months=i)
         month_first = date(month_date.year, month_date.month, 1)
         month_last = date(month_date.year, month_date.month, monthrange(month_date.year, month_date.month)[1])
         
-        # Use invoice-based revenue for consistency 
-        # Fix date filtering: use exclusive upper bound to include full last day
         month_next_day = month_last + timedelta(days=1)
-        month_invoices = db.session.query(func.sum(Invoice.total_amount)).filter(
-            Invoice.invoice_date >= month_first,
-            Invoice.invoice_date < month_next_day,
-            Invoice.is_credit_memo == False
+        month_agency_rev = db.session.query(func.sum(AgencyInvoice.total_amount)).filter(
+            AgencyInvoice.invoice_date >= month_first,
+            AgencyInvoice.invoice_date < month_next_day,
+            AgencyInvoice.total_amount > 0
         ).scalar() or 0
         
-        month_credits = db.session.query(func.sum(Invoice.total_amount)).filter(
-            Invoice.invoice_date >= month_first,
-            Invoice.invoice_date < month_next_day,
-            Invoice.is_credit_memo == True
+        month_b2b_credits = db.session.query(func.sum(B2BCreditMemo.credit_amount)).join(
+            AgencyInvoice, B2BCreditMemo.agency_invoice_id == AgencyInvoice.id
+        ).filter(
+            AgencyInvoice.invoice_date >= month_first,
+            AgencyInvoice.invoice_date < month_next_day
         ).scalar() or 0
         
-        month_revenue = month_invoices - abs(month_credits)
+        month_revenue = month_agency_rev - month_b2b_credits
         
         month_expenses = db.session.query(func.sum(Expense.amount)).filter(
             Expense.date_incurred >= month_first,
