@@ -896,25 +896,23 @@ def invoice_details(invoice_id):
         if p.source_payment_id not in invoice_payment_ids
     )
     
-    # Calculate previous balance from other invoices with outstanding amounts
-    # Use max(0,...) per invoice to avoid double-counting overpayments that are tracked as prepayments
-    previous_invoices = AgencyInvoice.query.filter(
-        AgencyInvoice.agency_id == invoice.agency_id,
-        AgencyInvoice.id != invoice.id
-    ).all()
-    
-    unpaid_invoice_balance = 0.0
-    for prev_inv in previous_invoices:
-        outstanding = max(0, prev_inv.get_outstanding_balance())
-        if outstanding > 0:
-            unpaid_invoice_balance += outstanding
-    
-    # Also include any debit memos not tied to invoices
+    # Calculate previous balance as a rolling ledger balance
+    # Walk through all prior invoices chronologically: start with debits, add charges, subtract payments
     debit_memo_balance = AgencyDebit.get_agency_debit_balance(invoice.agency_id)
     
-    # Total previous balance = net from all other invoices + debit memos
-    # Use max(0, ...) since negative balance means credit (shown separately)
-    debit_balance = max(0, unpaid_invoice_balance + debit_memo_balance)
+    all_prior_invoices = AgencyInvoice.query.filter(
+        AgencyInvoice.agency_id == invoice.agency_id,
+        AgencyInvoice.invoice_date < invoice.invoice_date
+    ).order_by(AgencyInvoice.invoice_date.asc()).all()
+    
+    rolling_balance = debit_memo_balance
+    for prev_inv in all_prior_invoices:
+        rolling_balance += prev_inv.total_amount
+        paid = sum(p.amount for p in prev_inv.payments)
+        rolling_balance -= paid
+    
+    unpaid_invoice_balance = max(0, rolling_balance - debit_memo_balance)
+    debit_balance = max(0, rolling_balance)
     
     # Check for unlinked confirmed bookings that should be on this invoice
     unlinked_bookings = []
