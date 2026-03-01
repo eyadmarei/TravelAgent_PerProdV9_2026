@@ -29,6 +29,35 @@ from openpyxl.utils import get_column_letter
 
 b2b_bp = Blueprint('b2b', __name__, url_prefix='/b2b')
 
+
+def _get_rolling_previous_balance(invoice):
+    """Calculate rolling previous balance for an invoice using ledger approach.
+    Walks through all prior invoices chronologically: starts with debits, adds charges, subtracts payments.
+    Returns (debit_balance, credit_balance) tuple."""
+    debit_memo_balance = AgencyDebit.get_agency_debit_balance(invoice.agency_id)
+    
+    all_prior_invoices = AgencyInvoice.query.filter(
+        AgencyInvoice.agency_id == invoice.agency_id,
+        AgencyInvoice.invoice_date < invoice.invoice_date
+    ).order_by(AgencyInvoice.invoice_date.asc()).all()
+    
+    rolling_balance = debit_memo_balance
+    for prev_inv in all_prior_invoices:
+        rolling_balance += prev_inv.total_amount
+        paid = sum(p.amount for p in prev_inv.payments)
+        rolling_balance -= paid
+    
+    debit_balance = max(0, rolling_balance)
+    
+    invoice_payment_ids = [p.id for p in invoice.payments]
+    all_prepayments = AgencyPrepayment.query.filter_by(agency_id=invoice.agency_id).all()
+    credit_balance = sum(
+        p.get_available_balance() for p in all_prepayments
+        if p.source_payment_id not in invoice_payment_ids
+    )
+    
+    return debit_balance, credit_balance
+
 @b2b_bp.route('/')
 @login_required
 def dashboard():
@@ -887,32 +916,9 @@ def invoice_details(invoice_id):
     # Get available prepayments for this agency
     available_prepayments = AgencyPrepayment.get_agency_prepayments_with_balance(invoice.agency_id)
     
-    # Calculate credit balance EXCLUDING credits sourced from payments on THIS invoice
-    # (those are already counted in Total Paid, so including them would double-count)
-    invoice_payment_ids = [p.id for p in invoice.payments]
-    all_prepayments = AgencyPrepayment.query.filter_by(agency_id=invoice.agency_id).all()
-    credit_balance = sum(
-        p.get_available_balance() for p in all_prepayments
-        if p.source_payment_id not in invoice_payment_ids
-    )
-    
-    # Calculate previous balance as a rolling ledger balance
-    # Walk through all prior invoices chronologically: start with debits, add charges, subtract payments
+    debit_balance, credit_balance = _get_rolling_previous_balance(invoice)
     debit_memo_balance = AgencyDebit.get_agency_debit_balance(invoice.agency_id)
-    
-    all_prior_invoices = AgencyInvoice.query.filter(
-        AgencyInvoice.agency_id == invoice.agency_id,
-        AgencyInvoice.invoice_date < invoice.invoice_date
-    ).order_by(AgencyInvoice.invoice_date.asc()).all()
-    
-    rolling_balance = debit_memo_balance
-    for prev_inv in all_prior_invoices:
-        rolling_balance += prev_inv.total_amount
-        paid = sum(p.amount for p in prev_inv.payments)
-        rolling_balance -= paid
-    
-    unpaid_invoice_balance = max(0, rolling_balance - debit_memo_balance)
-    debit_balance = max(0, rolling_balance)
+    unpaid_invoice_balance = max(0, debit_balance - debit_memo_balance)
     
     # Check for unlinked confirmed bookings that should be on this invoice
     unlinked_bookings = []
@@ -1120,32 +1126,7 @@ def download_invoice_pdf(invoice_id):
         bookings = invoice.get_bookings()
         agency = invoice.agency
         
-        # Calculate previous balance from other invoices (same as web view)
-        # Use max(0,...) per invoice to avoid double-counting overpayments tracked as prepayments
-        previous_invoices = AgencyInvoice.query.filter(
-            AgencyInvoice.agency_id == invoice.agency_id,
-            AgencyInvoice.id != invoice.id
-        ).all()
-        
-        unpaid_invoice_balance = 0.0
-        for prev_inv in previous_invoices:
-            outstanding = max(0, prev_inv.get_outstanding_balance())
-            if outstanding > 0:
-                unpaid_invoice_balance += outstanding
-        
-        # Also include any debit memos
-        debit_memo_balance = AgencyDebit.get_agency_debit_balance(invoice.agency_id)
-        
-        # Total previous balance = unpaid invoices + debit memos
-        debit_balance = unpaid_invoice_balance + debit_memo_balance
-        
-        # Get credit balance EXCLUDING credits sourced from payments on THIS invoice
-        invoice_payment_ids = [p.id for p in invoice.payments]
-        all_prepayments = AgencyPrepayment.query.filter_by(agency_id=invoice.agency_id).all()
-        credit_balance = sum(
-            p.get_available_balance() for p in all_prepayments
-            if p.source_payment_id not in invoice_payment_ids
-        )
+        debit_balance, credit_balance = _get_rolling_previous_balance(invoice)
         
         # Create PDF in memory - landscape for better table layout
         buffer = io.BytesIO()
@@ -1779,32 +1760,7 @@ def download_invoice_word(invoice_id):
         bookings = invoice.get_bookings()
         agency = invoice.agency
         
-        # Calculate previous balance from ALL other invoices (same as web view)
-        # Include overpaid invoices (negative outstanding) so overpayments offset underpayments
-        previous_invoices = AgencyInvoice.query.filter(
-            AgencyInvoice.agency_id == invoice.agency_id,
-            AgencyInvoice.id != invoice.id
-        ).all()
-        
-        unpaid_invoice_balance = 0.0
-        for prev_inv in previous_invoices:
-            outstanding = max(0, prev_inv.get_outstanding_balance())
-            if outstanding > 0:
-                unpaid_invoice_balance += outstanding
-        
-        # Also include any debit memos
-        debit_memo_balance = AgencyDebit.get_agency_debit_balance(invoice.agency_id)
-        
-        # Total previous balance = unpaid invoices + debit memos
-        debit_balance = unpaid_invoice_balance + debit_memo_balance
-        
-        # Get credit balance EXCLUDING credits sourced from payments on THIS invoice
-        invoice_payment_ids = [p.id for p in invoice.payments]
-        all_prepayments = AgencyPrepayment.query.filter_by(agency_id=invoice.agency_id).all()
-        credit_balance = sum(
-            p.get_available_balance() for p in all_prepayments
-            if p.source_payment_id not in invoice_payment_ids
-        )
+        debit_balance, credit_balance = _get_rolling_previous_balance(invoice)
         
         # Brand colors - Navy theme (RGB values)
         navy_primary_hex = '0B1F3B'
