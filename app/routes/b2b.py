@@ -2876,24 +2876,26 @@ def balance_summary_pdf():
     
     # Create PDF
     buffer = io.BytesIO()
-    doc = SimpleDocTemplate(buffer, pagesize=letter, topMargin=0.5*inch, bottomMargin=0.5*inch,
-                           leftMargin=0.5*inch, rightMargin=0.5*inch)
+    doc = SimpleDocTemplate(buffer, pagesize=landscape(letter), topMargin=0.5*inch, bottomMargin=0.5*inch,
+                           leftMargin=0.4*inch, rightMargin=0.4*inch)
     styles = getSampleStyleSheet()
     story = []
     
-    page_width = 7.5*inch
+    page_width = 10.2*inch
     navy_primary = colors.HexColor('#0B1F3B')
+    navy_dark = colors.HexColor('#1E3A5F')
     light_gray = colors.HexColor('#F3F4F6')
-    warning_red = colors.HexColor('#DC3545')
+    green_color = colors.HexColor('#198754')
+    orange_color = colors.HexColor('#E85D3D')
+    total_orange = colors.HexColor('#F56B2A')
     
-    # Header
     logo_path = os.path.join(os.path.dirname(__file__), '../static/arabilogo.jpg')
     try:
         if os.path.exists(logo_path):
             logo = Image(logo_path, width=1.2*inch, height=1.2*inch)
             company_para = Paragraph('<para align="center"><b><font size="18" color="white">Arab Travel Group</font></b><br/><font size="14" color="white">AGENCY BALANCE SUMMARY</font></para>', styles['Normal'])
             header_data = [[logo, company_para]]
-            header_table = Table(header_data, colWidths=[1.5*inch, 6*inch])
+            header_table = Table(header_data, colWidths=[1.5*inch, page_width - 1.5*inch])
             header_table.setStyle(TableStyle([
                 ('BACKGROUND', (0, 0), (-1, -1), navy_primary),
                 ('ALIGN', (0, 0), (0, 0), 'CENTER'),
@@ -2924,9 +2926,8 @@ def balance_summary_pdf():
     story.append(header_table)
     story.append(Spacer(1, 0.3*inch))
     
-    # Period info
     period_data = [[f'Period: {current_period.period_name}', f'Generated: {datetime.now().strftime("%B %d, %Y")}']]
-    period_table = Table(period_data, colWidths=[3.75*inch, 3.75*inch])
+    period_table = Table(period_data, colWidths=[page_width*0.5, page_width*0.5])
     period_table.setStyle(TableStyle([
         ('BACKGROUND', (0, 0), (-1, -1), light_gray),
         ('TEXTCOLOR', (0, 0), (-1, -1), navy_primary),
@@ -2942,31 +2943,34 @@ def balance_summary_pdf():
     story.append(period_table)
     story.append(Spacer(1, 0.3*inch))
     
+    col_widths = [2.6*inch, 1.3*inch, 1.1*inch, 1.1*inch, 1.3*inch, 1.3*inch, 1.5*inch]
+    
     table_data = [['Agency', 'Invoice Amount', 'Paid', 'Credits', 'Outstanding', 'Prev. Bal.', 'Total Due']]
     
     for item in summary_data:
         table_data.append([
             item['agency'].name,
-            f"${item['invoice_amount']:.2f}",
-            f"${item['paid_amount']:.2f}",
-            f"${item['credit_balance']:.2f}" if item.get('credit_balance', 0) > 0 else '-',
-            f"${item['invoice_outstanding']:.2f}",
-            f"${item['previous_balance']:.2f}" if item['previous_balance'] > 0 else '-',
-            f"${item['total_due']:.2f}"
+            f"${item['invoice_amount']:,.2f}",
+            f"${item['paid_amount']:,.2f}",
+            f"${item['credit_balance']:,.2f}" if item.get('credit_balance', 0) > 0 else '-',
+            f"${item['invoice_outstanding']:,.2f}",
+            f"${item['previous_balance']:,.2f}" if item['previous_balance'] > 0 else '-',
+            f"${item['total_due']:,.2f}"
         ])
     
     table_data.append([
         'TOTALS',
-        f"${totals['invoice_amount']:.2f}",
-        f"${totals['paid_amount']:.2f}",
-        f"${totals.get('credit_balance', 0):.2f}" if totals.get('credit_balance', 0) > 0 else '-',
-        f"${totals['invoice_outstanding']:.2f}",
-        f"${totals['previous_balance']:.2f}",
-        f"${totals['total_due']:.2f}"
+        f"${totals['invoice_amount']:,.2f}",
+        f"${totals['paid_amount']:,.2f}",
+        f"${totals.get('credit_balance', 0):,.2f}" if totals.get('credit_balance', 0) > 0 else '-',
+        f"${totals['invoice_outstanding']:,.2f}",
+        f"${totals['previous_balance']:,.2f}",
+        f"${totals['total_due']:,.2f}"
     ])
     
-    data_table = Table(table_data, colWidths=[1.7*inch, 1.0*inch, 0.9*inch, 0.9*inch, 1.0*inch, 1.0*inch, 1.0*inch])
-    data_table.setStyle(TableStyle([
+    data_table = Table(table_data, colWidths=col_widths)
+    
+    style_commands = [
         ('BACKGROUND', (0, 0), (-1, 0), navy_primary),
         ('TEXTCOLOR', (0, 0), (-1, 0), colors.white),
         ('ALIGN', (0, 0), (-1, 0), 'CENTER'),
@@ -2974,19 +2978,34 @@ def balance_summary_pdf():
         ('FONTSIZE', (0, 0), (-1, 0), 10),
         ('BOTTOMPADDING', (0, 0), (-1, 0), 10),
         ('TOPPADDING', (0, 0), (-1, 0), 10),
-        ('GRID', (0, 0), (-1, -1), 1, colors.HexColor('#CCCCCC')),
+        ('GRID', (0, 0), (-1, -1), 0.5, colors.HexColor('#DEE2E6')),
+        ('LINEBELOW', (0, 0), (-1, 0), 1.5, navy_primary),
         ('FONTSIZE', (0, 1), (-1, -1), 9),
+        ('FONTNAME', (0, 1), (-1, -2), 'Helvetica'),
         ('ALIGN', (1, 1), (-1, -1), 'RIGHT'),
         ('ALIGN', (0, 1), (0, -1), 'LEFT'),
-        # Totals row styling
+        ('LEFTPADDING', (0, 0), (-1, -1), 6),
+        ('RIGHTPADDING', (0, 0), (-1, -1), 6),
+        ('TOPPADDING', (0, 1), (-1, -1), 6),
+        ('BOTTOMPADDING', (0, 1), (-1, -1), 6),
         ('BACKGROUND', (0, -1), (-1, -1), light_gray),
         ('FONTNAME', (0, -1), (-1, -1), 'Helvetica-Bold'),
         ('TEXTCOLOR', (0, -1), (-1, -1), navy_primary),
-    ]))
+        ('LINEABOVE', (0, -1), (-1, -1), 1.5, navy_primary),
+    ]
+    
+    for row_idx in range(1, len(table_data) - 1):
+        if row_idx % 2 == 0:
+            style_commands.append(('BACKGROUND', (0, row_idx), (-1, row_idx), colors.HexColor('#F8F9FA')))
+        style_commands.append(('TEXTCOLOR', (2, row_idx), (2, row_idx), green_color))
+        style_commands.append(('TEXTCOLOR', (4, row_idx), (4, row_idx), orange_color))
+        style_commands.append(('TEXTCOLOR', (6, row_idx), (6, row_idx), navy_primary))
+        style_commands.append(('FONTNAME', (6, row_idx), (6, row_idx), 'Helvetica-Bold'))
+    
+    data_table.setStyle(TableStyle(style_commands))
     story.append(data_table)
     story.append(Spacer(1, 0.3*inch))
     
-    # Footer
     footer_text = Paragraph(
         '<para align="center"><font size="8" color="#666666">'
         'For any inquiries, please contact us at info@arabtravelgroup.com'
