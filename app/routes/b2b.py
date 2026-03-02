@@ -2844,7 +2844,7 @@ def balance_summary_pdf():
             current_invoice_dict[agency_id]['outstanding'] += outstanding
     
     summary_data = []
-    totals = {'invoice_amount': 0, 'paid_amount': 0, 'invoice_outstanding': 0, 'previous_balance': 0, 'total_due': 0}
+    totals = {'invoice_amount': 0, 'paid_amount': 0, 'invoice_outstanding': 0, 'previous_balance': 0, 'credit_balance': 0, 'total_due': 0}
     
     for agency in agencies:
         curr_data = current_invoice_dict.get(agency.id, {'invoice_amount': 0, 'paid_amount': 0, 'outstanding': 0})
@@ -2871,6 +2871,7 @@ def balance_summary_pdf():
             totals['paid_amount'] += paid_amount
             totals['invoice_outstanding'] += invoice_outstanding
             totals['previous_balance'] += previous_balance
+            totals['credit_balance'] += credit_balance
             totals['total_due'] += total_due
     
     # Create PDF
@@ -2941,30 +2942,30 @@ def balance_summary_pdf():
     story.append(period_table)
     story.append(Spacer(1, 0.3*inch))
     
-    # Data table
-    table_data = [['Agency', 'Invoice Amount', 'Paid', 'Outstanding', 'Prev. Bal.', 'Total Due']]
+    table_data = [['Agency', 'Invoice Amount', 'Paid', 'Credits', 'Outstanding', 'Prev. Bal.', 'Total Due']]
     
     for item in summary_data:
         table_data.append([
             item['agency'].name,
             f"${item['invoice_amount']:.2f}",
             f"${item['paid_amount']:.2f}",
+            f"${item['credit_balance']:.2f}" if item.get('credit_balance', 0) > 0 else '-',
             f"${item['invoice_outstanding']:.2f}",
             f"${item['previous_balance']:.2f}" if item['previous_balance'] > 0 else '-',
             f"${item['total_due']:.2f}"
         ])
     
-    # Totals row
     table_data.append([
         'TOTALS',
         f"${totals['invoice_amount']:.2f}",
         f"${totals['paid_amount']:.2f}",
+        f"${totals.get('credit_balance', 0):.2f}" if totals.get('credit_balance', 0) > 0 else '-',
         f"${totals['invoice_outstanding']:.2f}",
         f"${totals['previous_balance']:.2f}",
         f"${totals['total_due']:.2f}"
     ])
     
-    data_table = Table(table_data, colWidths=[2.0*inch, 1.1*inch, 1.1*inch, 1.1*inch, 1.1*inch, 1.1*inch])
+    data_table = Table(table_data, colWidths=[1.7*inch, 1.0*inch, 0.9*inch, 0.9*inch, 1.0*inch, 1.0*inch, 1.0*inch])
     data_table.setStyle(TableStyle([
         ('BACKGROUND', (0, 0), (-1, 0), navy_primary),
         ('TEXTCOLOR', (0, 0), (-1, 0), colors.white),
@@ -3048,7 +3049,7 @@ def balance_summary_excel():
             current_invoice_dict[agency_id]['outstanding'] += outstanding
     
     summary_data = []
-    totals = {'invoice_amount': 0, 'paid_amount': 0, 'invoice_outstanding': 0, 'previous_balance': 0, 'total_due': 0}
+    totals = {'invoice_amount': 0, 'paid_amount': 0, 'invoice_outstanding': 0, 'previous_balance': 0, 'credit_balance': 0, 'total_due': 0}
     
     for agency in agencies:
         curr_data = current_invoice_dict.get(agency.id, {'invoice_amount': 0, 'paid_amount': 0, 'outstanding': 0})
@@ -3075,6 +3076,7 @@ def balance_summary_excel():
             totals['paid_amount'] += paid_amount
             totals['invoice_outstanding'] += invoice_outstanding
             totals['previous_balance'] += previous_balance
+            totals['credit_balance'] += credit_balance
             totals['total_due'] += total_due
     
     # Create Excel workbook
@@ -3096,17 +3098,16 @@ def balance_summary_excel():
     )
     
     # Title
-    ws.merge_cells('A1:F1')
+    ws.merge_cells('A1:G1')
     ws['A1'] = f"Agency Balance Summary - {current_period.period_name}"
     ws['A1'].font = title_font
     ws['A1'].alignment = Alignment(horizontal='center')
     
-    ws.merge_cells('A2:F2')
+    ws.merge_cells('A2:G2')
     ws['A2'] = f"Generated: {datetime.now().strftime('%B %d, %Y')}"
     ws['A2'].alignment = Alignment(horizontal='center')
     
-    # Headers
-    headers = ['Agency', 'Invoice Amount', 'Paid', 'Outstanding', 'Previous Balance', 'Total Due']
+    headers = ['Agency', 'Invoice Amount', 'Paid', 'Credits', 'Outstanding', 'Previous Balance', 'Total Due']
     for col, header in enumerate(headers, 1):
         cell = ws.cell(row=4, column=col, value=header)
         cell.fill = navy_fill
@@ -3114,7 +3115,6 @@ def balance_summary_excel():
         cell.alignment = Alignment(horizontal='center')
         cell.border = thin_border
     
-    # Data rows
     row = 5
     for item in summary_data:
         ws.cell(row=row, column=1, value=item['agency'].name).border = thin_border
@@ -3122,30 +3122,30 @@ def balance_summary_excel():
         ws.cell(row=row, column=2).number_format = '$#,##0.00'
         ws.cell(row=row, column=3, value=item['paid_amount']).border = thin_border
         ws.cell(row=row, column=3).number_format = '$#,##0.00'
-        ws.cell(row=row, column=4, value=item['invoice_outstanding']).border = thin_border
+        ws.cell(row=row, column=4, value=item.get('credit_balance', 0) if item.get('credit_balance', 0) > 0 else 0).border = thin_border
         ws.cell(row=row, column=4).number_format = '$#,##0.00'
-        ws.cell(row=row, column=5, value=item['previous_balance'] if item['previous_balance'] > 0 else 0).border = thin_border
+        ws.cell(row=row, column=5, value=item['invoice_outstanding']).border = thin_border
         ws.cell(row=row, column=5).number_format = '$#,##0.00'
-        ws.cell(row=row, column=6, value=item['total_due']).border = thin_border
+        ws.cell(row=row, column=6, value=item['previous_balance'] if item['previous_balance'] > 0 else 0).border = thin_border
         ws.cell(row=row, column=6).number_format = '$#,##0.00'
+        ws.cell(row=row, column=7, value=item['total_due']).border = thin_border
+        ws.cell(row=row, column=7).number_format = '$#,##0.00'
         row += 1
     
-    # Totals row
     totals_row = row
     ws.cell(row=totals_row, column=1, value='TOTALS').font = totals_font
     ws.cell(row=totals_row, column=1).fill = light_gray_fill
     ws.cell(row=totals_row, column=1).border = thin_border
     
-    for col, key in enumerate(['invoice_amount', 'paid_amount', 'invoice_outstanding', 'previous_balance', 'total_due'], 2):
+    for col, key in enumerate(['invoice_amount', 'paid_amount', 'credit_balance', 'invoice_outstanding', 'previous_balance', 'total_due'], 2):
         cell = ws.cell(row=totals_row, column=col, value=totals[key])
         cell.font = totals_font
         cell.fill = light_gray_fill
         cell.border = thin_border
         cell.number_format = '$#,##0.00'
     
-    # Adjust column widths
     ws.column_dimensions['A'].width = 25
-    for col in ['B', 'C', 'D', 'E', 'F']:
+    for col in ['B', 'C', 'D', 'E', 'F', 'G']:
         ws.column_dimensions[col].width = 15
     
     # Save to buffer
@@ -3211,7 +3211,7 @@ def balance_summary_word():
             current_invoice_dict[agency_id]['outstanding'] += outstanding
     
     summary_data = []
-    totals = {'invoice_amount': 0, 'paid_amount': 0, 'invoice_outstanding': 0, 'previous_balance': 0, 'total_due': 0}
+    totals = {'invoice_amount': 0, 'paid_amount': 0, 'invoice_outstanding': 0, 'previous_balance': 0, 'credit_balance': 0, 'total_due': 0}
     
     for agency in agencies:
         curr_data = current_invoice_dict.get(agency.id, {'invoice_amount': 0, 'paid_amount': 0, 'outstanding': 0})
@@ -3238,6 +3238,7 @@ def balance_summary_word():
             totals['paid_amount'] += paid_amount
             totals['invoice_outstanding'] += invoice_outstanding
             totals['previous_balance'] += previous_balance
+            totals['credit_balance'] += credit_balance
             totals['total_due'] += total_due
     
     # Create Word document
@@ -3288,12 +3289,10 @@ def balance_summary_word():
     
     doc.add_paragraph()
     
-    # Create table
-    table = doc.add_table(rows=1, cols=6)
+    table = doc.add_table(rows=1, cols=7)
     table.alignment = WD_TABLE_ALIGNMENT.CENTER
     
-    # Header row
-    headers = ['Agency', 'Invoice Amount', 'Paid', 'Outstanding', 'Previous Balance', 'Total Due']
+    headers = ['Agency', 'Invoice Amount', 'Paid', 'Credits', 'Outstanding', 'Previous Balance', 'Total Due']
     header_cells = table.rows[0].cells
     for i, header in enumerate(headers):
         cell = header_cells[i]
@@ -3302,21 +3301,19 @@ def balance_summary_word():
         cell.paragraphs[0].runs[0].font.color.rgb = RGBColor(0xFF, 0xFF, 0xFF)
         cell.paragraphs[0].runs[0].font.size = Pt(10)
         cell.paragraphs[0].alignment = WD_ALIGN_PARAGRAPH.CENTER
-        # Set dark blue background
         shading_elm = parse_xml(r'<w:shd {} w:fill="1E3A5F"/>'.format(nsdecls('w')))
         cell._tc.get_or_add_tcPr().append(shading_elm)
     
-    # Data rows
     for item in summary_data:
         row_cells = table.add_row().cells
         row_cells[0].text = item['agency'].name
         row_cells[1].text = f"${item['invoice_amount']:,.2f}"
         row_cells[2].text = f"${item['paid_amount']:,.2f}"
-        row_cells[3].text = f"${item['invoice_outstanding']:,.2f}"
-        row_cells[4].text = f"${item['previous_balance']:,.2f}" if item['previous_balance'] > 0 else "-"
-        row_cells[5].text = f"${item['total_due']:,.2f}"
+        row_cells[3].text = f"${item.get('credit_balance', 0):,.2f}" if item.get('credit_balance', 0) > 0 else "-"
+        row_cells[4].text = f"${item['invoice_outstanding']:,.2f}"
+        row_cells[5].text = f"${item['previous_balance']:,.2f}" if item['previous_balance'] > 0 else "-"
+        row_cells[6].text = f"${item['total_due']:,.2f}"
         
-        # Set font size and alignment
         for j, cell in enumerate(row_cells):
             for para in cell.paragraphs:
                 for run in para.runs:
@@ -3324,33 +3321,30 @@ def balance_summary_word():
                 if j > 0:
                     para.alignment = WD_ALIGN_PARAGRAPH.RIGHT
         
-        # Color outstanding in coral/orange-red
-        for run in row_cells[3].paragraphs[0].runs:
-            run.font.color.rgb = RGBColor(0xE8, 0x5D, 0x3D)  # Coral orange
+        for run in row_cells[4].paragraphs[0].runs:
+            run.font.color.rgb = RGBColor(0xE8, 0x5D, 0x3D)
         
-        # Color total due in vibrant orange
-        for run in row_cells[5].paragraphs[0].runs:
-            run.font.color.rgb = RGBColor(0xF5, 0x6B, 0x2A)  # Vibrant orange
+        for run in row_cells[6].paragraphs[0].runs:
+            run.font.color.rgb = RGBColor(0xF5, 0x6B, 0x2A)
             run.bold = True
     
-    # Totals row
     totals_row = table.add_row().cells
     totals_row[0].text = 'TOTALS'
     totals_row[1].text = f"${totals['invoice_amount']:,.2f}"
     totals_row[2].text = f"${totals['paid_amount']:,.2f}"
-    totals_row[3].text = f"${totals['invoice_outstanding']:,.2f}"
-    totals_row[4].text = f"${totals['previous_balance']:,.2f}"
-    totals_row[5].text = f"${totals['total_due']:,.2f}"
+    totals_row[3].text = f"${totals['credit_balance']:,.2f}" if totals['credit_balance'] > 0 else "-"
+    totals_row[4].text = f"${totals['invoice_outstanding']:,.2f}"
+    totals_row[5].text = f"${totals['previous_balance']:,.2f}"
+    totals_row[6].text = f"${totals['total_due']:,.2f}"
     
-    # Style totals row - light orange background with dark blue text
     for j, cell in enumerate(totals_row):
-        shading_elm = parse_xml(r'<w:shd {} w:fill="FFE4C4"/>'.format(nsdecls('w')))  # Light orange/peach
+        shading_elm = parse_xml(r'<w:shd {} w:fill="FFE4C4"/>'.format(nsdecls('w')))
         cell._tc.get_or_add_tcPr().append(shading_elm)
         for para in cell.paragraphs:
             for run in para.runs:
                 run.bold = True
                 run.font.size = Pt(10)
-                run.font.color.rgb = RGBColor(0x1E, 0x3A, 0x5F)  # Dark blue
+                run.font.color.rgb = RGBColor(0x1E, 0x3A, 0x5F)
             if j > 0:
                 para.alignment = WD_ALIGN_PARAGRAPH.RIGHT
     
