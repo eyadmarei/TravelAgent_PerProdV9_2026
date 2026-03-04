@@ -492,37 +492,26 @@ def agency_detail(agency_id):
     total_bookings = len(bookings)
     total_revenue = sum(b.total_amount for b in bookings)
     
-    # Get credit balance
     credit_balance = AgencyPrepayment.get_agency_credit_balance(agency_id)
     
-    # Get debit balance
     debit_balance = AgencyDebit.get_agency_debit_balance(agency_id)
     
-    # Get net outstanding from ALL invoices from previous periods (includes overpayments)
-    previous_invoices = AgencyInvoice.query.filter(
-        AgencyInvoice.agency_id == agency_id,
-        AgencyInvoice.billing_period_id != current_period.id
-    ).all()
-    unpaid_invoice_balance = sum(max(0, inv.get_outstanding_balance()) for inv in previous_invoices)
+    previous_balance = _get_rolling_balance_for_period(agency_id, current_period)
     
-    # Check if there's an invoice for this period
     period_invoice = AgencyInvoice.query.filter_by(
         agency_id=agency_id,
         billing_period_id=current_period.id
     ).first()
     has_invoice = period_invoice is not None
     
-    # Get payments for the period invoice
     period_invoice_payments = 0
     if period_invoice:
         period_invoice_payments = sum(p.amount for p in period_invoice.payments)
     
-    # Get today's date for payment form
     from datetime import datetime
     today = datetime.now().strftime('%Y-%m-%d')
     
-    # Total outstanding = debits + unpaid invoices from previous periods
-    total_outstanding = debit_balance + unpaid_invoice_balance
+    total_outstanding = previous_balance
     
     return render_template('b2b/agency_detail.html',
                          agency=agency,
@@ -533,7 +522,7 @@ def agency_detail(agency_id):
                          billing_periods=billing_periods,
                          credit_balance=credit_balance,
                          debit_balance=debit_balance,
-                         unpaid_invoice_balance=unpaid_invoice_balance,
+                         previous_balance=previous_balance,
                          total_outstanding=total_outstanding,
                          has_invoice=has_invoice,
                          period_invoice=period_invoice,
