@@ -674,7 +674,7 @@ def generate_invoice_word(booking_id):
         footer_run1.font.size = Pt(10)
         footer_run1.font.color.rgb = RGBColor(102, 102, 102)
         
-        footer_run2 = footer_para.add_run('رام الله – ش.الارسال – مقابل مجمع المعراج – بجانب الطريفي مول – ط1\n')
+        footer_run2 = footer_para.add_run('رام الله – ش.الارسال – عمارة لجنة الزكاة – مقابل مجمع المعراج – بجانب الطريفي مول – ط1\n')
         footer_run2.font.size = Pt(9)
         footer_run2.font.color.rgb = RGBColor(102, 102, 102)
         

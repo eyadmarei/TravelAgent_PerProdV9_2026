@@ -1736,7 +1736,7 @@ def download_receipt_pdf(receipt_id):
         
         footer_text = Paragraph(
             '<para align="center"><font size="7" color="#666666">'
-            'رام الله – ش.الارسال – مقابل مجمع المعراج – بجانب الطريفي مول – ط1<br/>'
+            'رام الله – ش.الارسال – عمارة لجنة الزكاة – مقابل مجمع المعراج – بجانب الطريفي مول – ط1<br/>'
             'Tel: +970 2 2956640 | +970 2 2953537 | Fax: +970 2 2951331 | Mob: +970 599 440441 | P.O.Box: 27<br/>'
             '<b>Corporate Email: Arabi@nowworld.com</b> | Web: www.arabtravel.ps'
             '</font></para>',
@@ -2129,7 +2129,7 @@ def download_invoice_word(invoice_id):
         # Contact footer - Corporate email for B2B with full address
         footer_para0 = word_doc.add_paragraph()
         footer_para0.alignment = WD_ALIGN_PARAGRAPH.CENTER
-        footer_run0 = footer_para0.add_run('رام الله – ش.الارسال – مقابل مجمع المعراج – بجانب الطريفي مول – ط1')
+        footer_run0 = footer_para0.add_run('رام الله – ش.الارسال – عمارة لجنة الزكاة – مقابل مجمع المعراج – بجانب الطريفي مول – ط1')
         footer_run0.font.size = Pt(9)
         footer_run0.font.color.rgb = RGBColor(102, 102, 102)
         
