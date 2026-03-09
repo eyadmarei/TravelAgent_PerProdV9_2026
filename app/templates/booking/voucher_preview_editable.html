@@ -304,7 +304,7 @@
       html, body { height: auto; overflow: visible !important; }
       body { background:#fff; padding:0; margin:0; }
       .container { display:block; max-width: none; overflow: visible !important; }
-      .editor-panel, .status, .popup-close, .toolbar, .fixed-toolbar, .modal-overlay { display:none !important; }
+      .editor-panel, .edit-panel, .status, .popup-close, .toolbar, .fixed-toolbar, .modal-overlay { display:none !important; }
       .preview-panel { 
         box-shadow:none; padding: 0; margin: 0; 
         overflow: visible !important; 
@@ -2850,44 +2850,30 @@ ${voucherContent}
       return selectElement ? selectElement.value || 'Room Only' : 'Room Only';
     }
 
-    /* ===== Print Voucher (Download PDF via server) ===== */
+    /* ===== Print Voucher (Download PDF via browser print) ===== */
     async function printVoucher() {
-      const bookingId = {{ booking.id }};
-      const bookingRef = '{{ booking.reference_number }}';
-      
       await saveVoucherChanges();
-      showStatus('Generating PDF...');
-      
-      try {
-        const csrfToken = document.querySelector('input[name="csrf_token"]')?.value || 
-                         document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') || '';
-        
-        const response = await fetch(`/booking/${bookingId}/voucher`, {
-          method: 'POST',
-          headers: {
-            'X-CSRFToken': csrfToken,
-            'Content-Type': 'application/json'
-          }
-        });
-        
-        if (response.ok) {
-          const blob = await response.blob();
-          const url = window.URL.createObjectURL(blob);
-          const a = document.createElement('a');
-          a.href = url;
-          a.download = `Voucher_${bookingRef}.pdf`;
-          document.body.appendChild(a);
-          a.click();
-          window.URL.revokeObjectURL(url);
-          document.body.removeChild(a);
-          showStatus('PDF downloaded successfully!');
-        } else {
-          throw new Error('Failed to generate PDF');
-        }
-      } catch (error) {
-        console.error('PDF generation error:', error);
-        showStatus('Error generating PDF. Please try again.', true);
+      showStatus('Preparing PDF...');
+
+      const previewPanel = document.querySelector('.preview-panel');
+      if (!previewPanel) {
+        showStatus('Error: preview not found.', true);
+        return;
       }
+
+      previewPanel.style.overflow = 'visible';
+
+      const toolbar = document.querySelector('.toolbar');
+      const editPanel = document.querySelector('.edit-panel');
+      if (toolbar) toolbar.style.display = 'none';
+      if (editPanel) editPanel.style.display = 'none';
+
+      window.print();
+
+      if (toolbar) toolbar.style.display = '';
+      if (editPanel) editPanel.style.display = '';
+
+      showStatus('PDF ready!');
     }
 
     /* ===== Toggle Editor Panel ===== */
