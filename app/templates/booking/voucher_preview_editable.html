@@ -555,7 +555,7 @@
     <button class="toolbar-btn" onclick="openEditorModal()">📝 Edit Voucher</button>
     <button class="toolbar-btn" onclick="toggleAccessibilityMode()" id="accessibilityToggle">🔲 B&W Mode</button>
     <button class="toolbar-btn" onclick="saveVoucherChanges()">💾 Save Changes</button>
-    <button class="toolbar-btn" onclick="printVoucher()"><i class="fas fa-file-pdf" style="color: #dc3545; margin-right: 8px;"></i>Print as PDF</button>
+    <button class="toolbar-btn" onclick="printVoucher()"><i class="fas fa-file-pdf" style="color: #dc3545; margin-right: 8px;"></i>Download PDF</button>
     <button class="toolbar-btn" onclick="exportToWord()"><i class="fas fa-file-word" style="color: #2b579a; margin-right: 8px;"></i>Export to Word</button>
     <a href="{{ url_for('booking.details', booking_id=booking.id) }}" class="toolbar-btn secondary">🔙 Back to Booking</a>
   </div>
@@ -2849,43 +2849,44 @@ ${voucherContent}
       return selectElement ? selectElement.value || 'Room Only' : 'Room Only';
     }
 
-    /* ===== Print Voucher ===== */
-    function printVoucher() {
-      const panel = document.getElementById('editorPanel');
-      const toolbar = document.querySelector('.fixed-toolbar');
-      const previewPanel = document.querySelector('.preview-panel');
-      const voucher = document.querySelector('.voucher');
-      const wasVisible = !panel.classList.contains('hidden');
+    /* ===== Print Voucher (Download PDF via server) ===== */
+    async function printVoucher() {
+      const bookingId = {{ booking.id }};
+      const bookingRef = '{{ booking.reference_number }}';
       
-      panel.classList.add('hidden');
-      if (toolbar) toolbar.style.display = 'none';
+      await saveVoucherChanges();
+      showStatus('Generating PDF...');
       
-      if (previewPanel) previewPanel.style.overflow = 'visible';
-      if (voucher) voucher.style.overflow = 'visible';
-      
-      const printStyle = document.createElement('style');
-      printStyle.textContent = `
-        @media print {
-          .editor-panel, .toggle-edit-btn, .actions, .fixed-toolbar, .popup-close { display: none !important; }
-          .preview-panel { width: 100% !important; overflow: visible !important; height: auto !important; max-height: none !important; }
-          .voucher { box-shadow: none !important; margin: 0 !important; overflow: visible !important; height: auto !important; max-height: none !important; }
-          body { margin: 0 !important; padding: 0 !important; overflow: visible !important; }
-          html, body { height: auto !important; }
+      try {
+        const csrfToken = document.querySelector('input[name="csrf_token"]')?.value || 
+                         document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') || '';
+        
+        const response = await fetch(`/booking/${bookingId}/voucher`, {
+          method: 'POST',
+          headers: {
+            'X-CSRFToken': csrfToken,
+            'Content-Type': 'application/json'
+          }
+        });
+        
+        if (response.ok) {
+          const blob = await response.blob();
+          const url = window.URL.createObjectURL(blob);
+          const a = document.createElement('a');
+          a.href = url;
+          a.download = `Voucher_${bookingRef}.pdf`;
+          document.body.appendChild(a);
+          a.click();
+          window.URL.revokeObjectURL(url);
+          document.body.removeChild(a);
+          showStatus('PDF downloaded successfully!');
+        } else {
+          throw new Error('Failed to generate PDF');
         }
-      `;
-      document.head.appendChild(printStyle);
-      
-      window.print();
-      
-      setTimeout(() => {
-        document.head.removeChild(printStyle);
-        if (toolbar) toolbar.style.display = 'flex';
-        if (previewPanel) previewPanel.style.overflow = '';
-        if (voucher) voucher.style.overflow = '';
-        if (wasVisible) {
-          panel.classList.remove('hidden');
-        }
-      }, 100);
+      } catch (error) {
+        console.error('PDF generation error:', error);
+        showStatus('Error generating PDF. Please try again.', true);
+      }
     }
 
     /* ===== Toggle Editor Panel ===== */
