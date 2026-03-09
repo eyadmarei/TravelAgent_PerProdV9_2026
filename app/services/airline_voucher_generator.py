@@ -332,894 +332,255 @@ class AirlineVoucherGenerator:
         banking_info = company_config['banking_info']
         contact_info = f"{company_config['email']} | {company_config['website']} | {company_config['phone']} | {company_config['address']}"
         
-        # Generate HTML exactly matching the template
+        # Build compact contact line for header (just email + phone, no address)
+        header_contact = f"{company_config['email']} | Tel: {company_config['phone']}"
+        
+        # Format flight date nicely
+        def format_date(date_str):
+            try:
+                from datetime import datetime
+                dt = datetime.strptime(str(date_str).strip(), '%Y-%m-%d')
+                return dt.strftime('%d %b %Y')
+            except Exception:
+                return str(date_str)
+        
+        # Airport code helper
+        def get_airport_code(airport_name):
+            airport_name = str(airport_name).strip()
+            airport_map = {
+                'Queen Alia': 'AMM', 'Amman': 'AMM', 'Abu Dhabi': 'AUH', 'Dhabi': 'AUH',
+                'Doha': 'DOH', 'Hamad': 'DOH', 'Dubai': 'DXB', 'Cairo': 'CAI',
+                'Istanbul': 'IST', 'London': 'LHR', 'Antalya': 'AYT', 'Trabzon': 'TZX',
+                'Bodrum': 'BJV', 'Dalaman': 'DLM', 'Izmir': 'ADB', 'Ankara': 'ESB',
+                'Gaziantep': 'GZT', 'Kayseri': 'ASR', 'Adana': 'ADA', 'Riyadh': 'RUH',
+                'Jeddah': 'JED', 'Kuwait': 'KWI', 'Bahrain': 'BAH', 'Muscat': 'MCT',
+            }
+            for key, code in airport_map.items():
+                if key in airport_name:
+                    return code
+            import re
+            codes = re.findall(r'\b[A-Z]{3}\b', airport_name)
+            return codes[0] if codes else airport_name[:3].upper()
+
+        # Generate HTML
         html_content = f"""<!DOCTYPE html>
 <html lang="en">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Travel Voucher - {self.booking.reference_number}</title>
     <style>
-        * {{
-            margin: 0;
-            padding: 0;
-            box-sizing: border-box;
-        }}
+        @page {{ size: A4 portrait; margin: 8mm; }}
+        * {{ margin: 0; padding: 0; box-sizing: border-box; }}
         body {{
-            font-family: 'Inter', 'Segoe UI', -apple-system, sans-serif;
-            margin: 0;
-            padding: 12mm;
-            background-color: #F7F8FA;
-            color: #111827;
-            font-size: 11px;
-            line-height: 1.5;
-        }}
-        .voucher-container {{
-            max-width: 210mm;
-            margin: 0 auto;
-            background: #ffffff;
-            border: 1px solid #E5E7EB;
-        }}
-        .voucher-header {{
-            background: #0B1F3B;
-            padding: 20px 24px;
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-        }}
-        .header-left {{
-            display: flex;
-            align-items: center;
-            gap: 16px;
-        }}
-        .company-logo {{
-            height: 50px;
-            width: auto;
-            background: white;
-            padding: 6px 10px;
-            border-radius: 4px;
-        }}
-        .company-details {{
-            color: #ffffff;
-        }}
-        .company-name {{
-            font-size: 18px;
-            font-weight: 700;
-            margin: 0 0 4px 0;
-            color: #ffffff;
-        }}
-        .company-contact {{
-            font-size: 10px;
-            color: rgba(255,255,255,0.8);
-        }}
-        .header-right {{
-            text-align: right;
-            color: #ffffff;
-        }}
-        .voucher-number {{
-            font-size: 13px;
-            font-weight: 700;
-            margin-bottom: 4px;
-        }}
-        .voucher-meta {{
-            font-size: 10px;
-            color: rgba(255,255,255,0.8);
-        }}
-        .status-badge {{
-            display: inline-block;
-            padding: 4px 12px;
-            border-radius: 20px;
-            font-size: 10px;
-            font-weight: 600;
-            text-transform: uppercase;
-            letter-spacing: 0.5px;
-            margin-top: 8px;
-        }}
-        .status-confirmed {{
-            background: #16A34A;
-            color: #ffffff;
-        }}
-        .status-pending {{
-            background: #F59E0B;
-            color: #ffffff;
-        }}
-        .status-cancelled {{
-            background: #DC2626;
-            color: #ffffff;
-        }}
-        .section {{
-            padding: 16px 24px;
-            border-bottom: 1px solid #E5E7EB;
-        }}
-        .section:last-of-type {{
-            border-bottom: none;
-        }}
-        .section-title {{
-            font-size: 13px;
-            font-weight: 700;
-            color: #0B1F3B;
-            margin-bottom: 12px;
-            padding-bottom: 6px;
-            border-bottom: 2px solid #E5E7EB;
-            text-transform: uppercase;
-            letter-spacing: 0.5px;
-        }}
-        .card {{
-            background: #F7F8FA;
-            border: 1px solid #E5E7EB;
-            border-radius: 6px;
-            padding: 16px;
-            margin-bottom: 12px;
-        }}
-        .card:last-child {{
-            margin-bottom: 0;
-        }}
-        .card-title {{
-            font-size: 12px;
-            font-weight: 700;
-            color: #0B1F3B;
-            margin-bottom: 8px;
-        }}
-        .info-grid {{
-            display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
-            gap: 12px;
-        }}
-        .info-item {{
-            display: flex;
-            flex-direction: column;
-            gap: 2px;
-        }}
-        .info-label {{
-            font-size: 10px;
-            color: #6B7280;
-            text-transform: uppercase;
-            letter-spacing: 0.3px;
-        }}
-        .info-value {{
-            font-size: 11px;
-            color: #111827;
-            font-weight: 500;
-        }}
-        .data-table {{
-            width: 100%;
-            border-collapse: collapse;
-            font-size: 10.5px;
-        }}
-        .data-table th {{
-            background: #F3F4F6;
-            color: #0B1F3B;
-            padding: 10px 12px;
-            text-align: left;
-            font-weight: 600;
-            font-size: 10px;
-            text-transform: uppercase;
-            letter-spacing: 0.3px;
-            border-bottom: 1px solid #E5E7EB;
-        }}
-        .data-table td {{
-            padding: 10px 12px;
-            border-bottom: 1px solid #E5E7EB;
-            vertical-align: top;
-        }}
-        .data-table tr:nth-child(odd) td {{
-            background: #ffffff;
-        }}
-        .data-table tr:nth-child(even) td {{
-            background: #FAFAFA;
-        }}
-        .data-table tr:last-child td {{
-            border-bottom: none;
-        }}
-        .text-right {{
-            text-align: right;
-        }}
-        .text-center {{
-            text-align: center;
-        }}
-        .flight-card {{
-            background: #ffffff;
-            border: 1px solid #E5E7EB;
-            border-radius: 6px;
-            margin-bottom: 12px;
-            overflow: hidden;
-        }}
-        .flight-card-header {{
-            background: #F3F4F6;
-            padding: 10px 16px;
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            border-bottom: 1px solid #E5E7EB;
-        }}
-        .flight-info {{
-            font-size: 12px;
-            font-weight: 600;
-            color: #0B1F3B;
-        }}
-        .pnr-badge {{
-            background: #0B1F3B;
-            color: #ffffff;
-            padding: 4px 10px;
-            border-radius: 4px;
-            font-size: 10px;
-            font-weight: 600;
-        }}
-        .flight-route {{
-            padding: 16px;
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-        }}
-        .route-point {{
-            text-align: center;
-            flex: 1;
-        }}
-        .route-time {{
-            font-size: 18px;
-            font-weight: 700;
-            color: #0B1F3B;
-        }}
-        .route-date {{
-            font-size: 10px;
-            color: #6B7280;
-            margin-top: 2px;
-        }}
-        .route-airport {{
-            font-size: 11px;
-            color: #111827;
-            margin-top: 4px;
-        }}
-        .route-connector {{
-            flex: 2;
-            text-align: center;
-            padding: 0 20px;
-        }}
-        .route-line {{
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            gap: 8px;
-        }}
-        .route-line-bar {{
-            flex: 1;
-            height: 2px;
-            background: #E5E7EB;
-        }}
-        .route-plane {{
-            color: #F36B21;
-            font-size: 16px;
-        }}
-        .route-duration {{
-            font-size: 10px;
-            color: #6B7280;
-            margin-top: 4px;
-        }}
-        .flight-details-row {{
-            background: #F7F8FA;
-            padding: 10px 16px;
-            display: flex;
-            gap: 24px;
-            flex-wrap: wrap;
-            font-size: 10px;
-            color: #6B7280;
-            border-top: 1px solid #E5E7EB;
-        }}
-        .flight-detail-item {{
-            display: flex;
-            gap: 6px;
-        }}
-        .flight-detail-item strong {{
-            color: #111827;
-        }}
-        .flight-segment {{
-            background: #ffffff;
-            border: 1px solid #E5E7EB;
-            border-radius: 8px;
-            margin-bottom: 16px;
-            padding: 16px;
-        }}
-        .flight-details {{
-            display: flex;
-            justify-content: space-between;
-            align-items: flex-start;
-            gap: 20px;
-        }}
-        .departure-section, .arrival-section {{
-            flex: 1;
-            text-align: center;
-        }}
-        .flight-middle {{
-            flex: 1;
-            text-align: center;
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            gap: 4px;
-        }}
-        .section-label {{
-            font-size: 10px;
-            color: #6B7280;
-            text-transform: uppercase;
-            font-weight: 600;
-            margin-bottom: 4px;
-        }}
-        .airport-time {{
-            font-size: 16px;
-            font-weight: 700;
-            color: #0B1F3B;
-        }}
-        .airport-code {{
-            font-size: 10px;
-            color: #6B7280;
-            margin-top: 2px;
-        }}
-        .terminal-info {{
-            font-size: 9px;
-            color: #F36B21;
-            font-weight: 600;
-            margin-top: 4px;
-        }}
-        .flight-type {{
-            font-size: 10px;
-            color: #6B7280;
-        }}
-        .aircraft-icon {{
-            font-size: 24px;
-            color: #F36B21;
-        }}
-        .flight-airline {{
-            font-size: 12px;
-            font-weight: 700;
-            color: #0B1F3B;
-        }}
-        .aircraft-info {{
-            font-size: 9px;
-            color: #6B7280;
-        }}
-        .baggage {{
-            font-size: 10px;
-            color: #16A34A;
-            font-weight: 600;
-        }}
-        .travel-class {{
-            font-size: 10px;
-            color: #0B1F3B;
-            font-weight: 500;
-        }}
-        .duration-info {{
-            font-size: 9px;
-            color: #6B7280;
-        }}
-        .passenger-ticket-info {{
-            margin-top: 12px;
-            padding-top: 12px;
-            border-top: 1px solid #E5E7EB;
-            font-size: 11px;
-        }}
-        .passenger-trip-row {{
-            display: flex;
-            justify-content: space-between;
-            gap: 20px;
-        }}
-        .trip-info-left {{
-            flex: 1;
-            font-size: 11px;
-            color: #111827;
-        }}
-        .passenger-details-right {{
-            flex: 2;
-            text-align: right;
-        }}
-        .passenger-names {{
-            font-size: 10px;
-            color: #374151;
-            line-height: 1.6;
-        }}
-        .pnr-number {{
-            font-size: 11px;
-            color: #0B1F3B;
-            margin-top: 8px;
-        }}
-        .hotel-card {{
-            background: #ffffff;
-            border: 1px solid #E5E7EB;
-            border-radius: 6px;
-            margin-bottom: 12px;
-            overflow: hidden;
-        }}
-        .hotel-card-header {{
-            padding: 14px 16px;
-            border-bottom: 1px solid #E5E7EB;
-        }}
-        .hotel-name {{
-            font-size: 14px;
-            font-weight: 700;
-            color: #0B1F3B;
-            margin-bottom: 4px;
-        }}
-        .hotel-address {{
-            font-size: 10px;
-            color: #6B7280;
-        }}
-        .hotel-details-grid {{
-            padding: 14px 16px;
-            display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
-            gap: 12px;
-        }}
-        .notes-box {{
-            background: #FEF3C7;
-            border: 1px solid #F59E0B;
-            border-radius: 6px;
-            padding: 12px 16px;
-            margin-top: 12px;
-        }}
-        .notes-title {{
-            font-size: 11px;
-            font-weight: 600;
-            color: #92400E;
-            margin-bottom: 6px;
-        }}
-        .notes-content {{
-            font-size: 10px;
-            color: #78350F;
-            line-height: 1.5;
-        }}
-        .policy-box {{
-            background: #F3F4F6;
-            border: 1px solid #E5E7EB;
-            border-radius: 6px;
-            padding: 12px 16px;
-            margin-top: 12px;
-        }}
-        .policy-title {{
-            font-size: 11px;
-            font-weight: 600;
-            color: #374151;
-            margin-bottom: 6px;
-        }}
-        .policy-content {{
-            font-size: 10px;
-            color: #6B7280;
-            line-height: 1.5;
-        }}
-        .voucher-footer {{
-            background: #F7F8FA;
-            padding: 16px 24px;
-            border-top: 1px solid #E5E7EB;
-            text-align: center;
-        }}
-        .footer-company {{
-            font-size: 12px;
-            font-weight: 600;
-            color: #0B1F3B;
-            margin-bottom: 4px;
-        }}
-        .footer-contact {{
-            font-size: 10px;
-            color: #6B7280;
-        }}
-        .highlight-orange {{
-            color: #F36B21;
-            font-weight: 600;
-        }}
+            font-family: 'Segoe UI', -apple-system, sans-serif;
+            margin: 0; padding: 8mm;
+            background: #fff; color: #111827;
+            font-size: 10px; line-height: 1.4;
+        }}
+        .vc {{ max-width: 210mm; margin: 0 auto; background: #fff; border: 1px solid #D1D5DB; }}
+        .hdr {{
+            background: #0B1F3B; padding: 14px 20px;
+            display: flex; justify-content: space-between; align-items: center;
+        }}
+        .hdr-left {{ display: flex; align-items: center; gap: 12px; }}
+        .hdr-logo {{ height: 40px; width: auto; background: #fff; padding: 4px 6px; border-radius: 3px; }}
+        .hdr-name {{ font-size: 15px; font-weight: 700; color: #fff; margin: 0; }}
+        .hdr-sub {{ font-size: 8px; color: rgba(255,255,255,0.7); margin-top: 2px; }}
+        .hdr-right {{ text-align: right; color: #fff; }}
+        .hdr-ref {{ font-size: 12px; font-weight: 700; }}
+        .hdr-date {{ font-size: 9px; color: rgba(255,255,255,0.7); margin-top: 2px; }}
+        .badge {{ display: inline-block; background: #16A34A; color: #fff; padding: 2px 10px; border-radius: 10px; font-size: 8px; font-weight: 600; text-transform: uppercase; margin-top: 4px; }}
+        .sec {{ padding: 10px 20px; border-bottom: 1px solid #E5E7EB; }}
+        .sec:last-of-type {{ border-bottom: none; }}
+        .sec-title {{ font-size: 11px; font-weight: 700; color: #0B1F3B; margin-bottom: 6px; padding-bottom: 4px; border-bottom: 1.5px solid #E5E7EB; text-transform: uppercase; letter-spacing: 0.5px; }}
+        .guest-row {{ display: flex; gap: 20px; background: #F9FAFB; padding: 8px 12px; border-radius: 4px; border: 1px solid #E5E7EB; margin-bottom: 8px; }}
+        .guest-item {{ display: flex; flex-direction: column; gap: 1px; }}
+        .guest-label {{ font-size: 8px; color: #6B7280; text-transform: uppercase; letter-spacing: 0.3px; }}
+        .guest-val {{ font-size: 10px; color: #111; font-weight: 500; }}
+        table {{ width: 100%; border-collapse: collapse; }}
+        th {{ background: #F3F4F6; color: #0B1F3B; padding: 5px 8px; text-align: left; font-weight: 600; font-size: 8px; text-transform: uppercase; letter-spacing: 0.3px; border-bottom: 1px solid #D1D5DB; }}
+        td {{ padding: 5px 8px; border-bottom: 1px solid #E5E7EB; font-size: 9.5px; }}
+        tr:last-child td {{ border-bottom: none; }}
+        .flt-card {{ border: 1px solid #E5E7EB; border-radius: 4px; margin-bottom: 8px; overflow: hidden; }}
+        .flt-hdr {{ background: #F3F4F6; padding: 6px 12px; display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid #E5E7EB; }}
+        .flt-info {{ font-size: 10px; font-weight: 600; color: #0B1F3B; }}
+        .pnr-tag {{ background: #0B1F3B; color: #fff; padding: 2px 8px; border-radius: 3px; font-size: 9px; font-weight: 600; }}
+        .flt-route {{ padding: 10px 16px; display: flex; align-items: center; justify-content: space-between; }}
+        .rp {{ text-align: center; flex: 1; }}
+        .rp-code {{ font-size: 18px; font-weight: 700; color: #0B1F3B; }}
+        .rp-time {{ font-size: 10px; color: #374151; font-weight: 600; margin-top: 1px; }}
+        .rp-date {{ font-size: 8px; color: #6B7280; margin-top: 1px; }}
+        .rp-term {{ font-size: 8px; color: #F36B21; font-weight: 600; margin-top: 2px; }}
+        .rc {{ flex: 1; text-align: center; }}
+        .rc-plane {{ color: #F36B21; font-size: 16px; }}
+        .rc-airline {{ font-size: 9px; font-weight: 600; color: #0B1F3B; margin-top: 2px; }}
+        .rc-detail {{ font-size: 8px; color: #6B7280; }}
+        .flt-details {{ background: #F9FAFB; padding: 6px 12px; display: flex; gap: 16px; flex-wrap: wrap; font-size: 8.5px; color: #6B7280; border-top: 1px solid #E5E7EB; }}
+        .fd-item {{ display: flex; gap: 4px; }}
+        .fd-item strong {{ color: #111; }}
+        .hotel-info {{ background: #F9FAFB; padding: 8px 12px; border-radius: 4px; border: 1px solid #E5E7EB; margin-bottom: 6px; }}
+        .hotel-name {{ font-size: 12px; font-weight: 700; color: #0B1F3B; }}
+        .hotel-addr {{ font-size: 8.5px; color: #6B7280; margin-top: 2px; }}
+        .ftr {{ background: #F9FAFB; padding: 10px 20px; border-top: 1px solid #D1D5DB; }}
+        .ftr-banking {{ font-size: 7.5px; color: #374151; margin-bottom: 4px; line-height: 1.4; }}
+        .ftr-contact {{ font-size: 7.5px; color: #6B7280; line-height: 1.4; }}
+        .ftr-banking strong, .ftr-contact strong {{ color: #0B1F3B; }}
         @media print {{
-            body {{
-                background: white;
-                padding: 0;
-                margin: 12mm;
-                overflow: visible !important;
-            }}
-            .voucher-container {{
-                box-shadow: none;
-                border: none;
-                overflow: visible !important;
-                height: auto !important;
-                max-height: none !important;
-            }}
-            .section {{
-                page-break-inside: avoid;
-                overflow: visible !important;
-            }}
-            .flight-card, .hotel-card {{
-                overflow: visible !important;
-                page-break-inside: avoid;
-            }}
-            .data-table {{
-                page-break-inside: auto;
-            }}
-            .data-table tr {{
-                page-break-inside: avoid;
-            }}
-            .data-table thead {{
-                display: table-header-group;
-            }}
-            * {{
-                -webkit-print-color-adjust: exact !important;
-                print-color-adjust: exact !important;
-            }}
+            body {{ background: #fff; padding: 0; margin: 8mm; }}
+            .vc {{ border: none; }}
+            * {{ -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; }}
         }}
     </style>
 </head>
 <body>
-    <div class="voucher-container">
-        <!-- Voucher Header -->
-        <div class="voucher-header">
-            <div class="header-left">
-                <img src="{logo_url}" alt="Company Logo" class="company-logo">
-                <div class="company-details">
-                    <h1 class="company-name">{company_name}</h1>
-                    <div class="company-contact">{contact_info}</div>
+    <div class="vc">
+        <div class="hdr">
+            <div class="hdr-left">
+                <img src="{logo_url}" alt="" class="hdr-logo">
+                <div>
+                    <h1 class="hdr-name">{company_name}</h1>
+                    <div class="hdr-sub">{header_contact}</div>
                 </div>
             </div>
-            <div class="header-right">
-                <div class="voucher-number">Voucher #{self.booking.reference_number}</div>
-                <div class="voucher-meta">Issue Date: {self.booking.created_at.strftime('%d %b %Y') if self.booking.created_at else 'N/A'}</div>
-                <span class="status-badge status-confirmed">Confirmed</span>
+            <div class="hdr-right">
+                <div class="hdr-ref">Voucher #{self.booking.reference_number}</div>
+                <div class="hdr-date">{self.booking.created_at.strftime('%d %b %Y') if self.booking.created_at else 'N/A'}</div>
+                <span class="badge">Confirmed</span>
             </div>
         </div>
-        
-        <!-- Guest Details Section -->
-        <div class="section">
-            <div class="section-title">Guest Details</div>
-            <div class="card">
-                <div class="info-grid">
-                    <div class="info-item">
-                        <span class="info-label">Guest Name</span>
-                        <span class="info-value">{header_customer_name}</span>
-                    </div>
-                    <div class="info-item">
-                        <span class="info-label">Contact</span>
-                        <span class="info-value">{header_customer_phone}</span>
-                    </div>
-                    <div class="info-item">
-                        <span class="info-label">Email</span>
-                        <span class="info-value">{header_customer_email}</span>
-                    </div>
-                </div>
+
+        <div class="sec">
+            <div class="sec-title">Guest &amp; Passenger Details</div>
+            <div class="guest-row">
+                <div class="guest-item"><span class="guest-label">Guest Name</span><span class="guest-val">{header_customer_name}</span></div>
+                <div class="guest-item"><span class="guest-label">Contact</span><span class="guest-val">{header_customer_phone}</span></div>
+                <div class="guest-item"><span class="guest-label">Email</span><span class="guest-val">{header_customer_email}</span></div>
             </div>
-        </div>
-        
-        <!-- Passenger List Section -->
-        <div class="section">
-            <div class="section-title">Passengers</div>
-            <table class="data-table">
-                <thead>
-                    <tr>
-                        <th>Name</th>
-                        <th>Type</th>
-                        <th>Ticket Number</th>
-                    </tr>
-                </thead>
+            <table>
+                <thead><tr><th>Passenger Name</th><th>Type</th><th>Ticket Number</th></tr></thead>
                 <tbody>"""
-        
-        # Add passenger rows using real data from confirmations
+
         if passenger_data:
-            for i, passenger in enumerate(passenger_data):
+            for passenger in passenger_data:
                 html_content += f"""
-                    <tr>
-                        <td>{passenger['name']}</td>
-                        <td>{passenger['type']}</td>
-                        <td>{passenger.get('ticket_number', 'TBD')}</td>
-                    </tr>"""
+                    <tr><td>{passenger['name']}</td><td>{passenger['type']}</td><td>{passenger.get('ticket_number', 'TBD')}</td></tr>"""
         else:
             html_content += """
-                    <tr>
-                        <td>No passenger data available</td>
-                        <td>-</td>
-                        <td>-</td>
-                    </tr>"""
-        
+                    <tr><td>No passenger data</td><td>-</td><td>-</td></tr>"""
+
         html_content += """
                 </tbody>
             </table>
         </div>"""
-        
-        # Flights Section (if flight data exists)
-        if flight_data:
-            html_content += f"""
-        <div class="section">
-            <div class="section-title">Flights</div>"""
-            
-            # Handle multi-segment flight data with the new format
-            if 'segments' in flight_data and flight_data['segments']:
-                # Process each flight segment in the reference format
-                for i, segment in enumerate(flight_data['segments']):
-                    trip_number = i + 1
-                    # Extract and ensure we have valid airport data
-                    departure_airport = str(segment.get('departure_airport', '')).strip()
-                    arrival_airport = str(segment.get('arrival_airport', '')).strip()
-                    pnr = str(segment.get('pnr', '')).strip()
-                    airline = str(segment.get('airline', '')).strip()
-                    flight_number = str(segment.get('flight_number', '')).strip()
-                    flight_date = str(segment.get('flight_date', '')).strip()
-                    departure_time = str(segment.get('departure_time', '')).strip()
-                    arrival_time = str(segment.get('arrival_time', '')).strip()
-                    
-                    # Get airport codes for display - extract 3-letter codes properly
-                    dep_code = ''
-                    arr_code = ''
-                    
-                    # For departure airport
-                    if 'Queen Alia' in departure_airport or 'Amman' in departure_airport:
-                        dep_code = 'AMM'
-                    elif 'Abu Dhabi' in departure_airport or 'Dhabi' in departure_airport:
-                        dep_code = 'AUH'
-                    elif 'Doha' in departure_airport or 'Hamad' in departure_airport:
-                        dep_code = 'DOH'
-                    elif 'Dubai' in departure_airport:
-                        dep_code = 'DXB'
-                    elif 'Cairo' in departure_airport:
-                        dep_code = 'CAI'
-                    elif 'Istanbul' in departure_airport:
-                        dep_code = 'IST'
-                    elif 'London' in departure_airport:
-                        dep_code = 'LHR'
-                    elif 'Antalya' in departure_airport:
-                        dep_code = 'AYT'
-                    elif 'Trabzon' in departure_airport:
-                        dep_code = 'TZX'
-                    elif 'Bodrum' in departure_airport:
-                        dep_code = 'BJV'
-                    elif 'Dalaman' in departure_airport:
-                        dep_code = 'DLM'
-                    elif 'Izmir' in departure_airport:
-                        dep_code = 'ADB'
-                    elif 'Ankara' in departure_airport:
-                        dep_code = 'ESB'
-                    elif 'Gaziantep' in departure_airport:
-                        dep_code = 'GZT'
-                    elif 'Kayseri' in departure_airport:
-                        dep_code = 'ASR'
-                    elif 'Adana' in departure_airport:
-                        dep_code = 'ADA'
-                    elif 'Riyadh' in departure_airport:
-                        dep_code = 'RUH'
-                    elif 'Jeddah' in departure_airport:
-                        dep_code = 'JED'
-                    elif 'Kuwait' in departure_airport:
-                        dep_code = 'KWI'
-                    elif 'Bahrain' in departure_airport:
-                        dep_code = 'BAH'
-                    elif 'Muscat' in departure_airport:
-                        dep_code = 'MCT'
-                    else:
-                        # Fallback: look for 3-letter uppercase codes in the text
-                        import re
-                        codes = re.findall(r'\b[A-Z]{3}\b', departure_airport)
-                        dep_code = codes[0] if codes else departure_airport[:3].upper()
-                    
-                    # For arrival airport
-                    if 'Queen Alia' in arrival_airport or 'Amman' in arrival_airport:
-                        arr_code = 'AMM'
-                    elif 'Abu Dhabi' in arrival_airport or 'Dhabi' in arrival_airport:
-                        arr_code = 'AUH'
-                    elif 'Doha' in arrival_airport or 'Hamad' in arrival_airport:
-                        arr_code = 'DOH'
-                    elif 'Dubai' in arrival_airport:
-                        arr_code = 'DXB'
-                    elif 'Cairo' in arrival_airport:
-                        arr_code = 'CAI'
-                    elif 'Istanbul' in arrival_airport:
-                        arr_code = 'IST'
-                    elif 'London' in arrival_airport:
-                        arr_code = 'LHR'
-                    elif 'Antalya' in arrival_airport:
-                        arr_code = 'AYT'
-                    elif 'Trabzon' in arrival_airport:
-                        arr_code = 'TZX'
-                    elif 'Bodrum' in arrival_airport:
-                        arr_code = 'BJV'
-                    elif 'Dalaman' in arrival_airport:
-                        arr_code = 'DLM'
-                    elif 'Izmir' in arrival_airport:
-                        arr_code = 'ADB'
-                    elif 'Ankara' in arrival_airport:
-                        arr_code = 'ESB'
-                    elif 'Gaziantep' in arrival_airport:
-                        arr_code = 'GZT'
-                    elif 'Kayseri' in arrival_airport:
-                        arr_code = 'ASR'
-                    elif 'Adana' in arrival_airport:
-                        arr_code = 'ADA'
-                    elif 'Riyadh' in arrival_airport:
-                        arr_code = 'RUH'
-                    elif 'Jeddah' in arrival_airport:
-                        arr_code = 'JED'
-                    elif 'Kuwait' in arrival_airport:
-                        arr_code = 'KWI'
-                    elif 'Bahrain' in arrival_airport:
-                        arr_code = 'BAH'
-                    elif 'Muscat' in arrival_airport:
-                        arr_code = 'MCT'
-                    else:
-                        # Fallback: look for 3-letter uppercase codes in the text
-                        import re
-                        codes = re.findall(r'\b[A-Z]{3}\b', arrival_airport)
-                        arr_code = codes[0] if codes else arrival_airport[:3].upper()
-                    
-                    # Get passenger names, ticket numbers array, and PNR for this specific segment
-                    segment_passengers = segment.get('passenger_names', [])
-                    segment_ticket_numbers = segment.get('ticket_numbers', [])
-                    segment_pnr = segment.get('pnr', '')
-                    
-                    # Build passenger and ticket info display with trip information on the left
-                    passenger_ticket_info = ""
-                    if segment_passengers or segment_ticket_numbers or segment_pnr:
-                        passenger_ticket_info = '<div class="passenger-ticket-info">'
-                        
-                        # Create a row with trip info on left and passenger details on right
-                        passenger_ticket_info += '<div class="passenger-trip-row">'
-                        
-                        # Left side: Trip information in black with full airport names
-                        passenger_ticket_info += f'<div class="trip-info-left"><strong>Trip {trip_number}</strong> ({departure_airport} to {arrival_airport}), {airline} {flight_number}</div>'
-                        
-                        # Right side: Passenger details
-                        passenger_ticket_info += '<div class="passenger-details-right">'
-                        
-                        # Display passengers with their individual ticket numbers and types lined up
-                        if segment_passengers:
-                            passenger_ticket_info += '<div class="passenger-names"><strong>Passengers:</strong><br>'
-                            segment_passenger_types = segment.get('passenger_types', [])
-                            for i, passenger_name in enumerate(segment_passengers):
-                                # Get corresponding ticket number for this passenger
-                                ticket_number = ''
-                                if i < len(segment_ticket_numbers) and segment_ticket_numbers[i]:
-                                    ticket_number = f' (Ticket: {segment_ticket_numbers[i]})'
-                                
-                                # Get passenger type (default to Adult if not provided)
-                                passenger_type = 'Adult'
-                                if i < len(segment_passenger_types) and segment_passenger_types[i]:
-                                    passenger_type = segment_passenger_types[i]
-                                
-                                passenger_ticket_info += f'• {passenger_name} ({passenger_type}){ticket_number}<br>'
-                            passenger_ticket_info += '</div>'
-                        
-                        # Display PNR in bold
-                        if segment_pnr:
-                            passenger_ticket_info += f'<div class="pnr-number"><strong>PNR: {segment_pnr}</strong></div>'
-                        
-                        passenger_ticket_info += '</div></div></div>'
-                    
-                    # Extract additional segment data - only show if data exists
-                    travel_class = str(segment.get('travel_class', '')).strip()
-                    baggage = str(segment.get('baggage_allowance', '')).strip()
-                    departure_terminal = str(segment.get('departure_terminal', segment.get('terminal', ''))).strip()
-                    arrival_terminal = str(segment.get('arrival_terminal', '')).strip()
-                    aircraft = str(segment.get('aircraft_type', '')).strip()
-                    connection_type = str(segment.get('connection_type', '')).strip()
-                    duration = str(segment.get('duration', '')).strip()
-                    
-                    # Build conditional display elements - only show if data exists
-                    dep_terminal_display = f'<div class="terminal-info">Terminal: {departure_terminal}</div>' if departure_terminal else ''
-                    arr_terminal_display = f'<div class="terminal-info">Terminal: {arrival_terminal}</div>' if arrival_terminal else ''
-                    aircraft_display = f'<div class="aircraft-info">{aircraft}</div>' if aircraft else ''
-                    duration_display = f'<div class="duration-info">{duration}</div>' if duration else ''
-                    baggage_display = f'<div class="baggage">Baggage: {baggage}</div>' if baggage else ''
-                    travel_class_display = f'<div class="travel-class">{travel_class}</div>' if travel_class else ''
-                    connection_display = f'<div class="flight-type">{connection_type}</div>' if connection_type else ''
-                    
-                    html_content += f"""
-            <div class="flight-segment">
-                <div class="flight-details">
-                    <div class="departure-section">
-                        <div class="section-label">Departure</div>
-                        <div class="airport-time">{dep_code} | {departure_time}</div>
-                        <div class="flight-date">{flight_date}</div>
-                        <div class="airport-code">{departure_airport}</div>
-                        {dep_terminal_display}
-                    </div>
-                    <div class="flight-middle">
-                        {connection_display}
-                        <div class="aircraft-icon">✈</div>
-                        <div class="flight-airline">{airline} {flight_number}</div>
-                        {aircraft_display}
-                        {baggage_display}
-                        {travel_class_display}
-                        {duration_display}
-                    </div>
-                    <div class="arrival-section">
-                        <div class="section-label">Arrival</div>
-                        <div class="airport-time">{arr_code} | {arrival_time}</div>
-                        <div class="flight-date">{flight_date}</div>
-                        <div class="airport-code">{arrival_airport}</div>
-                        {arr_terminal_display}
-                    </div>
+
+        if flight_data and flight_data.get('segments'):
+            html_content += """
+        <div class="sec">
+            <div class="sec-title">Flight Details</div>"""
+
+            for i, segment in enumerate(flight_data['segments']):
+                dep_airport = str(segment.get('departure_airport', '')).strip()
+                arr_airport = str(segment.get('arrival_airport', '')).strip()
+                dep_code = get_airport_code(dep_airport)
+                arr_code = get_airport_code(arr_airport)
+                airline = str(segment.get('airline', '')).strip()
+                flt_num = str(segment.get('flight_number', '')).strip()
+                flt_date = format_date(segment.get('flight_date', ''))
+                dep_time = str(segment.get('departure_time', '')).strip()
+                arr_time = str(segment.get('arrival_time', '')).strip()
+                pnr = str(segment.get('pnr', '')).strip()
+                aircraft = str(segment.get('aircraft_type', '')).strip()
+                baggage = str(segment.get('baggage_allowance', '')).strip()
+                dep_terminal = str(segment.get('departure_terminal', segment.get('terminal', ''))).strip()
+                arr_terminal = str(segment.get('arrival_terminal', '')).strip()
+                travel_class = str(segment.get('travel_class', '')).strip()
+                duration = str(segment.get('duration', '')).strip()
+
+                pnr_html = f'<span class="pnr-tag">PNR: {pnr}</span>' if pnr else ''
+                dep_term_html = f'<div class="rp-term">Terminal {dep_terminal}</div>' if dep_terminal else ''
+                arr_term_html = f'<div class="rp-term">Terminal {arr_terminal}</div>' if arr_terminal else ''
+
+                details_items = []
+                if aircraft:
+                    details_items.append(f'<div class="fd-item"><strong>Aircraft:</strong> {aircraft}</div>')
+                if baggage:
+                    details_items.append(f'<div class="fd-item"><strong>Baggage:</strong> {baggage}</div>')
+                if travel_class:
+                    details_items.append(f'<div class="fd-item"><strong>Class:</strong> {travel_class}</div>')
+                if duration:
+                    details_items.append(f'<div class="fd-item"><strong>Duration:</strong> {duration}</div>')
+                details_html = ''.join(details_items)
+
+                html_content += f"""
+            <div class="flt-card">
+                <div class="flt-hdr">
+                    <span class="flt-info">{airline} {flt_num}</span>
+                    {pnr_html}
                 </div>
-                {passenger_ticket_info}
+                <div class="flt-route">
+                    <div class="rp">
+                        <div class="rp-code">{dep_code}</div>
+                        <div class="rp-time">{dep_time}</div>
+                        <div class="rp-date">{flt_date}</div>
+                        {dep_term_html}
+                    </div>
+                    <div class="rc">
+                        <div class="rc-plane">&#9992;</div>
+                        <div class="rc-airline">{dep_code} &rarr; {arr_code}</div>
+                    </div>
+                    <div class="rp">
+                        <div class="rp-code">{arr_code}</div>
+                        <div class="rp-time">{arr_time}</div>
+                        <div class="rp-date">{flt_date}</div>
+                        {arr_term_html}
+                    </div>
+                </div>"""
+                if details_html:
+                    html_content += f"""
+                <div class="flt-details">{details_html}</div>"""
+                html_content += """
             </div>"""
-            
+
             html_content += """
         </div>"""
-        
-        # Hotels Section (if hotel data exists)
+
         if hotel_data:
-            # Check if we have multiple hotels
-            if 'multiple_hotels' in hotel_data:
-                print(f"DEBUG: Processing {hotel_data['hotel_count']} separate hotels")
-                hotels_list = hotel_data['multiple_hotels']
-                
-                # Generate section for each hotel separately
-                for hotel_index, single_hotel in enumerate(hotels_list):
+            hotels_list = hotel_data.get('multiple_hotels', [hotel_data] if hotel_data.get('name') else [])
+            if hotels_list:
+                html_content += """
+        <div class="sec">
+            <div class="sec-title">Hotel Accommodation</div>"""
+                for h_idx, hotel in enumerate(hotels_list):
+                    h_name = hotel.get('name', 'Hotel')
+                    h_addr = hotel.get('address', '')
+                    h_phone = hotel.get('phone', '')
+                    addr_html = f'<span class="hotel-addr">{h_addr}</span>' if h_addr else ''
+                    phone_html = f' | Tel: {h_phone}' if h_phone else ''
+                    guest_name = hotel.get('primary_guest', header_customer_name)
                     html_content += f"""
-        <div class="section">
-            <div class="section-title">Hotel {hotel_index + 1}</div>
-            <div class="hotel-header">
-                <div class="hotel-main-name">{single_hotel.get('name', 'Hotel Name')}</div>
-                <div class="hotel-main-address">{single_hotel.get('address', 'Hotel Address')}</div>
-                <div class="hotel-main-phone">Phone: {single_hotel.get('phone', 'N/A')}</div>
+            <div class="hotel-info">
+                <span class="hotel-name">{h_name}</span>
+                {addr_html}{phone_html}
             </div>
-            <table class="hotel-details-table">
-                <thead>
-                    <tr>
-                        <th>Check-In</th>
-                        <th>Check-Out</th>
-                        <th>Nights</th>
-                        <th>Room Type</th>
-                        <th>Board Basis</th>
-                        <th>Lead Guest</th>
-                        <th>Confirmation #</th>
-                    </tr>
-                </thead>
-                <tbody>
-                    <tr>
-                        <td>{single_hotel.get('checkin_date', 'N/A')}</td>
-                        <td>{single_hotel.get('checkout_date', 'N/A')}</td>
-                        <td>{single_hotel.get('nights', 'N/A')}</td>
-                        <td>{single_hotel.get('room_type', 'Standard Room')}</td>
-                        <td>{single_hotel.get('meal_plan', 'Room Only')}</td>
-                        <td>{single_hotel.get('primary_guest', customer.first_name + ' ' + customer.last_name if customer else 'Guest')}</td>
-                        <td>{single_hotel.get('confirmation_reference', 'N/A')}</td>
-                    </tr>
-                </tbody>
-            </table>
+            <table>
+                <thead><tr><th>Check-In</th><th>Check-Out</th><th>Nights</th><th>Room Type</th><th>Board</th><th>Guest</th><th>Conf #</th></tr></thead>
+                <tbody><tr>
+                    <td>{hotel.get('checkin_date', 'N/A')}</td>
+                    <td>{hotel.get('checkout_date', 'N/A')}</td>
+                    <td>{hotel.get('nights', 'N/A')}</td>
+                    <td>{hotel.get('room_type', 'Standard')}</td>
+                    <td>{hotel.get('meal_plan', 'Room Only')}</td>
+                    <td>{guest_name}</td>
+                    <td>{hotel.get('confirmation_reference', 'N/A')}</td>
+                </tr></tbody>
+            </table>"""
+                html_content += """
         </div>"""
-            else:
-                # Single hotel - use existing logic but simplified
-                html_content += f"""
-        <div class="section">
-            <div class="section-title">Hotels</div>
-            <div class="hotel-header">
-                <div class="hotel-main-name">{hotel_data.get('name', 'Hotel Name')}</div>
-                <div class="hotel-main-address">{hotel_data.get('address', 'Hotel Address')}</div>
-                <div class="hotel-main-phone">Phone: {hotel_data.get('phone', 'N/A')}</div>
-            </div>
-            <table class="hotel-details-table">
-                <thead>
-                    <tr>
-                        <th>Check-In</th>
-                        <th>Check-Out</th>
-                        <th>Nights</th>
-                        <th>Room Type</th>
-                        <th>Board Basis</th>
-                        <th>Lead Guest</th>
-                        <th>Confirmation #</th>
-                    </tr>
-                </thead>
-                <tbody>
-                    <tr>
-                        <td>{hotel_data.get('checkin_date', 'N/A')}</td>
-                        <td>{hotel_data.get('checkout_date', 'N/A')}</td>
-                        <td>{hotel_data.get('nights', 'N/A')}</td>
-                        <td>{hotel_data.get('room_type', 'Standard Room')}</td>
-                        <td>{hotel_data.get('meal_plan', 'Room Only')}</td>
-                        <td>{hotel_data.get('primary_guest', customer.first_name + ' ' + customer.last_name if customer else 'Guest')}</td>
-                        <td>{hotel_data.get('confirmation_reference', 'N/A')}</td>
-                    </tr>
-                </tbody>
-            </table>
-        </div>"""
-        
-        # Footer
+
         html_content += f"""
-        <div class="footer">
-            <div style="margin-bottom: 5px; font-size: 10px;">
-                <strong>Banking:</strong> {banking_info}
-            </div>
-            <div style="font-size: 10px;">
-                <strong>Contact:</strong> {contact_info}
-            </div>
+        <div class="ftr">
+            <div class="ftr-banking"><strong>Banking:</strong> {banking_info}</div>
+            <div class="ftr-contact"><strong>Contact:</strong> {contact_info}</div>
         </div>
     </div>
 </body>
