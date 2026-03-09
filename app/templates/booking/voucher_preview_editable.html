@@ -297,7 +297,7 @@
     /* Force exact page size/margins when printing */
     @page {
       size: A4 portrait;
-      margin: 12mm;
+      margin: 8mm;
     }
 
     @media print {
@@ -312,7 +312,7 @@
         max-height: none !important;
       }
       .voucher {
-        padding: 20px;
+        padding: 10px 15px;
         box-shadow: none;
         width: 100%;
         min-height: auto;
@@ -320,17 +320,78 @@
         max-height: none !important;
         overflow: visible !important;
         border: none;
+        font-size: 11px;
+        line-height: 1.25;
       }
-      .voucher-header { page-break-inside: avoid; }
-      .section { page-break-inside: avoid; }
-      .hotel-card, .flight-card, .transport-card { page-break-inside: avoid; }
-      table { page-break-inside: avoid; }
+      .voucher-header { 
+        page-break-inside: avoid; 
+        margin-bottom: 8px !important; 
+        padding-bottom: 6px !important; 
+      }
+      .voucher-header img { 
+        width: 70px !important; 
+        height: 70px !important; 
+      }
+      .company-info h1 { font-size: 18px !important; margin: 0 !important; }
+      .company-tagline { font-size: 10px !important; margin-top: 2px !important; }
+      .voucher-details { 
+        padding: 6px 8px !important; 
+        margin-bottom: 8px !important; 
+        font-size: 10px !important;
+      }
+      .details-grid { gap: 4px !important; }
+      .detail-item { gap: 3px !important; font-size: 10px !important; }
+      .section { margin-bottom: 6px !important; }
+      .section-title { 
+        padding: 4px 8px !important; 
+        font-size: 11px !important; 
+      }
+      table { margin-top: 4px !important; }
+      th, td { padding: 3px 6px !important; font-size: 10px !important; }
+      .flight-card { 
+        padding: 6px !important; 
+        margin-top: 4px !important; 
+        page-break-inside: avoid;
+      }
+      .flight-card > div { 
+        padding: 6px 8px !important; 
+        margin-bottom: 4px !important; 
+      }
+      .flight-card [style*="font-size: 18px"] { font-size: 12px !important; }
+      .flight-card [style*="font-size:18px"] { font-size: 12px !important; }
+      .flight-card [style*="font-size: 16px"] { font-size: 11px !important; }
+      .flight-card [style*="font-size:16px"] { font-size: 11px !important; }
+      .flight-card [style*="font-size: 14px"] { font-size: 10px !important; }
+      .flight-card [style*="font-size:14px"] { font-size: 10px !important; }
+      .flight-card [style*="padding:15px"] { padding: 6px 8px !important; }
+      .flight-card [style*="padding: 15px"] { padding: 6px 8px !important; }
+      .flight-card [style*="padding:10px"] { padding: 4px 6px !important; }
+      .flight-card [style*="padding: 10px"] { padding: 4px 6px !important; }
+      .flight-card [style*="margin-bottom:10px"] { margin-bottom: 4px !important; }
+      .flight-card [style*="margin-bottom: 10px"] { margin-bottom: 4px !important; }
+      .flight-card [style*="margin-bottom:15px"] { margin-bottom: 4px !important; }
+      .flight-card [style*="gap: 15px"] { gap: 6px !important; }
+      .flight-card table th, .flight-card table td { padding: 3px 5px !important; font-size: 9px !important; }
+      .hotel-card { 
+        page-break-inside: avoid; 
+        padding: 6px !important; 
+        margin-top: 4px !important; 
+      }
+      .hotel-card [style*="font-size:18px"], .hotel-card [style*="font-size: 18px"] { font-size: 12px !important; }
+      .hotel-card table th, .hotel-card table td { padding: 3px 5px !important; font-size: 9px !important; }
+      .transport-card { page-break-inside: avoid; }
       .thank-you-message { 
         page-break-inside: avoid;
-        -webkit-print-color-adjust: exact;
-        print-color-adjust: exact;
+        padding: 8px !important;
+        margin-top: 6px !important;
       }
-      .footer { page-break-inside: avoid; }
+      .thank-you-message [style*="font-size"] { font-size: 10px !important; }
+      .footer { 
+        page-break-inside: avoid; 
+        margin-top: 6px !important; 
+        padding-top: 4px !important; 
+        font-size: 9px !important;
+      }
       * {
         -webkit-print-color-adjust: exact !important;
         print-color-adjust: exact !important;
