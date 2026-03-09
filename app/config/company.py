@@ -29,7 +29,7 @@ class CompanyConfig:
     
     @classmethod
     def get_company_address(cls):
-        return os.environ.get('COMPANY_ADDRESS', 'رام الله – ش.الارسال – مقابل مجمع المعراج – بجانب الطريفي مول – ط1 | P.O.Box: 27')
+        return os.environ.get('COMPANY_ADDRESS', 'رام الله – ش.الارسال – عمارة لجنة الزكاة – مقابل مجمع المعراج – بجانب الطريفي مول – ط1 | P.O.Box: 27')
     
     @classmethod
     def get_banking_info(cls):
