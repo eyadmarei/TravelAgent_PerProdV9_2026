@@ -1,6 +1,20 @@
 {% extends 'base.html' %}
 
 {% block content %}
+<style>
+@media print {
+  @page { size: A4 portrait; margin: 10mm; }
+  body { background: #fff !important; padding: 0 !important; margin: 0 !important; }
+  #sidebar, #sidebar-overlay, .burger-menu-btn, .navbar, .no-print, .btn-group,
+  .nav-tabs, .tab-pane:not(.active), footer, .flash-messages, .breadcrumb { display: none !important; }
+  .container, .container-fluid, #main-content { max-width: 100% !important; padding: 0 !important; margin: 0 !important; width: 100% !important; }
+  .row.mb-4:first-child .col-md-9 { display: none !important; }
+  .row.mb-4:first-child .col-md-3 { display: none !important; }
+  .card { border: none !important; box-shadow: none !important; }
+  .tab-content > .tab-pane.active { display: block !important; opacity: 1 !important; }
+  * { -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; }
+}
+</style>
 <div class="row mb-4">
     <div class="col-md-9">
         <h2 class="fw-bold">
@@ -11,8 +25,8 @@
         </p>
     </div>
     <div class="col-md-3 text-end">
-        <div class="btn-group">
-            <a href="{{ url_for('invoice_api.download_invoice', booking_id=booking.id) }}" class="btn btn-primary" target="_blank">
+        <div class="btn-group no-print">
+            <a href="#" onclick="window.print(); return false;" class="btn btn-primary">
                 <i class="fas fa-file-pdf me-2"></i>PDF
             </a>
             <a href="{{ url_for('invoice_api.generate_invoice_word', booking_id=booking.id) }}" class="btn btn-success" target="_blank">
@@ -22,7 +36,7 @@
                 <span class="visually-hidden">Toggle Dropdown</span>
             </button>
             <ul class="dropdown-menu dropdown-menu-end">
-                <li><a class="dropdown-item" href="{{ url_for('invoice_api.download_invoice', booking_id=booking.id) }}" target="_blank"><i class="fas fa-file-pdf me-2"></i>Download PDF</a></li>
+                <li><a class="dropdown-item" href="#" onclick="window.print(); return false;"><i class="fas fa-file-pdf me-2"></i>Download PDF</a></li>
                 <li><a class="dropdown-item" href="{{ url_for('invoice_api.generate_invoice_word', booking_id=booking.id) }}" target="_blank"><i class="fas fa-file-word me-2"></i>Download Word</a></li>
                 <li><hr class="dropdown-divider"></li>
                 <li><a class="dropdown-item" href="#" onclick="alert('Email functionality coming soon!'); return false;"><i class="fas fa-envelope me-2"></i>Email to Customer</a></li>
