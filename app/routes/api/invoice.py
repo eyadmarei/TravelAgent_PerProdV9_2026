@@ -1,4 +1,4 @@
-from flask import Blueprint, jsonify, send_file, request
+from flask import Blueprint, jsonify, send_file, request, render_template
 from flask_login import login_required
 from app import db
 from app.models.booking import Booking
@@ -426,6 +426,12 @@ def generate_invoice_pdf(booking_id):
 def download_invoice(booking_id):
     """Quick download link for invoice"""
     return generate_invoice_pdf(booking_id)
+
+@invoice_api.route('/api/invoice/<int:booking_id>/print')
+@login_required
+def print_invoice(booking_id):
+    booking = Booking.query.get_or_404(booking_id)
+    return render_template('booking/invoice_print.html', booking=booking)
 
 @invoice_api.route('/api/invoice/<int:booking_id>/word', methods=['GET'])
 
