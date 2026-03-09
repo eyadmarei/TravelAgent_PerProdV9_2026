@@ -254,7 +254,12 @@ class AirlineVoucherGenerator:
             return None
     
     def _get_logo_path(self):
-        """Get the correct logo path for web URLs"""
+        """Get the correct logo path for PDF generation (absolute file path for WeasyPrint)"""
+        import os
+        static_dir = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), 'static')
+        logo_path = os.path.join(static_dir, 'arab_travel_logo.png')
+        if os.path.exists(logo_path):
+            return f'file://{logo_path}'
         return "/static/arab_travel_logo.png"
     
     def generate_html(self):
@@ -273,7 +278,7 @@ class AirlineVoucherGenerator:
         passenger_data = self._prepare_passenger_data(customer)
         
         # Initialize header customer info from the actual customer
-        header_customer_name = customer.name if customer else "Customer Name"
+        header_customer_name = customer.name.title() if customer and customer.name else "Customer Name"
         header_customer_email = customer.email if customer else "customer@email.com"  
         header_customer_phone = customer.phone if customer else "+970000000"
         
@@ -1207,7 +1212,7 @@ class AirlineVoucherGenerator:
         </div>"""
         
         # Footer
-        html_content += """
+        html_content += f"""
         <div class="footer">
             <div style="margin-bottom: 5px; font-size: 10px;">
                 <strong>Banking:</strong> {banking_info}
