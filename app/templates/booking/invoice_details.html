@@ -5,9 +5,12 @@
 @media print {
   @page { size: A4 portrait; margin: 10mm; }
   body { background: #fff !important; padding: 0 !important; margin: 0 !important; }
-  #sidebar, #sidebar-overlay, .burger-menu-btn, .navbar, .no-print, .btn-group,
-  .nav-tabs, .tab-pane:not(.active), footer, .flash-messages, .breadcrumb { display: none !important; }
-  .container, .container-fluid, #main-content { max-width: 100% !important; padding: 0 !important; margin: 0 !important; width: 100% !important; }
+  nav#sidebar, #sidebar, #sidebar-overlay, .burger-menu-btn, .navbar, .no-print, .btn-group,
+  .nav-tabs, .tab-pane:not(.active), footer, .flash-messages, .breadcrumb,
+  .sidebar-header, .sidebar-nav, .sidebar-footer, .app-container > nav,
+  #ai-chat-fab, .fab, .quick-actions-fab { display: none !important; visibility: hidden !important; width: 0 !important; height: 0 !important; overflow: hidden !important; }
+  .app-container { display: block !important; }
+  .container, .container-fluid, #content { max-width: 100% !important; padding: 0 !important; margin: 0 !important; width: 100% !important; margin-left: 0 !important; }
   .row.mb-4:first-child .col-md-9 { display: none !important; }
   .row.mb-4:first-child .col-md-3 { display: none !important; }
   .card { border: none !important; box-shadow: none !important; }
