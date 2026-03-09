@@ -333,7 +333,11 @@ class AirlineVoucherGenerator:
         contact_info = f"{company_config['email']} | {company_config['website']} | {company_config['phone']} | {company_config['address']}"
         
         # Build compact contact line for header (just email + phone, no address)
-        header_contact = f"{company_config['email']} | Tel: {company_config['phone']}"
+        phone_str = company_config['phone']
+        if phone_str.lower().startswith('tel:'):
+            header_contact = f"{company_config['email']} | {phone_str}"
+        else:
+            header_contact = f"{company_config['email']} | Tel: {phone_str}"
         
         # Format flight date nicely
         def format_date(date_str):
@@ -581,6 +585,7 @@ class AirlineVoucherGenerator:
         <div class="ftr">
             <div class="ftr-banking"><strong>Banking:</strong> {banking_info}</div>
             <div class="ftr-contact"><strong>Contact:</strong> {contact_info}</div>
+            <div style="text-align:center; margin-top:6px; font-size:9px; font-weight:bold; color:#0B1F3B; font-style:italic;">Arabi Travel - Since 1964</div>
         </div>
     </div>
 </body>
