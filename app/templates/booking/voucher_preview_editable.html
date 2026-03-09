@@ -301,16 +301,24 @@
     }
 
     @media print {
-      html, body { height: auto; }
+      html, body { height: auto; overflow: visible !important; }
       body { background:#fff; padding:0; margin:0; }
-      .container { display:block; max-width: none; }
-      .editor-panel, .status, .popup-close, .toolbar { display:none !important; }
-      .preview-panel { box-shadow:none; padding: 0; margin: 0; }
+      .container { display:block; max-width: none; overflow: visible !important; }
+      .editor-panel, .status, .popup-close, .toolbar, .fixed-toolbar, .modal-overlay { display:none !important; }
+      .preview-panel { 
+        box-shadow:none; padding: 0; margin: 0; 
+        overflow: visible !important; 
+        height: auto !important; 
+        max-height: none !important;
+      }
       .voucher {
         padding: 20px;
         box-shadow: none;
         width: 100%;
         min-height: auto;
+        height: auto !important;
+        max-height: none !important;
+        overflow: visible !important;
         border: none;
       }
       .voucher-header { page-break-inside: avoid; }
@@ -323,7 +331,6 @@
         print-color-adjust: exact;
       }
       .footer { page-break-inside: avoid; }
-      /* Keep colors in print */
       * {
         -webkit-print-color-adjust: exact !important;
         print-color-adjust: exact !important;
@@ -2783,34 +2790,37 @@ ${voucherContent}
 
     /* ===== Print Voucher ===== */
     function printVoucher() {
-      // Hide the editor panel and toolbar during printing
       const panel = document.getElementById('editorPanel');
       const toolbar = document.querySelector('.fixed-toolbar');
+      const previewPanel = document.querySelector('.preview-panel');
+      const voucher = document.querySelector('.voucher');
       const wasVisible = !panel.classList.contains('hidden');
       
-      // Temporarily hide editor elements and toolbar
       panel.classList.add('hidden');
       if (toolbar) toolbar.style.display = 'none';
       
-      // Create a print-specific style
+      if (previewPanel) previewPanel.style.overflow = 'visible';
+      if (voucher) voucher.style.overflow = 'visible';
+      
       const printStyle = document.createElement('style');
       printStyle.textContent = `
         @media print {
-          .editor-panel, .toggle-edit-btn, .actions { display: none !important; }
-          .preview-panel { width: 100% !important; }
-          .voucher { box-shadow: none !important; margin: 0 !important; }
-          body { margin: 0 !important; padding: 0 !important; }
+          .editor-panel, .toggle-edit-btn, .actions, .fixed-toolbar, .popup-close { display: none !important; }
+          .preview-panel { width: 100% !important; overflow: visible !important; height: auto !important; max-height: none !important; }
+          .voucher { box-shadow: none !important; margin: 0 !important; overflow: visible !important; height: auto !important; max-height: none !important; }
+          body { margin: 0 !important; padding: 0 !important; overflow: visible !important; }
+          html, body { height: auto !important; }
         }
       `;
       document.head.appendChild(printStyle);
       
-      // Trigger print
       window.print();
       
-      // Restore editor visibility after print dialog
       setTimeout(() => {
         document.head.removeChild(printStyle);
         if (toolbar) toolbar.style.display = 'flex';
+        if (previewPanel) previewPanel.style.overflow = '';
+        if (voucher) voucher.style.overflow = '';
         if (wasVisible) {
           panel.classList.remove('hidden');
         }

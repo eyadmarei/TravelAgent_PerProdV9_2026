@@ -804,12 +804,21 @@ class AirlineVoucherGenerator:
                 background: white;
                 padding: 0;
                 margin: 12mm;
+                overflow: visible !important;
             }}
             .voucher-container {{
                 box-shadow: none;
                 border: none;
+                overflow: visible !important;
+                height: auto !important;
+                max-height: none !important;
             }}
             .section {{
+                page-break-inside: avoid;
+                overflow: visible !important;
+            }}
+            .flight-card, .hotel-card {{
+                overflow: visible !important;
                 page-break-inside: avoid;
             }}
             .data-table {{
@@ -820,6 +829,10 @@ class AirlineVoucherGenerator:
             }}
             .data-table thead {{
                 display: table-header-group;
+            }}
+            * {{
+                -webkit-print-color-adjust: exact !important;
+                print-color-adjust: exact !important;
             }}
         }}
     </style>
