@@ -457,9 +457,12 @@
         };
         
         // Handle print summary button
-        document.getElementById('print-summary-btn').addEventListener('click', function() {
-            window.print();
-        });
+        const printSummaryBtn = document.getElementById('print-summary-btn');
+        if (printSummaryBtn) {
+            printSummaryBtn.addEventListener('click', function() {
+                window.print();
+            });
+        }
     });
 </script>
 {% endblock %}
