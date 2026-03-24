@@ -97,6 +97,7 @@ async function handleFileUpload(event) {
             // Create form data
             const formData = new FormData();
             formData.append('file', file);
+            formData.append('ai_model', 'claude');
             
             // Get CSRF token
             const csrfToken = document.querySelector('input[name="csrf_token"]');
@@ -104,7 +105,7 @@ async function handleFileUpload(event) {
                 formData.append('csrf_token', csrfToken.value);
             }
             
-            console.log('🚀 Sending to AI analysis endpoint...');
+            console.log('🚀 Sending to AI analysis endpoint (Claude)...');
             
             // Send to analysis endpoint
             const response = await fetch('/tools/analyze-ticket', {

@@ -20,7 +20,7 @@ def analyze_ticket():
     """API endpoint for analyzing ticket images with AI"""
     try:
         # Get selected AI model from request
-        selected_model = request.form.get('ai_model', 'openai').lower()
+        selected_model = request.form.get('ai_model', 'claude').lower()
         current_app.logger.info(f"Selected AI model: {selected_model}")
         
         # Check API keys based on selected model
