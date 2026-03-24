@@ -145,11 +145,11 @@ class AIChat {
         // Add suggestions
         setTimeout(() => {
             this.addSuggestions([
-                'Find booking IR-12345',
-                'Show me recent bookings',
-                'Search for John Smith',
-                'What bookings are pending?',
-                'Show me today\'s confirmations'
+                'Show recent bookings',
+                'Show unpaid bookings',
+                'Show pending bookings',
+                'How many bookings do we have?',
+                'Create new booking'
             ]);
         }, 500);
     }
@@ -251,35 +251,33 @@ class AIChat {
     }
 
     createBookingCard(booking) {
+        const ref = booking.reference || booking.reference_number || '';
+        const customer = booking.customer || booking.customer_name || '';
+        const amount = booking.amount !== undefined ? booking.amount : (booking.total_amount || 0);
+        const status = booking.status || '';
+        const payment = booking.payment_status || '';
+        const created = booking.created || '';
+        const url = booking.url || `/booking/${booking.id}`;
+
+        const paymentBadge = payment === 'FULL'
+            ? '<span style="background:#28a745;color:#fff;padding:2px 7px;border-radius:4px;font-size:11px;">Paid</span>'
+            : payment === 'PARTIAL'
+            ? '<span style="background:#ffc107;color:#333;padding:2px 7px;border-radius:4px;font-size:11px;">Partial</span>'
+            : '<span style="background:#dc3545;color:#fff;padding:2px 7px;border-radius:4px;font-size:11px;">Unpaid</span>';
+
         return `
-            <div class="booking-card" onclick="window.open('/booking/${booking.id}', '_blank')">
-                <div class="booking-card-header">
-                    📋 ${booking.reference_number} - ${booking.status}
+            <div class="booking-card" onclick="window.open('${url}', '_blank')" style="cursor:pointer;">
+                <div class="booking-card-header" style="display:flex;justify-content:space-between;align-items:center;">
+                    <span>📋 ${ref}</span>
+                    <span style="font-size:11px;background:#0B1F3B;color:#fff;padding:2px 8px;border-radius:4px;">${status}</span>
                 </div>
-                <div class="booking-card-detail">
-                    👤 Customer: ${booking.customer_name}
+                <div class="booking-card-detail">👤 ${customer}</div>
+                <div class="booking-card-detail" style="display:flex;justify-content:space-between;">
+                    <span>💰 $${Number(amount).toFixed(2)}</span>
+                    ${paymentBadge}
                 </div>
-                <div class="booking-card-detail">
-                    💰 Amount: $${booking.total_amount.toFixed(2)}
-                </div>
-                ${booking.service_items.length > 0 ? `
-                    <div class="booking-card-detail">
-                        🛫 Services: ${booking.service_items.length} item(s)
-                    </div>
-                ` : ''}
-                <div style="font-size: 11px; color: #666; margin-top: 6px;">
-                    Click to view details
-                </div>
-                <div style="margin-top: 8px;">
-                    <button onclick="event.stopPropagation(); aiChat.generateInvoice(${booking.id})" 
-                            class="btn btn-sm btn-primary me-2">
-                        📄 Generate Invoice
-                    </button>
-                    <button onclick="event.stopPropagation(); aiChat.sendWhatsApp(${booking.id})" 
-                            class="btn btn-sm btn-success">
-                        💬 Send WhatsApp
-                    </button>
-                </div>
+                ${created ? `<div class="booking-card-detail" style="font-size:11px;color:#888;">📅 ${created}</div>` : ''}
+                <div style="font-size:11px;color:#2c5aa0;margin-top:4px;">Click to open booking →</div>
             </div>
         `;
     }
@@ -323,8 +321,13 @@ class AIChat {
     }
 
     formatMessageContent(content) {
-        // Convert line breaks to HTML
-        return content.replace(/\n/g, '<br>');
+        return content
+            .replace(/&/g, '&amp;')
+            .replace(/</g, '&lt;')
+            .replace(/>/g, '&gt;')
+            .replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>')
+            .replace(/\[(.+?)\]\((.+?)\)/g, '<a href="$2" target="_blank" style="color:#2c5aa0;">$1</a>')
+            .replace(/\n/g, '<br>');
     }
 
     addSuggestions(suggestions) {
