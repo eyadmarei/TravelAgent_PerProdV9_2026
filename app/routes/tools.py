@@ -67,19 +67,31 @@ def analyze_ticket():
             current_app.logger.error(f"[{timestamp}] Error reading file: {str(e)}")
             return jsonify({'error': f"Could not process file: {str(e)}"}), 400
 
-        current_app.logger.info(f"[{timestamp}] Sending document to {selected_model.upper()} for analysis.")
+        scan_type = request.form.get('scan_type', 'auto').lower()
+        current_app.logger.info(f"[{timestamp}] Sending document to {selected_model.upper()} for analysis. Scan type: {scan_type}")
 
-        # First try hotel analysis
-        analysis_results = analyze_hotel_document(file_data, file.filename, selected_model)
-        
-        # Check if it's a hotel document
-        if analysis_results and 'error' not in analysis_results and analysis_results.get('hotel_name'):
-            current_app.logger.info(f"[{timestamp}] Successfully analyzed hotel document: {analysis_results.get('hotel_name')}")
-            return jsonify({'success': True, 'results': analysis_results})
-        
-        # If hotel analysis failed or no hotel data, try flight analysis
-        current_app.logger.info(f"[{timestamp}] Hotel analysis failed or no hotel data found, trying flight analysis")
-        analysis_results = analyze_document(file_data, file.filename, selected_model)
+        if scan_type == 'hotel':
+            # Hotel scanner - go straight to hotel analysis
+            analysis_results = analyze_hotel_document(file_data, file.filename, selected_model)
+            if analysis_results and 'error' not in analysis_results and analysis_results.get('hotel_name'):
+                current_app.logger.info(f"[{timestamp}] Successfully analyzed hotel document: {analysis_results.get('hotel_name')}")
+                return jsonify({'success': True, 'results': analysis_results})
+            error_msg = analysis_results.get('error', 'Could not extract hotel data') if analysis_results else 'No data returned'
+            return jsonify({'error': error_msg}), 500
+
+        elif scan_type == 'flight':
+            # Flight scanner - go straight to flight analysis, skip hotel detection
+            current_app.logger.info(f"[{timestamp}] Flight scan mode: skipping hotel analysis")
+            analysis_results = analyze_document(file_data, file.filename, selected_model)
+
+        else:
+            # Auto mode - try hotel first, then flight
+            analysis_results = analyze_hotel_document(file_data, file.filename, selected_model)
+            if analysis_results and 'error' not in analysis_results and analysis_results.get('hotel_name'):
+                current_app.logger.info(f"[{timestamp}] Successfully analyzed hotel document: {analysis_results.get('hotel_name')}")
+                return jsonify({'success': True, 'results': analysis_results})
+            current_app.logger.info(f"[{timestamp}] Hotel analysis failed or no hotel data found, trying flight analysis")
+            analysis_results = analyze_document(file_data, file.filename, selected_model)
 
         if 'error' in analysis_results and analysis_results['error']:
             error_msg = analysis_results['error']

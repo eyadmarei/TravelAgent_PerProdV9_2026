@@ -1161,65 +1161,84 @@ def analyze_flight_ticket_claude(image_data):
 
         # Create the vision prompt for Claude
         system_prompt = """
-        You are an expert airline ticket analyzer specializing in complex multi-leg and connecting flight itineraries. 
+        You are an expert airline ticket analyzer specializing in complex multi-leg and connecting flight itineraries.
         Examine this airline ticket/e-ticket carefully and extract ALL flight information.
 
-        CRITICAL: Look for ALL flight segments including:
-        - Outbound flights (departure city to destination)
-        - Return flights (destination back to origin)  
-        - Connecting flights (intermediate stops)
-        - Multi-city segments (different destinations)
+        DOCUMENT FORMATS TO RECOGNIZE:
 
-        For EACH flight segment found, extract:
-        1. Flight number (e.g., 'QR 402', 'EK 903')
-        2. Airline name (Qatar Airways, Emirates, etc.)
-        3. Departure airport with city name and code (e.g., 'Amman Queen Alia (AMM)')
-        4. Arrival airport with city name and code (e.g., 'Doha Hamad (DOH)')
-        5. Flight date (YYYY-MM-DD format preferred)
-        6. Departure time (HH:MM in 24-hour format)
-        7. Arrival time (HH:MM in 24-hour format)
-        8. Passenger names, types, and ticket numbers FOR THIS SEGMENT
+        **FORMAT 1 - Arabi Travel / Travel Agency E-Ticket**:
+        These documents have a specific structure:
+        - "Booking Id: ARA25756" — this is the AGENCY booking number, NOT the PNR
+        - "GDS PNR: Y3R263" or "Booking Ref: Y3R263" — this IS the airline PNR/booking reference → use this as booking_reference
+        - "Airline Ref: RJ" — airline code reference per trip segment
+        - Passengers listed in a table: "Mr. Mohammad Ghrouf | Adult | E-Ticket No: 512-6047585546"
+        - Flight segments labeled as "Trip 1 (Queen Alia Intl Arpt to Dubai Intl Arpt), Royal Jordanian RJ 614"
+        - Departure format: "AMM | 17:35" and Arrival: "DXB | 21:35"
+        - Date format: "Thu, 25 Dec 2025"
+        - E-Ticket format: "E-Ticket No: 512-6047585546" or "E-Ticket No:512-6047585546"
+        - Flight number in title: "Royal Jordanian RJ 614" → flight_number = "RJ 614", airline = "Royal Jordanian"
 
-        PASSENGER ASSIGNMENT - **VERY IMPORTANT**:
-        **DEFAULT RULE**: If passengers are listed at the TOP of the document, they ALL travel on ALL flight segments together.
-        
-        **HOW TO ASSIGN**:
-        - If you see 5 passengers in header → Assign all 5 to EVERY segment
-        - If each segment shows seats for all passengers → All passengers on all segments
-        - Example: "HAMADEH/AMEERA MRS, HAMADEH/MOTASEM MR, HAMADEH/FARAH MS, HAMADEH/YAFA MS, HAMADEH/MOHAMMAD (INF)"
-          AND each segment shows seats for all 5 → ALL 5 on EVERY segment
-        - Only exclude a passenger if document EXPLICITLY shows they're not on that flight
-        
-        **TICKET NUMBERS**: Look for "TKT #" or "TICKET:" lines:
-        - "TKT # 176-2418763658-HAMADEH / AMEERA MRS" → extract "176-2418763658"
-        - "TKT# 176-2418763659-HAMADEH / MOTASEM MR" → extract "176-2418763659"
-        - Same ticket number goes to ALL segments for that passenger
+        **FORMAT 2 - Standard Airline E-Ticket (Emirates, Qatar, etc.)**:
+        - "PNR:", "Booking Reference:", "Record Locator:" → use as booking_reference
+        - "TKT # 176-2418763658-PASSENGER" or "TICKET: QR/ETKT 157 2126932797"
+        - Flight segments in itinerary table with flight numbers like "EK 903", "QR 402"
 
-        Return your response as a JSON object with this structure:
+        EXTRACTION RULES:
+
+        **PNR / BOOKING REFERENCE**:
+        - For Arabi Travel docs: use "GDS PNR" value (e.g., Y3R263), NOT the Booking Id (ARA number)
+        - For standard airline tickets: use PNR / Booking Reference / Record Locator
+        - Set as booking_reference AND as pnr in each segment
+
+        **FLIGHT SEGMENTS**: Extract every Trip/segment:
+        - flight_number: airline code + number (e.g., "RJ 614", "EK 903")
+        - airline: full airline name
+        - departure_airport: full name of departure airport
+        - departure_code: IATA 3-letter code (e.g., AMM, DXB)
+        - arrival_airport: full name of arrival airport
+        - arrival_code: IATA 3-letter code
+        - flight_date: YYYY-MM-DD format (convert "Thu, 25 Dec 2025" → "2025-12-25")
+        - departure_time: HH:MM 24-hour format
+        - arrival_time: HH:MM 24-hour format
+
+        **PASSENGERS**: All passengers listed at the top apply to ALL segments:
+        - passenger_names: full name as shown (e.g., "Mr. Mohammad Ghrouf")
+        - passenger_types: Adult / Child / Infant based on document
+        - ticket_numbers: E-Ticket number for each passenger (same ticket applies to ALL segments)
+          * For Arabi Travel format: "E-Ticket No: 512-6047585546" → extract "512-6047585546"
+          * For Emirates: "TKT # 176-2418763658-NAME" → extract "176-2418763658"
+          * For Qatar: "TICKET: QR/ETKT 157 2126932797" → extract "2126932797"
+          * Each passenger has their own unique ticket number — extract ALL of them
+
+        **CRITICAL RULES**:
+        - ALL passengers travel on ALL segments (default for group bookings)
+        - Same ticket number for a passenger applies to ALL their segments
+        - If 2 passengers, extract 2 ticket numbers
+        - If 5 passengers, extract 5 ticket numbers
+
+        Return ONLY a JSON object with this structure:
         {
             "flight_type": "one_way|round_trip|multi_city",
             "segments": [
                 {
-                    "flight_number": "EK 904",
-                    "airline": "Emirates",
-                    "departure_airport": "Amman Queen Alia",
+                    "flight_number": "RJ 614",
+                    "airline": "Royal Jordanian",
+                    "departure_airport": "Queen Alia Intl",
                     "departure_code": "AMM",
                     "arrival_airport": "Dubai Intl",
                     "arrival_code": "DXB",
-                    "flight_date": "2025-12-22",
-                    "departure_time": "18:45",
-                    "arrival_time": "22:40",
-                    "passenger_names": ["HAMADEH/AMEERA MRS", "HAMADEH/MOTASEM MR", "HAMADEH/FARAH MS", "HAMADEH/YAFA MS", "HAMADEH/MOHAMMAD"],
-                    "passenger_types": ["Adult", "Adult", "Child", "Child", "Infant"],
-                    "ticket_numbers": ["176-2418763658", "176-2418763659", "176-2418763660", "176-2418763661", "176-2418763662"],
-                    "pnr": "R5XR82"
+                    "flight_date": "2025-12-25",
+                    "departure_time": "17:35",
+                    "arrival_time": "21:35",
+                    "passenger_names": ["Mr. Mohammad Ghrouf", "Mrs. Aysheh Grough"],
+                    "passenger_types": ["Adult", "Adult"],
+                    "ticket_numbers": ["512-6047585546", "512-6047585547"],
+                    "pnr": "Y3R263"
                 }
             ],
-            "booking_reference": "EK/R5XR82",
+            "booking_reference": "Y3R263",
             "travel_class": "Economy"
         }
-        
-        **CRITICAL**: For group bookings, ALL passengers go on ALL segments!
         """
 
         # Determine image format
@@ -1227,11 +1246,11 @@ def analyze_flight_ticket_claude(image_data):
         if image_data.startswith("iVBOR"):
             image_format = "image/png"
 
-        # Create message with image
+        # Create message with image - use system parameter for instructions
         message = client.messages.create(
-            model=CLAUDE_MODEL,  # Use the latest model from blueprint
-            max_tokens=1500,
-            timeout=45.0,
+            model=CLAUDE_MODEL,
+            max_tokens=2500,
+            system=system_prompt,
             messages=[
                 {
                     "role": "user",
@@ -1246,7 +1265,7 @@ def analyze_flight_ticket_claude(image_data):
                         },
                         {
                             "type": "text",
-                            "text": system_prompt
+                            "text": "Please analyze this flight ticket and extract all information as JSON. Focus on extracting all flight segments, all passenger names with their individual ticket/e-ticket numbers, and the correct PNR/GDS PNR (not the agency booking ID)."
                         }
                     ]
                 }

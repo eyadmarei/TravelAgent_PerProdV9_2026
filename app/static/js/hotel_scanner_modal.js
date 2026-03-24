@@ -98,6 +98,7 @@ async function handleFileUpload(event) {
             const formData = new FormData();
             formData.append('file', file);
             formData.append('ai_model', 'claude');
+            formData.append('scan_type', 'hotel');
             
             // Get CSRF token
             const csrfToken = document.querySelector('input[name="csrf_token"]');
