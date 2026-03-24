@@ -88,68 +88,68 @@ def dashboard():
     prev_next_day = prev_last + timedelta(days=1)
     
     # Current month revenue from Agency Invoices
-    current_month_agency_revenue = db.session.query(func.sum(AgencyInvoice.total_amount)).filter(
+    current_month_agency_revenue = float(db.session.query(func.sum(AgencyInvoice.total_amount)).filter(
         AgencyInvoice.invoice_date >= first_day,
         AgencyInvoice.invoice_date < next_day,
         AgencyInvoice.total_amount > 0
-    ).scalar() or 0
+    ).scalar() or 0)
     
     # Subtract B2B credit memos aligned with their related invoice period
-    current_month_b2b_credits = db.session.query(func.sum(B2BCreditMemo.credit_amount)).join(
+    current_month_b2b_credits = float(db.session.query(func.sum(B2BCreditMemo.credit_amount)).join(
         AgencyInvoice, B2BCreditMemo.agency_invoice_id == AgencyInvoice.id
     ).filter(
         AgencyInvoice.invoice_date >= first_day,
         AgencyInvoice.invoice_date < next_day
-    ).scalar() or 0
+    ).scalar() or 0)
     
     current_month_revenue = current_month_agency_revenue - current_month_b2b_credits
     
     # Previous month revenue from Agency Invoices
-    prev_month_agency_revenue = db.session.query(func.sum(AgencyInvoice.total_amount)).filter(
+    prev_month_agency_revenue = float(db.session.query(func.sum(AgencyInvoice.total_amount)).filter(
         AgencyInvoice.invoice_date >= prev_first,
         AgencyInvoice.invoice_date < prev_next_day,
         AgencyInvoice.total_amount > 0
-    ).scalar() or 0
+    ).scalar() or 0)
     
-    prev_month_b2b_credits = db.session.query(func.sum(B2BCreditMemo.credit_amount)).join(
+    prev_month_b2b_credits = float(db.session.query(func.sum(B2BCreditMemo.credit_amount)).join(
         AgencyInvoice, B2BCreditMemo.agency_invoice_id == AgencyInvoice.id
     ).filter(
         AgencyInvoice.invoice_date >= prev_first,
         AgencyInvoice.invoice_date < prev_next_day
-    ).scalar() or 0
+    ).scalar() or 0)
     
     prev_month_revenue = prev_month_agency_revenue - prev_month_b2b_credits
     
     # 2. Expenses - with error handling to prevent SSL connection issues
     try:
-        current_month_expenses = db.session.query(func.sum(Expense.amount)).filter(
+        current_month_expenses = float(db.session.query(func.sum(Expense.amount)).filter(
             Expense.date_incurred >= first_day,
             Expense.date_incurred <= last_day
-        ).scalar() or 0
+        ).scalar() or 0)
     except Exception as e:
         # Import current_app for logging
         from flask import current_app
         current_app.logger.error(f"Error fetching current month expenses: {str(e)}")
-        current_month_expenses = 0
+        current_month_expenses = 0.0
     
     try:
-        prev_month_expenses = db.session.query(func.sum(Expense.amount)).filter(
+        prev_month_expenses = float(db.session.query(func.sum(Expense.amount)).filter(
             Expense.date_incurred >= prev_first,
             Expense.date_incurred <= prev_last
-        ).scalar() or 0
+        ).scalar() or 0)
     except Exception as e:
         from flask import current_app
         current_app.logger.error(f"Error fetching previous month expenses: {str(e)}")
-        prev_month_expenses = 0
+        prev_month_expenses = 0.0
     
     # 3. Supplier Costs - use SupplierPrepaymentLine as the authoritative source
     # Import SupplierPrepaymentLine for supplier cost calculations
     from app.models.supplier import SupplierPrepaymentLine
     # Fix date filtering: use exclusive upper bound to include full last day
-    current_month_supplier_costs = db.session.query(func.sum(SupplierPrepaymentLine.amount)).filter(
+    current_month_supplier_costs = float(db.session.query(func.sum(SupplierPrepaymentLine.amount)).filter(
         SupplierPrepaymentLine.created_at >= first_day,
         SupplierPrepaymentLine.created_at < next_day
-    ).scalar() or 0
+    ).scalar() or 0)
     
     # Count of supplier prepayment lines for the current month
     supplier_confirmations_count = db.session.query(func.count(SupplierPrepaymentLine.id)).filter(
@@ -157,33 +157,33 @@ def dashboard():
         SupplierPrepaymentLine.created_at < next_day
     ).scalar() or 0
     
-    prev_month_supplier_costs = db.session.query(func.sum(SupplierPrepaymentLine.amount)).filter(
+    prev_month_supplier_costs = float(db.session.query(func.sum(SupplierPrepaymentLine.amount)).filter(
         SupplierPrepaymentLine.created_at >= prev_first,
         SupplierPrepaymentLine.created_at < prev_next_day
-    ).scalar() or 0
+    ).scalar() or 0)
     
     # 4. Cash Flow - All payments received (retail + B2B agency) minus supplier costs
-    current_month_retail_payments = db.session.query(func.sum(Payment.amount)).filter(
+    current_month_retail_payments = float(db.session.query(func.sum(Payment.amount)).filter(
         Payment.payment_date >= first_day,
         Payment.payment_date <= last_day
-    ).scalar() or 0
+    ).scalar() or 0)
     
-    current_month_agency_payments = db.session.query(func.sum(AgencyInvoicePayment.amount)).filter(
+    current_month_agency_payments = float(db.session.query(func.sum(AgencyInvoicePayment.amount)).filter(
         AgencyInvoicePayment.payment_date >= first_day,
         AgencyInvoicePayment.payment_date <= last_day
-    ).scalar() or 0
+    ).scalar() or 0)
     
     current_month_customer_payments = current_month_retail_payments + current_month_agency_payments
     
-    prev_month_retail_payments = db.session.query(func.sum(Payment.amount)).filter(
+    prev_month_retail_payments = float(db.session.query(func.sum(Payment.amount)).filter(
         Payment.payment_date >= prev_first,
         Payment.payment_date <= prev_last
-    ).scalar() or 0
+    ).scalar() or 0)
     
-    prev_month_agency_payments = db.session.query(func.sum(AgencyInvoicePayment.amount)).filter(
+    prev_month_agency_payments = float(db.session.query(func.sum(AgencyInvoicePayment.amount)).filter(
         AgencyInvoicePayment.payment_date >= prev_first,
         AgencyInvoicePayment.payment_date <= prev_last
-    ).scalar() or 0
+    ).scalar() or 0)
     
     prev_month_customer_payments = prev_month_retail_payments + prev_month_agency_payments
     
