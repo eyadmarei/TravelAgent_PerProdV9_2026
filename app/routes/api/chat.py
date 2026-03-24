@@ -117,7 +117,10 @@ def detect_intent(query):
         if m:
             return 'find_by_customer', m.group(1).strip()
 
-    if re.search(r'(recent|latest|last|new)\s*(booking|reservation)', q):
+    if re.search(r'(create|new|add|make)\s*(booking|reservation)', q):
+        return 'navigate_new_booking', None
+
+    if re.search(r'(recent|latest|last)\s*(booking|reservation)', q):
         return 'recent_bookings', None
 
     if re.search(r'today', q):
@@ -134,9 +137,6 @@ def detect_intent(query):
 
     if re.search(r'(how many|count|total|number of)\s*(booking|customer)', q):
         return 'stats', None
-
-    if re.search(r'(create|new|add|make)\s*(booking|reservation)', q):
-        return 'navigate_new_booking', None
 
     if re.search(r'(customer|client)\s*(list|page|section)', q):
         return 'navigate_customers', None
