@@ -33,6 +33,10 @@ def create_app():
     }
     app.config["SQLALCHEMY_TRACK_MODIFICATIONS"] = False
     
+    # Allow session cookies to work inside cross-site iframes (Replit canvas preview)
+    app.config["SESSION_COOKIE_SAMESITE"] = "None"
+    app.config["SESSION_COOKIE_SECURE"] = True
+
     # Configure CSRF protection with longer timeout (24 hours)
     app.config["WTF_CSRF_TIME_LIMIT"] = None  # Disable CSRF token expiration
     app.config["WTF_CSRF_SSL_STRICT"] = False  # Allow CSRF in development
