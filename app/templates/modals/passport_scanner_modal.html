@@ -1,0 +1,240 @@
+<!-- Passport Scanner Modal -->
+<div class="modal fade" id="passportScannerModal" tabindex="-1" aria-labelledby="passportScannerModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <div class="modal-header text-white" style="background-color: #0B1F3B;">
+                <h5 class="modal-title" id="passportScannerModalLabel">
+                    <i class="fas fa-passport me-2"></i>AI Passport Scanner
+                </h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                <div class="alert alert-info">
+                    <i class="fas fa-robot me-2"></i>
+                    Upload a passport photo page (bio-data page) to automatically extract applicant details and fill the visa form.
+                </div>
+
+                <!-- Upload Section -->
+                <div id="passportUploadSection">
+                    <form id="passportScanForm">
+                        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                        <div class="mb-3">
+                            <label for="passportImageInput" class="form-label fw-bold">
+                                <i class="fas fa-upload me-2"></i>Upload Passport Photo Page
+                            </label>
+                            <input type="file" class="form-control" id="passportImageInput"
+                                   accept="image/*,.pdf" required>
+                            <div class="form-text">Supported: JPG, PNG, PDF — Max 5MB. Upload the bio-data page (the page with the photo).</div>
+                        </div>
+                        <button type="submit" class="btn btn-primary">
+                            <i class="fas fa-search me-2"></i>Scan Passport
+                        </button>
+                    </form>
+                </div>
+
+                <!-- Loading Section -->
+                <div id="passportLoadingSection" style="display: none;">
+                    <div class="text-center py-5">
+                        <div class="spinner-border text-primary mb-3" role="status">
+                            <span class="visually-hidden">Loading...</span>
+                        </div>
+                        <p class="text-muted">Claude AI is reading the passport...</p>
+                    </div>
+                </div>
+
+                <!-- Results Section -->
+                <div id="passportResultsSection" style="display: none;">
+                    <div class="alert alert-success">
+                        <i class="fas fa-check-circle me-2"></i>
+                        <strong>Passport scanned successfully!</strong> Review the extracted data below before applying.
+                    </div>
+
+                    <div class="card">
+                        <div class="card-header fw-bold" style="background: #f8f9fa;">
+                            <i class="fas fa-passport me-2"></i>Extracted Passport Data
+                        </div>
+                        <div class="card-body">
+                            <div class="row g-3">
+                                <div class="col-md-6">
+                                    <label class="form-label text-muted small">Full Name</label>
+                                    <div class="fw-bold" id="ps_full_name">—</div>
+                                </div>
+                                <div class="col-md-6">
+                                    <label class="form-label text-muted small">Passport Number</label>
+                                    <div class="fw-bold" id="ps_passport_number">—</div>
+                                </div>
+                                <div class="col-md-6">
+                                    <label class="form-label text-muted small">Nationality</label>
+                                    <div class="fw-bold" id="ps_nationality">—</div>
+                                </div>
+                                <div class="col-md-6">
+                                    <label class="form-label text-muted small">Gender</label>
+                                    <div class="fw-bold" id="ps_gender">—</div>
+                                </div>
+                                <div class="col-md-6">
+                                    <label class="form-label text-muted small">Date of Birth</label>
+                                    <div class="fw-bold" id="ps_dob">—</div>
+                                </div>
+                                <div class="col-md-6">
+                                    <label class="form-label text-muted small">Passport Expiry</label>
+                                    <div class="fw-bold" id="ps_expiry">—</div>
+                                </div>
+                                <div class="col-md-6">
+                                    <label class="form-label text-muted small">Issuing Country</label>
+                                    <div class="fw-bold" id="ps_issuing_country">—</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="d-flex gap-2 mt-3">
+                        <button type="button" class="btn btn-success" id="passportApplyBtn">
+                            <i class="fas fa-check me-2"></i>Apply to Form
+                        </button>
+                        <button type="button" class="btn btn-outline-secondary" id="passportRescanBtn">
+                            <i class="fas fa-redo me-2"></i>Scan Another
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Error Section -->
+                <div id="passportErrorSection" style="display: none;">
+                    <div class="alert alert-danger">
+                        <i class="fas fa-exclamation-triangle me-2"></i>
+                        <strong>Scan failed:</strong> <span id="passportErrorMessage">Unknown error</span>
+                    </div>
+                    <button type="button" class="btn btn-outline-primary" id="passportRetryBtn">
+                        <i class="fas fa-redo me-2"></i>Try Again
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+    const form = document.getElementById('passportScanForm');
+    const uploadSection = document.getElementById('passportUploadSection');
+    const loadingSection = document.getElementById('passportLoadingSection');
+    const resultsSection = document.getElementById('passportResultsSection');
+    const errorSection = document.getElementById('passportErrorSection');
+
+    if (!form) return;
+
+    let extractedData = {};
+
+    function showSection(section) {
+        [uploadSection, loadingSection, resultsSection, errorSection].forEach(s => {
+            if (s) s.style.display = 'none';
+        });
+        if (section) section.style.display = '';
+    }
+
+    function resetScanner() {
+        form.reset();
+        extractedData = {};
+        showSection(uploadSection);
+    }
+
+    function displayResults(data) {
+        extractedData = data;
+        document.getElementById('ps_full_name').textContent = data.full_name || '—';
+        document.getElementById('ps_passport_number').textContent = data.passport_number || '—';
+        document.getElementById('ps_nationality').textContent = data.nationality || '—';
+        document.getElementById('ps_gender').textContent = data.gender || '—';
+        document.getElementById('ps_dob').textContent = data.date_of_birth || '—';
+        document.getElementById('ps_expiry').textContent = data.expiry_date || '—';
+        document.getElementById('ps_issuing_country').textContent = data.issuing_country || '—';
+        showSection(resultsSection);
+    }
+
+    form.addEventListener('submit', async function (e) {
+        e.preventDefault();
+
+        const fileInput = document.getElementById('passportImageInput');
+        if (!fileInput.files.length) {
+            alert('Please select a passport image.');
+            return;
+        }
+
+        showSection(loadingSection);
+
+        const formData = new FormData();
+        formData.append('file', fileInput.files[0]);
+        formData.append('csrf_token', document.querySelector('meta[name="csrf-token"]').content);
+
+        try {
+            const response = await fetch('/tools/analyze-passport', {
+                method: 'POST',
+                body: formData
+            });
+
+            const result = await response.json();
+
+            if (!response.ok || result.error) {
+                document.getElementById('passportErrorMessage').textContent = result.error || 'Server error';
+                showSection(errorSection);
+                return;
+            }
+
+            displayResults(result.data);
+
+        } catch (err) {
+            document.getElementById('passportErrorMessage').textContent = 'Network error: ' + err.message;
+            showSection(errorSection);
+        }
+    });
+
+    // Apply extracted data to the visa form
+    const applyBtn = document.getElementById('passportApplyBtn');
+    if (applyBtn) {
+        applyBtn.addEventListener('click', function () {
+            const d = extractedData;
+
+            // Applicant name
+            const nameField = document.querySelector('input[name="applicant_name"]');
+            if (nameField && d.full_name) nameField.value = d.full_name;
+
+            // Passport number
+            const passportField = document.querySelector('input[name="passport_number"]');
+            if (passportField && d.passport_number) passportField.value = d.passport_number;
+
+            // Nationality
+            const nationalityField = document.querySelector('input[name="nationality"]');
+            if (nationalityField && d.nationality) nationalityField.value = d.nationality;
+
+            // Date of birth (YYYY-MM-DD for date input)
+            const dobField = document.querySelector('input[name="date_of_birth"]');
+            if (dobField && d.date_of_birth) dobField.value = d.date_of_birth;
+
+            // Gender
+            const genderSelect = document.querySelector('select[name="gender"]');
+            if (genderSelect && d.gender) {
+                const opt = Array.from(genderSelect.options).find(
+                    o => o.value.toLowerCase() === d.gender.toLowerCase()
+                );
+                if (opt) genderSelect.value = opt.value;
+            }
+
+            // Close modal
+            const modal = bootstrap.Modal.getInstance(document.getElementById('passportScannerModal'));
+            if (modal) modal.hide();
+
+            // Flash feedback
+            const successBanner = document.createElement('div');
+            successBanner.className = 'alert alert-success alert-dismissible fade show';
+            successBanner.innerHTML = '<i class="fas fa-check-circle me-2"></i><strong>Passport data applied!</strong> Review the filled fields below. <button type="button" class="btn-close" data-bs-dismiss="alert"></button>';
+            const formContainer = document.querySelector('form');
+            if (formContainer) formContainer.prepend(successBanner);
+            setTimeout(() => successBanner.remove(), 5000);
+        });
+    }
+
+    const rescanBtn = document.getElementById('passportRescanBtn');
+    if (rescanBtn) rescanBtn.addEventListener('click', resetScanner);
+
+    const retryBtn = document.getElementById('passportRetryBtn');
+    if (retryBtn) retryBtn.addEventListener('click', resetScanner);
+});
+</script>

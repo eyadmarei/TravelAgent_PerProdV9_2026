@@ -1577,3 +1577,117 @@ EXAMPLE: If you see "03 Dbl" with "6 adults, 1 child" total, create ONE room ent
     except Exception as e:
         logger.error(f"Error in OpenAI hotel voucher analysis: {str(e)}")
         return get_empty_hotel_result_template(f"Error analyzing hotel voucher: {str(e)}")
+
+
+def analyze_passport_document(file_data, filename, model='claude'):
+    """
+    Analyze a passport image or scan and extract personal data fields.
+    Supports JPG, PNG, PDF. Always uses Claude by default for best OCR accuracy.
+
+    Returns a dict with keys:
+        full_name, passport_number, nationality, date_of_birth (YYYY-MM-DD),
+        gender (Male/Female), expiry_date (YYYY-MM-DD), issuing_country
+    """
+    try:
+        if filename.lower().endswith('.pdf'):
+            image_data = convert_pdf_to_image(file_data)
+            if not image_data:
+                return {"error": "Failed to convert PDF to image"}
+        else:
+            image_data = base64.b64encode(file_data).decode('utf-8')
+
+        return _analyze_passport_claude(image_data)
+
+    except Exception as e:
+        logger.error(f"Error in analyze_passport_document: {str(e)}")
+        return {"error": f"Error analyzing passport: {str(e)}"}
+
+
+def _analyze_passport_claude(image_data):
+    """
+    Use Claude vision to extract data from a passport bio-data page.
+    """
+    api_key = os.environ.get("ANTHROPIC_API_KEY")
+    if not api_key:
+        return {"error": "Claude API key not configured"}
+
+    try:
+        client = anthropic.Anthropic(api_key=api_key)
+
+        prompt = """You are an expert at reading passport documents (bio-data page or MRZ strip).
+Extract all personal information visible on this passport page.
+
+Return ONLY a JSON object with exactly these keys (use empty string "" if not found):
+{
+    "full_name": "FIRSTNAME LASTNAME (as printed, not inverted)",
+    "passport_number": "passport document number",
+    "nationality": "nationality as written on the passport (e.g. Jordanian, Saudi, Egyptian)",
+    "issuing_country": "country that issued the passport",
+    "date_of_birth": "YYYY-MM-DD",
+    "expiry_date": "YYYY-MM-DD",
+    "gender": "Male or Female",
+    "place_of_birth": ""
+}
+
+Rules:
+- full_name: If the passport shows surname first (e.g. "GHROUF MOHAMMAD"), reverse it to "MOHAMMAD GHROUF". Use title case.
+- date_of_birth and expiry_date: Always output as YYYY-MM-DD regardless of how printed.
+- gender: Output exactly "Male" or "Female". If you see "M" → "Male", "F" → "Female".
+- nationality: Write the adjective form (e.g. "Jordanian" not "Jordan").
+- Do not include any explanation. Return only valid JSON.
+"""
+
+        image_format = "image/jpeg"
+        if image_data.startswith("iVBOR"):
+            image_format = "image/png"
+
+        message = client.messages.create(
+            model=CLAUDE_MODEL,
+            max_tokens=800,
+            messages=[
+                {
+                    "role": "user",
+                    "content": [
+                        {
+                            "type": "image",
+                            "source": {
+                                "type": "base64",
+                                "media_type": image_format,
+                                "data": image_data
+                            }
+                        },
+                        {
+                            "type": "text",
+                            "text": prompt
+                        }
+                    ]
+                }
+            ]
+        )
+
+        content = ""
+        for block in message.content:
+            if hasattr(block, 'type') and block.type == 'text':
+                content += block.text
+            elif isinstance(block, dict) and 'text' in block:
+                content += block['text']
+
+        logger.info(f"Claude passport response: {content}")
+
+        # Strip markdown fences if present
+        if "```json" in content:
+            content = content.split("```json")[1].split("```")[0]
+        elif "```" in content:
+            content = content.split("```")[1]
+
+        content = content.strip()
+        result = json.loads(content)
+        logger.info(f"Passport data extracted: name={result.get('full_name')}, passport={result.get('passport_number')}")
+        return result
+
+    except json.JSONDecodeError as je:
+        logger.error(f"Failed to parse passport JSON: {str(je)}")
+        return {"error": f"Could not parse passport data: {str(je)}"}
+    except Exception as e:
+        logger.error(f"Error in Claude passport analysis: {str(e)}")
+        return {"error": f"Error analyzing passport with Claude: {str(e)}"}

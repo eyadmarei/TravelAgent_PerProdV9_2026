@@ -4,7 +4,7 @@ import logging
 import traceback
 from datetime import datetime
 from flask import Blueprint, render_template, request, jsonify, current_app
-from app.utils.openai_helper import analyze_flight_ticket, analyze_document, analyze_hotel_document
+from app.utils.openai_helper import analyze_flight_ticket, analyze_document, analyze_hotel_document, analyze_passport_document
 
 # Create a blueprint for tool-related routes
 tools_bp = Blueprint('tools', __name__, url_prefix='/tools')
@@ -129,3 +129,45 @@ def analyze_ticket():
         stack_trace = traceback.format_exc()
         current_app.logger.error(f"Unhandled error: {str(e)}\n{stack_trace}")
         return jsonify({'error': f"Error processing ticket: {str(e)}"}), 500
+
+
+@tools_bp.route('/analyze-passport', methods=['POST'])
+def analyze_passport():
+    """API endpoint for scanning a passport image with Claude AI and extracting personal data."""
+    try:
+        if 'csrf_token' not in request.form:
+            return jsonify({'error': 'CSRF token missing. Please refresh the page and try again.'}), 400
+
+        if 'file' not in request.files:
+            return jsonify({'error': 'No file provided'}), 400
+
+        file = request.files['file']
+        if not file or not file.filename:
+            return jsonify({'error': 'Invalid file'}), 400
+
+        if not file.filename.lower().endswith(('.jpg', '.jpeg', '.png', '.pdf')):
+            return jsonify({'error': 'File must be JPG, PNG, or PDF'}), 400
+
+        file_data = file.read()
+
+        if len(file_data) > 5 * 1024 * 1024:
+            return jsonify({'error': 'File too large. Maximum 5MB allowed.'}), 400
+        if len(file_data) < 100:
+            return jsonify({'error': 'File too small or empty.'}), 400
+
+        timestamp = datetime.now().strftime("%Y%m%d-%H%M%S")
+        current_app.logger.info(f"[{timestamp}] Passport scan: {file.filename}, {len(file_data)} bytes")
+
+        result = analyze_passport_document(file_data, file.filename, model='claude')
+
+        if 'error' in result and result['error']:
+            current_app.logger.error(f"[{timestamp}] Passport scan error: {result['error']}")
+            return jsonify({'error': result['error']}), 500
+
+        current_app.logger.info(f"[{timestamp}] Passport extracted: {result.get('full_name')} / {result.get('passport_number')}")
+        return jsonify({'success': True, 'data': result})
+
+    except Exception as e:
+        stack_trace = traceback.format_exc()
+        current_app.logger.error(f"Unhandled passport scan error: {str(e)}\n{stack_trace}")
+        return jsonify({'error': f"Error processing passport: {str(e)}"}), 500
