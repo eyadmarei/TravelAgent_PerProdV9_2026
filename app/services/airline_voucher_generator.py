@@ -366,231 +366,474 @@ class AirlineVoucherGenerator:
             codes = re.findall(r'\b[A-Z]{3}\b', airport_name)
             return codes[0] if codes else airport_name[:3].upper()
 
-        # Generate HTML
+        # ── voucher issue date ──────────────────────────────────────────
+        issue_date = self.booking.created_at.strftime('%d %b %Y') if self.booking.created_at else 'N/A'
+
+        # ── CSS ─────────────────────────────────────────────────────────
+        css = """
+        @page { size: A4 portrait; margin: 0; }
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif;
+            background: #f0f2f5; color: #1a1a2e; font-size: 10px; line-height: 1.5;
+        }
+        .page { width: 210mm; min-height: 297mm; margin: 0 auto; background: #fff; }
+
+        /* ── HEADER ── */
+        .hdr {
+            background: #0B1F3B;
+            padding: 18px 24px 14px;
+            display: flex; justify-content: space-between; align-items: center;
+        }
+        .hdr-brand { display: flex; align-items: center; gap: 14px; }
+        .hdr-logo {
+            height: 48px; width: auto;
+            background: #fff; padding: 4px 8px; border-radius: 4px;
+        }
+        .hdr-company { color: #fff; }
+        .hdr-company-name { font-size: 16px; font-weight: 700; letter-spacing: 0.3px; }
+        .hdr-company-sub { font-size: 8px; color: rgba(255,255,255,0.6); margin-top: 2px; }
+        .hdr-meta { text-align: right; color: #fff; }
+        .hdr-title {
+            font-size: 9px; font-weight: 600; letter-spacing: 2px;
+            text-transform: uppercase; color: rgba(255,255,255,0.55); margin-bottom: 4px;
+        }
+        .hdr-ref { font-size: 18px; font-weight: 800; letter-spacing: 1px; }
+        .hdr-date { font-size: 8px; color: rgba(255,255,255,0.55); margin-top: 2px; }
+
+        /* ── ORANGE ACCENT STRIPE ── */
+        .accent-stripe {
+            background: #F36B21;
+            height: 4px;
+        }
+
+        /* ── REF SUMMARY BAR ── */
+        .ref-bar {
+            background: #0B1F3B;
+            padding: 8px 24px;
+            display: flex; gap: 0; align-items: stretch;
+        }
+        .ref-cell {
+            flex: 1; padding: 6px 14px; border-right: 1px solid rgba(255,255,255,0.12);
+        }
+        .ref-cell:first-child { padding-left: 0; }
+        .ref-cell:last-child { border-right: none; }
+        .ref-label { font-size: 7px; text-transform: uppercase; letter-spacing: 1px; color: rgba(255,255,255,0.45); }
+        .ref-value { font-size: 11px; font-weight: 700; color: #fff; margin-top: 2px; }
+        .ref-value.pnr { color: #F36B21; font-size: 13px; letter-spacing: 1.5px; }
+        .badge-confirmed {
+            display: inline-block; background: #16A34A; color: #fff;
+            padding: 3px 10px; border-radius: 12px; font-size: 8px;
+            font-weight: 700; letter-spacing: 0.5px; text-transform: uppercase;
+            margin-top: 4px;
+        }
+
+        /* ── BODY ── */
+        .body { padding: 0 24px 16px; }
+
+        /* ── SECTION HEADER ── */
+        .sec-hdr {
+            display: flex; align-items: center; gap: 8px;
+            margin: 16px 0 8px;
+            padding-bottom: 6px;
+            border-bottom: 2px solid #0B1F3B;
+        }
+        .sec-hdr-icon {
+            width: 20px; height: 20px; border-radius: 50%;
+            background: #0B1F3B; color: #fff;
+            font-size: 10px; display: flex; align-items: center; justify-content: center;
+            flex-shrink: 0;
+        }
+        .sec-hdr-text {
+            font-size: 10px; font-weight: 700; color: #0B1F3B;
+            text-transform: uppercase; letter-spacing: 0.8px;
+        }
+
+        /* ── PASSENGER TABLE ── */
+        .pax-table { width: 100%; border-collapse: collapse; border-radius: 4px; overflow: hidden; }
+        .pax-table thead tr { background: #0B1F3B; }
+        .pax-table thead th {
+            padding: 7px 10px; text-align: left;
+            font-size: 8px; font-weight: 600; color: #fff;
+            text-transform: uppercase; letter-spacing: 0.5px;
+        }
+        .pax-table tbody tr:nth-child(odd) { background: #F8F9FC; }
+        .pax-table tbody tr:nth-child(even) { background: #fff; }
+        .pax-table tbody td {
+            padding: 7px 10px; font-size: 9.5px; color: #1a1a2e;
+            border-bottom: 1px solid #E5E7EB;
+        }
+        .pax-table tbody tr:last-child td { border-bottom: none; }
+        .ticket-mono { font-family: 'Courier New', monospace; font-size: 9px; color: #374151; }
+
+        /* ── FLIGHT CARD ── */
+        .flt-card {
+            border: 1px solid #D1D5DB; border-radius: 6px;
+            overflow: hidden; margin-bottom: 10px;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.06);
+        }
+        .flt-card-hdr {
+            background: #0B1F3B;
+            padding: 7px 14px;
+            display: flex; justify-content: space-between; align-items: center;
+        }
+        .flt-airline { font-size: 10px; font-weight: 700; color: #fff; }
+        .flt-num-badge {
+            background: #F36B21; color: #fff;
+            padding: 2px 10px; border-radius: 10px;
+            font-size: 9px; font-weight: 700; letter-spacing: 0.5px;
+        }
+        .flt-body {
+            display: flex; align-items: stretch;
+            padding: 14px 14px 10px;
+            background: #fff;
+        }
+        .flt-airport { flex: 2; }
+        .flt-airport-code {
+            font-size: 32px; font-weight: 800; color: #0B1F3B; line-height: 1;
+        }
+        .flt-airport-time {
+            font-size: 14px; font-weight: 700; color: #374151; margin-top: 3px;
+        }
+        .flt-airport-name {
+            font-size: 8px; color: #6B7280; margin-top: 2px; max-width: 100px;
+        }
+        .flt-airport-term {
+            font-size: 8px; color: #F36B21; font-weight: 600; margin-top: 2px;
+        }
+        .flt-middle {
+            flex: 1.5; display: flex; flex-direction: column;
+            align-items: center; justify-content: center;
+            padding: 0 8px; position: relative;
+        }
+        .flt-line {
+            width: 100%; height: 1px; background: #D1D5DB;
+            position: relative; margin: 4px 0;
+        }
+        .flt-line::before { content: ''; position: absolute; left: -3px; top: -3px; width: 6px; height: 6px; border-radius: 50%; background: #6B7280; }
+        .flt-line::after  { content: ''; position: absolute; right: -3px; top: -3px; width: 6px; height: 6px; border-radius: 50%; background: #6B7280; }
+        .flt-plane-icon { font-size: 14px; color: #F36B21; margin: 2px 0; }
+        .flt-duration { font-size: 8px; color: #6B7280; margin-top: 2px; }
+        .flt-date-badge {
+            background: #F3F4F6; border-radius: 3px;
+            padding: 2px 6px; font-size: 8px; font-weight: 600; color: #374151; margin-top: 4px;
+        }
+        .flt-arr { text-align: right; }
+        .flt-meta-strip {
+            background: #F8F9FC; border-top: 1px solid #E5E7EB;
+            padding: 6px 14px;
+            display: flex; gap: 20px; flex-wrap: wrap; align-items: center;
+        }
+        .flt-meta-item { display: flex; gap: 4px; align-items: center; }
+        .flt-meta-label { font-size: 7.5px; color: #9CA3AF; text-transform: uppercase; letter-spacing: 0.3px; }
+        .flt-meta-value { font-size: 8.5px; font-weight: 600; color: #374151; }
+        .flt-pnr-strip {
+            background: #0B1F3B; padding: 4px 14px;
+            display: flex; gap: 24px; align-items: center;
+        }
+        .flt-pnr-label { font-size: 7.5px; color: rgba(255,255,255,0.5); text-transform: uppercase; letter-spacing: 0.5px; }
+        .flt-pnr-value { font-size: 11px; font-weight: 800; color: #F36B21; letter-spacing: 2px; }
+        .flt-ticket-value { font-size: 9px; font-weight: 600; color: rgba(255,255,255,0.8); font-family: 'Courier New', monospace; }
+
+        /* ── HOTEL CARD ── */
+        .hotel-card {
+            border: 1px solid #D1D5DB; border-radius: 6px;
+            overflow: hidden; margin-bottom: 10px;
+        }
+        .hotel-card-hdr {
+            background: #0B1F3B; padding: 8px 14px;
+            display: flex; justify-content: space-between; align-items: center;
+        }
+        .hotel-name { font-size: 11px; font-weight: 700; color: #fff; }
+        .hotel-stars { color: #F36B21; font-size: 10px; }
+        .hotel-body { padding: 10px 14px; background: #fff; }
+        .hotel-addr { font-size: 8.5px; color: #6B7280; margin-bottom: 8px; }
+        .hotel-grid { display: flex; gap: 16px; flex-wrap: wrap; }
+        .hotel-cell { }
+        .hotel-cell-label { font-size: 7.5px; color: #9CA3AF; text-transform: uppercase; letter-spacing: 0.3px; }
+        .hotel-cell-value { font-size: 9.5px; font-weight: 600; color: #1a1a2e; margin-top: 2px; }
+        .hotel-table { width: 100%; border-collapse: collapse; margin-top: 8px; }
+        .hotel-table th {
+            background: #F3F4F6; padding: 5px 8px; text-align: left;
+            font-size: 7.5px; font-weight: 600; color: #6B7280;
+            text-transform: uppercase; letter-spacing: 0.3px;
+            border-bottom: 1px solid #E5E7EB;
+        }
+        .hotel-table td {
+            padding: 6px 8px; font-size: 9px; color: #374151;
+            border-bottom: 1px solid #F3F4F6;
+        }
+        .hotel-table tr:last-child td { border-bottom: none; }
+        .conf-badge {
+            background: #DBEAFE; color: #1D4ED8;
+            padding: 1px 6px; border-radius: 3px;
+            font-size: 8px; font-weight: 600; font-family: monospace;
+        }
+
+        /* ── FOOTER ── */
+        .ftr {
+            background: #0B1F3B;
+            padding: 12px 24px 10px;
+            margin-top: 16px;
+        }
+        .ftr-top {
+            display: flex; justify-content: space-between; align-items: flex-start;
+            border-bottom: 1px solid rgba(255,255,255,0.1); padding-bottom: 8px; margin-bottom: 8px;
+        }
+        .ftr-brand { color: #fff; }
+        .ftr-brand-name { font-size: 12px; font-weight: 700; }
+        .ftr-brand-since { font-size: 8px; color: rgba(255,255,255,0.4); font-style: italic; margin-top: 2px; }
+        .ftr-contact { text-align: right; }
+        .ftr-contact-line { font-size: 8px; color: rgba(255,255,255,0.6); line-height: 1.6; }
+        .ftr-contact-line a { color: rgba(255,255,255,0.6); text-decoration: none; }
+        .ftr-bottom {
+            font-size: 7.5px; color: rgba(255,255,255,0.35);
+            text-align: center; line-height: 1.5;
+        }
+        .ftr-banking { font-size: 7.5px; color: rgba(255,255,255,0.45); margin-bottom: 4px; }
+
+        @media print {
+            body { background: #fff; }
+            .page { box-shadow: none; }
+            * { -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; }
+        }
+        """
+
+        # ── Open document ───────────────────────────────────────────────
         html_content = f"""<!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <title>Travel Voucher - {self.booking.reference_number}</title>
-    <style>
-        @page {{ size: A4 portrait; margin: 8mm; }}
-        * {{ margin: 0; padding: 0; box-sizing: border-box; }}
-        body {{
-            font-family: 'Segoe UI', -apple-system, sans-serif;
-            margin: 0; padding: 8mm;
-            background: #fff; color: #111827;
-            font-size: 10px; line-height: 1.4;
-        }}
-        .vc {{ max-width: 210mm; margin: 0 auto; background: #fff; border: 1px solid #D1D5DB; }}
-        .hdr {{
-            background: #0B1F3B; padding: 14px 20px;
-            display: flex; justify-content: space-between; align-items: center;
-        }}
-        .hdr-left {{ display: flex; align-items: center; gap: 12px; }}
-        .hdr-logo {{ height: 40px; width: auto; background: #fff; padding: 4px 6px; border-radius: 3px; }}
-        .hdr-name {{ font-size: 15px; font-weight: 700; color: #fff; margin: 0; }}
-        .hdr-sub {{ font-size: 8px; color: rgba(255,255,255,0.7); margin-top: 2px; }}
-        .hdr-right {{ text-align: right; color: #fff; }}
-        .hdr-ref {{ font-size: 12px; font-weight: 700; }}
-        .hdr-date {{ font-size: 9px; color: rgba(255,255,255,0.7); margin-top: 2px; }}
-        .badge {{ display: inline-block; background: #16A34A; color: #fff; padding: 2px 10px; border-radius: 10px; font-size: 8px; font-weight: 600; text-transform: uppercase; margin-top: 4px; }}
-        .sec {{ padding: 10px 20px; border-bottom: 1px solid #E5E7EB; }}
-        .sec:last-of-type {{ border-bottom: none; }}
-        .sec-title {{ font-size: 11px; font-weight: 700; color: #0B1F3B; margin-bottom: 6px; padding-bottom: 4px; border-bottom: 1.5px solid #E5E7EB; text-transform: uppercase; letter-spacing: 0.5px; }}
-        .guest-row {{ display: flex; gap: 20px; background: #F9FAFB; padding: 8px 12px; border-radius: 4px; border: 1px solid #E5E7EB; margin-bottom: 8px; }}
-        .guest-item {{ display: flex; flex-direction: column; gap: 1px; }}
-        .guest-label {{ font-size: 8px; color: #6B7280; text-transform: uppercase; letter-spacing: 0.3px; }}
-        .guest-val {{ font-size: 10px; color: #111; font-weight: 500; }}
-        table {{ width: 100%; border-collapse: collapse; }}
-        th {{ background: #F3F4F6; color: #0B1F3B; padding: 5px 8px; text-align: left; font-weight: 600; font-size: 8px; text-transform: uppercase; letter-spacing: 0.3px; border-bottom: 1px solid #D1D5DB; }}
-        td {{ padding: 5px 8px; border-bottom: 1px solid #E5E7EB; font-size: 9.5px; }}
-        tr:last-child td {{ border-bottom: none; }}
-        .flt-card {{ border: 1px solid #E5E7EB; border-radius: 4px; margin-bottom: 8px; overflow: hidden; }}
-        .flt-hdr {{ background: #F3F4F6; padding: 6px 12px; display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid #E5E7EB; }}
-        .flt-info {{ font-size: 10px; font-weight: 600; color: #0B1F3B; }}
-        .pnr-tag {{ background: #0B1F3B; color: #fff; padding: 2px 8px; border-radius: 3px; font-size: 9px; font-weight: 600; }}
-        .flt-route {{ padding: 10px 16px; display: flex; align-items: center; justify-content: space-between; }}
-        .rp {{ text-align: center; flex: 1; }}
-        .rp-code {{ font-size: 18px; font-weight: 700; color: #0B1F3B; }}
-        .rp-time {{ font-size: 10px; color: #374151; font-weight: 600; margin-top: 1px; }}
-        .rp-date {{ font-size: 8px; color: #6B7280; margin-top: 1px; }}
-        .rp-term {{ font-size: 8px; color: #F36B21; font-weight: 600; margin-top: 2px; }}
-        .rc {{ flex: 1; text-align: center; }}
-        .rc-plane {{ color: #F36B21; font-size: 16px; }}
-        .rc-airline {{ font-size: 9px; font-weight: 600; color: #0B1F3B; margin-top: 2px; }}
-        .rc-detail {{ font-size: 8px; color: #6B7280; }}
-        .flt-details {{ background: #F9FAFB; padding: 6px 12px; display: flex; gap: 16px; flex-wrap: wrap; font-size: 8.5px; color: #6B7280; border-top: 1px solid #E5E7EB; }}
-        .fd-item {{ display: flex; gap: 4px; }}
-        .fd-item strong {{ color: #111; }}
-        .hotel-info {{ background: #F9FAFB; padding: 8px 12px; border-radius: 4px; border: 1px solid #E5E7EB; margin-bottom: 6px; }}
-        .hotel-name {{ font-size: 12px; font-weight: 700; color: #0B1F3B; }}
-        .hotel-addr {{ font-size: 8.5px; color: #6B7280; margin-top: 2px; }}
-        .ftr {{ background: #F9FAFB; padding: 10px 20px; border-top: 1px solid #D1D5DB; }}
-        .ftr-banking {{ font-size: 7.5px; color: #374151; margin-bottom: 4px; line-height: 1.4; }}
-        .ftr-contact {{ font-size: 7.5px; color: #6B7280; line-height: 1.4; }}
-        .ftr-banking strong, .ftr-contact strong {{ color: #0B1F3B; }}
-        @media print {{
-            body {{ background: #fff; padding: 0; margin: 8mm; }}
-            .vc {{ border: none; }}
-            * {{ -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; }}
-        }}
-    </style>
+<meta charset="UTF-8">
+<title>Travel Voucher — {self.booking.reference_number}</title>
+<style>{css}</style>
 </head>
 <body>
-    <div class="vc">
-        <div class="hdr">
-            <div class="hdr-left">
-                <img src="{logo_url}" alt="" class="hdr-logo">
-                <div>
-                    <h1 class="hdr-name">{company_name}</h1>
-                    <div class="hdr-sub">{header_contact}</div>
-                </div>
-            </div>
-            <div class="hdr-right">
-                <div class="hdr-ref">Voucher #{self.booking.reference_number}</div>
-                <div class="hdr-date">{self.booking.created_at.strftime('%d %b %Y') if self.booking.created_at else 'N/A'}</div>
-                <span class="badge">Confirmed</span>
-            </div>
-        </div>
+<div class="page">
 
-        <div class="sec">
-            <div class="sec-title">Guest &amp; Passenger Details</div>
-            <div class="guest-row">
-                <div class="guest-item"><span class="guest-label">Guest Name</span><span class="guest-val">{header_customer_name}</span></div>
-                <div class="guest-item"><span class="guest-label">Contact</span><span class="guest-val">{header_customer_phone}</span></div>
-                <div class="guest-item"><span class="guest-label">Email</span><span class="guest-val">{header_customer_email}</span></div>
-            </div>
-            <table>
-                <thead><tr><th>Passenger Name</th><th>Type</th><th>Ticket Number</th></tr></thead>
-                <tbody>"""
+  <!-- HEADER -->
+  <div class="hdr">
+    <div class="hdr-brand">
+      <img src="{logo_url}" alt="Logo" class="hdr-logo">
+      <div class="hdr-company">
+        <div class="hdr-company-name">{company_name}</div>
+        <div class="hdr-company-sub">{header_contact}</div>
+      </div>
+    </div>
+    <div class="hdr-meta">
+      <div class="hdr-title">Travel Voucher</div>
+      <div class="hdr-ref">{self.booking.reference_number}</div>
+      <div class="hdr-date">Issued: {issue_date}</div>
+    </div>
+  </div>
+  <div class="accent-stripe"></div>
+
+  <!-- REF BAR -->
+  <div class="ref-bar">
+    <div class="ref-cell">
+      <div class="ref-label">Voucher ID</div>
+      <div class="ref-value">{self.booking.reference_number}</div>
+    </div>
+    <div class="ref-cell">
+      <div class="ref-label">Issue Date</div>
+      <div class="ref-value">{issue_date}</div>
+    </div>
+    <div class="ref-cell">
+      <div class="ref-label">Guest Name</div>
+      <div class="ref-value">{header_customer_name}</div>
+    </div>
+    <div class="ref-cell">
+      <div class="ref-label">Contact</div>
+      <div class="ref-value">{header_customer_phone}</div>
+    </div>
+    <div class="ref-cell" style="border-right:none">
+      <div class="ref-label">Status</div>
+      <div><span class="badge-confirmed">&#10003; Confirmed</span></div>
+    </div>
+  </div>
+
+  <div class="body">"""
+
+        # ── PASSENGERS ─────────────────────────────────────────────────
+        html_content += """
+    <div class="sec-hdr">
+      <div class="sec-hdr-icon">&#9786;</div>
+      <div class="sec-hdr-text">Passenger List</div>
+    </div>
+    <table class="pax-table">
+      <thead><tr><th>#</th><th>Passenger Name</th><th>Type</th><th>E-Ticket Number</th></tr></thead>
+      <tbody>"""
 
         if passenger_data:
-            for passenger in passenger_data:
+            for pi, passenger in enumerate(passenger_data):
                 html_content += f"""
-                    <tr><td>{passenger['name']}</td><td>{passenger['type']}</td><td>{passenger.get('ticket_number', 'TBD')}</td></tr>"""
+        <tr>
+          <td style="color:#9CA3AF;font-size:9px">{pi+1:02d}</td>
+          <td style="font-weight:600">{passenger['name']}</td>
+          <td>{passenger['type']}</td>
+          <td class="ticket-mono">{passenger.get('ticket_number','—')}</td>
+        </tr>"""
         else:
             html_content += """
-                    <tr><td>No passenger data</td><td>-</td><td>-</td></tr>"""
+        <tr><td colspan="4" style="color:#9CA3AF;text-align:center;padding:10px">No passenger information available</td></tr>"""
 
         html_content += """
-                </tbody>
-            </table>
-        </div>"""
+      </tbody>
+    </table>"""
 
+        # ── FLIGHTS ────────────────────────────────────────────────────
         if flight_data and flight_data.get('segments'):
             html_content += """
-        <div class="sec">
-            <div class="sec-title">Flight Details</div>"""
+    <div class="sec-hdr">
+      <div class="sec-hdr-icon">&#9992;</div>
+      <div class="sec-hdr-text">Flight Itinerary</div>
+    </div>"""
 
             for i, segment in enumerate(flight_data['segments']):
-                dep_airport = str(segment.get('departure_airport', '')).strip()
-                arr_airport = str(segment.get('arrival_airport', '')).strip()
-                dep_code = get_airport_code(dep_airport)
-                arr_code = get_airport_code(arr_airport)
-                airline = str(segment.get('airline', '')).strip()
-                flt_num = str(segment.get('flight_number', '')).strip()
-                flt_date = format_date(segment.get('flight_date', ''))
-                dep_time = str(segment.get('departure_time', '')).strip()
-                arr_time = str(segment.get('arrival_time', '')).strip()
-                pnr = str(segment.get('pnr', '')).strip()
-                aircraft = str(segment.get('aircraft_type', '')).strip()
-                baggage = str(segment.get('baggage_allowance', '')).strip()
+                dep_airport  = str(segment.get('departure_airport', '')).strip()
+                arr_airport  = str(segment.get('arrival_airport', '')).strip()
+                dep_code     = get_airport_code(dep_airport)
+                arr_code     = get_airport_code(arr_airport)
+                airline      = str(segment.get('airline', '')).strip()
+                flt_num      = str(segment.get('flight_number', '')).strip()
+                flt_date     = format_date(segment.get('flight_date', ''))
+                dep_time     = str(segment.get('departure_time', '')).strip()
+                arr_time     = str(segment.get('arrival_time', '')).strip()
+                pnr          = str(segment.get('pnr', '')).strip()
+                aircraft     = str(segment.get('aircraft_type', '')).strip()
+                baggage      = str(segment.get('baggage_allowance', '')).strip()
                 dep_terminal = str(segment.get('departure_terminal', segment.get('terminal', ''))).strip()
                 arr_terminal = str(segment.get('arrival_terminal', '')).strip()
                 travel_class = str(segment.get('travel_class', '')).strip()
-                duration = str(segment.get('duration', '')).strip()
+                duration     = str(segment.get('duration', '')).strip()
 
-                pnr_html = f'<span class="pnr-tag">PNR: {pnr}</span>' if pnr else ''
-                dep_term_html = f'<div class="rp-term">Terminal {dep_terminal}</div>' if dep_terminal else ''
-                arr_term_html = f'<div class="rp-term">Terminal {arr_terminal}</div>' if arr_terminal else ''
+                # Ticket numbers for this segment
+                seg_tickets = segment.get('ticket_numbers', [])
+                ticket_display = ', '.join(seg_tickets) if seg_tickets else ''
 
-                details_items = []
-                if aircraft:
-                    details_items.append(f'<div class="fd-item"><strong>Aircraft:</strong> {aircraft}</div>')
-                if baggage:
-                    details_items.append(f'<div class="fd-item"><strong>Baggage:</strong> {baggage}</div>')
-                if travel_class:
-                    details_items.append(f'<div class="fd-item"><strong>Class:</strong> {travel_class}</div>')
-                if duration:
-                    details_items.append(f'<div class="fd-item"><strong>Duration:</strong> {duration}</div>')
-                details_html = ''.join(details_items)
+                dep_term_html = f'<div class="flt-airport-term">Terminal {dep_terminal}</div>' if dep_terminal else ''
+                arr_term_html = f'<div class="flt-airport-term">Terminal {arr_terminal}</div>' if arr_terminal else ''
 
                 html_content += f"""
-            <div class="flt-card">
-                <div class="flt-hdr">
-                    <span class="flt-info">{airline} {flt_num}</span>
-                    {pnr_html}
-                </div>
-                <div class="flt-route">
-                    <div class="rp">
-                        <div class="rp-code">{dep_code}</div>
-                        <div class="rp-time">{dep_time}</div>
-                        <div class="rp-date">{flt_date}</div>
-                        {dep_term_html}
-                    </div>
-                    <div class="rc">
-                        <div class="rc-plane">&#9992;</div>
-                        <div class="rc-airline">{dep_code} &rarr; {arr_code}</div>
-                    </div>
-                    <div class="rp">
-                        <div class="rp-code">{arr_code}</div>
-                        <div class="rp-time">{arr_time}</div>
-                        <div class="rp-date">{flt_date}</div>
-                        {arr_term_html}
-                    </div>
-                </div>"""
-                if details_html:
+    <div class="flt-card">
+      <div class="flt-card-hdr">
+        <span class="flt-airline">&#9992;&nbsp; {airline}</span>
+        <span class="flt-num-badge">{flt_num}</span>
+      </div>
+      <div class="flt-body">
+        <div class="flt-airport">
+          <div class="flt-airport-code">{dep_code}</div>
+          <div class="flt-airport-time">{dep_time}</div>
+          <div class="flt-airport-name">{dep_airport}</div>
+          {dep_term_html}
+        </div>
+        <div class="flt-middle">
+          <div class="flt-date-badge">{flt_date}</div>
+          <div class="flt-line"></div>
+          <div class="flt-plane-icon">&#9992;</div>
+          <div class="flt-line"></div>
+          {'<div class="flt-duration">'+duration+'</div>' if duration else ''}
+        </div>
+        <div class="flt-airport flt-arr">
+          <div class="flt-airport-code">{arr_code}</div>
+          <div class="flt-airport-time">{arr_time}</div>
+          <div class="flt-airport-name">{arr_airport}</div>
+          {arr_term_html}
+        </div>
+      </div>"""
+
+                # meta strip
+                meta_items = []
+                if aircraft:
+                    meta_items.append(f'<div class="flt-meta-item"><span class="flt-meta-label">Aircraft</span><span class="flt-meta-value">{aircraft}</span></div>')
+                if baggage:
+                    meta_items.append(f'<div class="flt-meta-item"><span class="flt-meta-label">Baggage</span><span class="flt-meta-value">{baggage}</span></div>')
+                if travel_class:
+                    meta_items.append(f'<div class="flt-meta-item"><span class="flt-meta-label">Class</span><span class="flt-meta-value">{travel_class}</span></div>')
+                if meta_items:
                     html_content += f"""
-                <div class="flt-details">{details_html}</div>"""
+      <div class="flt-meta-strip">{''.join(meta_items)}</div>"""
+
+                # PNR / ticket strip
+                if pnr or ticket_display:
+                    pnr_html_part    = f'<div><div class="flt-pnr-label">GDS PNR</div><div class="flt-pnr-value">{pnr}</div></div>' if pnr else ''
+                    ticket_html_part = f'<div><div class="flt-pnr-label">E-Ticket</div><div class="flt-ticket-value">{ticket_display}</div></div>' if ticket_display else ''
+                    html_content += f"""
+      <div class="flt-pnr-strip">{pnr_html_part}{ticket_html_part}</div>"""
+
                 html_content += """
-            </div>"""
+    </div>"""
 
-            html_content += """
-        </div>"""
-
+        # ── HOTELS ─────────────────────────────────────────────────────
         if hotel_data:
             hotels_list = hotel_data.get('multiple_hotels', [hotel_data] if hotel_data.get('name') else [])
             if hotels_list:
                 html_content += """
-        <div class="sec">
-            <div class="sec-title">Hotel Accommodation</div>"""
-                for h_idx, hotel in enumerate(hotels_list):
-                    h_name = hotel.get('name', 'Hotel')
-                    h_addr = hotel.get('address', '')
+    <div class="sec-hdr">
+      <div class="sec-hdr-icon">&#127970;</div>
+      <div class="sec-hdr-text">Hotel Accommodation</div>
+    </div>"""
+                for hotel in hotels_list:
+                    h_name  = hotel.get('name', 'Hotel')
+                    h_addr  = hotel.get('address', '')
                     h_phone = hotel.get('phone', '')
-                    addr_html = f'<span class="hotel-addr">{h_addr}</span>' if h_addr else ''
-                    phone_html = f' | Tel: {h_phone}' if h_phone else ''
-                    guest_name = hotel.get('primary_guest', header_customer_name)
-                    html_content += f"""
-            <div class="hotel-info">
-                <span class="hotel-name">{h_name}</span>
-                {addr_html}{phone_html}
-            </div>
-            <table>
-                <thead><tr><th>Check-In</th><th>Check-Out</th><th>Nights</th><th>Room Type</th><th>Board</th><th>Guest</th><th>Conf #</th></tr></thead>
-                <tbody><tr>
-                    <td>{hotel.get('checkin_date', 'N/A')}</td>
-                    <td>{hotel.get('checkout_date', 'N/A')}</td>
-                    <td>{hotel.get('nights', 'N/A')}</td>
-                    <td>{hotel.get('room_type', 'Standard')}</td>
-                    <td>{hotel.get('meal_plan', 'Room Only')}</td>
-                    <td>{guest_name}</td>
-                    <td>{hotel.get('confirmation_reference', 'N/A')}</td>
-                </tr></tbody>
-            </table>"""
-                html_content += """
-        </div>"""
+                    guest   = hotel.get('primary_guest', header_customer_name)
+                    addr_phone = h_addr
+                    if h_phone:
+                        addr_phone += (', Tel: ' + h_phone if h_addr else h_phone)
 
+                    html_content += f"""
+    <div class="hotel-card">
+      <div class="hotel-card-hdr">
+        <span class="hotel-name">&#127970;&nbsp; {h_name}</span>
+      </div>
+      <div class="hotel-body">
+        {'<div class="hotel-addr">'+addr_phone+'</div>' if addr_phone else ''}
+        <table class="hotel-table">
+          <thead>
+            <tr><th>Check-In</th><th>Check-Out</th><th>Nights</th><th>Room Type</th><th>Board</th><th>Guest</th><th>Confirmation</th></tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>{hotel.get('checkin_date','—')}</strong></td>
+              <td><strong>{hotel.get('checkout_date','—')}</strong></td>
+              <td style="text-align:center">{hotel.get('nights','—')}</td>
+              <td>{hotel.get('room_type','Standard')}</td>
+              <td>{hotel.get('meal_plan','Room Only')}</td>
+              <td>{guest}</td>
+              <td><span class="conf-badge">{hotel.get('confirmation_reference','—')}</span></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>"""
+
+        html_content += """
+  </div><!-- /body -->"""
+
+        # ── FOOTER ─────────────────────────────────────────────────────
         html_content += f"""
-        <div class="ftr">
-            <div class="ftr-banking"><strong>Banking:</strong> {banking_info}</div>
-            <div class="ftr-contact"><strong>Contact:</strong> {contact_info}</div>
-            <div style="text-align:center; margin-top:6px; font-size:9px; font-weight:bold; color:#0B1F3B; font-style:italic;">Arabi Travel - Since 1964</div>
-        </div>
+  <div class="ftr">
+    <div class="ftr-top">
+      <div class="ftr-brand">
+        <div class="ftr-brand-name">{company_name}</div>
+        <div class="ftr-brand-since">Arabi Travel — Since 1964</div>
+      </div>
+      <div class="ftr-contact">
+        <div class="ftr-contact-line">{company_config['email']} &nbsp;|&nbsp; {company_config['website']}</div>
+        <div class="ftr-contact-line">{company_config['phone']}</div>
+        <div class="ftr-contact-line">{company_config['address']}</div>
+      </div>
     </div>
+    {'<div class="ftr-banking">'+banking_info+'</div>' if banking_info else ''}
+    <div class="ftr-bottom">
+      This document is an official travel voucher issued by {company_name}. Please present it at check-in.
+    </div>
+  </div>
+
+</div><!-- /page -->
 </body>
 </html>"""
-        
+
         return html_content
     
     def _extract_flight_data(self, service_items):
