@@ -1085,7 +1085,11 @@ def record_payment(invoice_id):
         )
         db.session.add(payment)
         db.session.flush()  # Get the payment ID
-        
+
+        # Auto-apply any available credits to cover remaining invoice balance
+        # (Credits shown in the NET AMOUNT DUE display must be formally allocated)
+        _auto_apply_credits_to_invoice(invoice, payment_date, created_by_id)
+
         # Create credit/prepayment for surplus amount (if any)
         # This represents the liability - we owe the agency this credit for future invoices
         if surplus_amount > 0:
@@ -2444,6 +2448,41 @@ def add_prepayment(agency_id):
         return redirect(url_for('b2b.agency_prepayments', agency_id=agency_id))
 
 
+def _auto_apply_credits_to_invoice(invoice, payment_date, created_by_id):
+    """After any payment, auto-apply all remaining available credits to cover the invoice balance.
+    This ensures credits shown in the NET AMOUNT DUE display are formally recorded as allocations,
+    so they are consumed and don't carry over to future invoices."""
+    remaining = invoice.get_outstanding_balance()
+    if remaining <= 0.01:
+        return  # Already settled
+
+    # Get all prepayments with available balance, oldest first
+    all_prepayments = AgencyPrepayment.query.filter_by(
+        agency_id=invoice.agency_id
+    ).order_by(AgencyPrepayment.created_at.asc()).all()
+
+    for prepayment in all_prepayments:
+        if remaining <= 0.01:
+            break
+        available = prepayment.get_available_balance()
+        if available <= 0.005:
+            continue
+        apply_amount = round(min(available, remaining), 2)
+        credit_payment = AgencyInvoicePayment(
+            agency_invoice_id=invoice.id,
+            amount=apply_amount,
+            payment_date=payment_date,
+            payment_method='Credit Applied',
+            notes=f'Auto-applied from prepayment {prepayment.reference_number}',
+            created_by_id=created_by_id,
+            prepayment_id=prepayment.id
+        )
+        db.session.add(credit_payment)
+        remaining -= apply_amount
+
+    invoice.update_payment_status()
+
+
 @b2b_bp.route('/invoice/<int:invoice_id>/apply-credit', methods=['POST'])
 @login_required
 def apply_credit_to_invoice(invoice_id):
@@ -2498,15 +2537,19 @@ def apply_credit_to_invoice(invoice_id):
         )
         
         db.session.add(payment)
-        
+        db.session.flush()  # Persist so get_outstanding_balance() sees it
+
+        # Auto-apply any other available credits to cover remaining balance
+        _auto_apply_credits_to_invoice(invoice, datetime.now().date(), created_by_id)
+
         # Update invoice payment status
         invoice.update_payment_status()
-        
+
         db.session.commit()
-        
+
         flash(f'Credit of ${amount:.2f} applied from prepayment {prepayment.reference_number}', 'success')
         return redirect(url_for('b2b.invoice_details', invoice_id=invoice_id))
-        
+
     except Exception as e:
         db.session.rollback()
         flash(f'Error applying credit: {str(e)}', 'danger')
