@@ -512,7 +512,7 @@
                 {% endif %}
             </ul>
             
-            <!-- Sidebar Footer with Help, Logout & Logo -->
+            <!-- Sidebar Footer: Help & Logout only -->
             <div class="sidebar-footer">
                 <div class="sidebar-footer-actions">
                     <button onclick="window.tourManager?.showTourSelection()" class="sidebar-help-btn" data-tour="help-button" title="Help & Tour">
@@ -520,13 +520,6 @@
                     </button>
                     <a href="{{ url_for('auth.logout') }}" class="sidebar-logout-btn" title="Logout">
                         <i class="fas fa-sign-out-alt"></i> Logout
-                    </a>
-                </div>
-                <div class="text-center">
-                    <a href="{{ url_for('main.index') }}" class="sidebar-brand">
-                        <i class="fas fa-plane-departure" style="color: #a8c4e0; font-size: 1.8rem;"></i>
-                        <div style="color: #e8edf5; font-weight: bold; font-size: 0.85rem; margin-top: 4px;">TravelPulse Pro</div>
-                        <div style="color: rgba(200,214,234,0.6); font-size: 0.68rem;">Arab Office for Travel</div>
                     </a>
                 </div>
             </div>
