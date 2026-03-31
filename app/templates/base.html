@@ -4,13 +4,6 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="csrf-token" content="{{ csrf_token() }}">
-    <!-- Apply theme IMMEDIATELY to prevent flash -->
-    <script>
-        (function() {
-            var theme = localStorage.getItem('theme') || 'light';
-            document.documentElement.setAttribute('data-theme', theme);
-        })();
-    </script>
     <!-- Force cache refresh -->
     <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
     <meta http-equiv="Pragma" content="no-cache">
@@ -31,8 +24,6 @@
     <!-- <link rel="stylesheet" href="{{ url_for('static', filename='css/quick-actions.css', v=1) }}"> -->
     <!-- AI Chat CSS -->
     <link rel="stylesheet" href="{{ url_for('static', filename='css/ai-chat.css', v=1) }}">
-    <!-- Dark Mode CSS -->
-    <link rel="stylesheet" href="{{ url_for('static', filename='css/dark-mode.css', v=1) }}">
     
     <!-- Driver.js for Tutorial System -->
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/driver.js@1.3.1/dist/driver.css">
@@ -50,7 +41,7 @@
         }
         
         .burger-menu-btn {
-            background-color: var(--sidebar-bg, #34495e);
+            background-color: #0B1F3B;
             color: white;
             border: none;
             border-radius: 4px;
@@ -64,12 +55,12 @@
         }
         
         .burger-menu-btn:hover {
-            background-color: #ff9966;
+            background-color: #1CA6A6;
         }
         
         /* Header bar with logo */
         .main-header {
-            background-color: #34495e;
+            background-color: #0B1F3B;
             color: white;
             padding: 8px 15px;
             display: flex;
@@ -81,7 +72,7 @@
             right: 0;
             z-index: 1050;
             height: 50px;
-            border-bottom: 1px solid #2c3e50;
+            border-bottom: 1px solid #1CA6A6;
         }
         
         .logo-text {
@@ -117,17 +108,17 @@
         
         #sidebar {
             width: 260px;
-            background-color: var(--sidebar-bg, #f5f6fa);
-            color: var(--sidebar-text, #2c3e50);
+            background-color: #0B1F3B;
+            color: #e8edf5;
             position: fixed;
             left: 0;
-            top: 0; /* Start from the top */
+            top: 0;
             bottom: 0;
             z-index: 1050;
             transition: transform 0.3s ease;
-            box-shadow: 3px 0 10px rgba(0, 0, 0, 0.08);
+            box-shadow: 3px 0 10px rgba(0, 0, 0, 0.25);
             transform: translateX(0);
-            border-right: 1px solid rgba(0, 0, 0, 0.08);
+            border-right: 1px solid #1CA6A6;
         }
         
         #sidebar.collapsed {
@@ -152,7 +143,7 @@
             display: flex;
             align-items: center;
             justify-content: space-between;
-            border-bottom: 1px solid rgba(0, 0, 0, 0.08);
+            border-bottom: 1px solid rgba(28, 166, 166, 0.3);
             flex-direction: column;
             gap: 15px;
         }
@@ -163,13 +154,13 @@
             gap: 10px;
             width: 100%;
             padding: 10px;
-            background: rgba(0, 0, 0, 0.04);
+            background: rgba(28, 166, 166, 0.1);
             border-radius: 8px;
         }
         
         .user-avatar i {
             font-size: 2rem;
-            color: var(--sidebar-accent, #e67e22);
+            color: #1CA6A6;
         }
         
         .user-details {
@@ -178,7 +169,7 @@
         
         .user-name {
             font-weight: bold;
-            color: var(--sidebar-text, #2c3e50);
+            color: #ffffff;
             font-size: 0.9rem;
         }
         
@@ -191,14 +182,14 @@
         }
         
         .sidebar-brand {
-            color: var(--sidebar-text, #2c3e50);
+            color: #e8edf5;
             font-size: 1.5rem;
             font-weight: bold;
             text-decoration: none;
         }
         
         .sidebar-brand:hover {
-            color: var(--sidebar-accent, #e67e22);
+            color: #1CA6A6;
             text-decoration: none;
         }
         
@@ -209,15 +200,15 @@
         }
         
         .sidebar-nav li {
-            margin-bottom: 5px;
+            margin-bottom: 2px;
         }
         
         .sidebar-nav a {
             padding: 10px 15px;
-            color: var(--sidebar-text, #2c3e50);
+            color: #c8d6ea;
             text-decoration: none;
             display: block;
-            transition: all 0.3s;
+            transition: all 0.2s;
             border-left: 4px solid transparent;
         }
         
@@ -227,9 +218,9 @@
         }
         
         .sidebar-nav a:hover, .sidebar-nav a.active {
-            background-color: rgba(0, 0, 0, 0.05);
-            color: var(--sidebar-accent, #e67e22);
-            border-left-color: var(--sidebar-accent, #e67e22);
+            background-color: rgba(28, 166, 166, 0.15);
+            color: #1CA6A6;
+            border-left-color: #1CA6A6;
         }
         
         .sidebar-nav a i {
@@ -239,17 +230,58 @@
         }
         
         .sidebar-footer {
-            padding: 15px 20px;
+            padding: 12px 20px;
             position: absolute;
             bottom: 0;
             width: 100%;
-            border-top: 1px solid rgba(0, 0, 0, 0.08);
+            border-top: 1px solid rgba(28, 166, 166, 0.3);
+            background-color: rgba(0, 0, 0, 0.15);
+        }
+        
+        .sidebar-footer-actions {
+            display: flex;
+            gap: 8px;
+            margin-bottom: 10px;
+        }
+
+        .sidebar-footer-actions a,
+        .sidebar-footer-actions button {
+            flex: 1;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 5px;
+            padding: 7px 10px;
+            border-radius: 6px;
+            font-size: 0.8rem;
+            font-weight: 500;
+            cursor: pointer;
+            text-decoration: none;
+            border: none;
+        }
+
+        .sidebar-help-btn {
+            background: rgba(28, 166, 166, 0.15);
+            color: #1CA6A6;
+        }
+        .sidebar-help-btn:hover {
+            background: rgba(28, 166, 166, 0.3);
+            color: #1CA6A6;
+        }
+
+        .sidebar-logout-btn {
+            background: rgba(220, 53, 69, 0.15);
+            color: #ff7b87;
+        }
+        .sidebar-logout-btn:hover {
+            background: rgba(220, 53, 69, 0.3);
+            color: #ff7b87;
         }
         
         #toggle-sidebar {
             background: none;
             border: none;
-            color: var(--sidebar-text, #2c3e50);
+            color: #c8d6ea;
             font-size: 1.5rem;
             cursor: pointer;
         }
@@ -318,110 +350,6 @@
             }
         }
         
-        /* ============================================
-           DARK MODE OVERRIDES - GOLDEN MONOCHROMATIC
-           ============================================ */
-        
-        /* Header & Burger Button - Golden */
-        [data-theme="dark"] .burger-menu-btn {
-            background-color: #1f1a16 !important;
-            color: #FFB800 !important;
-            border: 1px solid rgba(255, 184, 0, 0.3) !important;
-        }
-        
-        [data-theme="dark"] .burger-menu-btn:hover {
-            background-color: #CC9400 !important;
-            color: #000 !important;
-        }
-        
-        [data-theme="dark"] .main-header {
-            background-color: #1a1512 !important;
-            border-bottom: 1px solid rgba(255, 184, 0, 0.2) !important;
-        }
-        
-        [data-theme="dark"] .logo-text {
-            color: #FFB800 !important;
-        }
-        
-        [data-theme="dark"] .user-info i {
-            color: #FFB800 !important;
-        }
-        
-        /* Sidebar - Golden Theme */
-        [data-theme="dark"] #sidebar {
-            background-color: #0d0b09 !important;
-            border-right: 1px solid rgba(255, 184, 0, 0.15) !important;
-        }
-        
-        [data-theme="dark"] .sidebar-header {
-            border-bottom: 1px solid rgba(255, 184, 0, 0.15) !important;
-        }
-        
-        [data-theme="dark"] .user-avatar i {
-            color: #FFB800 !important;
-        }
-        
-        [data-theme="dark"] .sidebar-brand {
-            color: #FFB800 !important;
-        }
-        
-        [data-theme="dark"] .sidebar-brand:hover {
-            color: #FFC933 !important;
-        }
-        
-        [data-theme="dark"] .sidebar-nav a {
-            color: #ffffff !important;
-        }
-        
-        [data-theme="dark"] .sidebar-nav a:hover,
-        [data-theme="dark"] .sidebar-nav a.active {
-            background-color: rgba(255, 184, 0, 0.15) !important;
-            color: #FFB800 !important;
-            border-left-color: #FFB800 !important;
-        }
-        
-        [data-theme="dark"] .sidebar-nav .submenu {
-            background-color: rgba(0, 0, 0, 0.2) !important;
-        }
-        
-        [data-theme="dark"] .sidebar-nav .submenu a {
-            color: #b5a99a !important;
-        }
-        
-        [data-theme="dark"] .sidebar-nav .submenu a:hover,
-        [data-theme="dark"] .sidebar-nav .submenu a.active {
-            color: #FFB800 !important;
-        }
-        
-        /* Mobile Float Button - Golden */
-        [data-theme="dark"] .menu-button-float {
-            background-color: #CC9400 !important;
-            color: #000 !important;
-        }
-        
-        /* User Info Box */
-        [data-theme="dark"] .user-info {
-            background: rgba(255, 184, 0, 0.1) !important;
-        }
-        
-        [data-theme="dark"] .user-name {
-            color: #ffffff !important;
-        }
-        
-        /* Theme Toggle & Help Buttons */
-        [data-theme="dark"] .theme-btn,
-        [data-theme="dark"] .help-btn {
-            color: #FFB800 !important;
-        }
-        
-        [data-theme="dark"] .logout-btn {
-            color: #CC9400 !important;
-        }
-        
-        /* Overlay */
-        [data-theme="dark"] #sidebar-overlay.active {
-            background-color: rgba(0, 0, 0, 0.7) !important;
-        }
     </style>
 </head>
 <body>
@@ -429,18 +357,9 @@
     
     <!-- Burger Menu Toggle -->
     <div class="burger-toggle-container">
-        <button class="burger-menu-btn" id="main-sidebar-toggle">
+        <button class="burger-menu-btn" id="main-sidebar-toggle" title="Toggle Menu">
             <i class="fas fa-bars"></i>
         </button>
-        <button onclick="toggleTheme()" class="theme-btn" style="background: none; border: none; color: var(--secondary-color, #ffa85c); text-decoration: none; margin-left: 10px; font-size: 14px; font-weight: 500; cursor: pointer;" title="Toggle Dark/Light Mode">
-            <i class="fas fa-moon" id="header-theme-icon"></i>
-        </button>
-        <button onclick="window.tourManager?.showTourSelection()" class="help-btn" style="background: none; border: none; color: var(--secondary-color, #f5a623); text-decoration: none; margin-left: 10px; font-size: 14px; font-weight: 500; cursor: pointer;" data-tour="help-button">
-            <i class="fas fa-question-circle"></i> Help
-        </button>
-        <a href="{{ url_for('auth.logout') }}" class="logout-btn" style="color: #dc3545; text-decoration: none; margin-left: 10px; font-size: 14px; font-weight: 500;">
-            <i class="fas fa-sign-out-alt"></i> Logout
-        </a>
     </div>
     
     <div class="app-container">
@@ -519,21 +438,21 @@
                 {% endif %}
             </ul>
             
-            <!-- Theme Toggle -->
-            <div style="padding: 10px 15px; border-top: 1px solid rgba(0,0,0,0.08);">
-                <button class="theme-toggle-btn" id="theme-toggle" onclick="toggleTheme()">
-                    <i class="fas fa-moon" id="theme-icon"></i>
-                    <span id="theme-text">Dark Mode</span>
-                </button>
-            </div>
-            
-            <!-- Sidebar Footer with Logo -->
+            <!-- Sidebar Footer with Help, Logout & Logo -->
             <div class="sidebar-footer">
+                <div class="sidebar-footer-actions">
+                    <button onclick="window.tourManager?.showTourSelection()" class="sidebar-help-btn" data-tour="help-button" title="Help & Tour">
+                        <i class="fas fa-question-circle"></i> Help
+                    </button>
+                    <a href="{{ url_for('auth.logout') }}" class="sidebar-logout-btn" title="Logout">
+                        <i class="fas fa-sign-out-alt"></i> Logout
+                    </a>
+                </div>
                 <div class="text-center">
                     <a href="{{ url_for('main.index') }}" class="sidebar-brand">
-                        <i class="fas fa-plane-departure" style="color: var(--sidebar-accent, #e67e22); font-size: 2rem;"></i>
-                        <div style="color: var(--sidebar-text, #2c3e50); font-weight: bold; font-size: 0.9rem; margin-top: 5px;">TravelPulse Pro</div>
-                        <div style="color: #666; font-size: 0.7rem;">Arab Office for Travel</div>
+                        <i class="fas fa-plane-departure" style="color: #1CA6A6; font-size: 1.8rem;"></i>
+                        <div style="color: #e8edf5; font-weight: bold; font-size: 0.85rem; margin-top: 4px;">TravelPulse Pro</div>
+                        <div style="color: rgba(200,214,234,0.6); font-size: 0.68rem;">Arab Office for Travel</div>
                     </a>
                 </div>
             </div>
@@ -656,62 +575,6 @@
         });
     </script>
     
-    <!-- Theme Toggle Script -->
-    <script>
-        // Theme Toggle Functionality
-        function toggleTheme() {
-            const html = document.documentElement;
-            const currentTheme = html.getAttribute('data-theme');
-            const newTheme = currentTheme === 'dark' ? 'light' : 'dark';
-            
-            html.setAttribute('data-theme', newTheme);
-            localStorage.setItem('theme', newTheme);
-            updateThemeButton(newTheme);
-        }
-        
-        function updateThemeButton(theme) {
-            const icon = document.getElementById('theme-icon');
-            const text = document.getElementById('theme-text');
-            const headerIcon = document.getElementById('header-theme-icon');
-            
-            if (theme === 'dark') {
-                if (icon) {
-                    icon.classList.remove('fa-moon');
-                    icon.classList.add('fa-sun');
-                }
-                if (headerIcon) {
-                    headerIcon.classList.remove('fa-moon');
-                    headerIcon.classList.add('fa-sun');
-                }
-                if (text) text.textContent = 'Light Mode';
-            } else {
-                if (icon) {
-                    icon.classList.remove('fa-sun');
-                    icon.classList.add('fa-moon');
-                }
-                if (headerIcon) {
-                    headerIcon.classList.remove('fa-sun');
-                    headerIcon.classList.add('fa-moon');
-                }
-                if (text) text.textContent = 'Dark Mode';
-            }
-        }
-        
-        // Initialize theme on page load
-        (function() {
-            const savedTheme = localStorage.getItem('theme') || 'light';
-            document.documentElement.setAttribute('data-theme', savedTheme);
-            
-            // Update button when DOM is ready
-            if (document.readyState === 'loading') {
-                document.addEventListener('DOMContentLoaded', function() {
-                    updateThemeButton(savedTheme);
-                });
-            } else {
-                updateThemeButton(savedTheme);
-            }
-        })();
-    </script>
     
     {% block scripts %}{% endblock %}
 </body>

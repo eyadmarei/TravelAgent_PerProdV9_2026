@@ -46,5 +46,9 @@ externalPort = 80
 localPort = 23636
 externalPort = 3000
 
+[[ports]]
+localPort = 23637
+externalPort = 3001
+
 [agent]
 integrations = ["python_openai:1.0.0", "python_anthropic:1.0.0", "python_log_in_with_replit:1.0.0"]

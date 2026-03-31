@@ -225,10 +225,19 @@ def convert_pdf_to_image(pdf_data):
         images = images[:5]
         logger.info(f"Processing {len(images)} pages from PDF")
         
+        MAX_DIM = 7800  # Claude's hard limit is 8000px; keep a small buffer
+
         if len(images) == 1:
-            # Single page - process as before
+            # Single page - resize if needed
+            single = images[0]
+            if single.width > MAX_DIM or single.height > MAX_DIM:
+                scale = min(MAX_DIM / single.width, MAX_DIM / single.height)
+                new_w = int(single.width * scale)
+                new_h = int(single.height * scale)
+                single = single.resize((new_w, new_h), Image.LANCZOS)
+                logger.info(f"Single-page PDF resized to {new_w}x{new_h}")
             img_buffer = io.BytesIO()
-            images[0].save(img_buffer, format='PNG')
+            single.save(img_buffer, format='PNG')
             img_data = base64.b64encode(img_buffer.getvalue()).decode('utf-8')
         else:
             # Multiple pages - combine vertically
@@ -245,6 +254,14 @@ def convert_pdf_to_image(pdf_data):
                 combined_img.paste(img, (x_offset, y_offset))
                 y_offset += img.height + 20  # Add spacing
             
+            # Resize combined image if either dimension exceeds Claude's 8000px limit
+            if combined_img.width > MAX_DIM or combined_img.height > MAX_DIM:
+                scale = min(MAX_DIM / combined_img.width, MAX_DIM / combined_img.height)
+                new_w = int(combined_img.width * scale)
+                new_h = int(combined_img.height * scale)
+                combined_img = combined_img.resize((new_w, new_h), Image.LANCZOS)
+                logger.info(f"Combined PDF ({len(images)} pages) resized to {new_w}x{new_h}")
+            
             # Convert combined image to base64
             img_buffer = io.BytesIO()
             combined_img.save(img_buffer, format='PNG')
@@ -259,8 +276,13 @@ def convert_pdf_to_image(pdf_data):
         try:
             images = convert_from_bytes(pdf_data, first_page=1, last_page=1, dpi=200)
             if images:
+                fallback_img = images[0]
+                if fallback_img.width > 7800 or fallback_img.height > 7800:
+                    scale = min(7800 / fallback_img.width, 7800 / fallback_img.height)
+                    fallback_img = fallback_img.resize((int(fallback_img.width * scale), int(fallback_img.height * scale)), Image.LANCZOS)
+                    logger.info("Fallback image resized to fit within 7800px")
                 img_buffer = io.BytesIO()
-                images[0].save(img_buffer, format='PNG')
+                fallback_img.save(img_buffer, format='PNG')
                 img_data = base64.b64encode(img_buffer.getvalue()).decode('utf-8')
                 logger.info("Fallback: Using first page only")
                 return img_data
