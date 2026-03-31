@@ -31,31 +31,32 @@ b2b_bp = Blueprint('b2b', __name__, url_prefix='/b2b')
 
 
 def _get_rolling_previous_balance(invoice):
-    """Calculate rolling previous balance for an invoice using ledger approach.
-    Walks through all prior invoices chronologically: starts with debits, adds charges, subtracts payments.
+    """Calculate rolling previous balance for an invoice.
+    Uses open-item approach: sums only genuinely unpaid previous invoices (positive outstanding).
+    Overpaid invoices are excluded because their surpluses are already tracked as prepayments.
     Returns (debit_balance, credit_balance) tuple."""
     debit_memo_balance = AgencyDebit.get_agency_debit_balance(invoice.agency_id)
-    
+
     all_prior_invoices = AgencyInvoice.query.filter(
         AgencyInvoice.agency_id == invoice.agency_id,
         AgencyInvoice.invoice_date < invoice.invoice_date
     ).order_by(AgencyInvoice.invoice_date.asc()).all()
-    
-    rolling_balance = debit_memo_balance
-    for prev_inv in all_prior_invoices:
-        rolling_balance += prev_inv.total_amount
-        paid = sum(p.amount for p in prev_inv.payments)
-        rolling_balance -= paid
-    
-    debit_balance = max(0, rolling_balance)
-    
+
+    # Sum only genuinely unpaid balances — overpaid invoices cap at 0
+    # because their surplus was already captured as prepayments and tracked separately
+    unpaid_previous = sum(
+        max(0.0, prev_inv.total_amount - sum(p.amount for p in prev_inv.payments))
+        for prev_inv in all_prior_invoices
+    )
+    debit_balance = max(0.0, debit_memo_balance + unpaid_previous)
+
     invoice_payment_ids = [p.id for p in invoice.payments]
     all_prepayments = AgencyPrepayment.query.filter_by(agency_id=invoice.agency_id).all()
     credit_balance = sum(
-        p.get_available_balance() for p in all_prepayments
+        max(0.0, p.get_available_balance()) for p in all_prepayments
         if p.source_payment_id not in invoice_payment_ids
     )
-    
+
     return debit_balance, credit_balance
 
 
