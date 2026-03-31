@@ -24,7 +24,7 @@
       min-height: 100vh;
       position: relative;
     }
-    h1, h2 { color: #2c5aa0; margin-bottom: 16px; }
+    h1, h2 { color: #0B1F3B; margin-bottom: 16px; }
     
     /* Popup Close Button */
     .popup-close {
@@ -84,7 +84,7 @@
     }
     
     .modal-header {
-      background: #2c5aa0;
+      background: #0B1F3B;
       color: white;
       padding: 20px;
       display: flex;
@@ -162,7 +162,7 @@
       border: 1px solid #dee2e6;
     }
     .toolbar-btn {
-      background: #2c5aa0;
+      background: #0B1F3B;
       color: white;
       border: 1px solid #1e3d73;
       padding: 12px 16px;
@@ -183,7 +183,7 @@
       text-decoration: none;
     }
     .toolbar-btn.success { 
-      background: #2c5aa0; 
+      background: #0B1F3B; 
       color: white;
     }
     .toolbar-btn.success:hover { 
@@ -191,7 +191,7 @@
       color: white;
     }
     .toolbar-btn.primary { 
-      background: #2c5aa0; 
+      background: #0B1F3B; 
       color: white;
     }
     .toolbar-btn.primary:hover { 
@@ -215,7 +215,7 @@
     input, select, textarea {
       width:100%; padding:10px; border:1px solid #ddd; font-size:14px;
     }
-    input:focus, select:focus, textarea:focus { outline:none; border-color:#2c5aa0; }
+    input:focus, select:focus, textarea:focus { outline:none; border-color:#0B1F3B; }
 
     .actions { display:flex; flex-wrap:wrap; gap:10px; margin-top: 8px; }
     .btn {
@@ -251,48 +251,130 @@
 
     /* ===== Voucher ===== */
     .voucher {
-      -webkit-print-color-adjust: exact; print-color-adjust: exact; /* keep colors in print */
+      -webkit-print-color-adjust: exact; print-color-adjust: exact;
       background:#fff;
-      padding:30px;
-      line-height:1.4;
-      width: 210mm;  /* A4 width */
-      min-height: 297mm; /* A4 height */
+      padding: 0;
+      line-height:1.45;
+      width: 210mm;
+      min-height: 297mm;
       margin: 0 auto;
       position: relative;
+      border: 1px solid #CBD5E1;
+      box-shadow: 0 4px 20px rgba(0,0,0,0.08);
+      overflow: hidden;
     }
+
+    /* ── Top navy bar ── */
+    .voucher-topbar {
+      background: #0B1F3B;
+      height: 6px;
+    }
+
+    /* ── Header ── */
     .voucher-header {
       display:flex; justify-content:space-between; align-items:center;
-      margin-bottom:26px; padding-bottom:16px; border-bottom:1px solid #dee2e6;
+      padding: 20px 28px 18px;
+      border-bottom: 1px solid #E2E8F0;
     }
-    .company-info h1 { color:#2c5aa0; font-size:28px; }
+    .company-info h1 { color:#0B1F3B; font-size:22px; font-weight:800; margin:0 0 4px; letter-spacing:-0.3px; }
     .company-tagline {
-      color:#666; font-weight:600; background:transparent; padding:4px 0;
-      display:inline-block; margin-top:6px;
+      color:#64748B; font-size:11px; font-weight:500; display:block; margin-top:2px;
+    }
+    .voucher-title-badge {
+      text-align:right;
+    }
+    .voucher-title-badge .title-word {
+      font-size:11px; font-weight:700; letter-spacing:3px; text-transform:uppercase; color:#64748B; display:block; margin-bottom:4px;
+    }
+    .voucher-title-badge .ref-number {
+      font-size:20px; font-weight:800; color:#0B1F3B; letter-spacing:1px;
     }
 
-    .voucher-details { background:#f8f9fa; padding:14px; margin-bottom:22px; }
-    .details-grid { display:grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px; }
-    .detail-item { display:flex; gap:6px; align-items:center; }
-    .detail-label { font-weight:700; color:#666; }
+    /* ── Orange accent line (under header) ── */
+    .voucher-accent { height: 3px; background: linear-gradient(to right, #F36B21, #ffaa66); }
 
-    .section { margin-bottom:22px; }
-    .section-title { background:#f8f9fa; color:#333; padding:10px 14px; font-weight:700; border-left: 3px solid #2c5aa0; }
+    /* ── Details info bar ── */
+    .voucher-details {
+      background: #F8FAFC;
+      border-bottom: 1px solid #E2E8F0;
+      padding: 0;
+      margin-bottom: 0;
+    }
+    .details-grid {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      border-top: none;
+    }
+    .detail-item {
+      display: flex;
+      flex-direction: column;
+      padding: 10px 16px;
+      border-right: 1px solid #E2E8F0;
+      gap: 2px;
+    }
+    .detail-item:last-child { border-right: none; }
+    .detail-label {
+      font-size: 8.5px; font-weight: 700; text-transform: uppercase;
+      letter-spacing: 0.7px; color: #94A3B8;
+    }
+    .detail-item span:not(.detail-label) {
+      font-size: 12px; font-weight: 700; color: #0B1F3B;
+    }
+    #displayPnr { color: #F36B21 !important; font-size: 13px !important; }
 
-    table { width:100%; border-collapse: collapse; margin-top:10px; }
-    th, td { border-bottom:1px solid #eee; padding:10px; text-align:left; }
-    th { background:#f8f9fa; font-weight:600; }
+    /* ── Body ── */
+    .voucher-body { padding: 20px 28px; }
 
-    .flight-card { background:#f8f9fa; border:1px solid #e0e0e0; padding:14px; margin-top:10px; }
+    /* ── Section ── */
+    .section { margin-bottom: 20px; }
+    .section-title {
+      background: #0B1F3B; color: #fff;
+      padding: 8px 14px; font-weight: 700;
+      font-size: 11px; text-transform: uppercase; letter-spacing: 0.8px;
+      border-left: none; margin-bottom: 0;
+    }
+
+    /* ── Tables ── */
+    table { width:100%; border-collapse: collapse; margin-top:0; }
+    th {
+      background: #F1F5F9; color: #374151;
+      padding: 9px 12px; text-align: left;
+      font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.5px;
+      border-bottom: 2px solid #CBD5E1;
+    }
+    td {
+      padding: 9px 12px; text-align: left;
+      border-bottom: 1px solid #F1F5F9; font-size: 12px; color: #374151;
+    }
+    tr:last-child td { border-bottom: none; }
+    tr:hover td { background: #FAFBFD; }
+    .section table { border: 1px solid #E2E8F0; }
+
+    /* ── Flight card ── */
+    .flight-card {
+      background: #fff; border: 1px solid #E2E8F0;
+      padding: 0; margin-top: 12px; overflow: hidden;
+    }
     .flight-route { display:flex; align-items:center; justify-content:space-between; margin-bottom:10px; }
     .airport { text-align:center; min-width: 160px; }
-    .airport-code { font-size:18px; font-weight:800; color:#2c5aa0; }
-    .airport-time { font-size:13px; color:#666; }
-    .flight-arrow { background:#333; color:#fff; padding:5px 14px; font-size:12px; display:flex; gap:6px; align-items:center; }
+    .airport-code { font-size:22px; font-weight:800; color:#0B1F3B; }
+    .airport-time { font-size:13px; color:#374151; font-weight:600; }
+    .flight-arrow { background:#0B1F3B; color:#fff; padding:5px 16px; font-size:12px; display:flex; gap:6px; align-items:center; border-radius:20px; }
 
-    .hotel-card { background:#f8f9fa; border-left:3px solid #2c5aa0; padding:14px; margin-top:10px; }
-    .hotel-name { font-size:18px; font-weight:800; color:#2c5aa0; }
+    /* ── Hotel card ── */
+    .hotel-card { background:#fff; border:1px solid #E2E8F0; padding:0; margin-top:12px; overflow:hidden; }
+    .hotel-name { font-size:15px; font-weight:800; color:#0B1F3B; }
 
-    .footer { margin-top:24px; padding-top:12px; border-top:1px solid #e0e0e0; text-align:center; font-size:12px; color:#666; }
+    /* ── Footer ── */
+    .footer {
+      background: #0B1F3B;
+      margin-top: 0;
+      padding: 14px 28px;
+      display: flex; justify-content: space-between; align-items: center;
+    }
+    .footer-left { color: #fff; font-size: 11px; font-weight: 700; }
+    .footer-left small { display:block; color: rgba(255,255,255,0.45); font-size: 9px; font-weight: 400; margin-top: 2px; font-style: italic; }
+    .footer-right { text-align: right; font-size: 9px; color: rgba(255,255,255,0.55); line-height: 1.7; }
 
     /* Force exact page size/margins when printing */
     @page {
@@ -312,50 +394,41 @@
         max-height: none !important;
       }
       .voucher {
-        padding: 10px 15px;
-        box-shadow: none;
+        box-shadow: none; border: none;
         width: 100%;
         min-height: auto;
         height: auto !important;
         max-height: none !important;
         overflow: visible !important;
-        border: none;
-        font-size: 11px;
+        font-size: 10px;
         line-height: 1.25;
       }
+      .voucher-topbar { height: 4px !important; }
       .voucher-header { 
         page-break-inside: avoid; 
-        margin-bottom: 8px !important; 
-        padding-bottom: 6px !important; 
+        padding: 10px 16px 8px !important;
       }
-      .voucher-header img { 
-        width: 70px !important; 
-        height: 70px !important; 
-      }
-      .company-info h1 { font-size: 18px !important; margin: 0 !important; }
-      .company-tagline { font-size: 10px !important; margin-top: 2px !important; }
-      .voucher-details { 
-        padding: 6px 8px !important; 
-        margin-bottom: 8px !important; 
-        font-size: 10px !important;
-      }
-      .details-grid { gap: 4px !important; }
-      .detail-item { gap: 3px !important; font-size: 10px !important; }
-      .section { margin-bottom: 6px !important; }
-      .section-title { 
-        padding: 4px 8px !important; 
-        font-size: 11px !important; 
-      }
-      table { margin-top: 4px !important; }
-      th, td { padding: 3px 6px !important; font-size: 10px !important; }
+      .voucher-header img { width: 50px !important; height: 50px !important; }
+      .company-info h1 { font-size: 14px !important; margin: 0 !important; }
+      .company-tagline { font-size: 8px !important; }
+      .voucher-accent { height: 2px !important; }
+      .voucher-details { padding: 0 !important; }
+      .detail-item { padding: 5px 10px !important; }
+      .detail-label { font-size: 7px !important; }
+      .detail-item span:not(.detail-label) { font-size: 9px !important; }
+      .voucher-body { padding: 8px 16px !important; }
+      .section { margin-bottom: 8px !important; }
+      .section-title { padding: 4px 10px !important; font-size: 9px !important; }
+      table { margin-top: 0 !important; }
+      th { padding: 4px 8px !important; font-size: 8px !important; }
+      td { padding: 4px 8px !important; font-size: 9px !important; }
       .flight-card { 
-        padding: 6px !important; 
         margin-top: 4px !important; 
         page-break-inside: avoid;
       }
       .flight-card > div { 
-        padding: 6px 8px !important; 
-        margin-bottom: 4px !important; 
+        padding: 4px 8px !important; 
+        margin-bottom: 3px !important; 
       }
       .flight-card [style*="font-size: 18px"] { font-size: 12px !important; }
       .flight-card [style*="font-size:18px"] { font-size: 12px !important; }
@@ -467,7 +540,7 @@
     
     .editable:focus {
       outline: none;
-      border-color: #2c5aa0;
+      border-color: #0B1F3B;
       background: #f8f9fa;
     }
     
@@ -501,7 +574,7 @@
     
     .editable-table-cell:focus {
       outline: none;
-      border-color: #2c5aa0 !important;
+      border-color: #0B1F3B !important;
       background: #f8f9fa !important;
     }
     
@@ -621,7 +694,7 @@
         <div id="flightSections">
           {% for flight in extracted_data.flights %}
           <div class="flight-section" style="border: 1px solid #ddd; border-radius: 8px; padding: 15px; margin-bottom: 15px; background: #f8f9fa;">
-            <h3 style="color: #2c5aa0; margin-bottom: 10px;">Flight {{ loop.index }}</h3>
+            <h3 style="color: #0B1F3B; margin-bottom: 10px;">Flight {{ loop.index }}</h3>
             <div class="form-row">
               <div>
                 <label>Airline</label>
@@ -1069,28 +1142,45 @@
     <!-- ===== Preview ===== -->
     <div class="preview-panel">
       <div class="voucher" id="voucher">
+
+        <!-- Top navy accent bar -->
+        <div class="voucher-topbar"></div>
+
+        <!-- Header: logo + company left / voucher label + ref right -->
         <div class="voucher-header">
-          <div style="display: flex; align-items: center; gap: 15px;">
+          <div style="display: flex; align-items: center; gap: 16px;">
             <img src="{{ url_for('static', filename='arab_travel_logo.png') }}" 
                  alt="Arab Office for Travel and Tourism" 
-                 style="width: 120px; height: 120px; object-fit: contain;">
+                 style="width: 70px; height: 70px; object-fit: contain;">
             <div class="company-info">
               <h1>{{ company_config.name }}</h1>
               <div class="company-tagline">{{ company_config.tagline }}</div>
+              <div style="font-size:10px; color:#94A3B8; margin-top:3px;">{{ company_config.phone }} &nbsp;|&nbsp; {{ company_config.email }}</div>
             </div>
           </div>
-          <div style="text-align:right; font-size:24px; color:#2c5aa0; font-weight:700;">✈️</div>
-        </div>
-
-        <div class="voucher-details">
-          <div class="details-grid">
-            <div class="detail-item"><span class="detail-label">ID:</span> <span id="displayVoucherId" class="editable" contenteditable="true" data-field="voucherId">{{ booking.reference_number }}</span></div>
-            <div class="detail-item"><span class="detail-label">Date:</span> <span id="displayDate" class="editable" contenteditable="true" data-field="voucherDate" data-type="date">{{ booking.created_at.strftime('%d-%m-%Y') }}</span></div>
-            <div class="detail-item"><span class="detail-label">PNR:</span> <span id="displayPnr" class="editable" contenteditable="true" data-field="pnr">{% if extracted_data.flights and extracted_data.flights[0].pnr %}{{ extracted_data.flights[0].pnr }}{% endif %}</span></div>
-            <div class="detail-item"><span class="detail-label">Tel:</span> <span id="displayPhone" class="editable" contenteditable="true" data-field="phone">{% if booking.customer and booking.customer.phone %}{{ booking.customer.phone }}{% endif %}</span></div>
-            <div class="detail-item"><span class="detail-label">Email:</span> <span id="displayEmail" class="editable" contenteditable="true" data-field="email">{% if booking.customer %}{{ booking.customer.email }}{% else %}{{ booking.requester.email }}{% endif %}</span></div>
+          <div class="voucher-title-badge">
+            <span class="title-word">Travel Voucher</span>
+            <span class="ref-number">{{ booking.reference_number }}</span>
+            <div style="font-size:10px; color:#94A3B8; margin-top:4px;">{{ booking.created_at.strftime('%d %B %Y') }}</div>
           </div>
         </div>
+
+        <!-- Orange accent stripe -->
+        <div class="voucher-accent"></div>
+
+        <!-- Info bar: ID / Date / PNR / Tel / Email -->
+        <div class="voucher-details">
+          <div class="details-grid">
+            <div class="detail-item"><span class="detail-label">Voucher ID</span> <span id="displayVoucherId" class="editable" contenteditable="true" data-field="voucherId">{{ booking.reference_number }}</span></div>
+            <div class="detail-item"><span class="detail-label">Issue Date</span> <span id="displayDate" class="editable" contenteditable="true" data-field="voucherDate" data-type="date">{{ booking.created_at.strftime('%d-%m-%Y') }}</span></div>
+            <div class="detail-item"><span class="detail-label">GDS PNR</span> <span id="displayPnr" class="editable" contenteditable="true" data-field="pnr">{% if extracted_data.flights and extracted_data.flights[0].pnr %}{{ extracted_data.flights[0].pnr }}{% endif %}</span></div>
+            <div class="detail-item"><span class="detail-label">Phone</span> <span id="displayPhone" class="editable" contenteditable="true" data-field="phone">{% if booking.customer and booking.customer.phone %}{{ booking.customer.phone }}{% endif %}</span></div>
+            <div class="detail-item"><span class="detail-label">Email</span> <span id="displayEmail" class="editable" contenteditable="true" data-field="email">{% if booking.customer %}{{ booking.customer.email }}{% else %}{{ booking.requester.email }}{% endif %}</span></div>
+          </div>
+        </div>
+
+        <!-- Body -->
+        <div class="voucher-body">
 
         <div class="section">
           <div class="section-title">Passenger List</div>
@@ -1122,22 +1212,24 @@
           <div id="displayFlights">
             {% for flight in extracted_data.flights %}
             <div class="flight-card" id="flightCard{{ loop.index0 }}">
-              <div style="padding:15px; background:#f8f9fa; border-radius:8px; margin-bottom:15px; border: 1px solid #e0e0e0;">
-                <div style="font-weight:800; color:#2c5aa0; margin-bottom:10px; font-size:18px;">
-                  Flight {{ loop.index }}: <span class="display-flight-airline editable flight-editable" contenteditable="true" data-field="flightAirline{{ loop.index0 }}">{{ flight.airline or 'Airline' }}</span> <span class="display-flight-number editable flight-editable" contenteditable="true" data-field="flightNumber{{ loop.index0 }}">{{ flight.flight_number or 'Flight Number' }}</span>
+              <div style="padding:0; background:#fff; margin-bottom:0;">
+                <div style="font-weight:800; color:#fff; background:#0B1F3B; margin-bottom:0; font-size:13px; padding:8px 14px; display:flex; justify-content:space-between; align-items:center;">
+                  <span>&#9992;&nbsp;<span class="display-flight-airline editable flight-editable" contenteditable="true" data-field="flightAirline{{ loop.index0 }}">{{ flight.airline or 'Airline' }}</span></span>
+                  <span style="background:#F36B21; padding:2px 10px; border-radius:10px; font-size:11px;" class="display-flight-number editable flight-editable" contenteditable="true" data-field="flightNumber{{ loop.index0 }}">{{ flight.flight_number or 'Flight Number' }}</span>
                 </div>
+                <div style="padding:12px 14px; background:#fff;">
                 
                 <!-- Route with full airport details -->
                 <div style="background:#fff; padding:10px; border-radius:6px; margin-bottom:10px;">
                   <div style="font-weight:700; color:#333; margin-bottom:5px;">✈️ Route</div>
                   <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom:8px;">
                     <div style="text-align: center; flex: 1;">
-                      <div style="font-size: 18px; font-weight: 800; color: #2c5aa0; margin-bottom: 4px;" class="display-flight-origin editable flight-editable" contenteditable="true" data-field="flightOrigin{{ loop.index0 }}">{{ flight.departure_airport or 'Origin Airport' }}</div>
+                      <div style="font-size: 18px; font-weight: 800; color: #0B1F3B; margin-bottom: 4px;" class="display-flight-origin editable flight-editable" contenteditable="true" data-field="flightOrigin{{ loop.index0 }}">{{ flight.departure_airport or 'Origin Airport' }}</div>
                       <div style="font-size: 14px; color: #333; font-weight: 600;" class="display-flight-departure-time editable flight-editable" contenteditable="true" data-field="flightDeparture{{ loop.index0 }}" data-type="time">{{ flight.departure.split(' ')[1] if flight.departure and ' ' in flight.departure else 'Time' }}</div>
                     </div>
-                    <div style="padding: 0 15px; color: #2c5aa0; font-size: 20px; font-weight: bold;">✈</div>
+                    <div style="padding: 0 15px; color: #0B1F3B; font-size: 20px; font-weight: bold;">✈</div>
                     <div style="text-align: center; flex: 1;">
-                      <div style="font-size: 18px; font-weight: 800; color: #2c5aa0; margin-bottom: 4px;" class="display-flight-destination editable flight-editable" contenteditable="true" data-field="flightDestination{{ loop.index0 }}">{{ flight.arrival_airport or 'Destination Airport' }}</div>
+                      <div style="font-size: 18px; font-weight: 800; color: #0B1F3B; margin-bottom: 4px;" class="display-flight-destination editable flight-editable" contenteditable="true" data-field="flightDestination{{ loop.index0 }}">{{ flight.arrival_airport or 'Destination Airport' }}</div>
                       <div style="font-size: 14px; color: #333; font-weight: 600;" class="display-flight-arrival-time editable flight-editable" contenteditable="true" data-field="flightArrival{{ loop.index0 }}" data-type="time">{{ flight.arrival.split(' ')[1] if flight.arrival and ' ' in flight.arrival else 'Time' }}</div>
                     </div>
                   </div>
@@ -1146,7 +1238,7 @@
                 <!-- Flight Details Table -->
                 <table style="width:100%; border-collapse: collapse; margin-bottom:10px; border:1px solid #ddd;">
                   <thead>
-                    <tr style="background:#2c5aa0; color: white;">
+                    <tr style="background:#0B1F3B; color: white;">
                       <th style="border:1px solid #ddd; padding:8px; text-align:left;">Departure</th>
                       <th style="border:1px solid #ddd; padding:8px; text-align:left;">Arrival</th>
                       <th style="border:1px solid #ddd; padding:8px; text-align:left;">Duration</th>
@@ -1221,7 +1313,7 @@
           <div id="displayHotels">
             {% for hotel in extracted_data.hotels %}
             <div class="hotel-card" id="hotelCard{{ loop.index0 }}">
-              <div style="font-weight:800; color:#2c5aa0; margin-bottom:10px; font-size:18px;">
+              <div style="font-weight:800; color:#0B1F3B; margin-bottom:10px; font-size:18px;">
                 Hotel {{ loop.index }}: <span class="display-hotel-name editable hotel-editable" contenteditable="true" data-field="hotelName{{ loop.index0 }}">{{ hotel.name or 'Hotel Name' }}</span>
               </div>
               <table style="width:100%; border-collapse: collapse; margin-top:10px; border:1px solid #ddd;">
@@ -1315,7 +1407,7 @@
           <div id="displayTransports">
             {% for transport in extracted_data.transports %}
             <div class="transport-card" id="transportCard{{ loop.index0 }}">
-              <div style="font-weight:800; color:#2c5aa0; margin-bottom:10px; font-size:18px;">
+              <div style="font-weight:800; color:#0B1F3B; margin-bottom:10px; font-size:18px;">
                 {% if transport.transport_type == 'Train' %}🚂 Train{% else %}🚗 Transport{% endif %} {{ loop.index }}: <span class="display-transport-vehicle editable transport-editable" contenteditable="true" data-field="transportVehicle{{ loop.index0 }}">{{ transport.train_number or transport.vehicle_type or 'Vehicle Type' }}</span>
                 {% if transport.train_operator %}<span style="font-weight:normal; font-size:14px; color:#666;"> - {{ transport.train_operator }}</span>{% endif %}
               </div>
@@ -1418,7 +1510,7 @@
           <div id="displayVisas">
             {% for visa in extracted_data.visas %}
             <div class="visa-card" id="visaCard{{ loop.index0 }}">
-              <div style="font-weight:800; color:#2c5aa0; margin-bottom:10px; font-size:18px;">
+              <div style="font-weight:800; color:#0B1F3B; margin-bottom:10px; font-size:18px;">
                 Visa {{ loop.index }}: <span class="display-visa-type editable visa-editable" contenteditable="true" data-field="visaType{{ loop.index0 }}">{{ visa.visa_type or 'Visa Type' }}</span>
               </div>
               <table style="width:100%; border-collapse: collapse; margin-top:10px; border:1px solid #ddd;">
@@ -1456,7 +1548,7 @@
           <div id="displayInsurance">
             {% for insurance in extracted_data.insurance %}
             <div class="insurance-card" style="background:#f8fff8; border-left:3px solid #28a745; padding:14px; margin-top:10px;">
-              <div style="font-weight:800; color:#2c5aa0; margin-bottom:10px; font-size:18px;">
+              <div style="font-weight:800; color:#0B1F3B; margin-bottom:10px; font-size:18px;">
                 Insurance Policy: {{ insurance.policy_number or 'Policy Number' }}
               </div>
               
@@ -1594,8 +1686,8 @@
         {% endif %}
 
         <!-- Comments Section Display -->
-        <div class="comments-section" id="displayComments" style="margin-top: 20px; padding: 15px; background: #f8f9fa; border-left: 4px solid #2c5aa0; border-radius: 5px; display: none;">
-          <div style="font-weight: 600; color: #2c5aa0; margin-bottom: 8px; font-size: 14px;">
+        <div class="comments-section" id="displayComments" style="margin-top: 20px; padding: 15px; background: #f8f9fa; border-left: 4px solid #0B1F3B; border-radius: 5px; display: none;">
+          <div style="font-weight: 600; color: #0B1F3B; margin-bottom: 8px; font-size: 14px;">
             💬 Additional Information
           </div>
           <div style="color: #555; line-height: 1.4; font-size: 13px;" id="displayCommentsText" class="editable" contenteditable="true" data-field="voucherComments">
@@ -1605,7 +1697,7 @@
 
         <!-- Thank You Message -->
         <div class="thank-you-message" style="margin-top: 25px; padding: 20px; background: linear-gradient(135deg, #f0f7ff 0%, #e8f4f8 100%); border-radius: 8px; text-align: center; border: 1px solid #d0e3f0;">
-          <div style="font-size: 16px; color: #2c5aa0; font-weight: 600; margin-bottom: 8px;">
+          <div style="font-size: 16px; color: #0B1F3B; font-weight: 600; margin-bottom: 8px;">
             ✨ Thank You for Choosing Us! ✨
           </div>
           <div style="font-size: 13px; color: #555; line-height: 1.5;">
@@ -1613,16 +1705,22 @@
           </div>
         </div>
 
-        <div class="footer" style="margin-top: 20px; padding-top: 15px; border-top: 2px solid #2c5aa0;">
-          <div style="text-align: center; color: #555; font-size: 12px;">
-            <strong style="color: #2c5aa0;">{{ company_config.name }}</strong><br>
-            {{ company_config.email }} • {{ company_config.website }} • {{ company_config.phone }}<br>
+        </div><!-- /voucher-body -->
+
+        <div class="footer">
+          <div class="footer-left">
+            {{ company_config.name }}
+            <small>Arabi Travel — Since 1964</small>
+          </div>
+          <div class="footer-right">
+            {{ company_config.email }}<br>
+            {{ company_config.phone }} &nbsp;|&nbsp; {{ company_config.website }}<br>
             {{ company_config.address }}
           </div>
-          <div style="text-align: center; margin-top: 8px; font-size: 11px; font-weight: bold; color: #0B1F3B; font-style: italic;">Arabi Travel - Since 1964</div>
         </div>
-      </div>
-    </div>
+
+      </div><!-- /voucher -->
+    </div><!-- /preview-panel -->
   </div>
 
   <script>
@@ -1739,7 +1837,7 @@
       newFlightDiv.style.cssText = 'border: 1px solid #ddd; border-radius: 8px; padding: 15px; margin-bottom: 15px; background: #f8f9fa;';
       
       newFlightDiv.innerHTML = `
-        <h3 style="color: #2c5aa0; margin-bottom: 10px;">Flight ${flightCount + 1}</h3>
+        <h3 style="color: #0B1F3B; margin-bottom: 10px;">Flight ${flightCount + 1}</h3>
         <div class="form-row">
           <div><label>Flight Number</label><input id="flightNumber${flightCount}" type="text" placeholder="Flight Number"/></div>
           <div><label>PNR</label><input id="flightPnr${flightCount}" type="text" placeholder="PNR"/></div>
@@ -2540,26 +2638,26 @@
 html, body { height: 100%; }
 body { font-family: 'Segoe UI', 'Helvetica Neue', Arial, sans-serif; background: #fffaf0; color: #333; line-height: 1.4; padding: 20px; }
 .voucher { -webkit-print-color-adjust: exact; print-color-adjust: exact; background: #fff; padding: 30px; width: 210mm; min-height: 297mm; margin: 0 auto; }
-.voucher-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 26px; padding-bottom: 16px; border-bottom: 3px solid #2c5aa0; }
-.company-info h1 { color: #2c5aa0; font-size: 28px; margin: 0; }
+.voucher-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 26px; padding-bottom: 16px; border-bottom: 3px solid #0B1F3B; }
+.company-info h1 { color: #0B1F3B; font-size: 28px; margin: 0; }
 .company-tagline { color: #f39c12; font-weight: 700; background: #fff3cd; padding: 4px 12px; border-radius: 18px; display: inline-block; margin-top: 6px; }
 .voucher-details { background: #f8f9fa; padding: 14px; border-radius: 8px; margin-bottom: 22px; }
 .details-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px; }
 .detail-item { display: flex; gap: 6px; align-items: center; }
 .detail-label { font-weight: 700; color: #666; }
 .section { margin-bottom: 22px; }
-.section-title { background: #2c5aa0; color: #fff; padding: 10px 14px; font-weight: 700; border-radius: 6px; margin: 0 0 10px; }
+.section-title { background: #0B1F3B; color: #fff; padding: 10px 14px; font-weight: 700; border-radius: 6px; margin: 0 0 10px; }
 table { width: 100%; border-collapse: collapse; margin-top: 10px; border: 1px solid #ddd; }
 th, td { border: 1px solid #ddd; padding: 10px; text-align: left; }
 th { background: #f8f9fa; font-weight: 700; }
 .flight-card { background: #f8f9fa; border: 1px solid #e0e0e0; border-radius: 8px; padding: 14px; margin-top: 10px; box-shadow: 0 2px 4px rgba(0,0,0,0.05); }
 .flight-route { display: flex; align-items: center; justify-content: space-between; margin-bottom: 10px; }
 .airport { text-align: center; min-width: 160px; }
-.airport-code { font-size: 18px; font-weight: 800; color: #2c5aa0; }
+.airport-code { font-size: 18px; font-weight: 800; color: #0B1F3B; }
 .airport-time { font-size: 13px; color: #666; }
 .flight-arrow { background: #333; color: #fff; padding: 5px 14px; border-radius: 14px; font-size: 12px; display: flex; gap: 6px; align-items: center; }
-.hotel-card { background: #f8f9fa; border-left: 4px solid #2c5aa0; padding: 14px; border-radius: 6px; margin-top: 10px; }
-.hotel-name { font-size: 18px; font-weight: 800; color: #2c5aa0; }
+.hotel-card { background: #f8f9fa; border-left: 4px solid #0B1F3B; padding: 14px; border-radius: 6px; margin-top: 10px; }
+.hotel-name { font-size: 18px; font-weight: 800; color: #0B1F3B; }
 .footer { margin-top: 24px; padding-top: 12px; border-top: 2px solid #e0e0e0; text-align: center; font-size: 12px; color: #666; }
 .print-instructions { text-align: center; padding: 16px; background: #e3f2fd; border: 2px solid #2196f3; border-radius: 8px; margin-bottom: 16px; }
 .print-btn { background: #2196f3; color: #fff; border: none; border-radius: 6px; padding: 10px 16px; cursor: pointer; margin: 0 6px; }
