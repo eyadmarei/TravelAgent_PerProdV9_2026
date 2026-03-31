@@ -290,6 +290,46 @@ def convert_pdf_to_image(pdf_data):
             logger.error(f"Fallback also failed: {str(fallback_e)}")
         return None
 
+def convert_pdf_to_images_list(pdf_data, max_pages=4, dpi=180):
+    """
+    Convert PDF to a list of base64-encoded images, one per page.
+    Keeps full per-page resolution so OCR quality is maximised.
+
+    Args:
+        pdf_data: Raw PDF bytes
+        max_pages: Maximum number of pages to process
+        dpi: Rendering DPI (180 is a good balance of quality vs size)
+
+    Returns:
+        List of base64-encoded PNG strings, or None on failure
+    """
+    try:
+        images = convert_from_bytes(pdf_data, dpi=dpi)
+        if not images:
+            logger.error("convert_pdf_to_images_list: no pages found")
+            return None
+
+        images = images[:max_pages]
+        MAX_DIM = 7800
+
+        result = []
+        for i, img in enumerate(images):
+            if img.width > MAX_DIM or img.height > MAX_DIM:
+                scale = min(MAX_DIM / img.width, MAX_DIM / img.height)
+                img = img.resize((int(img.width * scale), int(img.height * scale)), Image.LANCZOS)
+                logger.info(f"PDF page {i+1} resized to {img.width}x{img.height}")
+            buf = io.BytesIO()
+            img.save(buf, format='PNG')
+            result.append(base64.b64encode(buf.getvalue()).decode('utf-8'))
+
+        logger.info(f"convert_pdf_to_images_list: {len(result)} pages ready")
+        return result
+
+    except Exception as e:
+        logger.error(f"convert_pdf_to_images_list failed: {str(e)}")
+        return None
+
+
 def analyze_flight_ticket(image_data, model='openai'):
     """
     Analyze a flight ticket image using selected AI model's vision capabilities.
@@ -1153,13 +1193,16 @@ def analyze_hotel_image_claude(image_data):
         logger.error(f"Error in Claude hotel analysis: {str(e)}")
         return {"error": f"Error analyzing hotel document with Claude: {str(e)}"}
 
-def analyze_flight_ticket_claude(image_data):
+def analyze_flight_ticket_claude(image_data, image_data_list=None):
     """
     Analyze a flight ticket image using Claude's vision capabilities.
-    
+
     Args:
-        image_data: Base64 encoded image data
-        
+        image_data: Base64 encoded image data (single image fallback)
+        image_data_list: Optional list of base64 images (one per PDF page).
+                         When provided, each page is sent as a separate image block
+                         so Claude sees full-resolution text on every page.
+
     Returns:
         Dictionary containing extracted flight information
     """
@@ -1263,35 +1306,44 @@ def analyze_flight_ticket_claude(image_data):
         }
         """
 
-        # Determine image format
-        image_format = "image/jpeg"
-        if image_data.startswith("iVBOR"):
-            image_format = "image/png"
+        # Build the content array - use multi-image if available (better OCR quality)
+        content = []
+
+        def _media_type(b64):
+            return "image/png" if b64.startswith("iVBOR") else "image/jpeg"
+
+        if image_data_list:
+            logger.info(f"Sending {len(image_data_list)} page images to Claude")
+            for page_b64 in image_data_list:
+                content.append({
+                    "type": "image",
+                    "source": {
+                        "type": "base64",
+                        "media_type": _media_type(page_b64),
+                        "data": page_b64
+                    }
+                })
+        else:
+            content.append({
+                "type": "image",
+                "source": {
+                    "type": "base64",
+                    "media_type": _media_type(image_data),
+                    "data": image_data
+                }
+            })
+
+        content.append({
+            "type": "text",
+            "text": "Please analyze this flight ticket and extract all information as JSON. Focus on extracting all flight segments, all passenger names with their individual ticket/e-ticket numbers, and the correct PNR/GDS PNR (not the agency booking ID)."
+        })
 
         # Create message with image - use system parameter for instructions
         message = client.messages.create(
             model=CLAUDE_MODEL,
             max_tokens=2500,
             system=system_prompt,
-            messages=[
-                {
-                    "role": "user",
-                    "content": [
-                        {
-                            "type": "image",
-                            "source": {
-                                "type": "base64",
-                                "media_type": image_format,
-                                "data": image_data
-                            }
-                        },
-                        {
-                            "type": "text",
-                            "text": "Please analyze this flight ticket and extract all information as JSON. Focus on extracting all flight segments, all passenger names with their individual ticket/e-ticket numbers, and the correct PNR/GDS PNR (not the agency booking ID)."
-                        }
-                    ]
-                }
-            ]
+            messages=[{"role": "user", "content": content}]
         )
 
         # Parse response - Claude content handling
@@ -1343,43 +1395,44 @@ def analyze_document(file_data, filename, model='openai'):
         Dictionary containing extracted travel information
     """
     try:
-        # Smart detection based on filename first to avoid double processing
         filename_lower = filename.lower()
-        
-        # Check if filename suggests it's a flight document
-        if any(keyword in filename_lower for keyword in ['ticket', 'flight', 'airline', 'emirates', 'qatar', 'etihad']):
-            logger.info(f"Filename '{filename}' suggests flight document, analyzing directly as flight")
-            # Convert to image data for flight analysis
-            if filename.lower().endswith('.pdf'):
-                image_data = convert_pdf_to_image(file_data)
-                if not image_data:
-                    return {"error": "Failed to convert PDF to image"}
-            else:
-                image_data = base64.b64encode(file_data).decode('utf-8')
-            return analyze_flight_ticket(image_data, model)
-        
-        # Check if filename suggests it's a hotel document  
-        elif any(keyword in filename_lower for keyword in ['hotel', 'booking', 'reservation', 'accommodation']):
-            logger.info(f"Filename '{filename}' suggests hotel document, analyzing directly as hotel")
-            return analyze_hotel_document(file_data, filename, model)
-        
-        # For unclear filenames, try flight first (more common), then hotel
-        logger.info(f"Filename '{filename}' unclear, trying flight analysis first")
-        
-        # Check if it's a PDF
-        if filename.lower().endswith('.pdf'):
-            logger.info(f"Processing PDF file: {filename}")
-            image_data = convert_pdf_to_image(file_data)
-            if not image_data:
+        is_pdf = filename_lower.endswith('.pdf')
+
+        def _pdf_to_claude(raw_pdf):
+            """Convert PDF bytes → list of per-page images and call Claude."""
+            pages = convert_pdf_to_images_list(raw_pdf)
+            if not pages:
+                return get_empty_result_template("Failed to convert PDF to images")
+            logger.info(f"analyze_document: PDF → {len(pages)} page(s) for Claude")
+            return analyze_flight_ticket_claude(pages[0], image_data_list=pages)
+
+        def _image_for_model(raw_bytes, mdl):
+            """Encode image bytes and call the right model."""
+            img_b64 = base64.b64encode(raw_bytes).decode('utf-8')
+            return analyze_flight_ticket(img_b64, mdl)
+
+        def _pdf_for_model(raw_pdf, mdl):
+            """Convert PDF for the given model."""
+            if mdl == 'claude':
+                return _pdf_to_claude(raw_pdf)
+            img_b64 = convert_pdf_to_image(raw_pdf)
+            if not img_b64:
                 return get_empty_result_template("Failed to convert PDF to image")
-        else:
-            # It's an image file
-            logger.info(f"Processing image file: {filename}")
-            image_data = base64.b64encode(file_data).decode('utf-8')
-            
-        # Analyze with selected AI model
-        return analyze_flight_ticket(image_data, model)
-        
+            return analyze_flight_ticket(img_b64, mdl)
+
+        # Smart detection based on filename
+        if any(kw in filename_lower for kw in ['ticket', 'flight', 'airline', 'emirates', 'qatar', 'etihad', 'turkish']):
+            logger.info(f"Filename '{filename}' suggests flight document")
+            return _pdf_for_model(file_data, model) if is_pdf else _image_for_model(file_data, model)
+
+        if any(kw in filename_lower for kw in ['hotel', 'booking', 'reservation', 'accommodation']):
+            logger.info(f"Filename '{filename}' suggests hotel document")
+            return analyze_hotel_document(file_data, filename, model)
+
+        # Unclear filename — try flight first
+        logger.info(f"Filename '{filename}' unclear, trying flight analysis")
+        return _pdf_for_model(file_data, model) if is_pdf else _image_for_model(file_data, model)
+
     except Exception as e:
         logger.error(f"Error analyzing document {filename}: {str(e)}")
         return get_empty_result_template(f"Error analyzing document: {str(e)}")
