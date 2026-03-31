@@ -476,7 +476,6 @@
                                     <td colspan="7" class="text-end"><strong>Current Period Charges:</strong></td>
                                     <td class="text-end"><strong>${{ "%.2f"|format(invoice.total_amount) }}</strong></td>
                                 </tr>
-                                {% set opening_bal = debit_balance - credit_balance %}
                                 {% if debit_balance > 0 %}
                                 <tr style="background-color: #fff3cd;">
                                     <td colspan="7" class="text-end">
@@ -485,27 +484,19 @@
                                     <td class="text-end text-orange">+${{ "%.2f"|format(debit_balance) }}</td>
                                 </tr>
                                 {% endif %}
-                                {% if credit_balance > 0 %}
-                                <tr style="background-color: #d1fae5;">
-                                    <td colspan="7" class="text-end">
-                                        <span class="text-success"><i class="fas fa-check-circle me-1"></i>Available Credit:</span>
-                                    </td>
-                                    <td class="text-end text-success">-${{ "%.2f"|format(credit_balance) }}</td>
-                                </tr>
-                                {% endif %}
-                                {% if opening_bal != 0 %}
+                                {% if debit_balance != 0 %}
                                 <tr class="table-active" style="background-color: #0B1F3B; color: white;">
                                     <td colspan="7" class="text-end"><strong>NET AMOUNT DUE:</strong></td>
-                                    <td class="text-end"><strong style="color: #F36B21;">${{ "%.2f"|format(invoice.total_amount + opening_bal) }}</strong></td>
+                                    <td class="text-end"><strong style="color: #F36B21;">${{ "%.2f"|format(invoice.total_amount + debit_balance) }}</strong></td>
                                 </tr>
                                 {% endif %}
                                 <tr>
                                     <td colspan="7" class="text-end">Total Paid:</td>
                                     <td class="text-end">${{ "%.2f"|format(invoice.get_total_paid()) }}</td>
                                 </tr>
-                                {% set net_outstanding = invoice.get_outstanding_balance() + opening_bal %}
+                                {% set net_outstanding = invoice.get_outstanding_balance() + debit_balance %}
                                 <tr>
-                                    <td colspan="7" class="text-end"><strong>{% if opening_bal != 0 %}Net Balance Due:{% else %}Outstanding Balance:{% endif %}</strong></td>
+                                    <td colspan="7" class="text-end"><strong>{% if debit_balance != 0 %}Net Balance Due:{% else %}Outstanding Balance:{% endif %}</strong></td>
                                     <td class="text-end"><strong>${{ "%.2f"|format([net_outstanding, 0] | max) }}</strong></td>
                                 </tr>
                                 {% if net_outstanding < 0 %}
@@ -526,6 +517,16 @@
                                         {% endif %}
                                     </td>
                                 </tr>
+                                {% if credit_balance > 0 %}
+                                <tr style="background-color: #e8f5e9; border-top: 2px solid #28a745;">
+                                    <td colspan="8" class="text-center py-2">
+                                        <span class="text-success fw-bold">
+                                            <i class="fas fa-wallet me-1"></i>
+                                            Available Credit: ${{ "%.2f"|format(credit_balance) }} — use the "Apply Credit to Invoice" button below to apply it to this invoice.
+                                        </span>
+                                    </td>
+                                </tr>
+                                {% endif %}
                             </tfoot>
                         </table>
                     </div>
