@@ -933,7 +933,18 @@ def invoice_details(invoice_id):
     debit_balance, credit_balance = _get_rolling_previous_balance(invoice)
     debit_memo_balance = AgencyDebit.get_agency_debit_balance(invoice.agency_id)
     unpaid_invoice_balance = max(0, debit_balance - debit_memo_balance)
-    
+
+    # Separate payments on THIS invoice into:
+    # - carry-forward credits (from invoice overpayments, source_invoice_id set) → show above NET AMOUNT DUE
+    # - deposits / cash payments → show as "Total Paid"
+    carry_forward_credit = 0.0
+    deposits_and_cash_paid = 0.0
+    for pmt in invoice.payments:
+        if pmt.prepayment_id and pmt.prepayment and pmt.prepayment.source_invoice_id:
+            carry_forward_credit += pmt.amount
+        else:
+            deposits_and_cash_paid += pmt.amount
+
     # Check for unlinked confirmed bookings that should be on this invoice
     unlinked_bookings = []
     unlinked_total = 0.0
@@ -947,7 +958,7 @@ def invoice_details(invoice_id):
         ).all()
         for b in unlinked_bookings:
             unlinked_total += b.total_amount
-    
+
     return render_template('b2b/invoice_details.html',
                          invoice=invoice,
                          service_items=service_items,
@@ -956,6 +967,8 @@ def invoice_details(invoice_id):
                          debit_balance=debit_balance,
                          unpaid_invoice_balance=unpaid_invoice_balance,
                          debit_memo_balance=debit_memo_balance,
+                         carry_forward_credit=carry_forward_credit,
+                         deposits_and_cash_paid=deposits_and_cash_paid,
                          unlinked_bookings=unlinked_bookings,
                          unlinked_total=unlinked_total,
                          today=datetime.now().strftime('%Y-%m-%d'))
@@ -1145,7 +1158,17 @@ def download_invoice_pdf(invoice_id):
         agency = invoice.agency
         
         debit_balance, credit_balance = _get_rolling_previous_balance(invoice)
-        
+
+        # Separate carry-forward credits (from invoice overpayments) from deposits/cash
+        carry_forward_credit = sum(
+            p.amount for p in invoice.payments
+            if p.prepayment_id and p.prepayment and p.prepayment.source_invoice_id
+        )
+        deposits_and_cash_paid = sum(
+            p.amount for p in invoice.payments
+            if not (p.prepayment_id and p.prepayment and p.prepayment.source_invoice_id)
+        )
+
         # Create PDF in memory - landscape for better table layout
         buffer = io.BytesIO()
         doc = SimpleDocTemplate(buffer, pagesize=landscape(letter), 
@@ -1330,52 +1353,55 @@ def download_invoice_pdf(invoice_id):
         # Track where service items end for styling
         service_items_count = len(table_data)
         
-        # Calculate opening balance (same as on-screen view)
+        # Calculate opening balance and net amounts (same logic as on-screen view)
         opening_bal = debit_balance - credit_balance
-        
+        net_amount_due = invoice.total_amount + opening_bal - carry_forward_credit
+        net_balance_due = net_amount_due - deposits_and_cash_paid
+
         # Add totals - matching on-screen layout exactly (7 columns)
         table_data.append(['Current Period Charges:', '', '', '', '', '', f'${invoice.total_amount:.2f}'])
-        
+
         # Track position for special row styling
         debit_row_index = None
         credit_row_index = None
         net_amount_due_row_index = None
-        
+
         # Previous Balance Due (debit) - matches on-screen
         if debit_balance > 0:
             debit_row_index = len(table_data)
-            table_data.append(['Previous Balance Due:', '', '', '', '', '', f'${debit_balance:.2f}'])
-        
-        # Available Credit - matches on-screen
+            table_data.append(['Previous Balance Due:', '', '', '', '', '', f'+${debit_balance:.2f}'])
+
+        # Available Credit row (unallocated from _get_rolling_previous_balance)
         if credit_balance > 0:
             credit_row_index = len(table_data)
             table_data.append(['Available Credit:', '', '', '', '', '', f'-${credit_balance:.2f}'])
-        
-        # NET AMOUNT DUE row - matches on-screen (only if there's opening balance)
-        if opening_bal != 0:
+
+        # Carry-forward credit (formally allocated to this invoice from overpayment)
+        if carry_forward_credit > 0:
+            credit_row_index = len(table_data)
+            table_data.append(['Available Credit:', '', '', '', '', '', f'-${carry_forward_credit:.2f}'])
+
+        # NET AMOUNT DUE row - only if there's opening balance or carry-forward credit
+        if opening_bal != 0 or carry_forward_credit > 0:
             net_amount_due_row_index = len(table_data)
-            net_due = invoice.total_amount + opening_bal
-            table_data.append(['NET AMOUNT DUE:', '', '', '', '', '', f'${net_due:.2f}'])
-        
-        # Total Paid
-        table_data.append(['Total Paid:', '', '', '', '', '', f'${invoice.get_total_paid():.2f}'])
-        
-        # Net Balance Due / Outstanding Balance - matches on-screen
-        net_outstanding = invoice.get_outstanding_balance() + opening_bal
-        display_balance = max(0, net_outstanding)
-        if opening_bal != 0:
-            table_data.append(['Net Balance Due:', '', '', '', '', '', f'${display_balance:.2f}'])
-        else:
-            table_data.append(['Outstanding Balance:', '', '', '', '', '', f'${display_balance:.2f}'])
-        
+            table_data.append(['NET AMOUNT DUE:', '', '', '', '', '', f'${net_amount_due:.2f}'])
+
+        # Total Paid (deposits and cash only, not carry-forward credits)
+        table_data.append(['Total Paid:', '', '', '', '', '', f'${deposits_and_cash_paid:.2f}'])
+
+        # Net Balance Due / Outstanding Balance
+        display_balance = max(0, net_balance_due)
+        balance_label = 'Net Balance Due:' if (opening_bal != 0 or carry_forward_credit > 0) else 'Outstanding Balance:'
+        table_data.append([balance_label, '', '', '', '', '', f'${display_balance:.2f}'])
+
         # Show overpayment as credit note if applicable
-        if net_outstanding < 0:
-            table_data.append(['Overpayment (Credit):', '', '', '', '', '', f'${abs(net_outstanding):.2f}'])
-        
+        if net_balance_due < 0:
+            table_data.append(['Overpayment (Credit):', '', '', '', '', '', f'${abs(net_balance_due):.2f}'])
+
         # Payment Status
-        if net_outstanding <= 0:
+        if net_balance_due <= 0:
             payment_status_text = 'PAID'
-        elif invoice.get_total_paid() > 0:
+        elif deposits_and_cash_paid > 0 or carry_forward_credit > 0:
             payment_status_text = 'PARTIAL'
         else:
             payment_status_text = 'UNPAID'
@@ -1779,7 +1805,17 @@ def download_invoice_word(invoice_id):
         agency = invoice.agency
         
         debit_balance, credit_balance = _get_rolling_previous_balance(invoice)
-        
+
+        # Separate carry-forward credits (from invoice overpayments) from deposits/cash
+        carry_forward_credit = sum(
+            p.amount for p in invoice.payments
+            if p.prepayment_id and p.prepayment and p.prepayment.source_invoice_id
+        )
+        deposits_and_cash_paid = sum(
+            p.amount for p in invoice.payments
+            if not (p.prepayment_id and p.prepayment and p.prepayment.source_invoice_id)
+        )
+
         # Brand colors - Navy theme (RGB values)
         navy_primary_hex = '0B1F3B'
         navy_primary_rgb = RGBColor(11, 31, 59)
@@ -1963,79 +1999,81 @@ def download_invoice_word(invoice_id):
                 row_cells[6].text = f'${selling_amount:.2f}'
         
         # Add totals - matching HTML template structure exactly
+        opening_bal = debit_balance - credit_balance
+        net_amount_due = invoice.total_amount + opening_bal - carry_forward_credit
+        net_balance_due = net_amount_due - deposits_and_cash_paid
+
         # Row 1: Current Period Charges
         row_cells = items_table.add_row().cells
         row_cells[5].text = 'Current Period Charges:'
         row_cells[6].text = f'${invoice.total_amount:.2f}'
         row_cells[5].paragraphs[0].runs[0].font.bold = True
         row_cells[6].paragraphs[0].runs[0].font.bold = True
-        
+
         # Row 2: Previous Balance (Outstanding Debit) - only if debit exists
         if debit_balance > 0:
             row_cells = items_table.add_row().cells
-            row_cells[5].text = 'Previous Balance (Outstanding Debit):'
-            row_cells[6].text = f'${debit_balance:.2f}'
+            row_cells[5].text = 'Previous Balance Due:'
+            row_cells[6].text = f'+${debit_balance:.2f}'
             row_cells[5].paragraphs[0].runs[0].font.bold = True
             row_cells[5].paragraphs[0].runs[0].font.color.rgb = RGBColor(192, 0, 0)
             row_cells[6].paragraphs[0].runs[0].font.bold = True
             row_cells[6].paragraphs[0].runs[0].font.color.rgb = RGBColor(192, 0, 0)
-            
-            # Row 3: TOTAL AMOUNT DUE (current charges + debit balance)
-            total_amount_due = invoice.total_amount + debit_balance
+
+        # Row 3: Available Credit (carry-forward) - only if applied
+        if carry_forward_credit > 0:
             row_cells = items_table.add_row().cells
-            row_cells[5].text = 'TOTAL AMOUNT DUE:'
-            row_cells[6].text = f'${total_amount_due:.2f}'
+            row_cells[5].text = 'Available Credit:'
+            row_cells[6].text = f'-${carry_forward_credit:.2f}'
+            row_cells[5].paragraphs[0].runs[0].font.bold = True
+            row_cells[5].paragraphs[0].runs[0].font.color.rgb = RGBColor(0, 128, 0)
+            row_cells[6].paragraphs[0].runs[0].font.bold = True
+            row_cells[6].paragraphs[0].runs[0].font.color.rgb = RGBColor(0, 128, 0)
+
+        # Row 4: NET AMOUNT DUE - only if there's a previous balance or credit
+        if opening_bal != 0 or carry_forward_credit > 0:
+            row_cells = items_table.add_row().cells
+            row_cells[5].text = 'NET AMOUNT DUE:'
+            row_cells[6].text = f'${net_amount_due:.2f}'
             row_cells[5].paragraphs[0].runs[0].font.bold = True
             row_cells[6].paragraphs[0].runs[0].font.bold = True
-            
-            # Apply teal background to TOTAL AMOUNT DUE cells
             for cell_idx in [5, 6]:
                 shading_elm = OxmlElement('w:shd')
                 shading_elm.set(qn('w:fill'), navy_primary_hex)
                 row_cells[cell_idx]._element.get_or_add_tcPr().append(shading_elm)
                 row_cells[cell_idx].paragraphs[0].runs[0].font.color.rgb = RGBColor(255, 255, 255)
-        
-        # Row 4: Total Paid
-        total_paid = invoice.get_total_paid()
+
+        # Row 5: Total Paid (cash + deposits only, not carry-forward credits)
         row_cells = items_table.add_row().cells
         row_cells[5].text = 'Total Paid:'
-        row_cells[6].text = f'${total_paid:.2f}'
+        row_cells[6].text = f'${deposits_and_cash_paid:.2f}'
         row_cells[5].paragraphs[0].runs[0].font.bold = True
         row_cells[6].paragraphs[0].runs[0].font.bold = True
-        
-        # Row 5: Net Balance Due (or Outstanding Balance if no debit)
-        opening_bal = debit_balance - credit_balance
-        if opening_bal != 0:
-            net_balance = invoice.get_outstanding_balance() + opening_bal
-            balance_label = 'Net Balance Due:'
-        else:
-            net_balance = invoice.get_outstanding_balance()
-            balance_label = 'Outstanding Balance:'
-        
-        display_balance = max(0, net_balance)
-        
+
+        # Row 6: Net Balance Due
+        balance_label = 'Net Balance Due:' if (opening_bal != 0 or carry_forward_credit > 0) else 'Outstanding Balance:'
+        display_balance = max(0, net_balance_due)
         row_cells = items_table.add_row().cells
         row_cells[5].text = balance_label
         row_cells[6].text = f'${display_balance:.2f}'
         row_cells[5].paragraphs[0].runs[0].font.bold = True
         row_cells[6].paragraphs[0].runs[0].font.bold = True
-        
-        # Show overpayment as credit note if applicable
-        if net_balance < 0:
+
+        if net_balance_due < 0:
             row_cells = items_table.add_row().cells
             row_cells[5].text = 'Overpayment (Credit):'
-            row_cells[6].text = f'${abs(net_balance):.2f}'
+            row_cells[6].text = f'${abs(net_balance_due):.2f}'
             row_cells[5].paragraphs[0].runs[0].font.bold = True
             row_cells[6].paragraphs[0].runs[0].font.bold = True
-        
-        # Row 6: Payment Status
-        if net_balance <= 0:
+
+        # Row 7: Payment Status
+        if net_balance_due <= 0:
             status_text = 'PAID'
-        elif invoice.get_total_paid() > 0:
+        elif deposits_and_cash_paid > 0 or carry_forward_credit > 0:
             status_text = 'PARTIAL'
         else:
             status_text = 'UNPAID'
-        
+
         row_cells = items_table.add_row().cells
         row_cells[5].text = 'Payment Status:'
         row_cells[6].text = status_text
