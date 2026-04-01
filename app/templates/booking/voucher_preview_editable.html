@@ -2955,6 +2955,7 @@ ${voucherContent}
       showStatus('Preparing PDF...');
 
       const previewPanel = document.querySelector('.preview-panel');
+      const voucherEl = document.getElementById('voucher');
       if (!previewPanel) {
         showStatus('Error: preview not found.', true);
         return;
@@ -2967,8 +2968,15 @@ ${voucherContent}
       if (toolbar) toolbar.style.display = 'none';
       if (editPanel) editPanel.style.display = 'none';
 
+      // Remove the forced min-height so the PDF fits to content (no blank 2nd page)
+      if (voucherEl) voucherEl.style.minHeight = 'auto';
+      // Force browser reflow before print dialog opens
+      if (voucherEl) void voucherEl.offsetHeight;
+
       window.print();
 
+      // Restore min-height for the on-screen A4 preview
+      if (voucherEl) voucherEl.style.minHeight = '';
       if (toolbar) toolbar.style.display = '';
       if (editPanel) editPanel.style.display = '';
 
