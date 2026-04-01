@@ -2903,7 +2903,8 @@ def balance_summary():
                          summary_data=summary_data,
                          totals=totals,
                          current_period=current_period,
-                         billing_periods=billing_periods)
+                         billing_periods=billing_periods,
+                         now=datetime.now())
 
 
 @b2b_bp.route('/balance-summary/pdf')

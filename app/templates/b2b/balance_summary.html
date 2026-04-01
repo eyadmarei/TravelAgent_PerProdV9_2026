@@ -2,9 +2,40 @@
 
 {% block title %}Agency Balance Summary - {{ current_period.period_name }}{% endblock %}
 
+{% block head %}
+<style>
+@media print {
+    .no-print { display: none !important; }
+    .navbar, nav, footer, .sidebar { display: none !important; }
+    body { background: white !important; font-size: 11px; }
+    .container-fluid { padding: 0 !important; }
+    .card { border: 1px solid #dee2e6 !important; box-shadow: none !important; break-inside: avoid; }
+    .card-header { background-color: #0B1F3B !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+    .card-header h5 { color: white !important; }
+    .badge { background-color: #0B1F3B !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+    thead { background-color: #0B1F3B !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+    thead th { color: white !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+    tfoot tr { background-color: #f8f9fa !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+    .table-hover tbody tr:hover { background: transparent !important; }
+    .summary-cards { display: flex !important; flex-wrap: nowrap !important; gap: 8px !important; margin-bottom: 12px !important; }
+    .summary-card-item { flex: 1; border: 1px solid #dee2e6; padding: 8px; text-align: center; border-radius: 4px; }
+    .print-header { display: block !important; text-align: center; margin-bottom: 16px; border-bottom: 2px solid #0B1F3B; padding-bottom: 10px; }
+    .print-header h2 { color: #0B1F3B; font-size: 18px; margin: 0; }
+    .print-header p { margin: 4px 0 0; color: #555; font-size: 12px; }
+    a { color: inherit !important; text-decoration: none !important; }
+    .btn { display: none !important; }
+    .actions-col { display: none !important; }
+}
+@media screen {
+    .print-header { display: none; }
+    .summary-cards { display: none; }
+}
+</style>
+{% endblock %}
+
 {% block content %}
 <div class="container-fluid mt-4">
-    <div class="row mb-4">
+    <div class="row mb-4 no-print">
         <div class="col-12">
             <div class="d-flex justify-content-between align-items-center">
                 <h2><i class="fas fa-chart-bar me-2" style="color: #0B1F3B;"></i>Agency Balance Summary</h2>
@@ -19,6 +50,9 @@
                             {% endfor %}
                         </select>
                     </form>
+                    <button onclick="window.print()" class="btn btn-primary">
+                        <i class="fas fa-print me-2"></i>Print
+                    </button>
                     <a href="{{ url_for('b2b.balance_summary_pdf', period_id=current_period.id) }}" class="btn btn-light border">
                         <i class="fas fa-file-pdf me-2" style="color: #c0392b;"></i>Download PDF
                     </a>
@@ -36,7 +70,31 @@
         </div>
     </div>
 
-    <div class="row mb-4">
+    <div class="print-header">
+        <h2>Arab Travel Group — Agency Balance Summary</h2>
+        <p>Period: {{ current_period.period_name }} &nbsp;|&nbsp; Generated: {{ now.strftime('%B %d, %Y') if now else '' }}</p>
+    </div>
+
+    <div class="summary-cards">
+        <div class="summary-card-item">
+            <div style="font-size:10px;color:#666;">Total Invoice</div>
+            <strong style="color:#0B1F3B;">${{ "%.2f"|format(totals.invoice_amount) }}</strong>
+        </div>
+        <div class="summary-card-item">
+            <div style="font-size:10px;color:#666;">Total Paid</div>
+            <strong style="color:#27ae60;">${{ "%.2f"|format(totals.paid_amount) }}</strong>
+        </div>
+        <div class="summary-card-item">
+            <div style="font-size:10px;color:#666;">Previous Balance</div>
+            <strong style="color:#c0392b;">${{ "%.2f"|format(totals.previous_balance) }}</strong>
+        </div>
+        <div class="summary-card-item">
+            <div style="font-size:10px;color:#666;">Total Amount Due</div>
+            <strong style="color:#0B1F3B;">${{ "%.2f"|format(totals.total_due) }}</strong>
+        </div>
+    </div>
+
+    <div class="row mb-4 no-print">
         <div class="col-md-3">
             <div class="card border-0 shadow-sm bg-white">
                 <div class="card-body text-center">
@@ -74,7 +132,7 @@
     <div class="card border-0 shadow-sm bg-white">
         <div class="card-header bg-white border-bottom">
             <div class="d-flex justify-content-between align-items-center">
-                <h5 class="mb-0" style="color: #0B1F3B;"><i class="fas fa-building me-2" style="color: #0B1F3B;"></i>{{ current_period.period_name }} - Agency Balances</h5>
+                <h5 class="mb-0" style="color: #0B1F3B;"><i class="fas fa-building me-2 no-print" style="color: #0B1F3B;"></i>{{ current_period.period_name }} - Agency Balances</h5>
                 <span class="badge" style="background-color: #0B1F3B; color: white;">{{ summary_data|length }} agencies</span>
             </div>
         </div>
@@ -91,7 +149,7 @@
                             <th class="text-end text-white">Outstanding</th>
                             <th class="text-end text-white">Previous Balance</th>
                             <th class="text-end text-white">Total Due</th>
-                            <th class="text-center text-white">Actions</th>
+                            <th class="text-center text-white no-print actions-col">Actions</th>
                         </tr>
                     </thead>
                     <tbody>
@@ -135,7 +193,7 @@
                                 <strong style="color: #27ae60;">${{ "%.2f"|format(item.total_due) }}</strong>
                                 {% endif %}
                             </td>
-                            <td class="text-center">
+                            <td class="text-center no-print actions-col">
                                 {% if item.invoices %}
                                     {% for inv in item.invoices %}
                                     <a href="{{ url_for('b2b.invoice_details', invoice_id=inv.id) }}" class="btn btn-sm btn-outline-secondary me-1" title="View Invoice {{ inv.invoice_number }}">
@@ -161,14 +219,14 @@
                             <td class="text-end" style="color: #e67e22;">${{ "%.2f"|format(totals.invoice_outstanding) }}</td>
                             <td class="text-end" style="color: #c0392b;">${{ "%.2f"|format(totals.previous_balance) }}</td>
                             <td class="text-end" style="color: #0B1F3B;">${{ "%.2f"|format(totals.total_due) }}</td>
-                            <td></td>
+                            <td class="no-print actions-col"></td>
                         </tr>
                     </tfoot>
                 </table>
             </div>
             {% else %}
             <div class="text-center py-5">
-                <i class="fas fa-inbox fa-3x text-muted mb-3"></i>
+                <i class="fas fa-inbox fa-3x text-muted mb-3 no-print"></i>
                 <p class="text-muted">No invoices or debits found for this period.</p>
             </div>
             {% endif %}
