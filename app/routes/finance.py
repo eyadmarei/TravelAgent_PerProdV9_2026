@@ -284,30 +284,30 @@ def dashboard():
         month_last = date(month_date.year, month_date.month, monthrange(month_date.year, month_date.month)[1])
         
         month_next_day = month_last + timedelta(days=1)
-        month_agency_rev = db.session.query(func.sum(AgencyInvoice.total_amount)).filter(
+        month_agency_rev = float(db.session.query(func.sum(AgencyInvoice.total_amount)).filter(
             AgencyInvoice.invoice_date >= month_first,
             AgencyInvoice.invoice_date < month_next_day,
             AgencyInvoice.total_amount > 0
-        ).scalar() or 0
+        ).scalar() or 0)
         
-        month_b2b_credits = db.session.query(func.sum(B2BCreditMemo.credit_amount)).join(
+        month_b2b_credits = float(db.session.query(func.sum(B2BCreditMemo.credit_amount)).join(
             AgencyInvoice, B2BCreditMemo.agency_invoice_id == AgencyInvoice.id
         ).filter(
             AgencyInvoice.invoice_date >= month_first,
             AgencyInvoice.invoice_date < month_next_day
-        ).scalar() or 0
+        ).scalar() or 0)
         
         month_revenue = month_agency_rev - month_b2b_credits
         
-        month_expenses = db.session.query(func.sum(Expense.amount)).filter(
+        month_expenses = float(db.session.query(func.sum(Expense.amount)).filter(
             Expense.date_incurred >= month_first,
             Expense.date_incurred <= month_last
-        ).scalar() or 0
+        ).scalar() or 0)
         
-        month_supplier_costs = db.session.query(func.sum(SupplierPrepaymentLine.amount)).filter(
+        month_supplier_costs = float(db.session.query(func.sum(SupplierPrepaymentLine.amount)).filter(
             SupplierPrepaymentLine.created_at >= month_first,
             SupplierPrepaymentLine.created_at < month_next_day
-        ).scalar() or 0
+        ).scalar() or 0)
         
         month_profit = month_revenue - month_expenses - month_supplier_costs
         
