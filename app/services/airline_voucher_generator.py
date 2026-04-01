@@ -144,12 +144,27 @@ class AirlineVoucherGenerator:
             if visa_data and isinstance(visa_data, list):
                 visas = visa_data
             
+            # Build a global unique passenger list from ALL segments
+            # A passenger may appear in multiple segments — use first ticket found per name
+            seen_names = {}
+            for flight in flights:
+                for p in flight.get('passengers', []):
+                    name = p.get('name', '').strip()
+                    if not name:
+                        continue
+                    if name not in seen_names:
+                        seen_names[name] = dict(p)
+                    elif not seen_names[name].get('ticket_number') and p.get('ticket_number'):
+                        seen_names[name] = dict(p)
+            all_passengers = list(seen_names.values())
+
             result = {
                 'flights': flights,
                 'hotels': hotels,
                 'transports': transports,
                 'visas': visas,
-                'customer': self.booking.customer if hasattr(self.booking, 'customer') else None
+                'customer': self.booking.customer if hasattr(self.booking, 'customer') else None,
+                'all_passengers': all_passengers,
             }
             
             logging.info(f"EXTRACT DEBUG: Final result: {len(flights)} flights, {len(hotels)} hotels, {len(transports)} transports, {len(visas)} visas")
@@ -944,9 +959,16 @@ class AirlineVoucherGenerator:
                                 for i, segment in enumerate(parsed_data['segments']):
                                     segment_index = segment_start_index + i
                                     if segment_index < len(flight_data['segments']):
-                                        # Store passenger names and ticket numbers for this specific segment
-                                        flight_data['segments'][segment_index]['passenger_names'] = current_doc_passengers
-                                        flight_data['segments'][segment_index]['ticket_numbers'] = current_doc_tickets
+                                        # Use the per-segment passengers/tickets if they were entered,
+                                        # otherwise fall back to the document-level global list
+                                        seg_passengers = segment.get('passenger_names', [])
+                                        seg_tickets = segment.get('ticket_numbers', [])
+                                        if seg_passengers:
+                                            flight_data['segments'][segment_index]['passenger_names'] = seg_passengers
+                                            flight_data['segments'][segment_index]['ticket_numbers'] = seg_tickets
+                                        else:
+                                            flight_data['segments'][segment_index]['passenger_names'] = current_doc_passengers
+                                            flight_data['segments'][segment_index]['ticket_numbers'] = current_doc_tickets
                             else:
                                 # Single flight - assign to the last segment
                                 if flight_data['segments']:
