@@ -33,7 +33,9 @@ b2b_bp = Blueprint('b2b', __name__, url_prefix='/b2b')
 def _get_rolling_previous_balance(invoice):
     """Calculate rolling previous balance for an invoice.
     Uses open-item approach: sums only genuinely unpaid previous invoices (positive outstanding).
-    Overpaid invoices are excluded because their surpluses are already tracked as prepayments.
+    Uses smart accounting: underpaid invoices contribute their full positive outstanding;
+    overpaid invoices only contribute the portion NOT formally captured as prepayments
+    (raw uncaptured overpayments offset other balances; captured ones are tracked separately).
     Returns (debit_balance, credit_balance) tuple."""
     debit_memo_balance = AgencyDebit.get_agency_debit_balance(invoice.agency_id)
 
@@ -42,16 +44,31 @@ def _get_rolling_previous_balance(invoice):
         AgencyInvoice.invoice_date < invoice.invoice_date
     ).order_by(AgencyInvoice.invoice_date.asc()).all()
 
-    # Sum only genuinely unpaid balances — overpaid invoices cap at 0
-    # because their surplus was already captured as prepayments and tracked separately
-    unpaid_previous = sum(
-        max(0.0, prev_inv.total_amount - sum(p.amount for p in prev_inv.payments))
-        for prev_inv in all_prior_invoices
-    )
-    debit_balance = max(0.0, debit_memo_balance + unpaid_previous)
+    all_prepayments = AgencyPrepayment.query.filter_by(agency_id=invoice.agency_id).all()
+
+    # Build map: payment_id -> total prepayment amount formally generated from that payment
+    payment_prepayment_map = {}
+    for prep in all_prepayments:
+        if prep.source_payment_id:
+            pid = prep.source_payment_id
+            payment_prepayment_map[pid] = payment_prepayment_map.get(pid, 0.0) + prep.amount
+
+    rolling_balance = float(debit_memo_balance)
+    for prev_inv in all_prior_invoices:
+        paid = sum(p.amount for p in prev_inv.payments)
+        net = prev_inv.total_amount - paid
+        if net >= 0:
+            rolling_balance += net
+        else:
+            # Overpaid: only the portion NOT captured as formal prepayments offsets other balances
+            prepayments_generated = sum(payment_prepayment_map.get(p.id, 0.0) for p in prev_inv.payments)
+            overpayment = abs(net)
+            captured = min(overpayment, prepayments_generated)
+            rolling_balance -= (overpayment - captured)
+
+    debit_balance = max(0.0, rolling_balance)
 
     invoice_payment_ids = [p.id for p in invoice.payments]
-    all_prepayments = AgencyPrepayment.query.filter_by(agency_id=invoice.agency_id).all()
     credit_balance = sum(
         max(0.0, p.get_available_balance()) for p in all_prepayments
         if p.source_payment_id not in invoice_payment_ids
@@ -62,8 +79,8 @@ def _get_rolling_previous_balance(invoice):
 
 def _get_rolling_balance_for_period(agency_id, current_period):
     """Calculate rolling previous balance for an agency up to (but not including) the current period.
-    Uses open-item approach: sums only genuinely unpaid previous invoices (positive outstanding).
-    Overpaid invoices are excluded because their surpluses are already tracked as prepayments.
+    Uses smart accounting: underpaid invoices contribute their full positive outstanding;
+    overpaid invoices only contribute the portion NOT formally captured as prepayments.
     Returns the rolling balance amount (>= 0)."""
     debit_memo_balance = AgencyDebit.get_agency_debit_balance(agency_id)
 
@@ -72,11 +89,28 @@ def _get_rolling_balance_for_period(agency_id, current_period):
         AgencyInvoice.billing_period_id != current_period.id
     ).order_by(AgencyInvoice.invoice_date.asc()).all()
 
-    unpaid_previous = sum(
-        max(0.0, prev_inv.total_amount - sum(p.amount for p in prev_inv.payments))
-        for prev_inv in prior_invoices
-    )
-    return max(0.0, debit_memo_balance + unpaid_previous)
+    all_prepayments = AgencyPrepayment.query.filter_by(agency_id=agency_id).all()
+
+    # Build map: payment_id -> total prepayment amount formally generated from that payment
+    payment_prepayment_map = {}
+    for prep in all_prepayments:
+        if prep.source_payment_id:
+            pid = prep.source_payment_id
+            payment_prepayment_map[pid] = payment_prepayment_map.get(pid, 0.0) + prep.amount
+
+    rolling_balance = float(debit_memo_balance)
+    for prev_inv in prior_invoices:
+        paid = sum(p.amount for p in prev_inv.payments)
+        net = prev_inv.total_amount - paid
+        if net >= 0:
+            rolling_balance += net
+        else:
+            prepayments_generated = sum(payment_prepayment_map.get(p.id, 0.0) for p in prev_inv.payments)
+            overpayment = abs(net)
+            captured = min(overpayment, prepayments_generated)
+            rolling_balance -= (overpayment - captured)
+
+    return max(0.0, rolling_balance)
 
 @b2b_bp.route('/')
 @login_required
