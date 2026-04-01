@@ -2910,8 +2910,17 @@ def balance_summary():
 @login_required
 def balance_summary_pdf():
     """Download Agency Balance Summary as PDF"""
+    import logging
+    import traceback
     from sqlalchemy import func
-    
+    try:
+        return _balance_summary_pdf_inner()
+    except Exception as e:
+        logging.error(f"[PDF ERROR] {e}\n{traceback.format_exc()}")
+        return f"<pre>PDF generation error:\n{traceback.format_exc()}</pre>", 500
+
+def _balance_summary_pdf_inner():
+    from sqlalchemy import func
     # Get selected period
     period_id = request.args.get('period_id')
     if period_id:
