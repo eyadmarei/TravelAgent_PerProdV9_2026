@@ -628,7 +628,7 @@
     <button class="toolbar-btn" onclick="openEditorModal()">📝 Edit Voucher</button>
     <button class="toolbar-btn" onclick="toggleAccessibilityMode()" id="accessibilityToggle">🔲 B&W Mode</button>
     <button class="toolbar-btn" onclick="saveVoucherChanges()">💾 Save Changes</button>
-    <button class="toolbar-btn" onclick="printVoucher()"><i class="fas fa-file-pdf" style="color: #dc3545; margin-right: 8px;"></i>Download PDF</button>
+    <button class="toolbar-btn" onclick="printToPDF()"><i class="fas fa-file-pdf" style="color: #dc3545; margin-right: 8px;"></i>Download PDF</button>
     <button class="toolbar-btn" onclick="exportToWord()"><i class="fas fa-file-word" style="color: #2b579a; margin-right: 8px;"></i>Export to Word</button>
     <a href="{{ url_for('booking.details', booking_id=booking.id) }}" class="toolbar-btn secondary">🔙 Back to Booking</a>
   </div>
@@ -2636,9 +2636,9 @@
 <title>Travel Voucher - ${voucherId}</title>
 <style>
 * { margin: 0; padding: 0; box-sizing: border-box; }
-html, body { height: 100%; }
+html, body { height: auto; }
 body { font-family: 'Segoe UI', 'Helvetica Neue', Arial, sans-serif; background: #fffaf0; color: #333; line-height: 1.4; padding: 20px; }
-.voucher { -webkit-print-color-adjust: exact; print-color-adjust: exact; background: #fff; padding: 30px; width: 210mm; min-height: 297mm; margin: 0 auto; }
+.voucher { -webkit-print-color-adjust: exact; print-color-adjust: exact; background: #fff; padding: 30px; width: 210mm; height: auto; margin: 0 auto; }
 .voucher-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 26px; padding-bottom: 16px; border-bottom: 3px solid #0B1F3B; }
 .company-info h1 { color: #0B1F3B; font-size: 28px; margin: 0; }
 .company-tagline { color: #f39c12; font-weight: 700; background: #fff3cd; padding: 4px 12px; border-radius: 18px; display: inline-block; margin-top: 6px; }
@@ -2681,7 +2681,8 @@ ${voucherContent}
     }
 
     // Browser print to PDF with robust popup handling
-    function printToPDF(){
+    async function printToPDF(){
+      await saveVoucherChanges();
       updatePreview();
       showStatus('Opening print window...');
 
