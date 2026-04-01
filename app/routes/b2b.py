@@ -78,39 +78,132 @@ def _get_rolling_previous_balance(invoice):
 
 
 def _get_rolling_balance_for_period(agency_id, current_period):
-    """Calculate rolling previous balance for an agency up to (but not including) the current period.
-    Uses smart accounting: underpaid invoices contribute their full positive outstanding;
-    overpaid invoices only contribute the portion NOT formally captured as prepayments.
-    Returns the rolling balance amount (>= 0)."""
-    debit_memo_balance = AgencyDebit.get_agency_debit_balance(agency_id)
+    """Calculate rolling previous balance for a single agency (used by invoice detail pages).
+    For bulk/summary use _calculate_all_rolling_balances instead."""
+    from sqlalchemy import func as _func
+    # Debit balance
+    debit_rows = db.session.query(
+        AgencyDebit.amount,
+        _func.coalesce(_func.sum(AgencyDebitPayment.amount), 0).label('paid_amount')
+    ).outerjoin(AgencyDebitPayment, AgencyDebit.id == AgencyDebitPayment.agency_debit_id
+    ).filter(AgencyDebit.agency_id == agency_id
+    ).group_by(AgencyDebit.id, AgencyDebit.amount).all()
+    debit_balance = sum(max(0.0, float(r.amount) - float(r.paid_amount)) for r in debit_rows)
 
-    prior_invoices = AgencyInvoice.query.filter(
-        AgencyInvoice.agency_id == agency_id,
-        AgencyInvoice.billing_period_id != current_period.id
-    ).order_by(AgencyInvoice.invoice_date.asc()).all()
+    # Prior invoices with total paid
+    prior_inv_rows = db.session.query(
+        AgencyInvoice.id,
+        AgencyInvoice.total_amount,
+        _func.coalesce(_func.sum(AgencyInvoicePayment.amount), 0).label('paid_amount')
+    ).outerjoin(AgencyInvoicePayment, AgencyInvoice.id == AgencyInvoicePayment.agency_invoice_id
+    ).filter(AgencyInvoice.agency_id == agency_id,
+             AgencyInvoice.billing_period_id != current_period.id
+    ).group_by(AgencyInvoice.id, AgencyInvoice.total_amount).all()
 
-    all_prepayments = AgencyPrepayment.query.filter_by(agency_id=agency_id).all()
-
-    # Build map: payment_id -> total prepayment amount formally generated from that payment
+    # Payment -> prepayment map
+    prep_rows = db.session.query(
+        AgencyPrepayment.source_payment_id,
+        AgencyPrepayment.amount
+    ).filter(AgencyPrepayment.agency_id == agency_id,
+             AgencyPrepayment.source_payment_id != None).all()
     payment_prepayment_map = {}
-    for prep in all_prepayments:
-        if prep.source_payment_id:
-            pid = prep.source_payment_id
-            payment_prepayment_map[pid] = payment_prepayment_map.get(pid, 0.0) + prep.amount
+    for r in prep_rows:
+        payment_prepayment_map[r.source_payment_id] = payment_prepayment_map.get(r.source_payment_id, 0.0) + float(r.amount)
 
-    rolling_balance = float(debit_memo_balance)
-    for prev_inv in prior_invoices:
-        paid = sum(p.amount for p in prev_inv.payments)
-        net = prev_inv.total_amount - paid
+    # Payment id -> invoice id for prior invoices
+    inv_ids = [r.id for r in prior_inv_rows]
+    pay_rows = db.session.query(
+        AgencyInvoicePayment.id,
+        AgencyInvoicePayment.agency_invoice_id
+    ).filter(AgencyInvoicePayment.agency_invoice_id.in_(inv_ids)).all() if inv_ids else []
+    inv_payment_ids = {}
+    for r in pay_rows:
+        inv_payment_ids.setdefault(r.agency_invoice_id, []).append(r.id)
+
+    rolling_balance = debit_balance
+    for inv in prior_inv_rows:
+        net = float(inv.total_amount) - float(inv.paid_amount)
         if net >= 0:
             rolling_balance += net
         else:
-            prepayments_generated = sum(payment_prepayment_map.get(p.id, 0.0) for p in prev_inv.payments)
+            pids = inv_payment_ids.get(inv.id, [])
+            prepayments_generated = sum(payment_prepayment_map.get(pid, 0.0) for pid in pids)
             overpayment = abs(net)
             captured = min(overpayment, prepayments_generated)
             rolling_balance -= (overpayment - captured)
 
     return max(0.0, rolling_balance)
+
+
+def _calculate_all_rolling_balances(agency_ids, current_period):
+    """Bulk-calculate rolling balances for ALL agencies in ~4 queries instead of N*4."""
+    from sqlalchemy import func as _func
+    if not agency_ids:
+        return {}
+
+    agency_id_list = list(agency_ids)
+
+    # Q1: Debit balances for all agencies
+    debit_rows = db.session.query(
+        AgencyDebit.agency_id,
+        AgencyDebit.amount,
+        _func.coalesce(_func.sum(AgencyDebitPayment.amount), 0).label('paid_amount')
+    ).outerjoin(AgencyDebitPayment, AgencyDebit.id == AgencyDebitPayment.agency_debit_id
+    ).filter(AgencyDebit.agency_id.in_(agency_id_list)
+    ).group_by(AgencyDebit.id, AgencyDebit.agency_id, AgencyDebit.amount).all()
+
+    rolling_balances = {aid: 0.0 for aid in agency_id_list}
+    for r in debit_rows:
+        outstanding = max(0.0, float(r.amount) - float(r.paid_amount))
+        rolling_balances[r.agency_id] += outstanding
+
+    # Q2: All prior invoices + their total paid amounts for all agencies
+    prior_inv_rows = db.session.query(
+        AgencyInvoice.id,
+        AgencyInvoice.agency_id,
+        AgencyInvoice.total_amount,
+        _func.coalesce(_func.sum(AgencyInvoicePayment.amount), 0).label('paid_amount')
+    ).outerjoin(AgencyInvoicePayment, AgencyInvoice.id == AgencyInvoicePayment.agency_invoice_id
+    ).filter(AgencyInvoice.agency_id.in_(agency_id_list),
+             AgencyInvoice.billing_period_id != current_period.id
+    ).group_by(AgencyInvoice.id, AgencyInvoice.agency_id, AgencyInvoice.total_amount).all()
+
+    prior_inv_ids = [r.id for r in prior_inv_rows]
+
+    # Q3: Payment id -> invoice id for those prior invoices
+    inv_payment_ids = {}  # invoice_id -> [payment_id, ...]
+    if prior_inv_ids:
+        pay_rows = db.session.query(
+            AgencyInvoicePayment.id,
+            AgencyInvoicePayment.agency_invoice_id
+        ).filter(AgencyInvoicePayment.agency_invoice_id.in_(prior_inv_ids)).all()
+        for r in pay_rows:
+            inv_payment_ids.setdefault(r.agency_invoice_id, []).append(r.id)
+
+    # Q4: Prepayments with source_payment_id for all agencies
+    prep_rows = db.session.query(
+        AgencyPrepayment.source_payment_id,
+        AgencyPrepayment.amount
+    ).filter(AgencyPrepayment.agency_id.in_(agency_id_list),
+             AgencyPrepayment.source_payment_id != None).all()
+    payment_prepayment_map = {}
+    for r in prep_rows:
+        pid = r.source_payment_id
+        payment_prepayment_map[pid] = payment_prepayment_map.get(pid, 0.0) + float(r.amount)
+
+    # Calculate rolling balance per agency using smart accounting
+    for inv in prior_inv_rows:
+        net = float(inv.total_amount) - float(inv.paid_amount)
+        if net >= 0:
+            rolling_balances[inv.agency_id] += net
+        else:
+            pids = inv_payment_ids.get(inv.id, [])
+            prepayments_generated = sum(payment_prepayment_map.get(pid, 0.0) for pid in pids)
+            overpayment = abs(net)
+            captured = min(overpayment, prepayments_generated)
+            rolling_balances[inv.agency_id] -= (overpayment - captured)
+
+    return {aid: max(0.0, bal) for aid, bal in rolling_balances.items()}
 
 @b2b_bp.route('/')
 @login_required
@@ -2849,7 +2942,38 @@ def balance_summary():
     agencies = Customer.query.filter(
         (Customer.customer_type == 'Agency') | (Customer.customer_type == 'Corporate')
     ).order_by(Customer.first_name).all()
-    
+
+    all_agency_ids = [a.id for a in agencies]
+
+    # Bulk-calculate rolling balances (4 queries total instead of N*4)
+    rolling_balances = _calculate_all_rolling_balances(all_agency_ids, current_period)
+
+    # Bulk-calculate credit balances for all agencies (2 queries total)
+    credit_rows = db.session.query(
+        AgencyPrepayment.agency_id,
+        AgencyPrepayment.amount,
+        func.coalesce(func.sum(AgencyInvoicePayment.amount), 0).label('allocated')
+    ).outerjoin(
+        AgencyInvoicePayment, AgencyInvoicePayment.prepayment_id == AgencyPrepayment.id
+    ).filter(
+        AgencyPrepayment.agency_id.in_(all_agency_ids)
+    ).group_by(AgencyPrepayment.id, AgencyPrepayment.agency_id, AgencyPrepayment.amount).all()
+
+    credit_balances = {}
+    for r in credit_rows:
+        avail = max(0.0, float(r.amount) - float(r.allocated))
+        credit_balances[r.agency_id] = credit_balances.get(r.agency_id, 0.0) + avail
+
+    # Bulk-fetch current-period invoices for action buttons
+    current_invoices_by_agency = {}
+    if agency_ids_with_current_invoices:
+        cur_invoices = AgencyInvoice.query.filter(
+            AgencyInvoice.agency_id.in_(list(agency_ids_with_current_invoices)),
+            AgencyInvoice.billing_period_id == current_period.id
+        ).all()
+        for inv in cur_invoices:
+            current_invoices_by_agency.setdefault(inv.agency_id, []).append(inv)
+
     summary_data = []
     totals = {
         'invoice_amount': 0,
@@ -2859,27 +2983,22 @@ def balance_summary():
         'credit_balance': 0,
         'total_due': 0
     }
-    
+
     for agency in agencies:
         curr_data = current_invoice_dict.get(agency.id, {'invoice_amount': 0, 'paid_amount': 0, 'outstanding': 0})
         invoice_amount = curr_data['invoice_amount']
         paid_amount = curr_data['paid_amount']
         invoice_outstanding = curr_data['outstanding']
-        
-        previous_balance = _get_rolling_balance_for_period(agency.id, current_period)
-        
-        credit_balance = AgencyPrepayment.get_agency_credit_balance(agency.id)
-        
+
+        previous_balance = rolling_balances.get(agency.id, 0.0)
+        credit_balance = credit_balances.get(agency.id, 0.0)
+
         total_due = max(0, invoice_outstanding + previous_balance - credit_balance)
-        
+
         # Include agencies with ANY outstanding balance (current or previous) or credits
         if invoice_amount > 0 or previous_balance > 0 or total_due > 0 or credit_balance > 0:
-            # Get invoices for this agency (for action buttons)
-            invoices = AgencyInvoice.query.filter_by(
-                agency_id=agency.id,
-                billing_period_id=current_period.id
-            ).all() if agency.id in agency_ids_with_current_invoices else []
-            
+            invoices = current_invoices_by_agency.get(agency.id, [])
+
             summary_data.append({
                 'agency': agency,
                 'invoices': invoices,
@@ -2890,7 +3009,7 @@ def balance_summary():
                 'credit_balance': credit_balance,
                 'total_due': total_due
             })
-            
+
             # Update totals
             totals['invoice_amount'] += invoice_amount
             totals['paid_amount'] += paid_amount
@@ -2962,20 +3081,39 @@ def _balance_summary_pdf_inner():
             current_invoice_dict[agency_id]['paid_amount'] += paid_amount
             current_invoice_dict[agency_id]['outstanding'] += outstanding
     
+    all_agency_ids = [a.id for a in agencies]
+
+    # Bulk calculations (same logic as balance_summary route)
+    rolling_balances = _calculate_all_rolling_balances(all_agency_ids, current_period)
+
+    credit_rows = db.session.query(
+        AgencyPrepayment.agency_id,
+        AgencyPrepayment.amount,
+        func.coalesce(func.sum(AgencyInvoicePayment.amount), 0).label('allocated')
+    ).outerjoin(
+        AgencyInvoicePayment, AgencyInvoicePayment.prepayment_id == AgencyPrepayment.id
+    ).filter(
+        AgencyPrepayment.agency_id.in_(all_agency_ids)
+    ).group_by(AgencyPrepayment.id, AgencyPrepayment.agency_id, AgencyPrepayment.amount).all()
+
+    credit_balances = {}
+    for r in credit_rows:
+        avail = max(0.0, float(r.amount) - float(r.allocated))
+        credit_balances[r.agency_id] = credit_balances.get(r.agency_id, 0.0) + avail
+
     summary_data = []
     totals = {'invoice_amount': 0, 'paid_amount': 0, 'invoice_outstanding': 0, 'previous_balance': 0, 'credit_balance': 0, 'total_due': 0}
-    
+
     for agency in agencies:
         curr_data = current_invoice_dict.get(agency.id, {'invoice_amount': 0, 'paid_amount': 0, 'outstanding': 0})
         invoice_amount = curr_data['invoice_amount']
         paid_amount = curr_data['paid_amount']
         invoice_outstanding = curr_data['outstanding']
-        
-        previous_balance = _get_rolling_balance_for_period(agency.id, current_period)
-        
-        credit_balance = AgencyPrepayment.get_agency_credit_balance(agency.id)
+
+        previous_balance = rolling_balances.get(agency.id, 0.0)
+        credit_balance = credit_balances.get(agency.id, 0.0)
         total_due = max(0, invoice_outstanding + previous_balance - credit_balance)
-        
+
         if invoice_amount > 0 or previous_balance > 0 or credit_balance > 0 or total_due > 0:
             summary_data.append({
                 'agency': agency,
@@ -2992,7 +3130,7 @@ def _balance_summary_pdf_inner():
             totals['previous_balance'] += previous_balance
             totals['credit_balance'] += credit_balance
             totals['total_due'] += total_due
-    
+
     # Create PDF
     buffer = io.BytesIO()
     doc = SimpleDocTemplate(buffer, pagesize=landscape(letter), topMargin=0.5*inch, bottomMargin=0.5*inch,
