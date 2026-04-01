@@ -144,18 +144,35 @@ class AirlineVoucherGenerator:
             if visa_data and isinstance(visa_data, list):
                 visas = visa_data
             
-            # Build a global unique passenger list from ALL segments
-            # A passenger may appear in multiple segments — use first ticket found per name
+            # Build a global unique passenger list from ALL segments.
+            # Passengers may appear in multiple segments (same person, same or different name form).
+            # Deduplication rule: if a name is a word-match substring of another name they are the
+            # same person — keep the longer/more-complete form and merge the ticket number.
             seen_names = {}
             for flight in flights:
                 for p in flight.get('passengers', []):
                     name = p.get('name', '').strip()
                     if not name:
                         continue
-                    if name not in seen_names:
+                    name_lower = name.lower()
+                    # Check if this name is a shorter variant of an already-seen name
+                    canonical = None
+                    for existing in list(seen_names.keys()):
+                        existing_lower = existing.lower()
+                        if name_lower in existing_lower or existing_lower in name_lower:
+                            canonical = existing
+                            break
+                    if canonical is None:
                         seen_names[name] = dict(p)
-                    elif not seen_names[name].get('ticket_number') and p.get('ticket_number'):
-                        seen_names[name] = dict(p)
+                    else:
+                        # Keep the longer (more formal) name form; pick up ticket if missing
+                        longer = name if len(name) > len(canonical) else canonical
+                        if longer != canonical:
+                            entry = seen_names.pop(canonical)
+                            entry['name'] = longer
+                            seen_names[longer] = entry
+                        if not seen_names[longer].get('ticket_number') and p.get('ticket_number'):
+                            seen_names[longer]['ticket_number'] = p.get('ticket_number')
             all_passengers = list(seen_names.values())
 
             result = {
