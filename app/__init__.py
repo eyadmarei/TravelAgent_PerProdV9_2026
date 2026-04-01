@@ -39,16 +39,16 @@ def create_app():
     app.config["SESSION_USE_SIGNER"] = True
     app.config["PERMANENT_SESSION_LIFETIME"] = 86400 * 30  # 30 days
     
-    # Cookie settings - minimal for session ID only
-    app.config["SESSION_COOKIE_SECURE"] = False
+    # Cookie settings - SameSite=None + Secure=True required for cross-origin iframe (Replit canvas)
+    app.config["SESSION_COOKIE_SECURE"] = True
     app.config["SESSION_COOKIE_HTTPONLY"] = True
-    app.config["SESSION_COOKIE_SAMESITE"] = "Lax"
+    app.config["SESSION_COOKIE_SAMESITE"] = "None"
     app.config["SESSION_COOKIE_NAME"] = "session"
     
     # Remember me cookie settings
-    app.config["REMEMBER_COOKIE_SECURE"] = False
+    app.config["REMEMBER_COOKIE_SECURE"] = True
     app.config["REMEMBER_COOKIE_HTTPONLY"] = True
-    app.config["REMEMBER_COOKIE_SAMESITE"] = "Lax"
+    app.config["REMEMBER_COOKIE_SAMESITE"] = "None"
     
     # Ensure preferred URL scheme is https for Replit
     app.config["PREFERRED_URL_SCHEME"] = "https"
