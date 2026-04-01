@@ -26,31 +26,35 @@ def index():
 def hub():
     """Modern hub dashboard with navigation cards and statistics"""
     from sqlalchemy import func
+    from sqlalchemy.orm import load_only
     from app.models.customer import Customer
     from app.models.supplier import Supplier
-    
-    # Get booking status counts
+
+    # All counts in a single GROUP BY query
     status_counts = db.session.query(
         Booking.status,
         func.count(Booking.id)
     ).group_by(Booking.status).all()
-    
+
     counts = {status: count for status, count in status_counts}
     request_count = counts.get(STATUS_REQUEST, 0)
     booked_count = counts.get('BOOKED', 0)
     in_progress_count = counts.get(STATUS_IN_PROGRESS, 0)
     confirmed_count = counts.get(STATUS_CONFIRMED, 0)
-    
-    # Get additional counts for hub statistics
-    total_customers = Customer.query.count()
+
+    # Single count query for suppliers
     total_suppliers = Supplier.query.count()
-    
-    # Get recent bookings for the Operations Hub table
+
+    # Recent bookings — limit keeps this fast
     recent_bookings = Booking.query.order_by(Booking.created_at.desc()).limit(10).all()
-    
-    # Get all customers for quick action modal
-    customers = Customer.query.order_by(Customer.first_name).all()
-    
+
+    # Load only the 4 columns the quick-action modal actually renders
+    customers = Customer.query.options(
+        load_only(Customer.id, Customer.first_name, Customer.last_name, Customer.email)
+    ).order_by(Customer.first_name).all()
+
+    total_customers = len(customers)
+
     return render_template(
         'hub.html',
         request_count=request_count,
