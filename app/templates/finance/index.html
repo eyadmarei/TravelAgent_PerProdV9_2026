@@ -239,6 +239,24 @@
         </div>
     </div>
 
+    <!-- 12-Month Financial Trends Chart -->
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="card shadow-sm">
+                <div class="card-header py-3" style="background: linear-gradient(135deg, #0B1F3B 0%, #1a3a6b 100%); border-bottom: 2px solid #1a3a6b;">
+                    <h6 class="m-0 font-weight-bold text-white">
+                        <i class="fas fa-chart-line me-2"></i> 12-Month Financial Trends
+                    </h6>
+                </div>
+                <div class="card-body">
+                    <div style="position: relative; height: 280px;">
+                        <canvas id="financialTrendsChart"></canvas>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
     <div class="row mb-4">
         <div class="col-12">
             <div class="card shadow-sm" id="revenueBreakdown">
@@ -501,7 +519,8 @@
 <script>
     document.addEventListener('DOMContentLoaded', function() {
         // Financial Trends Chart
-        var trendsCtx = document.getElementById('financialTrendsChart').getContext('2d');
+        var trendsCtx = document.getElementById('financialTrendsChart')?.getContext('2d');
+        if (!trendsCtx) return;
         var trendsData = {
             labels: [
                 {% for month in last_12_months %}
@@ -623,7 +642,8 @@
 
         // Expense Category Chart (add to the new section)
         {% if expense_by_category %}
-        var expenseCategoryCtx = document.getElementById('expenseCategoryChart').getContext('2d');
+        var expenseCategoryCtx = document.getElementById('expenseCategoryChart')?.getContext('2d');
+        if (!expenseCategoryCtx) return;
         var expenseCategoryData = {
             labels: [
                 {% for category, amount in expense_by_category %}
