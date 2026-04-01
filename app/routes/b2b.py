@@ -62,22 +62,21 @@ def _get_rolling_previous_balance(invoice):
 
 def _get_rolling_balance_for_period(agency_id, current_period):
     """Calculate rolling previous balance for an agency up to (but not including) the current period.
-    Uses the same ledger approach: debits + all prior invoice charges - all prior invoice payments.
+    Uses open-item approach: sums only genuinely unpaid previous invoices (positive outstanding).
+    Overpaid invoices are excluded because their surpluses are already tracked as prepayments.
     Returns the rolling balance amount (>= 0)."""
     debit_memo_balance = AgencyDebit.get_agency_debit_balance(agency_id)
-    
+
     prior_invoices = AgencyInvoice.query.filter(
         AgencyInvoice.agency_id == agency_id,
         AgencyInvoice.billing_period_id != current_period.id
     ).order_by(AgencyInvoice.invoice_date.asc()).all()
-    
-    rolling_balance = debit_memo_balance
-    for prev_inv in prior_invoices:
-        rolling_balance += prev_inv.total_amount
-        paid = sum(p.amount for p in prev_inv.payments)
-        rolling_balance -= paid
-    
-    return max(0, rolling_balance)
+
+    unpaid_previous = sum(
+        max(0.0, prev_inv.total_amount - sum(p.amount for p in prev_inv.payments))
+        for prev_inv in prior_invoices
+    )
+    return max(0.0, debit_memo_balance + unpaid_previous)
 
 @b2b_bp.route('/')
 @login_required
