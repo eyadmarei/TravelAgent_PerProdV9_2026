@@ -1,0 +1,493 @@
+
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: var(--font-sans); background: var(--color-background-tertiary); }
+  .dash { padding: 20px 16px; }
+
+  .topbar { display: flex; align-items: center; justify-content: space-between; margin-bottom: 16px; flex-wrap: wrap; gap: 10px; }
+  .topbar-left { display: flex; align-items: center; gap: 10px; }
+  .brand-icon { width: 32px; height: 32px; border-radius: 8px; background: #c8441a; display: flex; align-items: center; justify-content: center; }
+  .brand-icon svg { width: 16px; height: 16px; fill: white; }
+  .brand-title { font-size: 16px; font-weight: 500; color: var(--color-text-primary); }
+  .brand-sub { font-size: 11px; color: var(--color-text-secondary); }
+  .topbar-right { display: flex; gap: 8px; }
+  button { font-family: var(--font-sans); cursor: pointer; }
+  .btn-sm { background: var(--color-background-primary); border: 0.5px solid var(--color-border-secondary); color: var(--color-text-primary); padding: 7px 14px; border-radius: var(--border-radius-md); font-size: 12px; display: flex; align-items: center; gap: 6px; transition: background 0.15s; }
+  .btn-sm:hover { background: var(--color-background-secondary); }
+  .btn-sm svg { width: 13px; height: 13px; flex-shrink: 0; }
+  .btn-accent { background: #c8441a; border-color: #c8441a; color: white; }
+  .btn-accent:hover { background: #a83615; }
+
+  .tabs-row { display: flex; gap: 4px; margin-bottom: 14px; flex-wrap: wrap; }
+  .tab { background: var(--color-background-primary); border: 0.5px solid var(--color-border-tertiary); color: var(--color-text-secondary); padding: 6px 13px; border-radius: var(--border-radius-md); font-size: 12px; transition: all 0.15s; }
+  .tab:hover { color: var(--color-text-primary); border-color: var(--color-border-primary); }
+  .tab.active { background: var(--color-text-primary); color: var(--color-background-primary); border-color: var(--color-text-primary); }
+
+  .date-row { display: flex; align-items: center; gap: 10px; margin-bottom: 20px; flex-wrap: wrap; }
+  .date-field { display: flex; flex-direction: column; gap: 4px; }
+  .date-label { font-size: 10px; color: var(--color-text-secondary); letter-spacing: 0.06em; text-transform: uppercase; font-family: var(--font-mono); }
+  .date-input { display: flex; align-items: center; gap: 8px; background: var(--color-background-primary); border: 0.5px solid var(--color-border-secondary); border-radius: var(--border-radius-md); padding: 8px 12px; font-family: var(--font-mono); font-size: 12px; color: var(--color-text-primary); min-width: 140px; }
+  .date-input svg { width: 13px; height: 13px; stroke: var(--color-text-secondary); flex-shrink: 0; }
+  .date-sep { color: var(--color-text-secondary); font-size: 13px; margin-top: 18px; }
+  .btn-apply { margin-top: 18px; background: var(--color-text-primary); color: var(--color-background-primary); border: none; padding: 9px 18px; border-radius: var(--border-radius-md); font-size: 12px; font-weight: 500; }
+
+  .divider { border: none; border-top: 0.5px solid var(--color-border-tertiary); margin-bottom: 20px; }
+
+  .cards-grid { display: grid; grid-template-columns: repeat(3, minmax(0,1fr)); gap: 12px; margin-bottom: 12px; }
+  @media (max-width: 640px) { .cards-grid { grid-template-columns: 1fr; } }
+
+  .card { background: var(--color-background-primary); border: 0.5px solid var(--color-border-tertiary); border-radius: var(--border-radius-lg); padding: 18px 20px; cursor: pointer; transition: border-color 0.18s, transform 0.18s; }
+  .card:hover { border-color: var(--color-border-primary); transform: translateY(-2px); }
+  .card.selected { border: 1.5px solid var(--color-text-primary); transform: translateY(0); }
+
+  .card-top-bar { height: 3px; border-radius: 3px; margin-bottom: 14px; }
+  .bar-red { background: #c8441a; } .bar-amber { background: #BA7517; } .bar-green { background: #3B6D11; }
+
+  .card-icon { width: 32px; height: 32px; border-radius: 8px; display: flex; align-items: center; justify-content: center; margin-bottom: 12px; }
+  .icon-red { background: rgba(200,68,26,0.1); } .icon-amber { background: rgba(186,117,23,0.1); } .icon-green { background: rgba(59,109,17,0.1); }
+  .card-icon svg { width: 15px; height: 15px; }
+
+  .card-title { font-size: 13px; font-weight: 500; color: var(--color-text-primary); margin-bottom: 3px; }
+  .card-desc { font-size: 11px; color: var(--color-text-secondary); line-height: 1.5; margin-bottom: 16px; }
+  .card-amount { font-family: var(--font-mono); font-size: 28px; font-weight: 500; line-height: 1; margin-bottom: 4px; }
+  .amt-red { color: #c8441a; } .amt-dark { color: var(--color-text-primary); } .amt-green { color: #3B6D11; }
+  .card-sub { font-size: 11px; color: var(--color-text-secondary); font-family: var(--font-mono); margin-bottom: 14px; }
+
+  .badge { display: inline-flex; align-items: center; gap: 4px; padding: 3px 10px; border-radius: 100px; font-size: 11px; font-family: var(--font-mono); margin-bottom: 14px; }
+  .badge-red { background: rgba(200,68,26,0.1); color: #993C1D; }
+  .badge-muted { background: var(--color-background-secondary); color: var(--color-text-secondary); }
+  .badge-green { background: rgba(59,109,17,0.1); color: #3B6D11; }
+
+  .card-arrow { display: flex; align-items: center; gap: 5px; font-size: 11px; color: var(--color-text-secondary); transition: color 0.15s; }
+  .card:hover .card-arrow { color: var(--color-text-primary); }
+  .card-arrow svg { width: 12px; height: 12px; transition: transform 0.15s; }
+  .card:hover .card-arrow svg { transform: translateX(3px); }
+
+  .detail-panel { background: var(--color-background-primary); border: 0.5px solid var(--color-border-tertiary); border-radius: var(--border-radius-lg); padding: 0; margin-bottom: 12px; display: none; overflow: hidden; animation: slideIn 0.2s ease; }
+  .detail-panel.open { display: block; }
+  @keyframes slideIn { from { opacity: 0; transform: translateY(-6px); } to { opacity: 1; transform: translateY(0); } }
+
+  .panel-header { display: flex; align-items: center; justify-content: space-between; padding: 16px 20px 14px; border-bottom: 0.5px solid var(--color-border-tertiary); }
+  .panel-title { font-size: 14px; font-weight: 500; color: var(--color-text-primary); }
+  .panel-close { background: var(--color-background-secondary); border: 0.5px solid var(--color-border-tertiary); color: var(--color-text-secondary); width: 26px; height: 26px; border-radius: 6px; display: flex; align-items: center; justify-content: center; font-size: 13px; cursor: pointer; }
+  .panel-close:hover { color: var(--color-text-primary); }
+
+  .metrics-row { display: flex; gap: 0; border-bottom: 0.5px solid var(--color-border-tertiary); }
+  .metric { flex: 1; padding: 14px 20px; border-right: 0.5px solid var(--color-border-tertiary); }
+  .metric:last-child { border-right: none; }
+  .metric-label { font-size: 10px; color: var(--color-text-secondary); text-transform: uppercase; letter-spacing: 0.07em; font-family: var(--font-mono); margin-bottom: 5px; }
+  .metric-val { font-family: var(--font-mono); font-size: 20px; font-weight: 500; color: var(--color-text-primary); }
+  .metric-val.red { color: #c8441a; } .metric-val.green { color: #3B6D11; }
+
+  .panel-body { padding: 16px 20px; }
+
+  .section-label { font-size: 10px; font-weight: 500; text-transform: uppercase; letter-spacing: 0.08em; color: var(--color-text-secondary); margin-bottom: 10px; font-family: var(--font-mono); }
+
+  .chart-wrap { position: relative; width: 100%; margin-bottom: 20px; }
+
+  .data-table { width: 100%; border-collapse: collapse; font-size: 12px; }
+  .data-table thead tr { background: var(--color-background-secondary); }
+  .data-table th { text-align: left; padding: 9px 12px; font-size: 10px; font-weight: 500; text-transform: uppercase; letter-spacing: 0.07em; color: var(--color-text-secondary); font-family: var(--font-mono); border-bottom: 0.5px solid var(--color-border-tertiary); }
+  .data-table th:last-child { text-align: right; }
+  .data-table td { padding: 10px 12px; border-bottom: 0.5px solid var(--color-border-tertiary); color: var(--color-text-primary); vertical-align: middle; }
+  .data-table td:last-child { text-align: right; font-family: var(--font-mono); font-size: 13px; }
+  .data-table tbody tr:last-child td { border-bottom: none; }
+  .data-table tbody tr:hover { background: var(--color-background-secondary); }
+
+  .tfoot-row td { padding: 10px 12px; background: var(--color-background-secondary); font-weight: 500; font-size: 12px; border-top: 0.5px solid var(--color-border-primary); }
+  .tfoot-row td:last-child { font-family: var(--font-mono); font-size: 13px; text-align: right; }
+
+  .status-pill { display: inline-block; padding: 2px 9px; border-radius: 100px; font-size: 10px; font-family: var(--font-mono); font-weight: 500; }
+  .pill-paid { background: rgba(59,109,17,0.1); color: #3B6D11; }
+  .pill-pending { background: rgba(186,117,23,0.1); color: #BA7517; }
+  .pill-cost { background: rgba(200,68,26,0.1); color: #993C1D; }
+  .pill-none { background: var(--color-background-secondary); color: var(--color-text-secondary); }
+
+  .cat-dot { width: 8px; height: 8px; border-radius: 50%; display: inline-block; margin-right: 6px; flex-shrink: 0; }
+
+  .ask-btn { background: var(--color-background-secondary); border: 0.5px solid var(--color-border-secondary); color: var(--color-text-primary); padding: 8px 14px; border-radius: var(--border-radius-md); font-size: 12px; display: flex; align-items: center; gap: 5px; margin-top: 16px; transition: background 0.15s; width: fit-content; }
+  .ask-btn:hover { background: var(--color-background-tertiary); }
+
+  .mini-cards { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: 12px; }
+  @media (max-width: 500px) { .mini-cards { grid-template-columns: 1fr; } }
+  .mini-card { background: var(--color-background-primary); border: 0.5px solid var(--color-border-tertiary); border-radius: var(--border-radius-lg); padding: 16px 18px; }
+  .mini-card-title { font-size: 12px; font-weight: 500; color: var(--color-text-primary); margin-bottom: 2px; }
+  .mini-card-desc { font-size: 11px; color: var(--color-text-secondary); margin-bottom: 10px; }
+  .mini-card-val { font-family: var(--font-mono); font-size: 18px; color: var(--color-text-secondary); }
+
+  .empty-state { text-align: center; padding: 32px 20px; color: var(--color-text-secondary); font-size: 13px; }
+  .empty-icon { font-size: 28px; margin-bottom: 8px; opacity: 0.4; }
+</style>
+
+<div class="dash">
+
+  <div class="topbar">
+    <div class="topbar-left">
+      <div class="brand-icon">
+        <svg viewBox="0 0 24 24"><path d="M3 3h18v2H3V3zm0 4h12v2H3V7zm0 4h18v2H3v-2zm0 4h12v2H3v-2zm0 4h18v2H3v-2z"/></svg>
+      </div>
+      <div>
+        <div class="brand-title">Financial Reports</div>
+        <div class="brand-sub">Apr 01 – Apr 30, 2026</div>
+      </div>
+    </div>
+    <div class="topbar-right">
+      <button class="btn-sm">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M8 3v3a2 2 0 0 1-2 2H3m18 0h-3a2 2 0 0 1-2-2V3m0 18v-3a2 2 0 0 1 2-2h3M3 16h3a2 2 0 0 1 2 2v3"/></svg>
+        Cash Flow
+      </button>
+      <button class="btn-sm btn-accent">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="5" y="2" width="14" height="20" rx="2"/><line x1="9" y1="7" x2="15" y2="7"/><line x1="9" y1="11" x2="15" y2="11"/><line x1="9" y1="15" x2="13" y2="15"/></svg>
+        Expenses
+      </button>
+    </div>
+  </div>
+
+  <div class="tabs-row">
+    <button class="tab active" onclick="setTab(this)">This Month</button>
+    <button class="tab" onclick="setTab(this)">Last Month</button>
+    <button class="tab" onclick="setTab(this)">This Quarter</button>
+    <button class="tab" onclick="setTab(this)">Last Quarter</button>
+    <button class="tab" onclick="setTab(this)">This Year</button>
+    <button class="tab" onclick="setTab(this)">Custom</button>
+  </div>
+
+  <div class="date-row">
+    <div class="date-field">
+      <div class="date-label">From</div>
+      <div class="date-input">
+        <svg viewBox="0 0 24 24" fill="none" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+        01/04/2026
+      </div>
+    </div>
+    <span class="date-sep">→</span>
+    <div class="date-field">
+      <div class="date-label">To</div>
+      <div class="date-input">
+        <svg viewBox="0 0 24 24" fill="none" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+        30/04/2026
+      </div>
+    </div>
+    <button class="btn-apply">Apply</button>
+  </div>
+
+  <hr class="divider">
+
+  <div class="cards-grid">
+    <div class="card" id="card-pl" onclick="openPanel('pl')">
+      <div class="card-top-bar bar-red"></div>
+      <div class="card-icon icon-red">
+        <svg viewBox="0 0 24 24" fill="none" stroke="#c8441a" stroke-width="2"><polyline points="22 7 13.5 15.5 8.5 10.5 2 17"/><polyline points="16 7 22 7 22 13"/></svg>
+      </div>
+      <div class="card-title">Profit &amp; Loss</div>
+      <div class="card-desc">Revenue, supplier costs &amp; net profit for the period</div>
+      <div class="card-amount amt-red">$436</div>
+      <div class="card-sub">Net result</div>
+      <div class="badge badge-red">▼ −83.8% margin</div>
+      <div class="card-arrow">View report <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg></div>
+    </div>
+
+    <div class="card" id="card-exp" onclick="openPanel('exp')">
+      <div class="card-top-bar bar-amber"></div>
+      <div class="card-icon icon-amber">
+        <svg viewBox="0 0 24 24" fill="none" stroke="#BA7517" stroke-width="2"><rect x="5" y="2" width="14" height="20" rx="2"/><line x1="9" y1="7" x2="15" y2="7"/><line x1="9" y1="11" x2="15" y2="11"/><line x1="9" y1="15" x2="13" y2="15"/></svg>
+      </div>
+      <div class="card-title">Expense Summary</div>
+      <div class="card-desc">Operational expenses broken down by category</div>
+      <div class="card-amount amt-dark">$0</div>
+      <div class="card-sub">Total expenses</div>
+      <div class="badge badge-muted">○ 0 expenses</div>
+      <div class="card-arrow">View breakdown <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg></div>
+    </div>
+
+    <div class="card" id="card-rev" onclick="openPanel('rev')">
+      <div class="card-top-bar bar-green"></div>
+      <div class="card-icon icon-green">
+        <svg viewBox="0 0 24 24" fill="none" stroke="#3B6D11" stroke-width="2"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
+      </div>
+      <div class="card-title">Revenue Summary</div>
+      <div class="card-desc">Income by service type across invoiced bookings</div>
+      <div class="card-amount amt-green">$520</div>
+      <div class="card-sub">Gross revenue</div>
+      <div class="badge badge-green">▲ 3 invoices</div>
+      <div class="card-arrow">View invoices <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg></div>
+    </div>
+  </div>
+
+  <!-- P&L Panel -->
+  <div class="detail-panel" id="panel-pl">
+    <div class="panel-header">
+      <div class="panel-title">Profit &amp; Loss — April 2026</div>
+      <button class="panel-close" onclick="closePanel('pl')">✕</button>
+    </div>
+    <div class="metrics-row">
+      <div class="metric"><div class="metric-label">Revenue</div><div class="metric-val green">$520</div></div>
+      <div class="metric"><div class="metric-label">Total Costs</div><div class="metric-val red">$84</div></div>
+      <div class="metric"><div class="metric-label">Net Profit</div><div class="metric-val red">$436</div></div>
+      <div class="metric"><div class="metric-label">Margin</div><div class="metric-val red">−83.8%</div></div>
+    </div>
+    <div class="panel-body">
+      <div class="chart-wrap" style="height:180px;">
+        <canvas id="plChart"></canvas>
+      </div>
+      <div class="section-label">Line-by-line breakdown</div>
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th>Description</th>
+            <th>Category</th>
+            <th>Date</th>
+            <th>Type</th>
+            <th>Amount</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>Consulting — Client A</td>
+            <td>Services</td>
+            <td>04 Apr</td>
+            <td><span class="status-pill pill-paid">Revenue</span></td>
+            <td style="color:#3B6D11">+$200</td>
+          </tr>
+          <tr>
+            <td>Photography Package</td>
+            <td>Services</td>
+            <td>11 Apr</td>
+            <td><span class="status-pill pill-paid">Revenue</span></td>
+            <td style="color:#3B6D11">+$180</td>
+          </tr>
+          <tr>
+            <td>Workshop — Client C</td>
+            <td>Training</td>
+            <td>22 Apr</td>
+            <td><span class="status-pill pill-paid">Revenue</span></td>
+            <td style="color:#3B6D11">+$140</td>
+          </tr>
+          <tr>
+            <td>Supplier — Equipment rental</td>
+            <td>Operations</td>
+            <td>08 Apr</td>
+            <td><span class="status-pill pill-cost">Cost</span></td>
+            <td style="color:#c8441a">−$50</td>
+          </tr>
+          <tr>
+            <td>Supplier — Consumables</td>
+            <td>Materials</td>
+            <td>15 Apr</td>
+            <td><span class="status-pill pill-cost">Cost</span></td>
+            <td style="color:#c8441a">−$34</td>
+          </tr>
+        </tbody>
+        <tfoot>
+          <tr class="tfoot-row">
+            <td colspan="4">Net Profit</td>
+            <td style="color:#c8441a">$436</td>
+          </tr>
+        </tfoot>
+      </table>
+      <button class="ask-btn" onclick="sendPrompt('Explain my profit and loss for April 2026 — why is the margin −83.8%?')">Ask Claude to analyse ↗</button>
+    </div>
+  </div>
+
+  <!-- Expense Panel -->
+  <div class="detail-panel" id="panel-exp">
+    <div class="panel-header">
+      <div class="panel-title">Expense Summary — April 2026</div>
+      <button class="panel-close" onclick="closePanel('exp')">✕</button>
+    </div>
+    <div class="metrics-row">
+      <div class="metric"><div class="metric-label">Total Expenses</div><div class="metric-val">$0</div></div>
+      <div class="metric"><div class="metric-label">Categories</div><div class="metric-val">0</div></div>
+      <div class="metric"><div class="metric-label">Avg per Day</div><div class="metric-val">$0</div></div>
+      <div class="metric"><div class="metric-label">Largest Item</div><div class="metric-val">—</div></div>
+    </div>
+    <div class="panel-body">
+      <div class="section-label">Expense transactions</div>
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th>Description</th>
+            <th>Category</th>
+            <th>Date</th>
+            <th>Status</th>
+            <th>Amount</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td colspan="5">
+              <div class="empty-state">
+                <div class="empty-icon">○</div>
+                No expenses recorded for this period
+              </div>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+      <button class="ask-btn" onclick="sendPrompt('How should I track and categorise business expenses for better financial reporting?')">Ask Claude for tips ↗</button>
+    </div>
+  </div>
+
+  <!-- Revenue Panel -->
+  <div class="detail-panel" id="panel-rev">
+    <div class="panel-header">
+      <div class="panel-title">Revenue Summary — April 2026</div>
+      <button class="panel-close" onclick="closePanel('rev')">✕</button>
+    </div>
+    <div class="metrics-row">
+      <div class="metric"><div class="metric-label">Gross Revenue</div><div class="metric-val green">$520</div></div>
+      <div class="metric"><div class="metric-label">Invoices</div><div class="metric-val">3</div></div>
+      <div class="metric"><div class="metric-label">Avg Invoice</div><div class="metric-val green">$173</div></div>
+      <div class="metric"><div class="metric-label">Outstanding</div><div class="metric-val">$140</div></div>
+    </div>
+    <div class="panel-body">
+      <div class="chart-wrap" style="height:160px;">
+        <canvas id="revChart"></canvas>
+      </div>
+      <div class="section-label">Invoice breakdown</div>
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th>Invoice #</th>
+            <th>Client</th>
+            <th>Service</th>
+            <th>Due Date</th>
+            <th>Status</th>
+            <th>Amount</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td style="font-family:var(--font-mono);font-size:11px;color:var(--color-text-secondary)">#INV-001</td>
+            <td>Client A</td>
+            <td>Consulting</td>
+            <td style="font-family:var(--font-mono);font-size:11px">10 Apr</td>
+            <td><span class="status-pill pill-paid">Paid</span></td>
+            <td style="color:#3B6D11">$200</td>
+          </tr>
+          <tr>
+            <td style="font-family:var(--font-mono);font-size:11px;color:var(--color-text-secondary)">#INV-002</td>
+            <td>Client B</td>
+            <td>Photography</td>
+            <td style="font-family:var(--font-mono);font-size:11px">18 Apr</td>
+            <td><span class="status-pill pill-paid">Paid</span></td>
+            <td style="color:#3B6D11">$180</td>
+          </tr>
+          <tr>
+            <td style="font-family:var(--font-mono);font-size:11px;color:var(--color-text-secondary)">#INV-003</td>
+            <td>Client C</td>
+            <td>Workshop</td>
+            <td style="font-family:var(--font-mono);font-size:11px">30 Apr</td>
+            <td><span class="status-pill pill-pending">Pending</span></td>
+            <td style="color:#BA7517">$140</td>
+          </tr>
+        </tbody>
+        <tfoot>
+          <tr class="tfoot-row">
+            <td colspan="5">Total Revenue</td>
+            <td style="color:#3B6D11">$520</td>
+          </tr>
+        </tfoot>
+      </table>
+      <button class="ask-btn" onclick="sendPrompt('INV-003 for $140 is still pending — how should I follow up with Client C?')">Ask Claude to draft a follow-up ↗</button>
+    </div>
+  </div>
+
+  <div class="mini-cards">
+    <div class="mini-card">
+      <div class="mini-card-title">Outstanding Invoices</div>
+      <div class="mini-card-desc">Unpaid invoices awaiting settlement</div>
+      <div class="mini-card-val" style="color:#BA7517;font-size:20px">$140</div>
+    </div>
+    <div class="mini-card">
+      <div class="mini-card-title">Tax Summary</div>
+      <div class="mini-card-desc">Estimated obligations for the period</div>
+      <div class="mini-card-val">—</div>
+    </div>
+  </div>
+
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
+<script>
+function setTab(el) {
+  document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+  el.classList.add('active');
+}
+
+let activePanel = null;
+let chartsBuilt = {};
+
+function openPanel(id) {
+  if (activePanel && activePanel !== id) closePanel(activePanel);
+  const panel = document.getElementById('panel-' + id);
+  const card = document.getElementById('card-' + id);
+  const isOpen = panel.classList.contains('open');
+  panel.classList.toggle('open', !isOpen);
+  card.classList.toggle('selected', !isOpen);
+  activePanel = !isOpen ? id : null;
+  if (!isOpen) setTimeout(() => buildChart(id), 60);
+}
+
+function closePanel(id) {
+  document.getElementById('panel-' + id).classList.remove('open');
+  document.getElementById('card-' + id).classList.remove('selected');
+  if (activePanel === id) activePanel = null;
+}
+
+const isDark = matchMedia('(prefers-color-scheme: dark)').matches;
+const gridColor = isDark ? 'rgba(255,255,255,0.07)' : 'rgba(0,0,0,0.06)';
+const tickColor = isDark ? 'rgba(255,255,255,0.4)' : 'rgba(0,0,0,0.38)';
+
+function buildChart(id) {
+  if (chartsBuilt[id]) return;
+  chartsBuilt[id] = true;
+
+  if (id === 'pl') {
+    new Chart(document.getElementById('plChart'), {
+      type: 'bar',
+      data: {
+        labels: ['Revenue', 'Supplier Costs', 'Net Profit'],
+        datasets: [{
+          data: [520, 84, 436],
+          backgroundColor: ['#3B6D11', '#c8441a', '#c8441a'],
+          borderRadius: 5,
+          borderSkipped: false
+        }]
+      },
+      options: {
+        responsive: true, maintainAspectRatio: false,
+        plugins: { legend: { display: false } },
+        scales: {
+          x: { grid: { color: gridColor }, ticks: { color: tickColor, font: { size: 11 } } },
+          y: { grid: { color: gridColor }, ticks: { color: tickColor, font: { size: 11 }, callback: v => '$' + v } }
+        }
+      }
+    });
+  }
+
+  if (id === 'rev') {
+    new Chart(document.getElementById('revChart'), {
+      type: 'bar',
+      data: {
+        labels: ['#INV-001 · Client A', '#INV-002 · Client B', '#INV-003 · Client C'],
+        datasets: [{
+          data: [200, 180, 140],
+          backgroundColor: ['#3B6D11', '#3B6D11', '#BA7517'],
+          borderRadius: 5,
+          borderSkipped: false
+        }]
+      },
+      options: {
+        indexAxis: 'y',
+        responsive: true, maintainAspectRatio: false,
+        plugins: { legend: { display: false } },
+        scales: {
+          x: { grid: { color: gridColor }, ticks: { color: tickColor, font: { size: 11 }, callback: v => '$' + v } },
+          y: { grid: { display: false }, ticks: { color: tickColor, font: { size: 11 } } }
+        }
+      }
+    });
+  }
+}
+</script>

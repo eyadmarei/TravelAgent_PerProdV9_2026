@@ -1,229 +1,469 @@
 {% extends 'base.html' %}
-
-{% block title %}Financial Reports - TravelBookPro{% endblock %}
+{% block title %}Financial Reports{% endblock %}
 
 {% block styles %}
 {{ super() }}
 <style>
-    /* ── Page ── */
-    .reports-page { max-width: 1100px; margin: 0 auto; }
+  :root {
+    --color-text-primary: #0f172a;
+    --color-text-secondary: #64748b;
+    --color-background-primary: #ffffff;
+    --color-background-secondary: #f8fafc;
+    --color-background-tertiary: #f1f5f9;
+    --color-border-primary: #94a3b8;
+    --color-border-secondary: #cbd5e1;
+    --color-border-tertiary: #e2e8f0;
+    --border-radius-md: 8px;
+    --border-radius-lg: 10px;
+    --font-mono: 'SF Mono','Consolas','Liberation Mono',monospace;
+  }
+  .fr-wrap { padding: 4px 0 32px; max-width: 1100px; margin: 0 auto; }
 
-    /* ── Period Pills ── */
-    .period-pills { display: flex; flex-wrap: wrap; gap: 8px; }
-    .period-pill {
-        padding: 6px 16px;
-        border-radius: 20px;
-        border: 1.5px solid #dee2e6;
-        background: #fff;
-        color: #555;
-        font-size: 0.85rem;
-        font-weight: 500;
-        cursor: pointer;
-        transition: all 0.15s ease;
-        white-space: nowrap;
-    }
-    .period-pill:hover  { border-color: #0B1F3B; color: #0B1F3B; }
-    .period-pill.active { background: #0B1F3B; border-color: #0B1F3B; color: #fff; font-weight: 600; }
+  /* Topbar */
+  .fr-topbar { display:flex; align-items:center; justify-content:space-between; margin-bottom:18px; flex-wrap:wrap; gap:10px; }
+  .fr-topbar-left { display:flex; align-items:center; gap:10px; }
+  .fr-brand-icon { width:32px; height:32px; border-radius:8px; background:#0B1F3B; display:flex; align-items:center; justify-content:center; flex-shrink:0; }
+  .fr-brand-icon i { color:#F36B21; font-size:13px; }
+  .fr-title { font-size:15px; font-weight:600; color:var(--color-text-primary); }
+  .fr-sub { font-size:11px; color:var(--color-text-secondary); }
+  .fr-topbar-right { display:flex; gap:6px; }
+  .fr-btn { background:var(--color-background-primary); border:0.5px solid var(--color-border-secondary); color:var(--color-text-primary); padding:7px 13px; border-radius:var(--border-radius-md); font-size:12px; display:inline-flex; align-items:center; gap:6px; cursor:pointer; text-decoration:none; transition:background .15s; }
+  .fr-btn:hover { background:var(--color-background-secondary); color:var(--color-text-primary); text-decoration:none; }
+  .fr-btn-accent { background:#0B1F3B; border-color:#0B1F3B; color:#fff; }
+  .fr-btn-accent:hover { background:#162d56; color:#fff; }
 
-    /* ── Custom date inputs ── */
-    #custom-range-box {
-        display: none;
-        background: #f8f9fa;
-        border: 1.5px solid #dee2e6;
-        border-radius: 10px;
-        padding: 16px 20px;
-    }
+  /* Tabs */
+  .fr-tabs { display:flex; gap:4px; margin-bottom:14px; flex-wrap:wrap; }
+  .fr-tab { background:var(--color-background-primary); border:0.5px solid var(--color-border-tertiary); color:var(--color-text-secondary); padding:6px 13px; border-radius:var(--border-radius-md); font-size:12px; cursor:pointer; transition:all .15s; }
+  .fr-tab:hover { color:var(--color-text-primary); border-color:var(--color-border-primary); }
+  .fr-tab.active { background:var(--color-text-primary); color:#fff; border-color:var(--color-text-primary); }
 
-    /* ── Report Cards ── */
-    .report-card {
-        display: flex;
-        align-items: center;
-        background: #fff;
-        border-radius: 12px;
-        border: 1.5px solid #e9ecef;
-        border-left: 5px solid var(--cc, #0B1F3B);
-        padding: 20px 24px;
-        cursor: pointer;
-        text-decoration: none;
-        color: inherit;
-        transition: box-shadow 0.18s ease, transform 0.18s ease;
-        user-select: none;
-    }
-    .report-card:hover {
-        box-shadow: 0 8px 24px rgba(0,0,0,0.11);
-        transform: translateY(-3px);
-        text-decoration: none;
-        color: inherit;
-    }
-    .report-card:active { transform: translateY(-1px); }
+  /* Date row */
+  .fr-date-row { display:flex; align-items:flex-end; gap:10px; margin-bottom:20px; flex-wrap:wrap; }
+  .fr-date-field { display:flex; flex-direction:column; gap:4px; }
+  .fr-date-label { font-size:10px; color:var(--color-text-secondary); letter-spacing:.06em; text-transform:uppercase; font-family:var(--font-mono); }
+  .fr-date-input { display:flex; align-items:center; gap:7px; background:var(--color-background-primary); border:0.5px solid var(--color-border-secondary); border-radius:var(--border-radius-md); padding:7px 11px; font-family:var(--font-mono); font-size:12px; color:var(--color-text-primary); }
+  .fr-date-input input[type=date] { border:none; background:transparent; font-family:var(--font-mono); font-size:12px; color:var(--color-text-primary); outline:none; min-width:120px; }
+  .fr-date-sep { color:var(--color-text-secondary); font-size:13px; padding-bottom:4px; }
+  .fr-apply { background:var(--color-text-primary); color:#fff; border:none; padding:8px 16px; border-radius:var(--border-radius-md); font-size:12px; font-weight:500; cursor:pointer; }
+  #fr-custom-dates { display:none; }
 
-    .report-card[data-report-type="profit_loss"]       { --cc: #0B1F3B; }
-    .report-card[data-report-type="expense_summary"]   { --cc: #dc3545; }
-    .report-card[data-report-type="revenue_summary"]   { --cc: #198754; }
-    .report-card[data-report-type="supplier_payments"] { --cc: #0d6efd; }
+  /* Divider */
+  .fr-divider { border:none; border-top:0.5px solid var(--color-border-tertiary); margin-bottom:20px; }
 
-    .rc-icon {
-        width: 52px; height: 52px; border-radius: 50%;
-        background: var(--cc, #0B1F3B);
-        display: flex; align-items: center; justify-content: center;
-        flex-shrink: 0;
-        margin-right: 20px;
-    }
-    .rc-icon i { font-size: 1.3rem; color: #fff; }
+  /* Cards */
+  .fr-cards { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:12px; margin-bottom:12px; }
+  @media(max-width:900px){.fr-cards{grid-template-columns:repeat(2,1fr);}}
+  @media(max-width:480px){.fr-cards{grid-template-columns:1fr;}}
 
-    .rc-body { flex: 1; min-width: 0; }
-    .rc-title { font-size: 1rem; font-weight: 700; color: #1a1a1a; margin-bottom: 2px; }
-    .rc-desc  { font-size: 0.82rem; color: #888; }
+  .fr-card { background:var(--color-background-primary); border:0.5px solid var(--color-border-tertiary); border-radius:var(--border-radius-lg); padding:18px 18px 16px; cursor:pointer; transition:border-color .18s,transform .18s,box-shadow .18s; }
+  .fr-card:hover { border-color:var(--color-border-primary); transform:translateY(-2px); box-shadow:0 6px 20px rgba(0,0,0,.08); }
+  .fr-card.selected { border:1.5px solid var(--color-text-primary); transform:translateY(0); box-shadow:0 4px 12px rgba(0,0,0,.1); }
 
-    .rc-metric { text-align: right; flex-shrink: 0; margin-left: 20px; }
-    .rc-value  { font-size: 1.5rem; font-weight: 700; color: var(--cc, #333); line-height: 1.1; }
-    .rc-sub    { font-size: 0.78rem; color: #999; margin-top: 1px; }
+  .fr-card-bar { height:3px; border-radius:3px; margin-bottom:14px; }
+  .bar-navy { background:#0B1F3B; } .bar-red { background:#dc3545; } .bar-green { background:#198754; } .bar-blue { background:#0d6efd; }
 
-    .rc-arrow {
-        margin-left: 20px; flex-shrink: 0;
-        width: 36px; height: 36px; border-radius: 50%;
-        border: 1.5px solid var(--cc, #ccc);
-        display: flex; align-items: center; justify-content: center;
-        color: var(--cc, #333);
-        transition: background 0.18s, color 0.18s;
-    }
-    .report-card:hover .rc-arrow {
-        background: var(--cc, #0B1F3B);
-        color: #fff;
-    }
+  .fr-card-icon { width:30px; height:30px; border-radius:8px; display:flex; align-items:center; justify-content:center; margin-bottom:10px; }
+  .icon-navy { background:rgba(11,31,59,.1); } .icon-red { background:rgba(220,53,69,.1); } .icon-green { background:rgba(25,135,84,.1); } .icon-blue { background:rgba(13,110,253,.1); }
+  .icon-navy i { color:#0B1F3B; } .icon-red i { color:#dc3545; } .icon-green i { color:#198754; } .icon-blue i { color:#0d6efd; }
+  .fr-card-icon i { font-size:13px; }
+
+  .fr-card-title { font-size:13px; font-weight:500; color:var(--color-text-primary); margin-bottom:3px; }
+  .fr-card-desc { font-size:11px; color:var(--color-text-secondary); line-height:1.5; margin-bottom:14px; }
+  .fr-card-amount { font-family:var(--font-mono); font-size:26px; font-weight:500; line-height:1; margin-bottom:3px; }
+  .amt-navy { color:#0B1F3B; } .amt-red { color:#dc3545; } .amt-green { color:#198754; } .amt-blue { color:#0d6efd; } .amt-dark { color:var(--color-text-primary); }
+  .fr-card-sub { font-size:11px; color:var(--color-text-secondary); font-family:var(--font-mono); margin-bottom:12px; }
+
+  .fr-badge { display:inline-flex; align-items:center; gap:4px; padding:2px 9px; border-radius:100px; font-size:10px; font-family:var(--font-mono); margin-bottom:12px; }
+  .badge-navy { background:rgba(11,31,59,.08); color:#0B1F3B; }
+  .badge-red { background:rgba(220,53,69,.08); color:#dc3545; }
+  .badge-green { background:rgba(25,135,84,.08); color:#198754; }
+  .badge-blue { background:rgba(13,110,253,.08); color:#0d6efd; }
+  .badge-muted { background:var(--color-background-secondary); color:var(--color-text-secondary); }
+
+  .fr-card-arrow { display:flex; align-items:center; gap:5px; font-size:11px; color:var(--color-text-secondary); transition:color .15s; }
+  .fr-card:hover .fr-card-arrow { color:var(--color-text-primary); }
+  .fr-card-arrow i { transition:transform .15s; font-size:10px; }
+  .fr-card:hover .fr-card-arrow i { transform:translateX(3px); }
+
+  /* Detail panels */
+  .fr-panel { background:var(--color-background-primary); border:0.5px solid var(--color-border-tertiary); border-radius:var(--border-radius-lg); margin-bottom:12px; display:none; overflow:hidden; animation:fr-slide .2s ease; }
+  .fr-panel.open { display:block; }
+  @keyframes fr-slide { from{opacity:0;transform:translateY(-6px)} to{opacity:1;transform:translateY(0)} }
+
+  .fr-panel-header { display:flex; align-items:center; justify-content:space-between; padding:14px 18px 12px; border-bottom:0.5px solid var(--color-border-tertiary); }
+  .fr-panel-title { font-size:13px; font-weight:600; color:var(--color-text-primary); }
+  .fr-panel-close { background:var(--color-background-secondary); border:0.5px solid var(--color-border-tertiary); color:var(--color-text-secondary); width:24px; height:24px; border-radius:6px; display:flex; align-items:center; justify-content:center; font-size:12px; cursor:pointer; }
+  .fr-panel-close:hover { color:var(--color-text-primary); }
+
+  .fr-metrics { display:flex; gap:0; border-bottom:0.5px solid var(--color-border-tertiary); }
+  .fr-metric { flex:1; padding:12px 18px; border-right:0.5px solid var(--color-border-tertiary); }
+  .fr-metric:last-child { border-right:none; }
+  .fr-metric-label { font-size:10px; color:var(--color-text-secondary); text-transform:uppercase; letter-spacing:.07em; font-family:var(--font-mono); margin-bottom:4px; }
+  .fr-metric-val { font-family:var(--font-mono); font-size:18px; font-weight:500; color:var(--color-text-primary); }
+  .fr-metric-val.red { color:#dc3545; } .fr-metric-val.green { color:#198754; } .fr-metric-val.blue { color:#0d6efd; } .fr-metric-val.navy { color:#0B1F3B; }
+
+  .fr-panel-body { padding:16px 18px; }
+  .fr-section-label { font-size:10px; font-weight:500; text-transform:uppercase; letter-spacing:.08em; color:var(--color-text-secondary); margin-bottom:10px; font-family:var(--font-mono); }
+
+  .fr-data-table { width:100%; border-collapse:collapse; font-size:12px; }
+  .fr-data-table thead tr { background:var(--color-background-secondary); }
+  .fr-data-table th { text-align:left; padding:8px 11px; font-size:10px; font-weight:500; text-transform:uppercase; letter-spacing:.07em; color:var(--color-text-secondary); font-family:var(--font-mono); border-bottom:0.5px solid var(--color-border-tertiary); }
+  .fr-data-table th:last-child { text-align:right; }
+  .fr-data-table td { padding:9px 11px; border-bottom:0.5px solid var(--color-border-tertiary); color:var(--color-text-primary); vertical-align:middle; }
+  .fr-data-table td:last-child { text-align:right; font-family:var(--font-mono); font-size:12px; }
+  .fr-data-table tbody tr:last-child td { border-bottom:none; }
+  .fr-data-table tbody tr:hover { background:var(--color-background-secondary); }
+  .fr-tfoot td { padding:9px 11px; background:var(--color-background-secondary); font-weight:600; font-size:12px; border-top:0.5px solid var(--color-border-primary); }
+  .fr-tfoot td:last-child { text-align:right; font-family:var(--font-mono); }
+
+  .fr-status { display:inline-block; padding:2px 8px; border-radius:100px; font-size:10px; font-family:var(--font-mono); font-weight:500; }
+  .s-paid { background:rgba(25,135,84,.1); color:#198754; }
+  .s-pending { background:rgba(220,53,69,.1); color:#dc3545; }
+  .s-cost { background:rgba(11,31,59,.08); color:#0B1F3B; }
+
+  .fr-view-btn { display:inline-flex; align-items:center; gap:6px; margin-top:14px; background:var(--color-text-primary); color:#fff; border:none; padding:8px 16px; border-radius:var(--border-radius-md); font-size:12px; font-weight:500; cursor:pointer; text-decoration:none; transition:background .15s; }
+  .fr-view-btn:hover { background:#162d56; color:#fff; text-decoration:none; }
+
+  /* Mini cards */
+  .fr-mini-cards { display:grid; grid-template-columns:repeat(2,1fr); gap:12px; }
+  @media(max-width:480px){.fr-mini-cards{grid-template-columns:1fr;}}
+  .fr-mini-card { background:var(--color-background-primary); border:0.5px solid var(--color-border-tertiary); border-radius:var(--border-radius-lg); padding:16px 18px; }
+  .fr-mini-title { font-size:12px; font-weight:500; color:var(--color-text-primary); margin-bottom:2px; }
+  .fr-mini-desc { font-size:11px; color:var(--color-text-secondary); margin-bottom:10px; }
+  .fr-mini-val { font-family:var(--font-mono); font-size:20px; }
 </style>
 {% endblock %}
 
 {% block content %}
-<div class="container-fluid py-2">
-<div class="reports-page">
+<div class="container-fluid py-3">
+<div class="fr-wrap">
 
-    <!-- Header -->
-    <div class="d-flex align-items-center justify-content-between mb-4">
-        <div>
-            <h3 class="fw-bold mb-1" style="color:#0B1F3B;">
-                <i class="fas fa-chart-bar me-2" style="color:#F36B21;"></i>Financial Reports
-            </h3>
-            <small class="text-muted">{{ start_date.strftime('%b %d, %Y') }} — {{ end_date.strftime('%b %d, %Y') }}</small>
+  <!-- Topbar -->
+  <div class="fr-topbar">
+    <div class="fr-topbar-left">
+      <div class="fr-brand-icon"><i class="fas fa-chart-bar"></i></div>
+      <div>
+        <div class="fr-title">Financial Reports</div>
+        <div class="fr-sub">{{ start_date.strftime('%b %d') }} – {{ end_date.strftime('%b %d, %Y') }}</div>
+      </div>
+    </div>
+    <div class="fr-topbar-right">
+      <a href="{{ url_for('finance.cash_flow') }}" class="fr-btn">
+        <i class="fas fa-exchange-alt"></i> Cash Flow
+      </a>
+      <a href="{{ url_for('finance.expenses') }}" class="fr-btn fr-btn-accent">
+        <i class="fas fa-receipt"></i> Expenses
+      </a>
+    </div>
+  </div>
+
+  <!-- Period tabs -->
+  <div class="fr-tabs">
+    {% set periods = [('this_month','This Month'),('last_month','Last Month'),('this_quarter','This Quarter'),('last_quarter','Last Quarter'),('this_year','This Year'),('custom','Custom')] %}
+    {% for val, label in periods %}
+    <button class="fr-tab {{ 'active' if selected_period == val else '' }}" data-period="{{ val }}">{{ label }}</button>
+    {% endfor %}
+  </div>
+
+  <!-- Date row (always visible; custom inputs show only for Custom) -->
+  <div class="fr-date-row">
+    <div id="fr-custom-dates" style="{{ 'display:flex; gap:10px; align-items:flex-end;' if selected_period == 'custom' else 'display:none;' }}">
+      <div class="fr-date-field">
+        <div class="fr-date-label">From</div>
+        <div class="fr-date-input">
+          <i class="fas fa-calendar-alt" style="color:var(--color-text-secondary);font-size:11px;"></i>
+          <input type="date" id="fr-date-from" value="{{ start_date.strftime('%Y-%m-%d') }}">
         </div>
-        <div class="d-flex gap-2">
-            <a href="{{ url_for('finance.cash_flow') }}" class="btn btn-sm btn-outline-secondary">
-                <i class="fas fa-exchange-alt me-1"></i>Cash Flow
-            </a>
-            <a href="{{ url_for('finance.expenses') }}" class="btn btn-sm btn-outline-secondary">
-                <i class="fas fa-receipt me-1"></i>Expenses
-            </a>
+      </div>
+      <span class="fr-date-sep">→</span>
+      <div class="fr-date-field">
+        <div class="fr-date-label">To</div>
+        <div class="fr-date-input">
+          <i class="fas fa-calendar-alt" style="color:var(--color-text-secondary);font-size:11px;"></i>
+          <input type="date" id="fr-date-to" value="{{ end_date.strftime('%Y-%m-%d') }}">
         </div>
+      </div>
+      <button class="fr-apply" id="fr-apply-btn">Apply</button>
+    </div>
+  </div>
+
+  <hr class="fr-divider">
+
+  <!-- 4 Report Cards -->
+  <div class="fr-cards">
+
+    <!-- Profit & Loss -->
+    <div class="fr-card" id="card-pl" onclick="togglePanel('pl')">
+      <div class="fr-card-bar bar-navy"></div>
+      <div class="fr-card-icon icon-navy"><i class="fas fa-chart-line"></i></div>
+      <div class="fr-card-title">Profit &amp; Loss</div>
+      <div class="fr-card-desc">Revenue, supplier costs &amp; net profit</div>
+      {% if card_summaries and card_summaries.profit_loss %}
+      <div class="fr-card-amount amt-{{ 'green' if card_summaries.profit_loss.net_profit >= 0 else 'red' }}">
+        ${{ "{:,.0f}".format(card_summaries.profit_loss.net_profit|abs) }}
+      </div>
+      <div class="fr-card-sub">Net result</div>
+      <div class="fr-badge badge-{{ 'green' if card_summaries.profit_loss.profit_margin >= 0 else 'red' }}">
+        {{ '▲' if card_summaries.profit_loss.profit_margin >= 0 else '▼' }} {{ "%.1f"|format(card_summaries.profit_loss.profit_margin) }}% margin
+      </div>
+      {% else %}
+      <div class="fr-card-amount amt-dark">—</div>
+      <div class="fr-card-sub">No data for period</div>
+      <div class="fr-badge badge-muted">○ no data</div>
+      {% endif %}
+      <div class="fr-card-arrow">View report <i class="fas fa-arrow-right"></i></div>
     </div>
 
-    <!-- Period selector -->
-    <div class="mb-4">
-        <div class="period-pills mb-3">
-            {% set periods = [
-                ('this_month',   'This Month'),
-                ('last_month',   'Last Month'),
-                ('this_quarter', 'This Quarter'),
-                ('last_quarter', 'Last Quarter'),
-                ('this_year',    'This Year'),
-                ('custom',       'Custom Range'),
-            ] %}
-            {% for val, label in periods %}
-            <button class="period-pill {{ 'active' if selected_period == val else '' }}"
-                    data-period="{{ val }}">{{ label }}</button>
-            {% endfor %}
-        </div>
-
-        <!-- Custom date picker -->
-        <div id="custom-range-box">
-            <div class="row g-2 align-items-end">
-                <div class="col-auto">
-                    <label class="form-label small mb-1">From</label>
-                    <input type="date" class="form-control form-control-sm" id="custom-date-from"
-                           value="{{ start_date.strftime('%Y-%m-%d') }}">
-                </div>
-                <div class="col-auto">
-                    <label class="form-label small mb-1">To</label>
-                    <input type="date" class="form-control form-control-sm" id="custom-date-to"
-                           value="{{ end_date.strftime('%Y-%m-%d') }}">
-                </div>
-                <div class="col-auto">
-                    <button class="btn btn-sm btn-dark" id="apply-custom-range">Apply</button>
-                </div>
-            </div>
-        </div>
+    <!-- Expense Summary -->
+    <div class="fr-card" id="card-exp" onclick="togglePanel('exp')">
+      <div class="fr-card-bar bar-red"></div>
+      <div class="fr-card-icon icon-red"><i class="fas fa-receipt"></i></div>
+      <div class="fr-card-title">Expense Summary</div>
+      <div class="fr-card-desc">Operational expenses by category</div>
+      {% if card_summaries and card_summaries.expense_summary %}
+      <div class="fr-card-amount amt-red">${{ "{:,.0f}".format(card_summaries.expense_summary.total_expenses) }}</div>
+      <div class="fr-card-sub">Total expenses</div>
+      <div class="fr-badge badge-red">○ {{ card_summaries.expense_summary.expense_count }} expenses</div>
+      {% else %}
+      <div class="fr-card-amount amt-dark">$0</div>
+      <div class="fr-card-sub">Total expenses</div>
+      <div class="fr-badge badge-muted">○ 0 expenses</div>
+      {% endif %}
+      <div class="fr-card-arrow">View breakdown <i class="fas fa-arrow-right"></i></div>
     </div>
 
-    <!-- Report Cards -->
-    <div class="d-flex flex-column gap-3">
+    <!-- Revenue Summary -->
+    <div class="fr-card" id="card-rev" onclick="togglePanel('rev')">
+      <div class="fr-card-bar bar-green"></div>
+      <div class="fr-card-icon icon-green"><i class="fas fa-dollar-sign"></i></div>
+      <div class="fr-card-title">Revenue Summary</div>
+      <div class="fr-card-desc">Income by service type across invoices</div>
+      {% if card_summaries and card_summaries.revenue_summary %}
+      <div class="fr-card-amount amt-green">${{ "{:,.0f}".format(card_summaries.revenue_summary.total_revenue) }}</div>
+      <div class="fr-card-sub">Gross revenue</div>
+      <div class="fr-badge badge-green">▲ {{ card_summaries.revenue_summary.invoice_count }} invoices</div>
+      {% else %}
+      <div class="fr-card-amount amt-dark">$0</div>
+      <div class="fr-card-sub">Gross revenue</div>
+      <div class="fr-badge badge-muted">○ 0 invoices</div>
+      {% endif %}
+      <div class="fr-card-arrow">View invoices <i class="fas fa-arrow-right"></i></div>
+    </div>
 
-        <!-- Profit & Loss -->
-        <div class="report-card" data-report-type="profit_loss">
-            <div class="rc-icon"><i class="fas fa-chart-line"></i></div>
-            <div class="rc-body">
-                <div class="rc-title">Profit &amp; Loss</div>
-                <div class="rc-desc">Revenue, supplier costs &amp; net profit for the period</div>
-            </div>
-            {% if card_summaries and card_summaries.profit_loss %}
-            <div class="rc-metric">
-                <div class="rc-value {{ 'text-success' if card_summaries.profit_loss.net_profit >= 0 else 'text-danger' }}"
-                     style="color: inherit;">
-                    ${{ "{:,.0f}".format(card_summaries.profit_loss.net_profit|abs) }}
-                </div>
-                <div class="rc-sub">{{ "%.1f"|format(card_summaries.profit_loss.profit_margin) }}% margin</div>
-            </div>
-            {% endif %}
-            <div class="rc-arrow"><i class="fas fa-arrow-right fa-sm"></i></div>
+    <!-- Supplier Payments -->
+    <div class="fr-card" id="card-sup" onclick="togglePanel('sup')">
+      <div class="fr-card-bar bar-blue"></div>
+      <div class="fr-card-icon icon-blue"><i class="fas fa-handshake"></i></div>
+      <div class="fr-card-title">Supplier Payments</div>
+      <div class="fr-card-desc">Payments made to all suppliers</div>
+      {% if card_summaries and card_summaries.supplier_payments %}
+      <div class="fr-card-amount amt-blue">${{ "{:,.0f}".format(card_summaries.supplier_payments.total_payments) }}</div>
+      <div class="fr-card-sub">Total paid out</div>
+      <div class="fr-badge badge-blue">○ {{ card_summaries.supplier_payments.payment_count }} payments</div>
+      {% else %}
+      <div class="fr-card-amount amt-dark">$0</div>
+      <div class="fr-card-sub">Total paid out</div>
+      <div class="fr-badge badge-muted">○ 0 payments</div>
+      {% endif %}
+      <div class="fr-card-arrow">View payments <i class="fas fa-arrow-right"></i></div>
+    </div>
+
+  </div>
+
+  <!-- P&L Panel -->
+  <div class="fr-panel" id="panel-pl">
+    <div class="fr-panel-header">
+      <div class="fr-panel-title">Profit &amp; Loss — {{ period_display }}</div>
+      <button class="fr-panel-close" onclick="closePanel('pl')">✕</button>
+    </div>
+    <div class="fr-metrics">
+      <div class="fr-metric">
+        <div class="fr-metric-label">Revenue</div>
+        <div class="fr-metric-val green">
+          {% if card_summaries and card_summaries.revenue_summary %}${{ "{:,.0f}".format(card_summaries.revenue_summary.total_revenue) }}{% else %}—{% endif %}
         </div>
-
-        <!-- Expense Summary -->
-        <div class="report-card" data-report-type="expense_summary">
-            <div class="rc-icon"><i class="fas fa-receipt"></i></div>
-            <div class="rc-body">
-                <div class="rc-title">Expense Summary</div>
-                <div class="rc-desc">Operational expenses broken down by category</div>
-            </div>
-            {% if card_summaries and card_summaries.expense_summary %}
-            <div class="rc-metric">
-                <div class="rc-value">${{ "{:,.0f}".format(card_summaries.expense_summary.total_expenses) }}</div>
-                <div class="rc-sub">{{ card_summaries.expense_summary.expense_count }} expenses</div>
-            </div>
-            {% endif %}
-            <div class="rc-arrow"><i class="fas fa-arrow-right fa-sm"></i></div>
+      </div>
+      <div class="fr-metric">
+        <div class="fr-metric-label">Supplier Costs</div>
+        <div class="fr-metric-val red">
+          {% if card_summaries and card_summaries.supplier_payments %}${{ "{:,.0f}".format(card_summaries.supplier_payments.total_payments) }}{% else %}—{% endif %}
         </div>
-
-        <!-- Revenue Summary -->
-        <div class="report-card" data-report-type="revenue_summary">
-            <div class="rc-icon"><i class="fas fa-dollar-sign"></i></div>
-            <div class="rc-body">
-                <div class="rc-title">Revenue Summary</div>
-                <div class="rc-desc">Income by service type across invoiced bookings</div>
-            </div>
-            {% if card_summaries and card_summaries.revenue_summary %}
-            <div class="rc-metric">
-                <div class="rc-value">${{ "{:,.0f}".format(card_summaries.revenue_summary.total_revenue) }}</div>
-                <div class="rc-sub">{{ card_summaries.revenue_summary.invoice_count }} invoices</div>
-            </div>
-            {% endif %}
-            <div class="rc-arrow"><i class="fas fa-arrow-right fa-sm"></i></div>
+      </div>
+      <div class="fr-metric">
+        <div class="fr-metric-label">Net Profit</div>
+        <div class="fr-metric-val {{ 'green' if card_summaries and card_summaries.profit_loss and card_summaries.profit_loss.net_profit >= 0 else 'red' }}">
+          {% if card_summaries and card_summaries.profit_loss %}${{ "{:,.0f}".format(card_summaries.profit_loss.net_profit|abs) }}{% else %}—{% endif %}
         </div>
-
-        <!-- Supplier Payments -->
-        <div class="report-card" data-report-type="supplier_payments">
-            <div class="rc-icon"><i class="fas fa-handshake"></i></div>
-            <div class="rc-body">
-                <div class="rc-title">Supplier Payments</div>
-                <div class="rc-desc">Payments made to all suppliers for the period</div>
-            </div>
-            {% if card_summaries and card_summaries.supplier_payments %}
-            <div class="rc-metric">
-                <div class="rc-value">${{ "{:,.0f}".format(card_summaries.supplier_payments.total_payments) }}</div>
-                <div class="rc-sub">{{ card_summaries.supplier_payments.payment_count }} payments</div>
-            </div>
-            {% endif %}
-            <div class="rc-arrow"><i class="fas fa-arrow-right fa-sm"></i></div>
+      </div>
+      <div class="fr-metric">
+        <div class="fr-metric-label">Margin</div>
+        <div class="fr-metric-val {{ 'green' if card_summaries and card_summaries.profit_loss and card_summaries.profit_loss.profit_margin >= 0 else 'red' }}">
+          {% if card_summaries and card_summaries.profit_loss %}{{ "%.1f"|format(card_summaries.profit_loss.profit_margin) }}%{% else %}—{% endif %}
         </div>
+      </div>
+    </div>
+    <div class="fr-panel-body">
+      <div class="fr-section-label">Summary</div>
+      <table class="fr-data-table">
+        <thead><tr><th>Item</th><th>Amount</th></tr></thead>
+        <tbody>
+          <tr>
+            <td>Total Revenue (invoiced bookings)</td>
+            <td style="color:#198754">{% if card_summaries and card_summaries.revenue_summary %}+${{ "{:,.2f}".format(card_summaries.revenue_summary.total_revenue) }}{% else %}—{% endif %}</td>
+          </tr>
+          <tr>
+            <td>Supplier Costs (payments made)</td>
+            <td style="color:#dc3545">{% if card_summaries and card_summaries.supplier_payments %}-${{ "{:,.2f}".format(card_summaries.supplier_payments.total_payments) }}{% else %}—{% endif %}</td>
+          </tr>
+        </tbody>
+        <tfoot>
+          <tr class="fr-tfoot">
+            <td>Net Profit</td>
+            <td style="color:{% if card_summaries and card_summaries.profit_loss and card_summaries.profit_loss.net_profit >= 0 %}#198754{% else %}#dc3545{% endif %}">
+              {% if card_summaries and card_summaries.profit_loss %}${{ "{:,.2f}".format(card_summaries.profit_loss.net_profit) }}{% else %}—{% endif %}
+            </td>
+          </tr>
+        </tfoot>
+      </table>
+      <a href="{{ url_for('finance.generate_report') }}?report_type=profit_loss&date_range={{ selected_period }}" class="fr-view-btn">
+        <i class="fas fa-file-alt"></i> View Full Report
+      </a>
+    </div>
+  </div>
 
-    </div><!-- /cards -->
+  <!-- Expense Panel -->
+  <div class="fr-panel" id="panel-exp">
+    <div class="fr-panel-header">
+      <div class="fr-panel-title">Expense Summary — {{ period_display }}</div>
+      <button class="fr-panel-close" onclick="closePanel('exp')">✕</button>
+    </div>
+    <div class="fr-metrics">
+      <div class="fr-metric">
+        <div class="fr-metric-label">Total Expenses</div>
+        <div class="fr-metric-val red">{% if card_summaries and card_summaries.expense_summary %}${{ "{:,.0f}".format(card_summaries.expense_summary.total_expenses) }}{% else %}$0{% endif %}</div>
+      </div>
+      <div class="fr-metric">
+        <div class="fr-metric-label">Count</div>
+        <div class="fr-metric-val">{% if card_summaries and card_summaries.expense_summary %}{{ card_summaries.expense_summary.expense_count }}{% else %}0{% endif %}</div>
+      </div>
+      <div class="fr-metric">
+        <div class="fr-metric-label">Period</div>
+        <div class="fr-metric-val">{{ period_display }}</div>
+      </div>
+      <div class="fr-metric">
+        <div class="fr-metric-label">Avg per Expense</div>
+        <div class="fr-metric-val">
+          {% if card_summaries and card_summaries.expense_summary and card_summaries.expense_summary.expense_count > 0 %}
+            ${{ "{:,.0f}".format(card_summaries.expense_summary.total_expenses / card_summaries.expense_summary.expense_count) }}
+          {% else %}—{% endif %}
+        </div>
+      </div>
+    </div>
+    <div class="fr-panel-body">
+      <a href="{{ url_for('finance.generate_report') }}?report_type=expense_summary&date_range={{ selected_period }}" class="fr-view-btn">
+        <i class="fas fa-file-alt"></i> View Full Report
+      </a>
+      <a href="{{ url_for('finance.expenses') }}" class="fr-view-btn" style="background:#dc3545; margin-left:8px;">
+        <i class="fas fa-plus"></i> Manage Expenses
+      </a>
+    </div>
+  </div>
+
+  <!-- Revenue Panel -->
+  <div class="fr-panel" id="panel-rev">
+    <div class="fr-panel-header">
+      <div class="fr-panel-title">Revenue Summary — {{ period_display }}</div>
+      <button class="fr-panel-close" onclick="closePanel('rev')">✕</button>
+    </div>
+    <div class="fr-metrics">
+      <div class="fr-metric">
+        <div class="fr-metric-label">Gross Revenue</div>
+        <div class="fr-metric-val green">{% if card_summaries and card_summaries.revenue_summary %}${{ "{:,.0f}".format(card_summaries.revenue_summary.total_revenue) }}{% else %}$0{% endif %}</div>
+      </div>
+      <div class="fr-metric">
+        <div class="fr-metric-label">Invoices</div>
+        <div class="fr-metric-val">{% if card_summaries and card_summaries.revenue_summary %}{{ card_summaries.revenue_summary.invoice_count }}{% else %}0{% endif %}</div>
+      </div>
+      <div class="fr-metric">
+        <div class="fr-metric-label">Avg Invoice</div>
+        <div class="fr-metric-val green">
+          {% if card_summaries and card_summaries.revenue_summary and card_summaries.revenue_summary.invoice_count > 0 %}
+            ${{ "{:,.0f}".format(card_summaries.revenue_summary.total_revenue / card_summaries.revenue_summary.invoice_count) }}
+          {% else %}—{% endif %}
+        </div>
+      </div>
+      <div class="fr-metric">
+        <div class="fr-metric-label">Period</div>
+        <div class="fr-metric-val">{{ period_display }}</div>
+      </div>
+    </div>
+    <div class="fr-panel-body">
+      <a href="{{ url_for('finance.generate_report') }}?report_type=revenue_summary&date_range={{ selected_period }}" class="fr-view-btn" style="background:#198754;">
+        <i class="fas fa-file-alt"></i> View Full Report
+      </a>
+    </div>
+  </div>
+
+  <!-- Supplier Payments Panel -->
+  <div class="fr-panel" id="panel-sup">
+    <div class="fr-panel-header">
+      <div class="fr-panel-title">Supplier Payments — {{ period_display }}</div>
+      <button class="fr-panel-close" onclick="closePanel('sup')">✕</button>
+    </div>
+    <div class="fr-metrics">
+      <div class="fr-metric">
+        <div class="fr-metric-label">Total Paid</div>
+        <div class="fr-metric-val blue">{% if card_summaries and card_summaries.supplier_payments %}${{ "{:,.0f}".format(card_summaries.supplier_payments.total_payments) }}{% else %}$0{% endif %}</div>
+      </div>
+      <div class="fr-metric">
+        <div class="fr-metric-label">Payments</div>
+        <div class="fr-metric-val">{% if card_summaries and card_summaries.supplier_payments %}{{ card_summaries.supplier_payments.payment_count }}{% else %}0{% endif %}</div>
+      </div>
+      <div class="fr-metric">
+        <div class="fr-metric-label">Avg Payment</div>
+        <div class="fr-metric-val">
+          {% if card_summaries and card_summaries.supplier_payments and card_summaries.supplier_payments.payment_count > 0 %}
+            ${{ "{:,.0f}".format(card_summaries.supplier_payments.total_payments / card_summaries.supplier_payments.payment_count) }}
+          {% else %}—{% endif %}
+        </div>
+      </div>
+      <div class="fr-metric">
+        <div class="fr-metric-label">Period</div>
+        <div class="fr-metric-val">{{ period_display }}</div>
+      </div>
+    </div>
+    <div class="fr-panel-body">
+      <a href="{{ url_for('finance.generate_report') }}?report_type=supplier_payments&date_range={{ selected_period }}" class="fr-view-btn" style="background:#0d6efd;">
+        <i class="fas fa-file-alt"></i> View Full Report
+      </a>
+      <a href="{{ url_for('supplier.list_suppliers') }}" class="fr-view-btn" style="background:#6c757d; margin-left:8px;">
+        <i class="fas fa-building"></i> Manage Suppliers
+      </a>
+    </div>
+  </div>
+
+  <!-- Mini summary cards -->
+  <div class="fr-mini-cards">
+    <div class="fr-mini-card">
+      <div class="fr-mini-title">Outstanding from Customers</div>
+      <div class="fr-mini-desc">Invoiced but not yet collected</div>
+      <div class="fr-mini-val" style="color:#BA7517;">
+        {% if card_summaries and card_summaries.revenue_summary and card_summaries.revenue_summary.get('outstanding') %}
+          ${{ "{:,.0f}".format(card_summaries.revenue_summary.outstanding) }}
+        {% else %}—{% endif %}
+      </div>
+    </div>
+    <div class="fr-mini-card">
+      <div class="fr-mini-title">Net Cash Position</div>
+      <div class="fr-mini-desc">Revenue collected minus supplier payments</div>
+      <div class="fr-mini-val" style="color:{% if card_summaries and card_summaries.profit_loss and card_summaries.profit_loss.net_profit >= 0 %}#198754{% else %}#dc3545{% endif %};">
+        {% if card_summaries and card_summaries.profit_loss %}
+          ${{ "{:,.0f}".format(card_summaries.profit_loss.net_profit) }}
+        {% else %}—{% endif %}
+      </div>
+    </div>
+  </div>
 
 </div>
 </div>
@@ -234,65 +474,55 @@
 <script>
 document.addEventListener('DOMContentLoaded', function () {
 
-    /* ── Period pills ── */
-    const pills = document.querySelectorAll('.period-pill');
-    const customBox = document.getElementById('custom-range-box');
+  /* ── Period tabs ── */
+  const tabs = document.querySelectorAll('.fr-tab');
+  const customBlock = document.getElementById('fr-custom-dates');
 
-    pills.forEach(pill => {
-        pill.addEventListener('click', function () {
-            pills.forEach(p => p.classList.remove('active'));
-            this.classList.add('active');
-            const period = this.dataset.period;
-            if (period === 'custom') {
-                customBox.style.display = 'block';
-            } else {
-                customBox.style.display = 'none';
-                go('{{ url_for("finance.reports") }}?period=' + period);
-            }
-        });
+  tabs.forEach(tab => {
+    tab.addEventListener('click', function () {
+      tabs.forEach(t => t.classList.remove('active'));
+      this.classList.add('active');
+      const p = this.dataset.period;
+      if (p === 'custom') {
+        customBlock.style.display = 'flex';
+        customBlock.style.gap = '10px';
+        customBlock.style.alignItems = 'flex-end';
+      } else {
+        customBlock.style.display = 'none';
+        go('{{ url_for("finance.reports") }}?period=' + p);
+      }
     });
+  });
 
-    const applyBtn = document.getElementById('apply-custom-range');
-    if (applyBtn) {
-        applyBtn.addEventListener('click', function () {
-            const df = document.getElementById('custom-date-from').value;
-            const dt = document.getElementById('custom-date-to').value;
-            if (df && dt) {
-                go('{{ url_for("finance.reports") }}?period=custom&date_from=' + df + '&date_to=' + dt);
-            }
-        });
-    }
+  document.getElementById('fr-apply-btn').addEventListener('click', function () {
+    const df = document.getElementById('fr-date-from').value;
+    const dt = document.getElementById('fr-date-to').value;
+    if (df && dt) go('{{ url_for("finance.reports") }}?period=custom&date_from=' + df + '&date_to=' + dt);
+  });
 
-    // Show custom box if already in custom mode
-    if ('{{ selected_period }}' === 'custom') {
-        customBox.style.display = 'block';
-    }
+  /* ── Panel toggle ── */
+  let activePanel = null;
 
-    /* ── Report cards ── */
-    function getActivePeriod() {
-        const active = document.querySelector('.period-pill.active');
-        return active ? active.dataset.period : '{{ selected_period }}';
-    }
+  window.togglePanel = function (id) {
+    if (activePanel && activePanel !== id) closePanel(activePanel);
+    const panel = document.getElementById('panel-' + id);
+    const card  = document.getElementById('card-' + id);
+    const isOpen = panel.classList.contains('open');
+    panel.classList.toggle('open', !isOpen);
+    card.classList.toggle('selected', !isOpen);
+    activePanel = !isOpen ? id : null;
+  };
 
-    document.querySelectorAll('.report-card').forEach(card => {
-        card.addEventListener('click', function () {
-            const type   = this.dataset.reportType;
-            const period = getActivePeriod();
-            let url = '{{ url_for("finance.generate_report") }}?report_type=' + type + '&date_range=' + period;
-            if (period === 'custom') {
-                const df = document.getElementById('custom-date-from').value;
-                const dt = document.getElementById('custom-date-to').value;
-                if (df) url += '&date_from=' + df;
-                if (dt) url += '&date_to=' + dt;
-            }
-            go(url);
-        });
-    });
+  window.closePanel = function (id) {
+    document.getElementById('panel-' + id).classList.remove('open');
+    document.getElementById('card-' + id).classList.remove('selected');
+    if (activePanel === id) activePanel = null;
+  };
 
-    function go(url) {
-        document.body.style.cursor = 'wait';
-        window.location.href = url;
-    }
+  function go(url) {
+    document.body.style.cursor = 'wait';
+    window.location.href = url;
+  }
 });
 </script>
 {% endblock %}
