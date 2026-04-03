@@ -502,7 +502,7 @@
                 </li>
                 {% if current_user.is_authenticated and current_user.can_access_finance() %}
                 <li>
-                    <a href="{{ url_for('finance.index') }}" class="{% if '/finance/' in request.path %}active{% endif %}">
+                    <a href="{{ url_for('finance.reports') }}" class="{% if '/finance/' in request.path %}active{% endif %}">
                         <i class="fas fa-money-bill-wave"></i>
                         Finance
                     </a>

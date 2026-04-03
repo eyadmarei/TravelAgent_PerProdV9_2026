@@ -31,16 +31,14 @@ finance = Blueprint('finance', __name__, url_prefix='/finance')
 
 @finance.route('/')
 @login_required
-@login_required
 def index():
-    """Finance module home with financial KPIs - Admin only access"""
+    """Finance module home — redirect to reports page"""
     if not current_user.can_access_finance():
         flash('Access denied. Finance dashboard requires admin privileges.', 'error')
         return redirect(url_for('main.dashboard'))
-    return dashboard()
+    return redirect(url_for('finance.reports'))
 
 @finance.route('/dashboard')
-@login_required
 @login_required
 def dashboard():
     """Finance dashboard with financial KPIs"""

@@ -246,6 +246,42 @@
         border-color: #ffa500;
         transform: scale(1.05);
     }
+
+    /* ── Drag & Drop ── */
+    .sortable-section {
+        position: relative;
+        margin-bottom: 1.5rem;
+    }
+    .drag-handle {
+        position: absolute;
+        top: 10px;
+        left: -30px;
+        width: 26px;
+        height: 26px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: #aaa;
+        cursor: grab;
+        border-radius: 6px;
+        transition: color 0.2s, background 0.2s;
+        opacity: 0;
+    }
+    .sortable-section:hover .drag-handle {
+        opacity: 1;
+        color: #ffa500;
+        background: rgba(255,165,0,0.08);
+    }
+    .drag-handle:active { cursor: grabbing; }
+    .sortable-ghost {
+        opacity: 0.35;
+        background: rgba(255,165,0,0.08);
+        border-radius: 12px;
+    }
+    .sortable-chosen { box-shadow: 0 8px 32px rgba(255,165,0,0.25); }
+    #sections-container {
+        padding-left: 36px;
+    }
 </style>
 {% endblock %}
 
@@ -253,15 +289,20 @@
 <div class="container-fluid">
     <!-- Financial Reports Header -->
     <div class="d-flex justify-content-between align-items-center mb-4">
-        <h1 class="h3 mb-0 text-gray-800">Financial Reports</h1>
-        <div>
-            <a href="{{ url_for('finance.index') }}" class="btn btn-outline-secondary btn-sm">
-                <i class="fas fa-arrow-left me-1"></i> Back to Dashboard
-            </a>
-        </div>
+        <h1 class="h3 mb-0 text-gray-800">
+            <i class="fas fa-chart-bar me-2" style="color:#ffa500;"></i>Financial Reports
+        </h1>
+        <small class="text-muted">
+            <i class="fas fa-grip-vertical me-1" style="color:#ffa500;"></i>
+            Drag sections to reorder
+        </small>
     </div>
 
-    <!-- Period Filter Section -->
+    <div id="sections-container">
+
+    <!-- ═══ Section: Period Filter ═══ -->
+    <div class="sortable-section" data-id="period-filter">
+        <div class="drag-handle" title="Drag to reorder"><i class="fas fa-grip-vertical"></i></div>
     <div class="period-filter text-white p-4 shadow">
         <div class="row align-items-center">
             <div class="col-md-8">
@@ -310,8 +351,11 @@
             </div>
         </div>
     </div>
+    </div><!-- /sortable-section: period-filter -->
 
-    <!-- Report Type Selection Section -->
+    <!-- ═══ Section: Report Type Selection ═══ -->
+    <div class="sortable-section" data-id="report-types">
+        <div class="drag-handle" title="Drag to reorder"><i class="fas fa-grip-vertical"></i></div>
     <div class="dashboard-section p-4 shadow mb-4">
         <div class="row">
             <div class="col-lg-12 mb-4">
@@ -399,8 +443,11 @@
             </div>
         </div>
     </div>
+    </div><!-- /sortable-section: report-types -->
 
-    <!-- Dashboard Sections -->
+    <!-- ═══ Section: Overview Widgets ═══ -->
+    <div class="sortable-section" data-id="overview-widgets">
+        <div class="drag-handle" title="Drag to reorder"><i class="fas fa-grip-vertical"></i></div>
     <div class="dashboard-section p-4 shadow">
         <div class="row">
             <!-- Cash Flow Section -->
@@ -528,7 +575,11 @@
             </div>
         </div>
     </div>
+    </div><!-- /sortable-section: overview-widgets -->
 
+    <!-- ═══ Section: Generate Report ═══ -->
+    <div class="sortable-section" data-id="generate-report">
+        <div class="drag-handle" title="Drag to reorder"><i class="fas fa-grip-vertical"></i></div>
     <div class="row">
         <div class="col-lg-12">
             <div class="card shadow-sm mb-4">
@@ -604,8 +655,11 @@
             </div>
         </div>
     </div>
-    
-    <!-- Report Descriptions -->
+    </div><!-- /sortable-section: generate-report -->
+
+    <!-- ═══ Section: Report Descriptions ═══ -->
+    <div class="sortable-section" data-id="descriptions">
+        <div class="drag-handle" title="Drag to reorder"><i class="fas fa-grip-vertical"></i></div>
     <div class="row">
         <div class="col-lg-12">
             <div class="card border-left-info shadow-sm mb-4">
@@ -654,6 +708,9 @@
             </div>
         </div>
     </div>
+    </div><!-- /sortable-section: descriptions -->
+
+    </div><!-- /sections-container -->
 </div>
 {% endblock %}
 
@@ -795,11 +852,44 @@
         
         if (reportForm && reportTypeInput) {
             reportForm.addEventListener('submit', function(e) {
-                // Update the hidden report_type field with the selected report type
                 reportTypeInput.value = selectedReportType;
-                console.log('Form submitting with report type:', selectedReportType);
             });
         }
     });
+</script>
+
+<!-- SortableJS drag-and-drop -->
+<script src="https://cdn.jsdelivr.net/npm/sortablejs@1.15.2/Sortable.min.js"></script>
+<script>
+(function() {
+    const STORAGE_KEY = 'finance_reports_section_order';
+    const container   = document.getElementById('sections-container');
+    if (!container) return;
+
+    /* ── Restore saved order ── */
+    const savedOrder = JSON.parse(localStorage.getItem(STORAGE_KEY) || 'null');
+    if (savedOrder && Array.isArray(savedOrder)) {
+        const sections = [...container.querySelectorAll(':scope > .sortable-section')];
+        const map = {};
+        sections.forEach(s => { map[s.dataset.id] = s; });
+        savedOrder.forEach(id => {
+            if (map[id]) container.appendChild(map[id]);
+        });
+    }
+
+    /* ── Initialise Sortable ── */
+    Sortable.create(container, {
+        handle:        '.drag-handle',
+        animation:     200,
+        ghostClass:    'sortable-ghost',
+        chosenClass:   'sortable-chosen',
+        dragClass:     'sortable-drag',
+        onEnd: function() {
+            const order = [...container.querySelectorAll(':scope > .sortable-section')]
+                              .map(s => s.dataset.id);
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(order));
+        }
+    });
+})();
 </script>
 {% endblock %}
