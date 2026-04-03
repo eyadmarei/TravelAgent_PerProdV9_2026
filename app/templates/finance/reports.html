@@ -159,92 +159,95 @@
         display: block;
     }
     
-    /* Report card selection highlighting - Same as B2B agency cards */
+    /* ── Report Action Buttons ── */
     .report-card {
         cursor: pointer;
-        border-radius: 16px;
-        border: 2px solid #f0f0f0 !important;
-        background: white;
-        transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+        border-radius: 14px;
+        border: none !important;
+        background: #fff;
+        transition: all 0.22s ease;
         overflow: hidden;
         position: relative;
+        text-align: center;
+        box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+        user-select: none;
     }
-    
+    .report-card:hover {
+        transform: translateY(-6px);
+        box-shadow: 0 16px 36px rgba(0,0,0,0.16) !important;
+    }
+    .report-card:active {
+        transform: translateY(-2px);
+        box-shadow: 0 6px 18px rgba(0,0,0,0.14) !important;
+    }
+
+    /* coloured top strip */
     .report-card::before {
         content: '';
-        position: absolute;
-        top: 0;
-        left: 0;
-        right: 0;
-        height: 4px;
-        background: linear-gradient(90deg, #667eea 0%, #764ba2 50%, #ffa500 100%);
-        transform: scaleX(0);
-        transition: transform 0.3s ease;
+        display: block;
+        height: 5px;
+        background: var(--card-color, #0B1F3B);
+        border-radius: 14px 14px 0 0;
     }
-    
-    .report-card:hover::before {
-        transform: scaleX(1);
-    }
-    
-    .report-card:hover {
-        transform: translateY(-10px) scale(1.02);
-        box-shadow: 0 20px 40px rgba(0,0,0,0.15) !important;
-        border-color: #667eea !important;
-    }
-    
-    .report-card.selected::before {
-        transform: scaleX(1);
-    }
-    
-    .report-card.selected {
-        transform: translateY(-10px) scale(1.02);
-        box-shadow: 0 20px 40px rgba(102, 126, 234, 0.25) !important;
-        border-color: #667eea !important;
-    }
-    
-    .report-card .report-icon {
-        transition: all 0.3s ease;
-    }
-    
-    .report-card:hover .report-icon {
-        transform: scale(1.1);
-        color: #667eea !important;
-    }
-    
-    .report-card.selected .report-icon {
-        transform: scale(1.1);
-        color: #667eea !important;
-    }
-    
-    /* Oval Radio-style Indicators */
-    .card-indicator {
-        position: absolute;
-        top: 12px;
-        right: 12px;
-        width: 24px;
-        height: 24px;
+
+    /* icon circle */
+    .report-icon-wrap {
+        width: 64px;
+        height: 64px;
         border-radius: 50%;
-        border: 3px solid #ddd;
-        background: white;
-        transition: all 0.3s ease;
-        z-index: 10;
+        background: var(--card-color, #0B1F3B);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        margin: 18px auto 12px;
+        transition: transform 0.2s ease;
     }
-    
-    .report-card {
-        position: relative;
-        border-radius: 12px;
+    .report-card:hover .report-icon-wrap {
+        transform: scale(1.12);
     }
-    
-    .report-card.selected .card-indicator {
-        background: white;
-        box-shadow: inset 0 0 0 4px #ffa500, 0 0 10px rgba(255, 165, 0, 0.5);
-        border-color: white;
-        transform: scale(1.1);
+    .report-icon-wrap i {
+        font-size: 1.7rem;
+        color: #fff;
     }
-    
-    .report-card:hover .card-indicator {
-        border-color: #ffa500;
-        transform: scale(1.05);
+
+    /* "View Report" call-to-action */
+    .report-card-cta {
+        display: inline-flex;
+        align-items: center;
+        gap: 5px;
+        margin-top: 10px;
+        padding: 6px 16px;
+        border-radius: 20px;
+        font-size: 0.8rem;
+        font-weight: 600;
+        letter-spacing: 0.03em;
+        text-transform: uppercase;
+        color: var(--card-color, #0B1F3B);
+        border: 2px solid var(--card-color, #0B1F3B);
+        background: transparent;
+        transition: background 0.2s, color 0.2s;
+    }
+    .report-card:hover .report-card-cta {
+        background: var(--card-color, #0B1F3B);
+        color: #fff;
+    }
+
+    /* per-card colours */
+    .report-card[data-report-type="profit_loss"]      { --card-color: #0B1F3B; }
+    .report-card[data-report-type="expense_summary"]  { --card-color: #dc3545; }
+    .report-card[data-report-type="revenue_summary"]  { --card-color: #198754; }
+    .report-card[data-report-type="supplier_payments"]{ --card-color: #0d6efd; }
+
+    /* metric values */
+    .report-card .metric-value {
+        font-size: 1.5rem;
+        font-weight: 700;
+        line-height: 1.1;
+    }
+    .report-card .metric-sub {
+        font-size: 0.8rem;
+        color: #888;
+        margin-top: 2px;
     }
 
     /* ── Drag & Drop ── */
@@ -362,83 +365,84 @@
                 <h4 class="section-title mb-4">
                     <i class="fas fa-chart-bar me-2"></i>Select Report Type
                 </h4>
-                <div class="row">
-                    <div class="col-md-3 mb-3">
-                        <div class="card report-card shadow-sm h-100 py-3 selected" data-report-type="profit_loss">
-                            <span class="card-indicator" aria-hidden="true"></span>
-                            <div class="card-body text-center">
-                                <i class="fas fa-chart-line report-icon mb-3"></i>
-                                <h5 class="text-dark mb-1">Profit & Loss</h5>
+                <div class="row g-3">
+
+                    <!-- Profit & Loss -->
+                    <div class="col-md-3">
+                        <div class="report-card" data-report-type="profit_loss">
+                            <div class="report-icon-wrap"><i class="fas fa-chart-line"></i></div>
+                            <div class="px-3 pb-3">
+                                <h5 class="fw-bold mb-1" style="color:#0B1F3B;">Profit & Loss</h5>
                                 {% if card_summaries and card_summaries.profit_loss %}
-                                <div class="text-sm">
-                                    <div class="font-weight-bold {{ 'text-success' if card_summaries.profit_loss.net_profit >= 0 else 'text-danger' }}">
-                                        ${{ "%.0f"|format(card_summaries.profit_loss.net_profit) }}
-                                    </div>
-                                    <p class="text-muted mb-0 small">{{ "%.1f"|format(card_summaries.profit_loss.profit_margin) }}% margin</p>
+                                <div class="metric-value {{ 'text-success' if card_summaries.profit_loss.net_profit >= 0 else 'text-danger' }}">
+                                    ${{ "{:,.0f}".format(card_summaries.profit_loss.net_profit|abs) }}
                                 </div>
+                                <div class="metric-sub">{{ "%.1f"|format(card_summaries.profit_loss.profit_margin) }}% margin</div>
                                 {% else %}
-                                <p class="text-muted mb-0 small">Income, expenses, and profit</p>
+                                <div class="metric-sub">Income, expenses &amp; profit</div>
                                 {% endif %}
+                                <span class="report-card-cta">View Report <i class="fas fa-arrow-right fa-xs"></i></span>
                             </div>
                         </div>
                     </div>
-                    <div class="col-md-3 mb-3">
-                        <div class="card report-card shadow-sm h-100 py-3" data-report-type="expense_summary">
-                            <span class="card-indicator" aria-hidden="true"></span>
-                            <div class="card-body text-center">
-                                <i class="fas fa-receipt report-icon mb-3"></i>
-                                <h5 class="text-dark mb-1">Expense Summary</h5>
+
+                    <!-- Expense Summary -->
+                    <div class="col-md-3">
+                        <div class="report-card" data-report-type="expense_summary">
+                            <div class="report-icon-wrap"><i class="fas fa-receipt"></i></div>
+                            <div class="px-3 pb-3">
+                                <h5 class="fw-bold mb-1" style="color:#dc3545;">Expense Summary</h5>
                                 {% if card_summaries and card_summaries.expense_summary %}
-                                <div class="text-sm">
-                                    <div class="font-weight-bold text-danger">
-                                        ${{ "%.0f"|format(card_summaries.expense_summary.total_expenses) }}
-                                    </div>
-                                    <p class="text-muted mb-0 small">{{ card_summaries.expense_summary.expense_count }} expenses</p>
+                                <div class="metric-value text-danger">
+                                    ${{ "{:,.0f}".format(card_summaries.expense_summary.total_expenses) }}
                                 </div>
+                                <div class="metric-sub">{{ card_summaries.expense_summary.expense_count }} expenses</div>
                                 {% else %}
-                                <p class="text-muted mb-0 small">Expense breakdown by category</p>
+                                <div class="metric-sub">Breakdown by category</div>
                                 {% endif %}
+                                <span class="report-card-cta">View Report <i class="fas fa-arrow-right fa-xs"></i></span>
                             </div>
                         </div>
                     </div>
-                    <div class="col-md-3 mb-3">
-                        <div class="card report-card shadow-sm h-100 py-3" data-report-type="revenue_summary">
-                            <span class="card-indicator" aria-hidden="true"></span>
-                            <div class="card-body text-center">
-                                <i class="fas fa-dollar-sign report-icon mb-3"></i>
-                                <h5 class="text-dark mb-1">Revenue Summary</h5>
+
+                    <!-- Revenue Summary -->
+                    <div class="col-md-3">
+                        <div class="report-card" data-report-type="revenue_summary">
+                            <div class="report-icon-wrap"><i class="fas fa-dollar-sign"></i></div>
+                            <div class="px-3 pb-3">
+                                <h5 class="fw-bold mb-1" style="color:#198754;">Revenue Summary</h5>
                                 {% if card_summaries and card_summaries.revenue_summary %}
-                                <div class="text-sm">
-                                    <div class="font-weight-bold text-success">
-                                        ${{ "%.0f"|format(card_summaries.revenue_summary.total_revenue) }}
-                                    </div>
-                                    <p class="text-muted mb-0 small">{{ card_summaries.revenue_summary.invoice_count }} invoices</p>
+                                <div class="metric-value text-success">
+                                    ${{ "{:,.0f}".format(card_summaries.revenue_summary.total_revenue) }}
                                 </div>
+                                <div class="metric-sub">{{ card_summaries.revenue_summary.invoice_count }} invoices</div>
                                 {% else %}
-                                <p class="text-muted mb-0 small">Revenue analysis by service type</p>
+                                <div class="metric-sub">Revenue by service type</div>
                                 {% endif %}
+                                <span class="report-card-cta">View Report <i class="fas fa-arrow-right fa-xs"></i></span>
                             </div>
                         </div>
                     </div>
-                    <div class="col-md-3 mb-3">
-                        <div class="card report-card shadow-sm h-100 py-3" data-report-type="supplier_payments">
-                            <span class="card-indicator" aria-hidden="true"></span>
-                            <div class="card-body text-center">
-                                <i class="fas fa-handshake report-icon mb-3"></i>
-                                <h5 class="text-dark mb-1">Supplier Payments</h5>
+
+                    <!-- Supplier Payments -->
+                    <div class="col-md-3">
+                        <div class="report-card" data-report-type="supplier_payments">
+                            <div class="report-icon-wrap"><i class="fas fa-handshake"></i></div>
+                            <div class="px-3 pb-3">
+                                <h5 class="fw-bold mb-1" style="color:#0d6efd;">Supplier Payments</h5>
                                 {% if card_summaries and card_summaries.supplier_payments %}
-                                <div class="text-sm">
-                                    <div class="font-weight-bold text-primary">
-                                        ${{ "%.0f"|format(card_summaries.supplier_payments.total_payments) }}
-                                    </div>
-                                    <p class="text-muted mb-0 small">{{ card_summaries.supplier_payments.payment_count }} payments</p>
+                                <div class="metric-value text-primary">
+                                    ${{ "{:,.0f}".format(card_summaries.supplier_payments.total_payments) }}
                                 </div>
+                                <div class="metric-sub">{{ card_summaries.supplier_payments.payment_count }} payments</div>
                                 {% else %}
-                                <p class="text-muted mb-0 small">Payments to suppliers</p>
+                                <div class="metric-sub">Payments to suppliers</div>
                                 {% endif %}
+                                <span class="report-card-cta">View Report <i class="fas fa-arrow-right fa-xs"></i></span>
                             </div>
                         </div>
                     </div>
+
                 </div>
             </div>
         </div>
