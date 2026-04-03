@@ -5,895 +5,294 @@
 {% block styles %}
 {{ super() }}
 <style>
-    .report-card {
-        cursor: pointer;
-        transition: all 0.3s ease;
-        border-left: 4px solid transparent;
-    }
-    
-    .report-card:hover {
-        transform: translateY(-5px);
-        box-shadow: 0 10px 20px rgba(0,0,0,0.1);
-    }
-    
-    .report-card.selected {
-        border-left: 4px solid #ffa500;
-        background-color: #f0fafa;
-    }
-    
-    .report-card.clicked-active {
-        border-left: 4px solid #ffa500;
-        background-color: #e6f5f5;
-        box-shadow: 0 12px 24px rgba(28,166,166,0.2);
-        transform: translateY(-3px);
-    }
-    
-    .report-icon {
-        font-size: 2.5rem;
-        color: #ffa500;
-    }
-    
-    .date-range-custom {
-        display: none;
-    }
-    
-    .period-filter {
-        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-        border-radius: 15px;
-        margin-bottom: 2rem;
-    }
-    
-    .period-btn {
-        border: 2px solid rgba(255,255,255,0.3);
-        color: white;
-        background: transparent;
-        transition: all 0.3s ease;
-        border-radius: 8px;
-        font-weight: 500;
-    }
-    
-    .period-btn:hover {
-        background: rgba(255,255,255,0.2);
-        border-color: rgba(255,255,255,0.6);
-        color: white;
-        transform: translateY(-2px);
-    }
-    
-    .period-btn.active {
-        background: white;
-        color: #4e73df;
-        border-color: white;
-        font-weight: 600;
-    }
-    
-    .custom-range-inputs {
-        display: none;
-        background: rgba(255,255,255,0.1);
-        border-radius: 8px;
-        padding: 1rem;
-        margin-top: 1rem;
-    }
-    
-    .custom-range-inputs input {
-        background: rgba(255,255,255,0.9);
-        border: none;
-        border-radius: 6px;
-    }
-    
-    /* Dashboard Sections Styling */
-    .dashboard-section {
-        background: linear-gradient(135deg, #ffa500 0%, #e69500 100%);
-        border-radius: 15px;
-        margin-bottom: 2rem;
-        color: white;
-        box-shadow: 0 4px 15px rgba(255, 165, 0, 0.3);
-    }
-    
-    .dashboard-section .card {
-        background: rgba(255, 255, 255, 0.95);
-        border: none;
-        border-radius: 12px;
-        transition: all 0.3s ease;
-    }
-    
-    .dashboard-section .card:hover {
-        transform: translateY(-3px);
-        box-shadow: 0 8px 25px rgba(0, 0, 0, 0.15);
-    }
-    
-    .cash-flow-amount {
-        font-size: 2.5rem;
-        font-weight: 700;
-        color: #ffa500;
-        text-shadow: 1px 1px 2px rgba(0, 0, 0, 0.1);
-    }
-    
-    .section-title {
-        color: white;
-        font-weight: 600;
-        margin-bottom: 1rem;
-    }
-    
-    .detail-link {
-        color: #ffa500;
-        text-decoration: none;
-        font-weight: 500;
-        transition: all 0.3s ease;
-    }
-    
-    .detail-link:hover {
-        color: #e69500;
-        text-decoration: underline;
-    }
-    
-    .category-item {
-        background: rgba(255, 165, 0, 0.1);
-        border-radius: 8px;
-        padding: 0.5rem;
-        margin-bottom: 0.5rem;
-        border-left: 3px solid #ffa500;
-    }
-    
-    .nav-links-grid .btn {
-        background: white;
-        color: #333;
-        border: 2px solid rgba(255, 255, 255, 0.3);
-        border-radius: 10px;
-        padding: 1rem;
-        transition: all 0.3s ease;
-        text-decoration: none;
-        display: block;
-        text-align: center;
-    }
-    
-    .nav-links-grid .btn:hover {
-        background: rgba(255, 255, 255, 0.1);
-        color: white;
-        transform: translateY(-2px);
-        border-color: white;
-    }
-    
-    .nav-links-grid .btn i {
-        font-size: 1.5rem;
-        margin-bottom: 0.5rem;
-        display: block;
-    }
-    
-    /* ── Report Action Buttons ── */
-    .report-card {
-        cursor: pointer;
-        border-radius: 14px;
-        border: none !important;
+    /* ── Page ── */
+    .reports-page { max-width: 1100px; margin: 0 auto; }
+
+    /* ── Period Pills ── */
+    .period-pills { display: flex; flex-wrap: wrap; gap: 8px; }
+    .period-pill {
+        padding: 6px 16px;
+        border-radius: 20px;
+        border: 1.5px solid #dee2e6;
         background: #fff;
-        transition: all 0.22s ease;
-        overflow: hidden;
-        position: relative;
-        text-align: center;
-        box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+        color: #555;
+        font-size: 0.85rem;
+        font-weight: 500;
+        cursor: pointer;
+        transition: all 0.15s ease;
+        white-space: nowrap;
+    }
+    .period-pill:hover  { border-color: #0B1F3B; color: #0B1F3B; }
+    .period-pill.active { background: #0B1F3B; border-color: #0B1F3B; color: #fff; font-weight: 600; }
+
+    /* ── Custom date inputs ── */
+    #custom-range-box {
+        display: none;
+        background: #f8f9fa;
+        border: 1.5px solid #dee2e6;
+        border-radius: 10px;
+        padding: 16px 20px;
+    }
+
+    /* ── Report Cards ── */
+    .report-card {
+        display: flex;
+        align-items: center;
+        background: #fff;
+        border-radius: 12px;
+        border: 1.5px solid #e9ecef;
+        border-left: 5px solid var(--cc, #0B1F3B);
+        padding: 20px 24px;
+        cursor: pointer;
+        text-decoration: none;
+        color: inherit;
+        transition: box-shadow 0.18s ease, transform 0.18s ease;
         user-select: none;
     }
     .report-card:hover {
-        transform: translateY(-6px);
-        box-shadow: 0 16px 36px rgba(0,0,0,0.16) !important;
+        box-shadow: 0 8px 24px rgba(0,0,0,0.11);
+        transform: translateY(-3px);
+        text-decoration: none;
+        color: inherit;
     }
-    .report-card:active {
-        transform: translateY(-2px);
-        box-shadow: 0 6px 18px rgba(0,0,0,0.14) !important;
-    }
+    .report-card:active { transform: translateY(-1px); }
 
-    /* coloured top strip */
-    .report-card::before {
-        content: '';
-        display: block;
-        height: 5px;
-        background: var(--card-color, #0B1F3B);
-        border-radius: 14px 14px 0 0;
-    }
+    .report-card[data-report-type="profit_loss"]       { --cc: #0B1F3B; }
+    .report-card[data-report-type="expense_summary"]   { --cc: #dc3545; }
+    .report-card[data-report-type="revenue_summary"]   { --cc: #198754; }
+    .report-card[data-report-type="supplier_payments"] { --cc: #0d6efd; }
 
-    /* icon circle */
-    .report-icon-wrap {
-        width: 64px;
-        height: 64px;
-        border-radius: 50%;
-        background: var(--card-color, #0B1F3B);
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        margin: 18px auto 12px;
-        transition: transform 0.2s ease;
+    .rc-icon {
+        width: 52px; height: 52px; border-radius: 50%;
+        background: var(--cc, #0B1F3B);
+        display: flex; align-items: center; justify-content: center;
+        flex-shrink: 0;
+        margin-right: 20px;
     }
-    .report-card:hover .report-icon-wrap {
-        transform: scale(1.12);
+    .rc-icon i { font-size: 1.3rem; color: #fff; }
+
+    .rc-body { flex: 1; min-width: 0; }
+    .rc-title { font-size: 1rem; font-weight: 700; color: #1a1a1a; margin-bottom: 2px; }
+    .rc-desc  { font-size: 0.82rem; color: #888; }
+
+    .rc-metric { text-align: right; flex-shrink: 0; margin-left: 20px; }
+    .rc-value  { font-size: 1.5rem; font-weight: 700; color: var(--cc, #333); line-height: 1.1; }
+    .rc-sub    { font-size: 0.78rem; color: #999; margin-top: 1px; }
+
+    .rc-arrow {
+        margin-left: 20px; flex-shrink: 0;
+        width: 36px; height: 36px; border-radius: 50%;
+        border: 1.5px solid var(--cc, #ccc);
+        display: flex; align-items: center; justify-content: center;
+        color: var(--cc, #333);
+        transition: background 0.18s, color 0.18s;
     }
-    .report-icon-wrap i {
-        font-size: 1.7rem;
+    .report-card:hover .rc-arrow {
+        background: var(--cc, #0B1F3B);
         color: #fff;
-    }
-
-    /* "View Report" call-to-action */
-    .report-card-cta {
-        display: inline-flex;
-        align-items: center;
-        gap: 5px;
-        margin-top: 10px;
-        padding: 6px 16px;
-        border-radius: 20px;
-        font-size: 0.8rem;
-        font-weight: 600;
-        letter-spacing: 0.03em;
-        text-transform: uppercase;
-        color: var(--card-color, #0B1F3B);
-        border: 2px solid var(--card-color, #0B1F3B);
-        background: transparent;
-        transition: background 0.2s, color 0.2s;
-    }
-    .report-card:hover .report-card-cta {
-        background: var(--card-color, #0B1F3B);
-        color: #fff;
-    }
-
-    /* per-card colours */
-    .report-card[data-report-type="profit_loss"]      { --card-color: #0B1F3B; }
-    .report-card[data-report-type="expense_summary"]  { --card-color: #dc3545; }
-    .report-card[data-report-type="revenue_summary"]  { --card-color: #198754; }
-    .report-card[data-report-type="supplier_payments"]{ --card-color: #0d6efd; }
-
-    /* metric values */
-    .report-card .metric-value {
-        font-size: 1.5rem;
-        font-weight: 700;
-        line-height: 1.1;
-    }
-    .report-card .metric-sub {
-        font-size: 0.8rem;
-        color: #888;
-        margin-top: 2px;
-    }
-
-    /* ── Drag & Drop ── */
-    .sortable-section {
-        position: relative;
-        margin-bottom: 1.5rem;
-    }
-    .drag-handle {
-        position: absolute;
-        top: 10px;
-        left: -30px;
-        width: 26px;
-        height: 26px;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        color: #aaa;
-        cursor: grab;
-        border-radius: 6px;
-        transition: color 0.2s, background 0.2s;
-        opacity: 0;
-    }
-    .sortable-section:hover .drag-handle {
-        opacity: 1;
-        color: #ffa500;
-        background: rgba(255,165,0,0.08);
-    }
-    .drag-handle:active { cursor: grabbing; }
-    .sortable-ghost {
-        opacity: 0.35;
-        background: rgba(255,165,0,0.08);
-        border-radius: 12px;
-    }
-    .sortable-chosen { box-shadow: 0 8px 32px rgba(255,165,0,0.25); }
-    #sections-container {
-        padding-left: 36px;
     }
 </style>
 {% endblock %}
 
 {% block content %}
-<div class="container-fluid">
-    <!-- Financial Reports Header -->
-    <div class="d-flex justify-content-between align-items-center mb-4">
-        <h1 class="h3 mb-0 text-gray-800">
-            <i class="fas fa-chart-bar me-2" style="color:#ffa500;"></i>Financial Reports
-        </h1>
-        <small class="text-muted">
-            <i class="fas fa-grip-vertical me-1" style="color:#ffa500;"></i>
-            Drag sections to reorder
-        </small>
+<div class="container-fluid py-2">
+<div class="reports-page">
+
+    <!-- Header -->
+    <div class="d-flex align-items-center justify-content-between mb-4">
+        <div>
+            <h3 class="fw-bold mb-1" style="color:#0B1F3B;">
+                <i class="fas fa-chart-bar me-2" style="color:#F36B21;"></i>Financial Reports
+            </h3>
+            <small class="text-muted">{{ start_date.strftime('%b %d, %Y') }} — {{ end_date.strftime('%b %d, %Y') }}</small>
+        </div>
+        <div class="d-flex gap-2">
+            <a href="{{ url_for('finance.cash_flow') }}" class="btn btn-sm btn-outline-secondary">
+                <i class="fas fa-exchange-alt me-1"></i>Cash Flow
+            </a>
+            <a href="{{ url_for('finance.expenses') }}" class="btn btn-sm btn-outline-secondary">
+                <i class="fas fa-receipt me-1"></i>Expenses
+            </a>
+        </div>
     </div>
 
-    <div id="sections-container">
+    <!-- Period selector -->
+    <div class="mb-4">
+        <div class="period-pills mb-3">
+            {% set periods = [
+                ('this_month',   'This Month'),
+                ('last_month',   'Last Month'),
+                ('this_quarter', 'This Quarter'),
+                ('last_quarter', 'Last Quarter'),
+                ('this_year',    'This Year'),
+                ('custom',       'Custom Range'),
+            ] %}
+            {% for val, label in periods %}
+            <button class="period-pill {{ 'active' if selected_period == val else '' }}"
+                    data-period="{{ val }}">{{ label }}</button>
+            {% endfor %}
+        </div>
 
-    <!-- ═══ Section: Period Filter ═══ -->
-    <div class="sortable-section" data-id="period-filter">
-        <div class="drag-handle" title="Drag to reorder"><i class="fas fa-grip-vertical"></i></div>
-    <div class="period-filter text-white p-4 shadow">
-        <div class="row align-items-center">
-            <div class="col-md-8">
-                <h4 class="mb-3"><i class="fas fa-calendar-alt me-2"></i>Report Period: {{ period_display }}</h4>
-                <div class="d-flex flex-wrap gap-2">
-                    <button class="btn period-btn {{ 'active' if selected_period == 'this_month' else '' }}" 
-                            data-period="this_month">This Month</button>
-                    <button class="btn period-btn {{ 'active' if selected_period == 'last_month' else '' }}" 
-                            data-period="last_month">Last Month</button>
-                    <button class="btn period-btn {{ 'active' if selected_period == 'this_quarter' else '' }}" 
-                            data-period="this_quarter">This Quarter</button>
-                    <button class="btn period-btn {{ 'active' if selected_period == 'last_quarter' else '' }}" 
-                            data-period="last_quarter">Last Quarter</button>
-                    <button class="btn period-btn {{ 'active' if selected_period == 'this_year' else '' }}" 
-                            data-period="this_year">This Year</button>
-                    <button class="btn period-btn {{ 'active' if selected_period == 'custom' else '' }}" 
-                            data-period="custom">Custom Range</button>
+        <!-- Custom date picker -->
+        <div id="custom-range-box">
+            <div class="row g-2 align-items-end">
+                <div class="col-auto">
+                    <label class="form-label small mb-1">From</label>
+                    <input type="date" class="form-control form-control-sm" id="custom-date-from"
+                           value="{{ start_date.strftime('%Y-%m-%d') }}">
                 </div>
-                
-                <!-- Custom Range Inputs -->
-                <div class="custom-range-inputs" id="custom-range-inputs">
-                    <div class="row">
-                        <div class="col-md-6 mb-2">
-                            <label class="form-label text-white">From Date</label>
-                            <input type="date" class="form-control" id="custom-date-from" 
-                                   value="{{ start_date.strftime('%Y-%m-%d') }}">
-                        </div>
-                        <div class="col-md-6 mb-2">
-                            <label class="form-label text-white">To Date</label>
-                            <input type="date" class="form-control" id="custom-date-to" 
-                                   value="{{ end_date.strftime('%Y-%m-%d') }}">
-                        </div>
-                        <div class="col-12">
-                            <button class="btn btn-light btn-sm" id="apply-custom-range">
-                                <i class="fas fa-check me-1"></i>Apply Custom Range
-                            </button>
-                        </div>
-                    </div>
+                <div class="col-auto">
+                    <label class="form-label small mb-1">To</label>
+                    <input type="date" class="form-control form-control-sm" id="custom-date-to"
+                           value="{{ end_date.strftime('%Y-%m-%d') }}">
                 </div>
-            </div>
-            <div class="col-md-4 text-end">
-                <div class="text-white-50 small">
-                    <i class="fas fa-info-circle me-1"></i>
-                    Data from {{ start_date.strftime('%b %d, %Y') }} to {{ end_date.strftime('%b %d, %Y') }}
+                <div class="col-auto">
+                    <button class="btn btn-sm btn-dark" id="apply-custom-range">Apply</button>
                 </div>
             </div>
         </div>
     </div>
-    </div><!-- /sortable-section: period-filter -->
 
-    <!-- ═══ Section: Report Type Selection ═══ -->
-    <div class="sortable-section" data-id="report-types">
-        <div class="drag-handle" title="Drag to reorder"><i class="fas fa-grip-vertical"></i></div>
-    <div class="dashboard-section p-4 shadow mb-4">
-        <div class="row">
-            <div class="col-lg-12 mb-4">
-                <h4 class="section-title mb-4">
-                    <i class="fas fa-chart-bar me-2"></i>Select Report Type
-                </h4>
-                <div class="row g-3">
+    <!-- Report Cards -->
+    <div class="d-flex flex-column gap-3">
 
-                    <!-- Profit & Loss -->
-                    <div class="col-md-3">
-                        <div class="report-card" data-report-type="profit_loss">
-                            <div class="report-icon-wrap"><i class="fas fa-chart-line"></i></div>
-                            <div class="px-3 pb-3">
-                                <h5 class="fw-bold mb-1" style="color:#0B1F3B;">Profit & Loss</h5>
-                                {% if card_summaries and card_summaries.profit_loss %}
-                                <div class="metric-value {{ 'text-success' if card_summaries.profit_loss.net_profit >= 0 else 'text-danger' }}">
-                                    ${{ "{:,.0f}".format(card_summaries.profit_loss.net_profit|abs) }}
-                                </div>
-                                <div class="metric-sub">{{ "%.1f"|format(card_summaries.profit_loss.profit_margin) }}% margin</div>
-                                {% else %}
-                                <div class="metric-sub">Income, expenses &amp; profit</div>
-                                {% endif %}
-                                <span class="report-card-cta">View Report <i class="fas fa-arrow-right fa-xs"></i></span>
-                            </div>
-                        </div>
-                    </div>
-
-                    <!-- Expense Summary -->
-                    <div class="col-md-3">
-                        <div class="report-card" data-report-type="expense_summary">
-                            <div class="report-icon-wrap"><i class="fas fa-receipt"></i></div>
-                            <div class="px-3 pb-3">
-                                <h5 class="fw-bold mb-1" style="color:#dc3545;">Expense Summary</h5>
-                                {% if card_summaries and card_summaries.expense_summary %}
-                                <div class="metric-value text-danger">
-                                    ${{ "{:,.0f}".format(card_summaries.expense_summary.total_expenses) }}
-                                </div>
-                                <div class="metric-sub">{{ card_summaries.expense_summary.expense_count }} expenses</div>
-                                {% else %}
-                                <div class="metric-sub">Breakdown by category</div>
-                                {% endif %}
-                                <span class="report-card-cta">View Report <i class="fas fa-arrow-right fa-xs"></i></span>
-                            </div>
-                        </div>
-                    </div>
-
-                    <!-- Revenue Summary -->
-                    <div class="col-md-3">
-                        <div class="report-card" data-report-type="revenue_summary">
-                            <div class="report-icon-wrap"><i class="fas fa-dollar-sign"></i></div>
-                            <div class="px-3 pb-3">
-                                <h5 class="fw-bold mb-1" style="color:#198754;">Revenue Summary</h5>
-                                {% if card_summaries and card_summaries.revenue_summary %}
-                                <div class="metric-value text-success">
-                                    ${{ "{:,.0f}".format(card_summaries.revenue_summary.total_revenue) }}
-                                </div>
-                                <div class="metric-sub">{{ card_summaries.revenue_summary.invoice_count }} invoices</div>
-                                {% else %}
-                                <div class="metric-sub">Revenue by service type</div>
-                                {% endif %}
-                                <span class="report-card-cta">View Report <i class="fas fa-arrow-right fa-xs"></i></span>
-                            </div>
-                        </div>
-                    </div>
-
-                    <!-- Supplier Payments -->
-                    <div class="col-md-3">
-                        <div class="report-card" data-report-type="supplier_payments">
-                            <div class="report-icon-wrap"><i class="fas fa-handshake"></i></div>
-                            <div class="px-3 pb-3">
-                                <h5 class="fw-bold mb-1" style="color:#0d6efd;">Supplier Payments</h5>
-                                {% if card_summaries and card_summaries.supplier_payments %}
-                                <div class="metric-value text-primary">
-                                    ${{ "{:,.0f}".format(card_summaries.supplier_payments.total_payments) }}
-                                </div>
-                                <div class="metric-sub">{{ card_summaries.supplier_payments.payment_count }} payments</div>
-                                {% else %}
-                                <div class="metric-sub">Payments to suppliers</div>
-                                {% endif %}
-                                <span class="report-card-cta">View Report <i class="fas fa-arrow-right fa-xs"></i></span>
-                            </div>
-                        </div>
-                    </div>
-
-                </div>
+        <!-- Profit & Loss -->
+        <div class="report-card" data-report-type="profit_loss">
+            <div class="rc-icon"><i class="fas fa-chart-line"></i></div>
+            <div class="rc-body">
+                <div class="rc-title">Profit &amp; Loss</div>
+                <div class="rc-desc">Revenue, supplier costs &amp; net profit for the period</div>
             </div>
+            {% if card_summaries and card_summaries.profit_loss %}
+            <div class="rc-metric">
+                <div class="rc-value {{ 'text-success' if card_summaries.profit_loss.net_profit >= 0 else 'text-danger' }}"
+                     style="color: inherit;">
+                    ${{ "{:,.0f}".format(card_summaries.profit_loss.net_profit|abs) }}
+                </div>
+                <div class="rc-sub">{{ "%.1f"|format(card_summaries.profit_loss.profit_margin) }}% margin</div>
+            </div>
+            {% endif %}
+            <div class="rc-arrow"><i class="fas fa-arrow-right fa-sm"></i></div>
         </div>
-    </div>
-    </div><!-- /sortable-section: report-types -->
 
-    <!-- ═══ Section: Overview Widgets ═══ -->
-    <div class="sortable-section" data-id="overview-widgets">
-        <div class="drag-handle" title="Drag to reorder"><i class="fas fa-grip-vertical"></i></div>
-    <div class="dashboard-section p-4 shadow">
-        <div class="row">
-            <!-- Cash Flow Section -->
-            <div class="col-lg-4 mb-4">
-                <h4 class="section-title">
-                    <i class="fas fa-exchange-alt me-2"></i>Cash Flow Overview
-                </h4>
-                <div class="card">
-                    <div class="card-body text-center p-4">
-                        <div class="cash-flow-amount">
-                            {% if dashboard_data and dashboard_data.cash_flow %}
-                                ${{ "{:,.0f}".format(dashboard_data.cash_flow.amount) }}
-                            {% else %}
-                                $0
-                            {% endif %}
-                        </div>
-                        <p class="text-muted mb-3">Payments In/Out</p>
-                        
-                        {% if dashboard_data and dashboard_data.cash_flow %}
-                        <div class="row text-sm mb-3">
-                            <div class="col-6">
-                                <div class="text-success font-weight-bold">
-                                    +${{ "{:,.0f}".format(dashboard_data.cash_flow.payments_in) }}
-                                </div>
-                                <small class="text-muted">Payments In</small>
-                            </div>
-                            <div class="col-6">
-                                <div class="text-danger font-weight-bold">
-                                    -${{ "{:,.0f}".format(dashboard_data.cash_flow.payments_out) }}
-                                </div>
-                                <small class="text-muted">Payments Out</small>
-                            </div>
-                        </div>
-                        {% endif %}
-                        
-                        <a href="{{ url_for('finance.cash_flow') }}" class="detail-link">
-                            <i class="fas fa-arrow-right me-1"></i>Click to view details
-                        </a>
-                    </div>
-                </div>
+        <!-- Expense Summary -->
+        <div class="report-card" data-report-type="expense_summary">
+            <div class="rc-icon"><i class="fas fa-receipt"></i></div>
+            <div class="rc-body">
+                <div class="rc-title">Expense Summary</div>
+                <div class="rc-desc">Operational expenses broken down by category</div>
             </div>
-
-            <!-- Expenses Section -->
-            <div class="col-lg-4 mb-4">
-                <h4 class="section-title">
-                    <i class="fas fa-receipt me-2"></i>Expenses Summary
-                </h4>
-                <div class="card">
-                    <div class="card-body p-4">
-                        <div class="text-center mb-3">
-                            <div class="h3 text-danger font-weight-bold">
-                                {% if dashboard_data and dashboard_data.expenses %}
-                                    ${{ "{:,.0f}".format(dashboard_data.expenses.total_amount) }}
-                                {% else %}
-                                    $0
-                                {% endif %}
-                            </div>
-                            <p class="text-muted">Current Period Total</p>
-                        </div>
-                        
-                        {% if dashboard_data and dashboard_data.expenses %}
-                        <div class="mb-3">
-                            <div class="text-center text-sm">
-                                <span class="badge bg-primary">{{ dashboard_data.expenses.count }} expenses</span>
-                            </div>
-                        </div>
-                        
-                        {% if dashboard_data.expenses.categories %}
-                        <div class="mb-3">
-                            <h6 class="text-dark mb-2">Top Categories:</h6>
-                            {% for category in dashboard_data.expenses.categories[:3] %}
-                            <div class="category-item">
-                                <div class="d-flex justify-content-between">
-                                    <span class="text-sm">{{ category.name }}</span>
-                                    <span class="text-sm font-weight-bold">${{ "{:,.0f}".format(category.amount) }}</span>
-                                </div>
-                            </div>
-                            {% endfor %}
-                        </div>
-                        {% endif %}
-                        {% endif %}
-                        
-                        <div class="text-center">
-                            <a href="{{ url_for('finance.expenses') }}" class="detail-link">
-                                <i class="fas fa-arrow-right me-1"></i>View all expenses
-                            </a>
-                        </div>
-                    </div>
-                </div>
+            {% if card_summaries and card_summaries.expense_summary %}
+            <div class="rc-metric">
+                <div class="rc-value">${{ "{:,.0f}".format(card_summaries.expense_summary.total_expenses) }}</div>
+                <div class="rc-sub">{{ card_summaries.expense_summary.expense_count }} expenses</div>
             </div>
-
-            <!-- Navigation Links Section -->
-            <div class="col-lg-4 mb-4">
-                <h4 class="section-title">
-                    <i class="fas fa-compass me-2"></i>Quick Navigation
-                </h4>
-                <div class="nav-links-grid">
-                    <div class="row">
-                        <div class="col-6 mb-2">
-                            <a href="{{ url_for('finance.cash_flow') }}" class="btn">
-                                <i class="fas fa-exchange-alt"></i>
-                                <span>Cash Flow</span>
-                            </a>
-                        </div>
-                        <div class="col-6 mb-2">
-                            <a href="{{ url_for('finance.expenses') }}" class="btn">
-                                <i class="fas fa-receipt"></i>
-                                <span>Expenses</span>
-                            </a>
-                        </div>
-                        <div class="col-6 mb-2">
-                            <a href="{{ url_for('finance.index') }}" class="btn">
-                                <i class="fas fa-chart-pie"></i>
-                                <span>Dashboard</span>
-                            </a>
-                        </div>
-                        <div class="col-6 mb-2">
-                            <a href="{{ url_for('finance.reports', period='this_year') }}" class="btn">
-                                <i class="fas fa-calendar"></i>
-                                <span>Year View</span>
-                            </a>
-                        </div>
-                    </div>
-                </div>
-            </div>
+            {% endif %}
+            <div class="rc-arrow"><i class="fas fa-arrow-right fa-sm"></i></div>
         </div>
-    </div>
-    </div><!-- /sortable-section: overview-widgets -->
 
-    <!-- ═══ Section: Generate Report ═══ -->
-    <div class="sortable-section" data-id="generate-report">
-        <div class="drag-handle" title="Drag to reorder"><i class="fas fa-grip-vertical"></i></div>
-    <div class="row">
-        <div class="col-lg-12">
-            <div class="card shadow-sm mb-4">
-                <div class="card-header py-3 bg-primary text-white">
-                    <h6 class="m-0 font-weight-bold">Generate Financial Report</h6>
-                </div>
-                <div class="card-body">
-                    <form method="POST" action="{{ url_for('finance.generate_report') }}" id="report-form">
-                        {{ form.csrf_token }}
-                        
-                        <div class="row mb-4">
-                            <!-- Hidden form field for report type -->
-                            {{ form.report_type(class="d-none") }}
-                            
-                            <!-- Date Range Selection -->
-                            <div class="col-lg-12 mb-3">
-                                <div class="row">
-                                    <div class="col-md-6">
-                                        <h5 class="text-dark">Select Date Range</h5>
-                                        <div class="card shadow-sm">
-                                            <div class="card-body">
-                                                {{ form.date_range(class="form-select mb-3") }}
-                                                
-                                                <div class="date-range-custom">
-                                                    <div class="row">
-                                                        <div class="col-md-6 mb-3">
-                                                            <label for="date_from" class="form-label">From</label>
-                                                            {{ form.date_from(class="form-control", type="date") }}
-                                                        </div>
-                                                        <div class="col-md-6 mb-3">
-                                                            <label for="date_to" class="form-label">To</label>
-                                                            {{ form.date_to(class="form-control", type="date") }}
-                                                        </div>
-                                                    </div>
-                                                </div>
-                                            </div>
-                                        </div>
-                                    </div>
-                                    
-                                    <!-- Report Options -->
-                                    <div class="col-md-6">
-                                        <h5 class="text-dark">Report Options</h5>
-                                        <div class="card shadow-sm">
-                                            <div class="card-body">
-                                                <div class="mb-3">
-                                                    <label for="group_by" class="form-label">Group Data By</label>
-                                                    {{ form.group_by(class="form-select") }}
-                                                </div>
-                                                
-                                                <div class="form-check">
-                                                    {{ form.include_details(class="form-check-input") }}
-                                                    <label class="form-check-label" for="include_details">
-                                                        Include detailed breakdown
-                                                    </label>
-                                                </div>
-                                            </div>
-                                        </div>
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
-                        
-                        <div class="d-grid gap-2 d-md-flex justify-content-md-center">
-                            <button type="submit" name="submit" class="btn btn-primary btn-lg">
-                                <i class="fas fa-file-alt me-1"></i> Generate Report
-                            </button>
-                            <button type="submit" name="export" class="btn btn-success btn-lg">
-                                <i class="fas fa-file-export me-1"></i> Export Report
-                            </button>
-                        </div>
-                    </form>
-                </div>
+        <!-- Revenue Summary -->
+        <div class="report-card" data-report-type="revenue_summary">
+            <div class="rc-icon"><i class="fas fa-dollar-sign"></i></div>
+            <div class="rc-body">
+                <div class="rc-title">Revenue Summary</div>
+                <div class="rc-desc">Income by service type across invoiced bookings</div>
             </div>
-        </div>
-    </div>
-    </div><!-- /sortable-section: generate-report -->
-
-    <!-- ═══ Section: Report Descriptions ═══ -->
-    <div class="sortable-section" data-id="descriptions">
-        <div class="drag-handle" title="Drag to reorder"><i class="fas fa-grip-vertical"></i></div>
-    <div class="row">
-        <div class="col-lg-12">
-            <div class="card border-left-info shadow-sm mb-4">
-                <div class="card-header py-3 bg-light">
-                    <h6 class="m-0 font-weight-bold text-info">
-                        <i class="fas fa-info-circle me-2"></i>About Financial Reports
-                    </h6>
-                </div>
-                <div class="card-body">
-                    <div class="row">
-                        <div class="col-md-6">
-                            <h5 class="text-primary"><i class="fas fa-chart-line me-2"></i>Profit & Loss Statement</h5>
-                            <p>The Profit & Loss Statement provides a comprehensive overview of your agency's financial performance by showing:</p>
-                            <ul>
-                                <li>Total revenue from client bookings</li>
-                                <li>Expenses categorized by type</li>
-                                <li>Supplier costs for travel services</li>
-                                <li>Gross profit (revenue minus supplier costs)</li>
-                                <li>Net profit (gross profit minus operational expenses)</li>
-                            </ul>
-                            <p class="text-muted">Use this report to assess your overall financial health and track profitability trends over time.</p>
-                        </div>
-                        
-                        <div class="col-md-6">
-                            <h5 class="text-primary"><i class="fas fa-receipt me-2"></i>Expense Summary</h5>
-                            <p>The Expense Summary breaks down all operational expenses by category, helping you:</p>
-                            <ul>
-                                <li>Identify your highest cost areas</li>
-                                <li>Track expense trends over time</li>
-                                <li>Compare expenses across different periods</li>
-                                <li>Find potential areas for cost reduction</li>
-                            </ul>
-                            <p class="text-muted">This report is essential for budgeting and cost control measures.</p>
-                            
-                            <h5 class="text-primary mt-4"><i class="fas fa-dollar-sign me-2"></i>Revenue Summary</h5>
-                            <p>The Revenue Summary analyzes your income streams by service type, providing insights into:</p>
-                            <ul>
-                                <li>Which services generate the most revenue</li>
-                                <li>Revenue patterns across different periods</li>
-                                <li>Seasonal trends in bookings and income</li>
-                            </ul>
-                            <p class="text-muted">Use this report to focus your marketing efforts on the most profitable services.</p>
-                        </div>
-                    </div>
-                </div>
+            {% if card_summaries and card_summaries.revenue_summary %}
+            <div class="rc-metric">
+                <div class="rc-value">${{ "{:,.0f}".format(card_summaries.revenue_summary.total_revenue) }}</div>
+                <div class="rc-sub">{{ card_summaries.revenue_summary.invoice_count }} invoices</div>
             </div>
+            {% endif %}
+            <div class="rc-arrow"><i class="fas fa-arrow-right fa-sm"></i></div>
         </div>
-    </div>
-    </div><!-- /sortable-section: descriptions -->
 
-    </div><!-- /sections-container -->
+        <!-- Supplier Payments -->
+        <div class="report-card" data-report-type="supplier_payments">
+            <div class="rc-icon"><i class="fas fa-handshake"></i></div>
+            <div class="rc-body">
+                <div class="rc-title">Supplier Payments</div>
+                <div class="rc-desc">Payments made to all suppliers for the period</div>
+            </div>
+            {% if card_summaries and card_summaries.supplier_payments %}
+            <div class="rc-metric">
+                <div class="rc-value">${{ "{:,.0f}".format(card_summaries.supplier_payments.total_payments) }}</div>
+                <div class="rc-sub">{{ card_summaries.supplier_payments.payment_count }} payments</div>
+            </div>
+            {% endif %}
+            <div class="rc-arrow"><i class="fas fa-arrow-right fa-sm"></i></div>
+        </div>
+
+    </div><!-- /cards -->
+
+</div>
 </div>
 {% endblock %}
 
 {% block scripts %}
 {{ super() }}
 <script>
-    document.addEventListener('DOMContentLoaded', function() {
-        console.log('DOM loaded, setting up report cards...');
-        
-        // Handle report type selection
-        const reportCards = document.querySelectorAll('.report-card');
-        console.log('Found report cards:', reportCards.length);
-        
-        let selectedReportType = 'profit_loss'; // Default selection
-        
-        // Determine the active period from the URL or active button
-        function getActivePeriod() {
-            const activeBtn = document.querySelector('.period-btn.active');
-            if (activeBtn) return activeBtn.dataset.period;
-            const urlParams = new URLSearchParams(window.location.search);
-            return urlParams.get('period') || 'this_month';
-        }
+document.addEventListener('DOMContentLoaded', function () {
 
-        function getCustomDates() {
-            const dateFrom = document.getElementById('custom-date-from');
-            const dateTo   = document.getElementById('custom-date-to');
-            return {
-                date_from: dateFrom ? dateFrom.value : '',
-                date_to:   dateTo   ? dateTo.value   : ''
-            };
-        }
+    /* ── Period pills ── */
+    const pills = document.querySelectorAll('.period-pill');
+    const customBox = document.getElementById('custom-range-box');
 
-        reportCards.forEach((card) => {
-            card.addEventListener('click', function() {
-                // Visual feedback
-                reportCards.forEach(c => c.classList.remove('selected'));
-                this.classList.add('selected');
-
-                const reportType = this.dataset.reportType;
-                const period     = getActivePeriod();
-
-                // Build the generate-report URL and navigate immediately
-                let url = `{{ url_for('finance.generate_report') }}?report_type=${reportType}&date_range=${period}`;
-
-                if (period === 'custom') {
-                    const { date_from, date_to } = getCustomDates();
-                    if (date_from) url += `&date_from=${date_from}`;
-                    if (date_to)   url += `&date_to=${date_to}`;
-                }
-
-                document.body.style.cursor = 'wait';
-                window.location.href = url;
-            });
-        });
-        
-        // Handle period filter buttons
-        const periodButtons = document.querySelectorAll('.period-btn');
-        const customRangeInputs = document.getElementById('custom-range-inputs');
-        
-        periodButtons.forEach(button => {
-            button.addEventListener('click', function(e) {
-                e.preventDefault();
-                const selectedPeriod = this.dataset.period;
-                
-                // Update active button
-                periodButtons.forEach(btn => btn.classList.remove('active'));
-                this.classList.add('active');
-                
-                // Show/hide custom range inputs
-                if (selectedPeriod === 'custom') {
-                    customRangeInputs.style.display = 'block';
-                } else {
-                    customRangeInputs.style.display = 'none';
-                    // Immediately update page for non-custom periods
-                    updateReportsPage(selectedPeriod);
-                }
-            });
-        });
-        
-        // Handle custom range application
-        const applyCustomRange = document.getElementById('apply-custom-range');
-        if (applyCustomRange) {
-            applyCustomRange.addEventListener('click', function(e) {
-                e.preventDefault();
-                const dateFrom = document.getElementById('custom-date-from').value;
-                const dateTo = document.getElementById('custom-date-to').value;
-                
-                if (dateFrom && dateTo) {
-                    updateReportsPage('custom', dateFrom, dateTo);
-                } else {
-                    alert('Please select both start and end dates for the custom range.');
-                }
-            });
-        }
-        
-        // Function to update the reports page with new period
-        function updateReportsPage(period, dateFrom = null, dateTo = null) {
-            let url = `{{ url_for('finance.reports') }}?period=${period}`;
-            
-            if (period === 'custom' && dateFrom && dateTo) {
-                url += `&date_from=${dateFrom}&date_to=${dateTo}`;
+    pills.forEach(pill => {
+        pill.addEventListener('click', function () {
+            pills.forEach(p => p.classList.remove('active'));
+            this.classList.add('active');
+            const period = this.dataset.period;
+            if (period === 'custom') {
+                customBox.style.display = 'block';
+            } else {
+                customBox.style.display = 'none';
+                go('{{ url_for("finance.reports") }}?period=' + period);
             }
-            
-            // Show loading state
-            document.body.style.cursor = 'wait';
-            
-            // Navigate to updated reports page
-            window.location.href = url;
-        }
-        
-        // Initialize custom range visibility based on current selection
-        const currentPeriod = '{{ selected_period }}';
-        if (currentPeriod === 'custom') {
-            customRangeInputs.style.display = 'block';
-        }
-        
-        // Handle date range selection (for existing form)
-        const dateRangeSelect = document.getElementById('date_range');
-        const customDateRange = document.querySelector('.date-range-custom');
-        
-        if (dateRangeSelect) {
-            dateRangeSelect.addEventListener('change', function() {
-                if (this.value === 'custom') {
-                    customDateRange.style.display = 'block';
-                } else {
-                    customDateRange.style.display = 'none';
-                }
-            });
-            
-            // Initialize date range visibility
-            if (dateRangeSelect.value === 'custom') {
-                customDateRange.style.display = 'block';
-            }
-        }
-        
-        // Handle form submission - set the selected report type
-        const reportForm = document.getElementById('report-form');
-        const reportTypeInput = document.getElementById('report_type');
-        
-        if (reportForm && reportTypeInput) {
-            reportForm.addEventListener('submit', function(e) {
-                reportTypeInput.value = selectedReportType;
-            });
-        }
+        });
     });
-</script>
 
-<!-- SortableJS drag-and-drop -->
-<script src="https://cdn.jsdelivr.net/npm/sortablejs@1.15.2/Sortable.min.js"></script>
-<script>
-(function() {
-    const STORAGE_KEY = 'finance_reports_section_order';
-    const container   = document.getElementById('sections-container');
-    if (!container) return;
-
-    /* ── Restore saved order ── */
-    const savedOrder = JSON.parse(localStorage.getItem(STORAGE_KEY) || 'null');
-    if (savedOrder && Array.isArray(savedOrder)) {
-        const sections = [...container.querySelectorAll(':scope > .sortable-section')];
-        const map = {};
-        sections.forEach(s => { map[s.dataset.id] = s; });
-        savedOrder.forEach(id => {
-            if (map[id]) container.appendChild(map[id]);
+    const applyBtn = document.getElementById('apply-custom-range');
+    if (applyBtn) {
+        applyBtn.addEventListener('click', function () {
+            const df = document.getElementById('custom-date-from').value;
+            const dt = document.getElementById('custom-date-to').value;
+            if (df && dt) {
+                go('{{ url_for("finance.reports") }}?period=custom&date_from=' + df + '&date_to=' + dt);
+            }
         });
     }
 
-    /* ── Initialise Sortable ── */
-    Sortable.create(container, {
-        handle:        '.drag-handle',
-        animation:     200,
-        ghostClass:    'sortable-ghost',
-        chosenClass:   'sortable-chosen',
-        dragClass:     'sortable-drag',
-        onEnd: function() {
-            const order = [...container.querySelectorAll(':scope > .sortable-section')]
-                              .map(s => s.dataset.id);
-            localStorage.setItem(STORAGE_KEY, JSON.stringify(order));
-        }
+    // Show custom box if already in custom mode
+    if ('{{ selected_period }}' === 'custom') {
+        customBox.style.display = 'block';
+    }
+
+    /* ── Report cards ── */
+    function getActivePeriod() {
+        const active = document.querySelector('.period-pill.active');
+        return active ? active.dataset.period : '{{ selected_period }}';
+    }
+
+    document.querySelectorAll('.report-card').forEach(card => {
+        card.addEventListener('click', function () {
+            const type   = this.dataset.reportType;
+            const period = getActivePeriod();
+            let url = '{{ url_for("finance.generate_report") }}?report_type=' + type + '&date_range=' + period;
+            if (period === 'custom') {
+                const df = document.getElementById('custom-date-from').value;
+                const dt = document.getElementById('custom-date-to').value;
+                if (df) url += '&date_from=' + df;
+                if (dt) url += '&date_to=' + dt;
+            }
+            go(url);
+        });
     });
-})();
+
+    function go(url) {
+        document.body.style.cursor = 'wait';
+        window.location.href = url;
+    }
+});
 </script>
 {% endblock %}
