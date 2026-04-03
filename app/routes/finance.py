@@ -469,16 +469,55 @@ def expenses():
 def cash_flow():
     """Cash flow dashboard showing payments in and out"""
     try:
-        # Get payments received from customers
+        today = date.today()
+        selected_period = request.args.get('period', 'this_month')
+
+        if selected_period == 'this_month':
+            first_day = date(today.year, today.month, 1)
+            last_day  = date(today.year, today.month, monthrange(today.year, today.month)[1])
+            period_display = today.strftime('%B %Y')
+        elif selected_period == 'last_month':
+            lm = today - relativedelta(months=1)
+            first_day = date(lm.year, lm.month, 1)
+            last_day  = date(lm.year, lm.month, monthrange(lm.year, lm.month)[1])
+            period_display = lm.strftime('%B %Y')
+        elif selected_period == 'this_quarter':
+            q = (today.month - 1) // 3 + 1
+            first_day = date(today.year, (q - 1) * 3 + 1, 1)
+            em = q * 3
+            last_day  = date(today.year, em, monthrange(today.year, em)[1])
+            period_display = f'Q{q} {today.year}'
+        elif selected_period == 'this_year':
+            first_day = date(today.year, 1, 1)
+            last_day  = date(today.year, 12, 31)
+            period_display = str(today.year)
+        elif selected_period == 'custom':
+            try:
+                first_day = datetime.strptime(request.args.get('date_from'), '%Y-%m-%d').date()
+                last_day  = datetime.strptime(request.args.get('date_to'),   '%Y-%m-%d').date()
+                period_display = f"{first_day.strftime('%b %d')} – {last_day.strftime('%b %d, %Y')}"
+            except (ValueError, TypeError):
+                first_day = date(today.year, today.month, 1)
+                last_day  = date(today.year, today.month, monthrange(today.year, today.month)[1])
+                period_display = today.strftime('%B %Y')
+        else:
+            first_day = date(today.year, today.month, 1)
+            last_day  = date(today.year, today.month, monthrange(today.year, today.month)[1])
+            period_display = today.strftime('%B %Y')
+
+        # Cash IN — actual customer payments received in the period
         payments_in = db.session.query(
             Payment.payment_date,
             Payment.amount,
             Payment.payment_method,
             Booking.reference_number,
             Payment.notes
-        ).join(Booking).order_by(Payment.payment_date.desc()).limit(50).all()
-        
-        # Get payments made to suppliers (only actually paid ones)
+        ).join(Booking).filter(
+            Payment.payment_date >= first_day,
+            Payment.payment_date <= last_day
+        ).order_by(Payment.payment_date.desc()).all()
+
+        # Cash OUT — actual payments made to suppliers in the period
         payments_out = db.session.query(
             SupplierPayment.payment_date,
             SupplierPayment.amount,
@@ -486,33 +525,33 @@ def cash_flow():
             Supplier.name.label('supplier_name'),
             SupplierPayment.notes
         ).join(Supplier).filter(
+            SupplierPayment.payment_date >= first_day,
+            SupplierPayment.payment_date <= last_day,
             SupplierPayment.status == 'PAID'
-        ).order_by(SupplierPayment.payment_date.desc()).limit(50).all()
-        
-        # Calculate totals for current month
-        current_month_start = date.today().replace(day=1)
-        next_month = current_month_start + relativedelta(months=1)
-        
+        ).order_by(SupplierPayment.payment_date.desc()).all()
+
+        # Totals — sum over the full period (not just the 50-row detail lists)
         total_in = db.session.query(func.sum(Payment.amount)).filter(
-            Payment.payment_date >= current_month_start,
-            Payment.payment_date < next_month
+            Payment.payment_date >= first_day,
+            Payment.payment_date <= last_day
         ).scalar() or 0
-        
+
         total_out = db.session.query(func.sum(SupplierPayment.amount)).filter(
-            SupplierPayment.payment_date >= current_month_start,
-            SupplierPayment.payment_date < next_month,
+            SupplierPayment.payment_date >= first_day,
+            SupplierPayment.payment_date <= last_day,
             SupplierPayment.status == 'PAID'
         ).scalar() or 0
-        
+
         net_cash_flow = total_in - total_out
-        
+
         return render_template('finance/cash_flow.html',
             payments_in=payments_in,
             payments_out=payments_out,
             total_in=total_in,
             total_out=total_out,
             net_cash_flow=net_cash_flow,
-            current_month=current_month_start.strftime('%B %Y')
+            period_display=period_display,
+            selected_period=selected_period
         )
     except Exception as e:
         current_app.logger.error(f"Error loading cash flow: {str(e)}")
@@ -765,6 +804,33 @@ def get_profit_loss_card_summary(start_date, end_date):
         'profit_margin': (net_profit / revenue_summary['total_revenue'] * 100) if revenue_summary['total_revenue'] > 0 else 0
     }
 
+def get_cash_flow_card_summary(start_date, end_date):
+    """Get cash flow summary for card display — actual money in vs money out"""
+    # Cash IN: actual customer payments received in the period
+    total_in = db.session.query(func.sum(Payment.amount)).filter(
+        Payment.payment_date >= start_date,
+        Payment.payment_date <= end_date
+    ).scalar() or 0.0
+
+    payment_count = db.session.query(func.count(Payment.id)).filter(
+        Payment.payment_date >= start_date,
+        Payment.payment_date <= end_date
+    ).scalar() or 0
+
+    # Cash OUT: actual payments made to suppliers in the period
+    total_out = db.session.query(func.sum(SupplierPayment.amount)).filter(
+        SupplierPayment.payment_date >= start_date,
+        SupplierPayment.payment_date <= end_date,
+        SupplierPayment.status == 'PAID'
+    ).scalar() or 0.0
+
+    return {
+        'total_in': total_in,
+        'total_out': total_out,
+        'net': total_in - total_out,
+        'payment_count': payment_count
+    }
+
 @finance.route('/reports')
 @login_required
 
@@ -835,7 +901,8 @@ def reports():
         'profit_loss': get_profit_loss_card_summary(first_day, last_day),
         'expense_summary': get_expense_card_summary(first_day, last_day), 
         'revenue_summary': get_revenue_card_summary(first_day, last_day),
-        'supplier_payments': get_supplier_card_summary(first_day, last_day)
+        'supplier_payments': get_supplier_card_summary(first_day, last_day),
+        'cash_flow': get_cash_flow_card_summary(first_day, last_day)
     }
     
     # Calculate cash flow data for dashboard section

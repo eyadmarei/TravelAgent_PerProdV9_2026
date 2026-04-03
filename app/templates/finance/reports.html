@@ -51,8 +51,8 @@
   .fr-divider { border:none; border-top:0.5px solid var(--color-border-tertiary); margin-bottom:20px; }
 
   /* Cards */
-  .fr-cards { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:12px; margin-bottom:12px; }
-  @media(max-width:900px){.fr-cards{grid-template-columns:repeat(2,1fr);}}
+  .fr-cards { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:12px; margin-bottom:12px; }
+  @media(max-width:860px){.fr-cards{grid-template-columns:repeat(2,1fr);}}
   @media(max-width:480px){.fr-cards{grid-template-columns:1fr;}}
 
   .fr-card { background:var(--color-background-primary); border:0.5px solid var(--color-border-tertiary); border-radius:var(--border-radius-lg); padding:18px 18px 16px; cursor:pointer; transition:border-color .18s,transform .18s,box-shadow .18s; }
@@ -60,17 +60,17 @@
   .fr-card.selected { border:1.5px solid var(--color-text-primary); transform:translateY(0); box-shadow:0 4px 12px rgba(0,0,0,.1); }
 
   .fr-card-bar { height:3px; border-radius:3px; margin-bottom:14px; }
-  .bar-navy { background:#0B1F3B; } .bar-red { background:#dc3545; } .bar-green { background:#198754; } .bar-blue { background:#0d6efd; }
+  .bar-navy { background:#0B1F3B; } .bar-red { background:#dc3545; } .bar-green { background:#198754; } .bar-blue { background:#0d6efd; } .bar-teal { background:#0d9488; }
 
   .fr-card-icon { width:30px; height:30px; border-radius:8px; display:flex; align-items:center; justify-content:center; margin-bottom:10px; }
-  .icon-navy { background:rgba(11,31,59,.1); } .icon-red { background:rgba(220,53,69,.1); } .icon-green { background:rgba(25,135,84,.1); } .icon-blue { background:rgba(13,110,253,.1); }
-  .icon-navy i { color:#0B1F3B; } .icon-red i { color:#dc3545; } .icon-green i { color:#198754; } .icon-blue i { color:#0d6efd; }
+  .icon-navy { background:rgba(11,31,59,.1); } .icon-red { background:rgba(220,53,69,.1); } .icon-green { background:rgba(25,135,84,.1); } .icon-blue { background:rgba(13,110,253,.1); } .icon-teal { background:rgba(13,148,136,.1); }
+  .icon-navy i { color:#0B1F3B; } .icon-red i { color:#dc3545; } .icon-green i { color:#198754; } .icon-blue i { color:#0d6efd; } .icon-teal i { color:#0d9488; }
   .fr-card-icon i { font-size:13px; }
 
   .fr-card-title { font-size:13px; font-weight:500; color:var(--color-text-primary); margin-bottom:3px; }
   .fr-card-desc { font-size:11px; color:var(--color-text-secondary); line-height:1.5; margin-bottom:14px; }
   .fr-card-amount { font-family:var(--font-mono); font-size:26px; font-weight:500; line-height:1; margin-bottom:3px; }
-  .amt-navy { color:#0B1F3B; } .amt-red { color:#dc3545; } .amt-green { color:#198754; } .amt-blue { color:#0d6efd; } .amt-dark { color:var(--color-text-primary); }
+  .amt-navy { color:#0B1F3B; } .amt-red { color:#dc3545; } .amt-green { color:#198754; } .amt-blue { color:#0d6efd; } .amt-teal { color:#0d9488; } .amt-dark { color:var(--color-text-primary); }
   .fr-card-sub { font-size:11px; color:var(--color-text-secondary); font-family:var(--font-mono); margin-bottom:12px; }
 
   .fr-badge { display:inline-flex; align-items:center; gap:4px; padding:2px 9px; border-radius:100px; font-size:10px; font-family:var(--font-mono); margin-bottom:12px; }
@@ -78,6 +78,7 @@
   .badge-red { background:rgba(220,53,69,.08); color:#dc3545; }
   .badge-green { background:rgba(25,135,84,.08); color:#198754; }
   .badge-blue { background:rgba(13,110,253,.08); color:#0d6efd; }
+  .badge-teal { background:rgba(13,148,136,.08); color:#0d9488; }
   .badge-muted { background:var(--color-background-secondary); color:var(--color-text-secondary); }
 
   .fr-card-arrow { display:flex; align-items:center; gap:5px; font-size:11px; color:var(--color-text-secondary); transition:color .15s; }
@@ -100,7 +101,7 @@
   .fr-metric:last-child { border-right:none; }
   .fr-metric-label { font-size:10px; color:var(--color-text-secondary); text-transform:uppercase; letter-spacing:.07em; font-family:var(--font-mono); margin-bottom:4px; }
   .fr-metric-val { font-family:var(--font-mono); font-size:18px; font-weight:500; color:var(--color-text-primary); }
-  .fr-metric-val.red { color:#dc3545; } .fr-metric-val.green { color:#198754; } .fr-metric-val.blue { color:#0d6efd; } .fr-metric-val.navy { color:#0B1F3B; }
+  .fr-metric-val.red { color:#dc3545; } .fr-metric-val.green { color:#198754; } .fr-metric-val.blue { color:#0d6efd; } .fr-metric-val.navy { color:#0B1F3B; } .fr-metric-val.teal { color:#0d9488; }
 
   .fr-panel-body { padding:16px 18px; }
   .fr-section-label { font-size:10px; font-weight:500; text-transform:uppercase; letter-spacing:.08em; color:var(--color-text-secondary); margin-bottom:10px; font-family:var(--font-mono); }
@@ -148,7 +149,7 @@
       </div>
     </div>
     <div class="fr-topbar-right">
-      <a href="{{ url_for('finance.cash_flow') }}" class="fr-btn">
+      <a href="{{ url_for('finance.cash_flow') }}?period={{ selected_period }}" class="fr-btn">
         <i class="fas fa-exchange-alt"></i> Cash Flow
       </a>
       <a href="{{ url_for('finance.expenses') }}" class="fr-btn fr-btn-accent">
@@ -255,17 +256,36 @@
       <div class="fr-card-bar bar-blue"></div>
       <div class="fr-card-icon icon-blue"><i class="fas fa-handshake"></i></div>
       <div class="fr-card-title">Supplier Payments</div>
-      <div class="fr-card-desc">Payments made to all suppliers</div>
+      <div class="fr-card-desc">Cost commitments recorded for suppliers</div>
       {% if card_summaries and card_summaries.supplier_payments %}
       <div class="fr-card-amount amt-blue">${{ "{:,.0f}".format(card_summaries.supplier_payments.total_payments) }}</div>
-      <div class="fr-card-sub">Total paid out</div>
-      <div class="fr-badge badge-blue">○ {{ card_summaries.supplier_payments.payment_count }} payments</div>
+      <div class="fr-card-sub">Total costs recorded</div>
+      <div class="fr-badge badge-blue">○ {{ card_summaries.supplier_payments.payment_count }} lines</div>
       {% else %}
       <div class="fr-card-amount amt-dark">$0</div>
-      <div class="fr-card-sub">Total paid out</div>
-      <div class="fr-badge badge-muted">○ 0 payments</div>
+      <div class="fr-card-sub">Total costs recorded</div>
+      <div class="fr-badge badge-muted">○ 0 lines</div>
       {% endif %}
-      <div class="fr-card-arrow">View payments <i class="fas fa-arrow-right"></i></div>
+      <div class="fr-card-arrow">View costs <i class="fas fa-arrow-right"></i></div>
+    </div>
+
+    <!-- Cash Flow -->
+    <div class="fr-card" id="card-cf" onclick="togglePanel('cf')">
+      <div class="fr-card-bar bar-teal"></div>
+      <div class="fr-card-icon icon-teal"><i class="fas fa-exchange-alt"></i></div>
+      <div class="fr-card-title">Cash Flow</div>
+      <div class="fr-card-desc">Actual payments received vs payments made</div>
+      {% if card_summaries and card_summaries.cash_flow %}
+      {% set cf = card_summaries.cash_flow %}
+      <div class="fr-card-amount amt-{{ 'teal' if cf.net >= 0 else 'red' }}">${{ "{:,.0f}".format(cf.net|abs) }}</div>
+      <div class="fr-card-sub">Net cash {{ 'inflow' if cf.net >= 0 else 'outflow' }}</div>
+      <div class="fr-badge badge-{{ 'teal' if cf.net >= 0 else 'red' }}">{{ '▲' if cf.net >= 0 else '▼' }} {{ cf.payment_count }} payments in</div>
+      {% else %}
+      <div class="fr-card-amount amt-dark">$0</div>
+      <div class="fr-card-sub">Net cash flow</div>
+      <div class="fr-badge badge-muted">○ no data</div>
+      {% endif %}
+      <div class="fr-card-arrow">View cash flow <i class="fas fa-arrow-right"></i></div>
     </div>
 
   </div>
@@ -438,6 +458,45 @@
       </a>
       <a href="{{ url_for('supplier.list_suppliers') }}" class="fr-view-btn" style="background:#6c757d; margin-left:8px;">
         <i class="fas fa-building"></i> Manage Suppliers
+      </a>
+    </div>
+  </div>
+
+  <!-- Cash Flow Panel -->
+  <div class="fr-panel" id="panel-cf">
+    <div class="fr-panel-header">
+      <div class="fr-panel-title">Cash Flow — {{ period_display }}</div>
+      <button class="fr-panel-close" onclick="closePanel('cf')">✕</button>
+    </div>
+    <div class="fr-metrics">
+      <div class="fr-metric">
+        <div class="fr-metric-label">Cash In (Received)</div>
+        <div class="fr-metric-val green">
+          {% if card_summaries and card_summaries.cash_flow %}${{ "{:,.0f}".format(card_summaries.cash_flow.total_in) }}{% else %}$0{% endif %}
+        </div>
+      </div>
+      <div class="fr-metric">
+        <div class="fr-metric-label">Cash Out (Paid)</div>
+        <div class="fr-metric-val red">
+          {% if card_summaries and card_summaries.cash_flow %}${{ "{:,.0f}".format(card_summaries.cash_flow.total_out) }}{% else %}$0{% endif %}
+        </div>
+      </div>
+      <div class="fr-metric">
+        <div class="fr-metric-label">Net Position</div>
+        <div class="fr-metric-val {{ 'teal' if card_summaries and card_summaries.cash_flow and card_summaries.cash_flow.net >= 0 else 'red' }}">
+          {% if card_summaries and card_summaries.cash_flow %}${{ "{:,.0f}".format(card_summaries.cash_flow.net) }}{% else %}$0{% endif %}
+        </div>
+      </div>
+      <div class="fr-metric">
+        <div class="fr-metric-label">Payments Received</div>
+        <div class="fr-metric-val">
+          {% if card_summaries and card_summaries.cash_flow %}{{ card_summaries.cash_flow.payment_count }}{% else %}0{% endif %}
+        </div>
+      </div>
+    </div>
+    <div class="fr-panel-body">
+      <a href="{{ url_for('finance.cash_flow') }}?period={{ selected_period }}" class="fr-view-btn" style="background:#0d9488;">
+        <i class="fas fa-exchange-alt"></i> View Full Cash Flow
       </a>
     </div>
   </div>

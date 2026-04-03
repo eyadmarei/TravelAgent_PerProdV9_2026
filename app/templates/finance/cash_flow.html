@@ -6,9 +6,9 @@
 <div class="container-fluid">
     <!-- Cash Flow Header -->
     <div class="d-flex justify-content-between align-items-center mb-4">
-        <h1 class="h3 mb-0 text-gray-800">Cash Flow - {{ current_month }}</h1>
-        <a href="{{ url_for('finance.index') }}" class="btn btn-secondary">
-            <i class="fas fa-arrow-left me-1"></i> Back to Finance Dashboard
+        <h1 class="h3 mb-0 text-gray-800">Cash Flow — {{ period_display }}</h1>
+        <a href="{{ url_for('finance.reports') }}?period={{ selected_period }}" class="btn btn-secondary">
+            <i class="fas fa-arrow-left me-1"></i> Back to Reports
         </a>
     </div>
 
