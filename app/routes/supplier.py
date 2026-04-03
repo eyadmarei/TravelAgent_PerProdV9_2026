@@ -92,11 +92,14 @@ def view_supplier(supplier_id):
         supplier_id=supplier_id
     ).order_by(SupplierPayment.payment_date.desc()).all()
     
-    prepayment_cost = sum(line.amount for line in prepayment_lines)
-    confirmation_cost = sum(
-        conf.cost_amount or 0 for conf in service_confirmations 
+    # ServiceConfirmation costs NOT already covered by a SupplierPrepaymentLine
+    standalone_confirmations = [
+        conf for conf in service_confirmations
         if conf.service_item_id not in prepayment_service_item_ids
-    )
+    ]
+
+    prepayment_cost = sum(line.amount for line in prepayment_lines)
+    confirmation_cost = sum(conf.cost_amount or 0 for conf in standalone_confirmations)
     total_cost = prepayment_cost + confirmation_cost
     total_paid = sum(payment.amount for payment in supplier_payments if payment.status == 'PAID')
     unpaid_balance = total_cost - total_paid
@@ -144,6 +147,7 @@ def view_supplier(supplier_id):
         'supplier/view.html',
         supplier=supplier,
         confirmations=confirmations,
+        standalone_confirmations=standalone_confirmations,
         supplier_payments=supplier_payments,
         unpaid_balance=unpaid_balance,
         total_cost=total_cost,
