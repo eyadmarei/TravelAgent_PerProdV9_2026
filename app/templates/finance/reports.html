@@ -669,22 +669,43 @@
         
         let selectedReportType = 'profit_loss'; // Default selection
         
-        reportCards.forEach((card, index) => {
-            console.log(`Setting up card ${index}:`, card.dataset.reportType);
-            
-            card.addEventListener('click', function(e) {
-                e.preventDefault();
-                console.log('Card clicked:', this.dataset.reportType);
-                
-                // Remove selected class from all cards
+        // Determine the active period from the URL or active button
+        function getActivePeriod() {
+            const activeBtn = document.querySelector('.period-btn.active');
+            if (activeBtn) return activeBtn.dataset.period;
+            const urlParams = new URLSearchParams(window.location.search);
+            return urlParams.get('period') || 'this_month';
+        }
+
+        function getCustomDates() {
+            const dateFrom = document.getElementById('custom-date-from');
+            const dateTo   = document.getElementById('custom-date-to');
+            return {
+                date_from: dateFrom ? dateFrom.value : '',
+                date_to:   dateTo   ? dateTo.value   : ''
+            };
+        }
+
+        reportCards.forEach((card) => {
+            card.addEventListener('click', function() {
+                // Visual feedback
                 reportCards.forEach(c => c.classList.remove('selected'));
-                
-                // Add selected class to clicked card
                 this.classList.add('selected');
-                
-                // Store selected report type
-                selectedReportType = this.dataset.reportType;
-                console.log('Selected report type:', selectedReportType);
+
+                const reportType = this.dataset.reportType;
+                const period     = getActivePeriod();
+
+                // Build the generate-report URL and navigate immediately
+                let url = `{{ url_for('finance.generate_report') }}?report_type=${reportType}&date_range=${period}`;
+
+                if (period === 'custom') {
+                    const { date_from, date_to } = getCustomDates();
+                    if (date_from) url += `&date_from=${date_from}`;
+                    if (date_to)   url += `&date_to=${date_to}`;
+                }
+
+                document.body.style.cursor = 'wait';
+                window.location.href = url;
             });
         });
         

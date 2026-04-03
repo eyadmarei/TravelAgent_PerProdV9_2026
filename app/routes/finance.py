@@ -906,35 +906,43 @@ def generate_report():
     form = FinancialReportFilterForm()
     
     if form.validate_on_submit() or request.method == 'GET':
-        # Process date range
+        # Process date range — support both GET params (card click) and POST form
         today = date.today()
-        
-        if request.method == 'GET' or form.date_range.data == 'this_month':
+        date_range = (request.args.get('date_range') if request.method == 'GET'
+                      else form.date_range.data) or 'this_month'
+
+        if date_range == 'this_month':
             start_date = date(today.year, today.month, 1)
             end_date = date(today.year, today.month, monthrange(today.year, today.month)[1])
-        elif form.date_range.data == 'last_month':
+        elif date_range == 'last_month':
             last_month = today - relativedelta(months=1)
             start_date = date(last_month.year, last_month.month, 1)
             end_date = date(last_month.year, last_month.month, monthrange(last_month.year, last_month.month)[1])
-        elif form.date_range.data == 'this_quarter':
+        elif date_range == 'this_quarter':
             quarter = (today.month - 1) // 3 + 1
             start_date = date(today.year, (quarter - 1) * 3 + 1, 1)
             end_month = quarter * 3
             end_date = date(today.year, end_month, monthrange(today.year, end_month)[1])
-        elif form.date_range.data == 'last_quarter':
+        elif date_range == 'last_quarter':
             last_quarter_end = today - relativedelta(months=((today.month - 1) % 3) + 1)
             last_quarter_start = date(last_quarter_end.year, last_quarter_end.month - 2, 1)
             start_date = last_quarter_start
             end_date = date(last_quarter_end.year, last_quarter_end.month, monthrange(last_quarter_end.year, last_quarter_end.month)[1])
-        elif form.date_range.data == 'this_year':
+        elif date_range == 'this_year':
             start_date = date(today.year, 1, 1)
             end_date = date(today.year, 12, 31)
-        elif form.date_range.data == 'last_year':
+        elif date_range == 'last_year':
             start_date = date(today.year - 1, 1, 1)
             end_date = date(today.year - 1, 12, 31)
-        elif form.date_range.data == 'custom':
-            start_date = form.date_from.data
-            end_date = form.date_to.data
+        elif date_range == 'custom':
+            date_from_str = request.args.get('date_from') if request.method == 'GET' else None
+            date_to_str   = request.args.get('date_to')   if request.method == 'GET' else None
+            if request.method == 'GET' and date_from_str and date_to_str:
+                start_date = date.fromisoformat(date_from_str)
+                end_date   = date.fromisoformat(date_to_str)
+            else:
+                start_date = form.date_from.data
+                end_date   = form.date_to.data
         else:
             # Default to this month
             start_date = date(today.year, today.month, 1)
