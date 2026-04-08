@@ -387,16 +387,18 @@ document.addEventListener('DOMContentLoaded', function() {
     }
     
     function fillAllSegmentData(segments, data) {
-        const flightType = data.flight_type || 'one_way';
+        // Read the flight type that was already set in the DOM
+        const flightType = document.getElementById('flight_type')?.value || 'one_way';
         
         // Fill each segment
         segments.forEach((segment, index) => {
             console.log(`📝 Filling segment ${index}:`, segment);
             
             if (index > 0 && typeof window.addFlightSegmentUI === 'function') {
-                // The flight type change event already created index 1 (return leg for round_trip,
-                // or second leg for multi_city). Only create UI for index 2+ in multi_city.
-                const alreadyCreatedByChangeEvent = (index === 1);
+                // updateFlightSegments() auto-creates a return leg ONLY for round_trip.
+                // For multi_city it does NOT auto-create any extra segments, so we must
+                // create all segments beyond 0 ourselves.
+                const alreadyCreatedByChangeEvent = (index === 1 && flightType === 'round_trip');
                 if (!alreadyCreatedByChangeEvent) {
                     window.addFlightSegmentUI(segment, index);
                 }
