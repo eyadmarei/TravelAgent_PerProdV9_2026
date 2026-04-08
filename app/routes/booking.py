@@ -922,6 +922,7 @@ def add_service_item(booking_id):
             end_date=form.end_date.data,
             description=form.description.data,
             amount=form.amount.data if form.amount.data else 0.0,  # Default to 0.0 for database compatibility
+            cost_price=form.cost_price.data if form.cost_price.data else None,
             status=STATUS_REQUEST
         )
         
@@ -1105,6 +1106,21 @@ def export_bookings_csv(bookings):
     response.headers['Content-Disposition'] = f'attachment; filename=booking_search_results.csv'
     
     return response
+
+@booking_bp.route('/service_item/<int:item_id>/update_cost', methods=['POST'])
+@login_required
+def update_item_cost(item_id):
+    """Update the supplier cost price of a specific service item"""
+    service_item = ServiceItem.query.get_or_404(item_id)
+    cost_str = request.form.get('cost_price', '').strip()
+    try:
+        service_item.cost_price = float(cost_str) if cost_str else None
+    except ValueError:
+        service_item.cost_price = None
+    db.session.commit()
+    flash('Supplier cost updated.', 'success')
+    return redirect(url_for('booking.booking_details', booking_id=service_item.booking_id))
+
 
 @booking_bp.route('/service_item/<int:item_id>/update_status', methods=['POST'])
 @login_required

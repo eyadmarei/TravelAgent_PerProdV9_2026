@@ -653,13 +653,14 @@
                             <thead>
                                 <tr style="background-color: #f2f2f2; color: #333333;">
                                     <th style="width: 12%">Service</th>
-                                    <th style="width: 15%">Dates</th>
-                                    <th style="width: 25%">Description</th>
+                                    <th style="width: 12%">Dates</th>
+                                    <th style="width: 22%">Description</th>
                                     {% if not (booking and booking.is_package_pricing) %}
                                     <th style="width: 8%">Amount</th>
                                     {% endif %}
-                                    <th style="width: 12%">Status</th>
-                                    <th style="width: 12%">Invoice Status</th>
+                                    <th style="width: 10%" title="Internal reference — not shown on invoices">Supplier Cost <i class="fas fa-lock fa-xs text-muted"></i></th>
+                                    <th style="width: 10%">Status</th>
+                                    <th style="width: 10%">Invoice Status</th>
                                     <th style="width: 16%">Actions</th>
                                 </tr>
                             </thead>
@@ -746,6 +747,21 @@
                                     {% if not (booking and booking.is_package_pricing) %}
                                     <td>${{ "%.2f"|format(item.amount) }}</td>
                                     {% endif %}
+                                    <td class="align-middle">
+                                        <form action="{{ url_for('booking.update_item_cost', item_id=item.id) }}" method="POST" class="d-flex align-items-center gap-1">
+                                            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                                            <div class="input-group input-group-sm" style="width: 115px;">
+                                                <span class="input-group-text py-0 px-1" style="font-size:11px;">$</span>
+                                                <input type="number" step="0.01" min="0" name="cost_price"
+                                                       value="{{ '%.2f'|format(item.cost_price) if item.cost_price is not none else '' }}"
+                                                       class="form-control form-control-sm" style="font-size:11px;"
+                                                       placeholder="0.00">
+                                                <button type="submit" class="btn btn-sm btn-outline-secondary py-0 px-1" title="Save supplier cost">
+                                                    <i class="fas fa-save" style="font-size:10px;"></i>
+                                                </button>
+                                            </div>
+                                        </form>
+                                    </td>
                                     <td class="align-middle text-center">
                                         {% if item.is_cancelled %}
                                             <span class="badge" style="background-color: #dc3545; color: white;">Cancelled</span>
@@ -911,6 +927,21 @@
                     </div>
                 </div>
                 <div class="card-footer bg-light">
+                    {% if booking and booking.service_items %}
+                    {% set total_supplier_cost = namespace(value=0) %}
+                    {% for item in booking.service_items %}
+                        {% if item.cost_price %}{% set total_supplier_cost.value = total_supplier_cost.value + item.cost_price %}{% endif %}
+                    {% endfor %}
+                    {% set profit = booking.total_amount - total_supplier_cost.value %}
+                    <div class="mb-2 px-1 py-1 rounded d-flex gap-4 align-items-center" style="background:#f8f9fa; border:1px solid #e0e0e0; font-size:13px;">
+                        <span class="text-muted"><i class="fas fa-lock fa-xs me-1"></i><strong>Internal:</strong></span>
+                        <span>Supplier Cost: <strong class="text-danger">${{ "%.2f"|format(total_supplier_cost.value) }}</strong></span>
+                        <span>Profit: <strong class="{{ 'text-success' if profit >= 0 else 'text-danger' }}">${{ "%.2f"|format(profit) }}</strong></span>
+                        {% if booking.total_amount > 0 and total_supplier_cost.value > 0 %}
+                        <span>Margin: <strong class="{{ 'text-success' if profit >= 0 else 'text-danger' }}">{{ "%.1f"|format((profit / booking.total_amount) * 100) }}%</strong></span>
+                        {% endif %}
+                    </div>
+                    {% endif %}
                     <div class="d-flex justify-content-between align-items-center">
                         <div>
                             {% if booking %}
@@ -1478,6 +1509,14 @@
                                 <input type="number" step="0.01" class="form-control" id="amount" name="amount" placeholder="0.00">
                             </div>
                             <small class="text-muted">Leave empty for package deals or bundled pricing</small>
+                        </div>
+                        <div class="col-md-6">
+                            <label for="cost_price" class="form-label">Supplier Cost <span class="text-muted"><i class="fas fa-lock fa-xs"></i> Internal</span></label>
+                            <div class="input-group">
+                                <span class="input-group-text">$</span>
+                                <input type="number" step="0.01" class="form-control" id="cost_price" name="cost_price" placeholder="0.00">
+                            </div>
+                            <small class="text-muted">What you pay the supplier — never shown on invoice</small>
                         </div>
                     </div>
                     <div class="form-check mb-3">

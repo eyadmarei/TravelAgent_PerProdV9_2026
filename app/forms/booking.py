@@ -76,5 +76,6 @@ class ServiceItemForm(FlaskForm):
     end_date = DateField('End Date', validators=[DataRequired()])
     description = TextAreaField('Description', validators=[DataRequired()])
     amount = FloatField('Amount (Optional for packages)', validators=[Optional()])
+    cost_price = FloatField('Supplier Cost (Internal reference)', validators=[Optional()])
     
     submit = SubmitField('Add Service Item')
