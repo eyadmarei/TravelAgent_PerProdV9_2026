@@ -223,6 +223,241 @@
     </div>
 
 
+    <!-- ═══════════════════════════════════════════════════════════════════
+         LINKED BOOKINGS & SERVICES  (ServiceConfirmation → ServiceItem → Booking)
+         ═══════════════════════════════════════════════════════════════════ -->
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="card shadow-sm" style="border-top:3px solid #0B1F3B;">
+                <div class="card-header d-flex justify-content-between align-items-center" style="background:#0B1F3B; color:#fff;">
+                    <h5 class="mb-0">
+                        <i class="fas fa-clipboard-list me-2"></i>Linked Bookings &amp; Services
+                        <span class="badge ms-2" style="background:#F36B21; font-size:0.75rem;">{{ linked_services|length }}</span>
+                    </h5>
+                    <div class="d-flex gap-2">
+                        <span class="small opacity-75">
+                            Total Cost:
+                            <strong>${{ "{:,.2f}".format(linked_services|sum(attribute='cost_amount')) }}</strong>
+                        </span>
+                        <span class="small opacity-75 ms-3">
+                            Total Selling:
+                            <strong>${{ "{:,.2f}".format(linked_services|sum(attribute='selling_amount')) }}</strong>
+                        </span>
+                    </div>
+                </div>
+
+                {% if linked_services %}
+                <!-- Quick stats strip -->
+                <div class="d-flex gap-4 px-4 py-2" style="background:#f8fafc; border-bottom:1px solid #e2e8f0; font-size:0.78rem;">
+                    {% set paid_count = linked_services|selectattr('is_paid')|list|length %}
+                    {% set cancelled_count = linked_services|selectattr('is_cancelled')|list|length %}
+                    <span><span class="fw-bold text-success">{{ paid_count }}</span> paid</span>
+                    <span><span class="fw-bold text-danger">{{ linked_services|length - paid_count }}</span> unpaid</span>
+                    <span><span class="fw-bold">{{ cancelled_count }}</span> cancelled</span>
+                    {% set types = linked_services|map(attribute='service_type')|unique|list %}
+                    <span class="ms-auto text-muted">Types: {{ types|join(', ') }}</span>
+                </div>
+                {% endif %}
+
+                <div class="table-responsive">
+                    <table class="table table-hover align-middle mb-0" style="font-size:0.83rem;">
+                        <thead style="background:#f0f4ff;">
+                            <tr>
+                                <th style="color:#0B1F3B; font-size:0.7rem; text-transform:uppercase; letter-spacing:0.4px;">Conf. Ref</th>
+                                <th style="color:#0B1F3B; font-size:0.7rem; text-transform:uppercase; letter-spacing:0.4px;">Booking</th>
+                                <th style="color:#0B1F3B; font-size:0.7rem; text-transform:uppercase; letter-spacing:0.4px;">Source</th>
+                                <th style="color:#0B1F3B; font-size:0.7rem; text-transform:uppercase; letter-spacing:0.4px;">Customer / Agency</th>
+                                <th style="color:#0B1F3B; font-size:0.7rem; text-transform:uppercase; letter-spacing:0.4px;">Service Type</th>
+                                <th style="color:#0B1F3B; font-size:0.7rem; text-transform:uppercase; letter-spacing:0.4px;">Travel Dates</th>
+                                <th class="text-end" style="color:#0B1F3B; font-size:0.7rem; text-transform:uppercase; letter-spacing:0.4px;">Cost</th>
+                                <th class="text-end" style="color:#0B1F3B; font-size:0.7rem; text-transform:uppercase; letter-spacing:0.4px;">Selling</th>
+                                <th class="text-end" style="color:#0B1F3B; font-size:0.7rem; text-transform:uppercase; letter-spacing:0.4px;">Margin</th>
+                                <th style="color:#0B1F3B; font-size:0.7rem; text-transform:uppercase; letter-spacing:0.4px;">Payment</th>
+                                <th style="color:#0B1F3B; font-size:0.7rem; text-transform:uppercase; letter-spacing:0.4px;">Status</th>
+                                <th></th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for svc in linked_services %}
+                            <tr {% if svc.is_cancelled %}style="opacity:0.55;"{% endif %}>
+                                <!-- Confirmation reference -->
+                                <td>
+                                    <span class="text-muted small">{{ svc.confirmation_ref or '—' }}</span>
+                                </td>
+                                <!-- Booking ref + link -->
+                                <td>
+                                    {% if svc.booking_id %}
+                                    <a href="{{ url_for('booking.details', booking_id=svc.booking_id) }}"
+                                       class="text-decoration-none fw-semibold" style="color:#0B1F3B;">
+                                        {{ svc.booking_ref }}
+                                    </a>
+                                    {% else %}
+                                    <span class="text-muted">{{ svc.booking_ref }}</span>
+                                    {% endif %}
+                                </td>
+                                <!-- Source badge -->
+                                <td>
+                                    {% if svc.booking_source == 'B2B' %}
+                                        <span class="badge" style="background:#0891b2; font-size:0.65rem;">B2B</span>
+                                    {% elif svc.booking_source %}
+                                        <span class="badge bg-secondary" style="font-size:0.65rem;">{{ svc.booking_source }}</span>
+                                    {% else %}
+                                        <span class="text-muted">—</span>
+                                    {% endif %}
+                                </td>
+                                <!-- Customer / Agency -->
+                                <td>
+                                    {% if svc.customer_company %}
+                                        <div class="fw-semibold">{{ svc.customer_company }}</div>
+                                        <div class="text-muted small">{{ svc.customer_name }}</div>
+                                    {% else %}
+                                        {{ svc.customer_name }}
+                                    {% endif %}
+                                </td>
+                                <!-- Service type -->
+                                <td>
+                                    {% set type_colors = {
+                                        'FLIGHT':       ('#dbeafe','#1d4ed8','✈'),
+                                        'HOTEL':        ('#fef9c3','#854d0e','🏨'),
+                                        'TRANSPORT':    ('#fce7f3','#9d174d','🚌'),
+                                        'VISA':         ('#e0f2fe','#0c4a6e','📋'),
+                                        'INSURANCE':    ('#f3e8ff','#7e22ce','🛡'),
+                                        'SPORTS_TICKET':('#fdf2f8','#9d174d','🎟'),
+                                        'BUS':          ('#fff7ed','#c2410c','🚌'),
+                                        'TRAIN':        ('#f0fdf4','#15803d','🚆'),
+                                    } %}
+                                    {% set tc = type_colors.get(svc.service_type, ('#f1f5f9','#475569','•')) %}
+                                    <span style="background:{{ tc[0] }}; color:{{ tc[1] }}; padding:2px 8px; border-radius:4px; font-size:0.68rem; font-weight:700;">
+                                        {{ tc[2] }} {{ svc.service_type }}
+                                    </span>
+                                    {% if svc.description %}
+                                    <div class="text-muted small text-truncate" style="max-width:140px;" title="{{ svc.description }}">
+                                        {{ svc.description[:50] }}
+                                    </div>
+                                    {% endif %}
+                                </td>
+                                <!-- Travel dates -->
+                                <td class="text-nowrap">
+                                    {% if svc.start_date %}
+                                        <div><i class="fas fa-plane-departure me-1" style="color:#94a3b8; font-size:0.7rem;"></i>{{ svc.start_date.strftime('%d %b %Y') }}</div>
+                                    {% endif %}
+                                    {% if svc.end_date %}
+                                        <div><i class="fas fa-plane-arrival me-1" style="color:#94a3b8; font-size:0.7rem;"></i>{{ svc.end_date.strftime('%d %b %Y') }}</div>
+                                    {% endif %}
+                                    {% if not svc.start_date and not svc.end_date %}
+                                        <span class="text-muted">—</span>
+                                    {% endif %}
+                                </td>
+                                <!-- Cost -->
+                                <td class="text-end fw-semibold" style="color:#334155;">
+                                    ${{ "{:,.2f}".format(svc.cost_amount) }}
+                                </td>
+                                <!-- Selling -->
+                                <td class="text-end fw-semibold" style="color:#1d4ed8;">
+                                    {% if svc.selling_amount %}
+                                        ${{ "{:,.2f}".format(svc.selling_amount) }}
+                                    {% else %}
+                                        <span class="text-muted">—</span>
+                                    {% endif %}
+                                </td>
+                                <!-- Margin -->
+                                <td class="text-end fw-semibold">
+                                    {% if svc.selling_amount %}
+                                        {% if svc.margin >= 0 %}
+                                            <span style="color:#16a34a;">${{ "{:,.2f}".format(svc.margin) }}</span>
+                                        {% else %}
+                                            <span style="color:#dc2626;">${{ "{:,.2f}".format(svc.margin) }}</span>
+                                        {% endif %}
+                                    {% else %}
+                                        <span class="text-muted">—</span>
+                                    {% endif %}
+                                </td>
+                                <!-- Payment status -->
+                                <td>
+                                    {% if svc.is_paid %}
+                                        <span class="badge" style="background:#16a34a; font-size:0.65rem;">
+                                            <i class="fas fa-check me-1"></i>Paid
+                                        </span>
+                                        {% if svc.payment_date %}
+                                        <div class="text-muted" style="font-size:0.65rem;">{{ svc.payment_date.strftime('%d %b %Y') }}</div>
+                                        {% endif %}
+                                    {% else %}
+                                        {% if svc.payment_due_date %}
+                                            {% set today = today if today is defined else none %}
+                                            <span class="badge" style="background:#dc2626; font-size:0.65rem;">
+                                                <i class="fas fa-clock me-1"></i>Due {{ svc.payment_due_date.strftime('%d %b') }}
+                                            </span>
+                                        {% else %}
+                                            <span class="badge bg-secondary" style="font-size:0.65rem;">Unpaid</span>
+                                        {% endif %}
+                                    {% endif %}
+                                </td>
+                                <!-- Service status -->
+                                <td>
+                                    {% if svc.is_cancelled %}
+                                        <span class="badge bg-danger" style="font-size:0.65rem;">Cancelled</span>
+                                    {% elif svc.service_status == 'CONFIRMED' %}
+                                        <span class="badge" style="background:#0d9488; font-size:0.65rem;">Confirmed</span>
+                                    {% elif svc.service_status == 'BOOKED' %}
+                                        <span class="badge bg-success" style="font-size:0.65rem;">Booked</span>
+                                    {% elif svc.service_status == 'IN_PROGRESS' %}
+                                        <span class="badge bg-warning text-dark" style="font-size:0.65rem;">In Progress</span>
+                                    {% else %}
+                                        <span class="badge bg-secondary" style="font-size:0.65rem;">{{ svc.service_status }}</span>
+                                    {% endif %}
+                                    {% if svc.is_invoiced %}
+                                        <span class="badge bg-info text-dark ms-1" style="font-size:0.6rem;">Invoiced</span>
+                                    {% endif %}
+                                </td>
+                                <!-- Action -->
+                                <td>
+                                    {% if svc.booking_id %}
+                                    <a href="{{ url_for('booking.details', booking_id=svc.booking_id) }}"
+                                       class="btn btn-sm" style="background:#0B1F3B; color:#fff; padding:3px 8px; font-size:0.7rem;">
+                                        <i class="fas fa-eye"></i>
+                                    </a>
+                                    {% endif %}
+                                </td>
+                            </tr>
+                            {% else %}
+                            <tr>
+                                <td colspan="12" class="text-center py-5">
+                                    <i class="fas fa-clipboard-list fa-2x text-muted mb-3 d-block"></i>
+                                    <p class="text-muted mb-1">No confirmed services linked to this supplier yet.</p>
+                                    <small class="text-muted">
+                                        Services appear here when a service confirmation is saved with this supplier selected.
+                                    </small>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                        {% if linked_services %}
+                        <tfoot style="background:#f8fafc; border-top:2px solid #0B1F3B;">
+                            <tr>
+                                <td colspan="6" class="text-end fw-bold py-2 pe-3" style="color:#0B1F3B;">Totals:</td>
+                                <td class="text-end fw-bold py-2" style="color:#334155;">
+                                    ${{ "{:,.2f}".format(linked_services|sum(attribute='cost_amount')) }}
+                                </td>
+                                <td class="text-end fw-bold py-2" style="color:#1d4ed8;">
+                                    ${{ "{:,.2f}".format(linked_services|sum(attribute='selling_amount')) }}
+                                </td>
+                                <td class="text-end fw-bold py-2" style="color:#16a34a;">
+                                    {% set total_margin = linked_services|sum(attribute='selling_amount') - linked_services|sum(attribute='cost_amount') %}
+                                    <span style="color:{% if total_margin >= 0 %}#16a34a{% else %}#dc2626{% endif %};">
+                                        ${{ "{:,.2f}".format(total_margin) }}
+                                    </span>
+                                </td>
+                                <td colspan="3"></td>
+                            </tr>
+                        </tfoot>
+                        {% endif %}
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+
+
     <!-- Supplier Costs: ALL service lines (prepayment + confirmations) -->
     <div class="row">
         <div class="col-12">

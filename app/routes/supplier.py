@@ -106,12 +106,15 @@ def list_suppliers():
             if c.service_item_id not in prepayment_service_item_ids
         ])
 
+        # Services count = actual ServiceConfirmation records (each = one real service item)
+        services_count = ServiceConfirmation.query.filter_by(supplier_id=supplier.id).count()
+
         supplier_stats.append({
             'supplier':           supplier,
             'total_cost':         total_cost,
             'total_paid':         total_paid,
             'outstanding':        outstanding,
-            'confirmation_count': confirmation_count,
+            'confirmation_count': services_count,
         })
 
     # Apply balance filter after computing balances
@@ -169,7 +172,7 @@ def view_supplier(supplier_id):
     total_cost = prepayment_cost + confirmation_cost
     total_paid = sum(payment.amount for payment in supplier_payments if payment.status == 'PAID')
     unpaid_balance = total_cost - total_paid
-    
+
     confirmations = []
     for line in prepayment_lines:
         booking = Booking.query.get(line.booking_id) if line.booking_id else None
@@ -178,6 +181,43 @@ def view_supplier(supplier_id):
             'booking': booking,
             'booking_ref': booking.reference_number if booking else 'N/A'
         })
+
+    # ── Rich linked-services list (ServiceConfirmation → ServiceItem → Booking → Customer) ──
+    linked_services = []
+    for conf in service_confirmations:
+        si = conf.service_item
+        bk = si.booking if si else None
+        customer = bk.customer if bk else None
+        selling = conf.selling_amount or (si.amount if si else 0) or 0
+        cost    = conf.cost_amount or 0
+        linked_services.append({
+            'conf_id':            conf.id,
+            'confirmation_ref':   conf.confirmation_reference,
+            'booking_id':         bk.id if bk else None,
+            'booking_ref':        bk.reference_number if bk else '—',
+            'booking_source':     bk.booking_source if bk else '—',
+            'booking_status':     bk.status if bk else '—',
+            'customer_name':      customer.name if customer else '—',
+            'customer_company':   getattr(customer, 'company_name', None) if customer else None,
+            'service_type':       si.service_type if si else '—',
+            'description':        si.description if si else '',
+            'start_date':         si.start_date if si else None,
+            'end_date':           si.end_date if si else None,
+            'selling_amount':     selling,
+            'cost_amount':        cost,
+            'margin':             selling - cost,
+            'is_paid':            conf.is_paid,
+            'payment_due_date':   conf.payment_due_date,
+            'payment_date':       conf.payment_date,
+            'service_status':     si.status if si else '—',
+            'is_invoiced':        si.is_invoiced if si else False,
+            'is_cancelled':       si.is_cancelled if si else False,
+            'confirmation_date':  conf.confirmation_date,
+        })
+    linked_services.sort(
+        key=lambda x: x['confirmation_date'] or datetime.min,
+        reverse=True
+    )
     
     # Group prepayment lines by invoice_reference to show generated invoices
     invoices = {}
@@ -214,6 +254,7 @@ def view_supplier(supplier_id):
         supplier=supplier,
         confirmations=confirmations,
         standalone_confirmations=standalone_confirmations,
+        linked_services=linked_services,
         supplier_payments=supplier_payments,
         unpaid_balance=unpaid_balance,
         total_cost=total_cost,
