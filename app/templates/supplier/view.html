@@ -87,14 +87,14 @@
 .sv-hero .btn-hero-safe:hover { background: rgba(22,163,74,.25); color: #86efac; }
 
 /* ── KPI bar ── */
-.sv-kpi-bar { background: #fff; border-bottom: 1px solid #e2e8f0; padding: 0 32px; }
+.sv-kpi-bar { background: #fff; border-bottom: 2px solid #e8eef7; padding: 0; }
 .sv-kpi {
     display: flex; align-items: center; gap: 14px;
-    padding: 18px 0;
+    padding: 18px 24px;
     border-right: 1px solid #f1f5f9;
-    padding-right: 28px; margin-right: 28px;
+    border-bottom: 1px solid #f1f5f9;
+    height: 100%;
 }
-.sv-kpi:last-child { border-right: none; }
 .sv-kpi .kpi-icon {
     width: 44px; height: 44px; border-radius: 11px;
     display: flex; align-items: center; justify-content: center;
@@ -339,67 +339,83 @@
 
     {# ── KPI BAR ── #}
     <div class="sv-kpi-bar">
-        <div class="d-flex flex-wrap">
-            <div class="sv-kpi">
-                <div class="kpi-icon" style="background:#e8eef7;">
-                    <i class="fas fa-clipboard-list" style="color:#0B1F3B;"></i>
-                </div>
-                <div>
-                    <div class="kpi-lbl">Services</div>
-                    <div class="kpi-val" style="color:#0B1F3B;">{{ linked_services|length }}</div>
-                    <div class="kpi-sub">Confirmed items</div>
-                </div>
-            </div>
-            <div class="sv-kpi">
-                <div class="kpi-icon" style="background:#fff7ed;">
-                    <i class="fas fa-file-invoice" style="color:#F36B21;"></i>
-                </div>
-                <div>
-                    <div class="kpi-lbl">Total Cost</div>
-                    <div class="kpi-val" style="color:#F36B21;">${{ "{:,.2f}".format(total_cost) }}</div>
-                    <div class="kpi-sub">Charged by supplier</div>
+        <div class="row g-0">
+            <div class="col-6 col-md-3 col-lg border-end-md">
+                <div class="sv-kpi">
+                    <div class="kpi-icon" style="background:#eef2fb;">
+                        <i class="fas fa-clipboard-list" style="color:#0B1F3B;"></i>
+                    </div>
+                    <div>
+                        <div class="kpi-lbl">Services</div>
+                        <div class="kpi-val" style="color:#0B1F3B;">{{ linked_services|length }}</div>
+                        <div class="kpi-sub">Confirmed items</div>
+                    </div>
                 </div>
             </div>
-            <div class="sv-kpi">
-                <div class="kpi-icon" style="background:#dcfce7;">
-                    <i class="fas fa-check-circle" style="color:#16a34a;"></i>
-                </div>
-                <div>
-                    <div class="kpi-lbl">Paid</div>
-                    <div class="kpi-val" style="color:#16a34a;">${{ "{:,.2f}".format(total_paid) }}</div>
-                    <div class="kpi-sub">{{ supplier_payments|selectattr('status','equalto','PAID')|list|length }} payment(s)</div>
+            <div class="col-6 col-md-3 col-lg border-end-md">
+                <div class="sv-kpi">
+                    <div class="kpi-icon" style="background:#fff7ed;">
+                        <i class="fas fa-file-invoice" style="color:#F36B21;"></i>
+                    </div>
+                    <div>
+                        <div class="kpi-lbl">Total Cost</div>
+                        <div class="kpi-val" style="color:#F36B21;">${{ "{:,.2f}".format(total_cost) }}</div>
+                        <div class="kpi-sub">Charged by supplier</div>
+                    </div>
                 </div>
             </div>
-            <div class="sv-kpi">
-                {% if net_balance > 0.01 %}
-                <div class="kpi-icon" style="background:#fee2e2;">
-                    <i class="fas fa-exclamation-circle" style="color:#dc2626;"></i>
+            <div class="col-6 col-md-3 col-lg border-end-md">
+                <div class="sv-kpi">
+                    <div class="kpi-icon" style="background:#f0fdf4;">
+                        <i class="fas fa-check-circle" style="color:#16a34a;"></i>
+                    </div>
+                    <div>
+                        <div class="kpi-lbl">Total Paid</div>
+                        <div class="kpi-val" style="color:#16a34a;">${{ "{:,.2f}".format(total_paid) }}</div>
+                        <div class="kpi-sub">{{ supplier_payments|selectattr('status','equalto','PAID')|list|length }} payment(s)</div>
+                    </div>
                 </div>
-                <div>
-                    <div class="kpi-lbl">Balance Due</div>
-                    <div class="kpi-val" style="color:#dc2626;">${{ "{:,.2f}".format(net_balance) }}</div>
-                    <div class="kpi-sub">Outstanding</div>
+            </div>
+            <div class="col-6 col-md-3 col-lg">
+                <div class="sv-kpi" style="border-right:none;">
+                    {% if net_balance > 0.01 %}
+                    <div class="kpi-icon" style="background:#fef2f2;">
+                        <i class="fas fa-exclamation-circle" style="color:#dc2626;"></i>
+                    </div>
+                    <div>
+                        <div class="kpi-lbl">Balance Due</div>
+                        <div class="kpi-val" style="color:#dc2626;">${{ "{:,.2f}".format(net_balance) }}</div>
+                        <div class="kpi-sub">Outstanding</div>
+                    </div>
+                    {% else %}
+                    <div class="kpi-icon" style="background:#f0fdf4;">
+                        <i class="fas fa-thumbs-up" style="color:#16a34a;"></i>
+                    </div>
+                    <div>
+                        <div class="kpi-lbl">Balance</div>
+                        <div class="kpi-val" style="color:#16a34a;">Settled</div>
+                        <div class="kpi-sub">No amount outstanding</div>
+                    </div>
+                    {% endif %}
                 </div>
-                {% else %}
-                <div class="kpi-icon" style="background:#dcfce7;">
-                    <i class="fas fa-thumbs-up" style="color:#16a34a;"></i>
-                </div>
-                <div>
-                    <div class="kpi-lbl">Balance</div>
-                    <div class="kpi-val" style="color:#16a34a;">Settled</div>
-                    <div class="kpi-sub">Fully paid up</div>
-                </div>
-                {% endif %}
             </div>
             {% if total_cost > 0 %}
             {% set paid_pct = ((total_paid / total_cost) * 100)|round(0)|int %}
-            <div class="sv-kpi" style="flex:1;min-width:160px;">
-                <div style="flex:1;">
-                    <div class="kpi-lbl mb-2">Payment Progress</div>
-                    <div class="sv-progress">
-                        <div class="sv-progress-fill" style="width:{{ [paid_pct,100]|min }}%;background:{% if paid_pct >= 100 %}#16a34a{% elif paid_pct > 50 %}#F36B21{% else %}#dc2626{% endif %};"></div>
+            <div class="col-12 col-lg-3">
+                <div class="sv-kpi" style="border-right:none;border-top:1px solid #f1f5f9;" class="d-lg-none">
+                    <div style="flex:1;">
+                        <div class="d-flex justify-content-between mb-2">
+                            <div class="kpi-lbl">Payment Progress</div>
+                            <div class="kpi-lbl" style="color:{% if paid_pct >= 100 %}#16a34a{% elif paid_pct > 50 %}#F36B21{% else %}#dc2626{% endif %};">{{ paid_pct }}%</div>
+                        </div>
+                        <div class="sv-progress">
+                            <div class="sv-progress-fill" style="width:{{ [paid_pct,100]|min }}%;background:{% if paid_pct >= 100 %}#16a34a{% elif paid_pct > 50 %}#F36B21{% else %}#dc2626{% endif %};"></div>
+                        </div>
+                        <div class="d-flex justify-content-between mt-2">
+                            <div class="kpi-sub" style="color:#16a34a;">${{ "{:,.2f}".format(total_paid) }} paid</div>
+                            <div class="kpi-sub" style="color:#dc2626;">${{ "{:,.2f}".format(total_cost - total_paid) }} remaining</div>
+                        </div>
                     </div>
-                    <div class="kpi-sub mt-1">{{ paid_pct }}% paid</div>
                 </div>
             </div>
             {% endif %}
@@ -519,92 +535,104 @@
                 <table class="sv-tbl">
                     <thead>
                         <tr>
-                            <th>Booking</th>
-                            <th>Customer / Agency</th>
-                            <th>Service</th>
+                            <th>Booking &amp; Customer</th>
+                            <th>Service Type</th>
                             <th>Travel Dates</th>
-                            <th>Conf. Ref</th>
+                            <th>Conf. Reference</th>
                             <th class="text-end">Cost</th>
-                            <th class="text-end">Selling</th>
-                            <th class="text-end">Margin</th>
-                            <th>Supplier Pmt</th>
-                            <th>Status</th>
-                            <th></th>
+                            <th class="text-center">Supplier Payment</th>
+                            <th class="text-center">Status</th>
+                            <th class="text-center"></th>
                         </tr>
                     </thead>
                     <tbody>
                         {% for svc in linked_services %}
                         <tr {% if svc.is_cancelled %}style="opacity:.45;"{% endif %}>
-                            <td>
-                                {% if svc.booking_id %}
-                                <a href="{{ url_for('booking.details', booking_id=svc.booking_id) }}" class="fw-bold text-decoration-none" style="color:#0B1F3B;">{{ svc.booking_ref }}</a>
-                                {% else %}<span class="text-muted">{{ svc.booking_ref }}</span>{% endif %}
-                            </td>
-                            <td>
-                                {% if svc.booking_source == 'B2B' %}
-                                <span class="st-badge" style="background:#dbeafe;color:#1d4ed8;">B2B</span>
-                                {% elif svc.booking_source %}
-                                <span class="st-badge" style="background:#f1f5f9;color:#475569;">Retail</span>
-                                {% endif %}
-                                <div class="mt-1">
-                                    {% if svc.customer_company %}
-                                    <div class="fw-semibold" style="font-size:0.8rem;">{{ svc.customer_company }}</div>
-                                    <div class="text-muted" style="font-size:0.7rem;">{{ svc.customer_name }}</div>
-                                    {% else %}<div style="font-size:0.82rem;">{{ svc.customer_name }}</div>{% endif %}
+
+                            {# Booking + Customer combined #}
+                            <td style="min-width:160px;">
+                                <div class="d-flex align-items-center gap-2 mb-1">
+                                    {% if svc.booking_id %}
+                                    <a href="{{ url_for('booking.details', booking_id=svc.booking_id) }}" class="fw-bold text-decoration-none" style="color:#0B1F3B;font-size:0.85rem;">{{ svc.booking_ref }}</a>
+                                    {% else %}<span class="text-muted fw-semibold" style="font-size:0.85rem;">{{ svc.booking_ref }}</span>{% endif %}
+                                    {% if svc.booking_source == 'B2B' %}
+                                    <span class="st-badge" style="background:#dbeafe;color:#1d4ed8;font-size:0.6rem;">B2B</span>
+                                    {% endif %}
                                 </div>
-                            </td>
-                            <td>
-                                {% set tc = {'FLIGHT':('#dbeafe','#1d4ed8','✈'),'HOTEL':('#fef9c3','#854d0e','🏨'),'TRANSPORT':('#fce7f3','#9d174d','🚌'),'VISA':('#e0f2fe','#0c4a6e','📋'),'INSURANCE':('#f3e8ff','#7e22ce','🛡'),'SPORTS_TICKET':('#fdf2f8','#9d174d','🎟'),'BUS':('#fff7ed','#c2410c','🚌'),'TRAIN':('#f0fdf4','#15803d','🚆')}.get(svc.service_type,('#f1f5f9','#475569','•')) %}
-                                <span class="type-pill" style="background:{{ tc[0] }};color:{{ tc[1] }};">{{ tc[2] }} {{ svc.service_type }}</span>
-                                {% if svc.description %}
-                                <div class="text-muted text-truncate mt-1" style="font-size:0.67rem;max-width:130px;" title="{{ svc.description }}">{{ svc.description[:50] }}</div>
+                                {% if svc.customer_company %}
+                                <div style="font-size:0.75rem;font-weight:600;color:#334155;">{{ svc.customer_company }}</div>
+                                <div class="text-muted" style="font-size:0.68rem;">{{ svc.customer_name }}</div>
+                                {% else %}
+                                <div class="text-muted" style="font-size:0.75rem;">{{ svc.customer_name }}</div>
                                 {% endif %}
                             </td>
-                            <td class="text-nowrap" style="font-size:0.77rem;">
-                                {% if svc.start_date %}<div class="fw-semibold">{{ svc.start_date.strftime('%d %b %Y') }}</div>{% endif %}
-                                {% if svc.end_date and svc.end_date != svc.start_date %}<div class="text-muted">{{ svc.end_date.strftime('%d %b %Y') }}</div>{% endif %}
-                                {% if not svc.start_date and not svc.end_date %}<span class="text-muted">—</span>{% endif %}
+
+                            {# Service type #}
+                            <td>
+                                {% set tc = {'FLIGHT':('#dbeafe','#1d4ed8','fa-plane'),'HOTEL':('#fef9c3','#854d0e','fa-hotel'),'TRANSPORT':('#fce7f3','#9d174d','fa-bus'),'VISA':('#e0f2fe','#0c4a6e','fa-id-card'),'INSURANCE':('#f3e8ff','#7e22ce','fa-shield-alt'),'SPORTS_TICKET':('#fdf2f8','#9d174d','fa-ticket-alt'),'BUS':('#fff7ed','#c2410c','fa-bus'),'TRAIN':('#f0fdf4','#15803d','fa-train')}.get(svc.service_type,('#f1f5f9','#475569','fa-cog')) %}
+                                <span class="type-pill" style="background:{{ tc[0] }};color:{{ tc[1] }};"><i class="fas {{ tc[2] }} me-1"></i>{{ svc.service_type }}</span>
+                                {% if svc.description %}
+                                <div class="text-muted mt-1 text-truncate" style="font-size:0.67rem;max-width:140px;" title="{{ svc.description }}">{{ svc.description }}</div>
+                                {% endif %}
                             </td>
-                            <td><span class="text-muted fw-semibold" style="font-size:0.77rem;">{{ svc.confirmation_ref or '—' }}</span></td>
-                            <td class="text-end fw-bold" style="color:#334155;">${{ "{:,.2f}".format(svc.cost_amount) }}</td>
-                            <td class="text-end fw-bold" style="color:#1d4ed8;">
-                                {% if svc.selling_amount %}${{ "{:,.2f}".format(svc.selling_amount) }}{% else %}<span class="text-muted">—</span>{% endif %}
-                            </td>
-                            <td class="text-end fw-bold">
-                                {% if svc.selling_amount %}
-                                <span style="color:{% if svc.margin >= 0 %}#16a34a{% else %}#dc2626{% endif %};">${{ "{:,.2f}".format(svc.margin) }}</span>
+
+                            {# Dates #}
+                            <td class="text-nowrap" style="font-size:0.78rem;">
+                                {% if svc.start_date %}
+                                <div class="fw-semibold" style="color:#334155;">{{ svc.start_date.strftime('%d %b %Y') }}</div>
+                                {% if svc.end_date and svc.end_date != svc.start_date %}
+                                <div class="text-muted" style="font-size:0.7rem;"><i class="fas fa-arrow-right me-1" style="font-size:0.55rem;"></i>{{ svc.end_date.strftime('%d %b %Y') }}</div>
+                                {% endif %}
                                 {% else %}<span class="text-muted">—</span>{% endif %}
                             </td>
+
+                            {# Conf ref #}
                             <td>
+                                {% if svc.confirmation_ref %}
+                                <code style="background:#f1f5f9;padding:2px 7px;border-radius:4px;font-size:0.75rem;color:#0B1F3B;">{{ svc.confirmation_ref }}</code>
+                                {% else %}<span class="text-muted" style="font-size:0.8rem;">—</span>{% endif %}
+                            </td>
+
+                            {# Cost #}
+                            <td class="text-end">
+                                <span class="fw-bold" style="color:#334155;font-size:0.9rem;">${{ "{:,.2f}".format(svc.cost_amount) }}</span>
+                            </td>
+
+                            {# Supplier payment status #}
+                            <td class="text-center">
                                 {% if svc.is_paid %}
                                 <span class="st-badge bd-paid"><i class="fas fa-check me-1"></i>Paid</span>
                                 {% if svc.payment_date %}<div class="text-muted mt-1" style="font-size:0.65rem;">{{ svc.payment_date.strftime('%d %b %Y') }}</div>{% endif %}
                                 {% else %}
                                 {% if svc.payment_due_date %}
-                                <span class="st-badge" style="background:#fee2e2;color:#dc2626;">Due {{ svc.payment_due_date.strftime('%d %b') }}</span>
+                                <span class="st-badge" style="background:#fee2e2;color:#dc2626;"><i class="fas fa-clock me-1"></i>Due {{ svc.payment_due_date.strftime('%d %b') }}</span>
                                 {% else %}<span class="st-badge" style="background:#fef9c3;color:#92400e;">Unpaid</span>{% endif %}
                                 {% endif %}
                             </td>
-                            <td>
+
+                            {# Service status #}
+                            <td class="text-center">
                                 {% if svc.is_cancelled %}<span class="st-badge bd-cancelled">Cancelled</span>
                                 {% elif svc.service_status == 'CONFIRMED' %}<span class="st-badge" style="background:#ccfbf1;color:#0f766e;">Confirmed</span>
                                 {% elif svc.service_status == 'BOOKED' %}<span class="st-badge bd-paid">Booked</span>
                                 {% elif svc.service_status == 'IN_PROGRESS' %}<span class="st-badge bd-pending">In Progress</span>
                                 {% else %}<span class="st-badge bd-cancelled">{{ svc.service_status }}</span>{% endif %}
-                                {% if svc.is_invoiced %}<span class="st-badge ms-1" style="background:#dbeafe;color:#1d4ed8;">Invoiced</span>{% endif %}
+                                {% if svc.is_invoiced %}<br><span class="st-badge mt-1" style="background:#dbeafe;color:#1d4ed8;">Invoiced</span>{% endif %}
                             </td>
-                            <td>
+
+                            {# Action #}
+                            <td class="text-center">
                                 {% if svc.booking_id %}
-                                <a href="{{ url_for('booking.details', booking_id=svc.booking_id) }}" class="btn-eye"><i class="fas fa-eye"></i></a>
+                                <a href="{{ url_for('booking.details', booking_id=svc.booking_id) }}" class="btn-eye" title="View booking"><i class="fas fa-external-link-alt"></i></a>
                                 {% endif %}
                             </td>
                         </tr>
                         {% else %}
                         <tr>
-                            <td colspan="11" class="text-center py-5">
+                            <td colspan="8" class="text-center py-5">
                                 <i class="fas fa-clipboard-list fa-2x mb-3 d-block" style="color:#cbd5e1;"></i>
-                                <div style="color:#64748b;font-weight:600;">No confirmed services linked yet</div>
-                                <div class="text-muted small mt-1">Services appear when a booking's confirmation is saved with this supplier.</div>
+                                <div class="fw-semibold" style="color:#64748b;">No confirmed services linked yet</div>
+                                <div class="text-muted small mt-1">Services appear when a booking confirmation is saved with this supplier.</div>
                             </td>
                         </tr>
                         {% endfor %}
@@ -612,14 +640,11 @@
                     {% if linked_services %}
                     <tfoot style="background:#f4f7fb;border-top:2px solid #0B1F3B;">
                         <tr>
-                            <td colspan="5" class="text-end fw-bold" style="color:#0B1F3B;font-size:0.82rem;">Totals</td>
-                            <td class="text-end fw-bold" style="color:#334155;">${{ "{:,.2f}".format(linked_services|sum(attribute='cost_amount')) }}</td>
-                            <td class="text-end fw-bold" style="color:#1d4ed8;">${{ "{:,.2f}".format(linked_services|sum(attribute='selling_amount')) }}</td>
-                            <td class="text-end fw-bold">
-                                {% set tm = linked_services|sum(attribute='selling_amount') - linked_services|sum(attribute='cost_amount') %}
-                                <span style="color:{% if tm >= 0 %}#16a34a{% else %}#dc2626{% endif %};">${{ "{:,.2f}".format(tm) }}</span>
+                            <td colspan="4" class="text-end fw-bold" style="color:#0B1F3B;font-size:0.8rem;letter-spacing:0.3px;">TOTAL</td>
+                            <td class="text-end fw-bold" style="color:#334155;font-size:0.9rem;">${{ "{:,.2f}".format(linked_services|sum(attribute='cost_amount')) }}</td>
+                            <td colspan="3" class="text-center" style="font-size:0.75rem;color:#64748b;">
+                                {{ linked_services|selectattr('is_paid')|list|length }} of {{ linked_services|length }} paid
                             </td>
-                            <td colspan="3"></td>
                         </tr>
                     </tfoot>
                     {% endif %}
@@ -932,31 +957,39 @@
                         <table class="sv-tbl">
                             <thead>
                                 <tr style="background:#fef2f2;">
-                                    <th>Booking</th><th>Service</th><th>Travel Date</th><th>Due Date</th><th class="text-end">Amount Due</th><th></th>
+                                    <th>Booking &amp; Customer</th>
+                                    <th>Service</th>
+                                    <th>Travel Date</th>
+                                    <th>Payment Due</th>
+                                    <th class="text-end">Amount Due</th>
+                                    <th></th>
                                 </tr>
                             </thead>
                             <tbody>
                                 {% for svc in unpaid_services %}
                                 <tr>
                                     <td>
-                                        {% if svc.booking_id %}
-                                        <a href="{{ url_for('booking.details', booking_id=svc.booking_id) }}" class="fw-bold text-decoration-none" style="color:#0B1F3B;">{{ svc.booking_ref }}</a>
-                                        {% else %}{{ svc.booking_ref }}{% endif %}
+                                        <div class="d-flex align-items-center gap-2 mb-1">
+                                            {% if svc.booking_id %}
+                                            <a href="{{ url_for('booking.details', booking_id=svc.booking_id) }}" class="fw-bold text-decoration-none" style="color:#0B1F3B;font-size:0.85rem;">{{ svc.booking_ref }}</a>
+                                            {% else %}<span class="fw-semibold text-muted">{{ svc.booking_ref }}</span>{% endif %}
+                                        </div>
+                                        <div class="text-muted" style="font-size:0.72rem;">{{ svc.customer_name }}</div>
                                     </td>
                                     <td>
-                                        {% set tc = {'FLIGHT':('#dbeafe','#1d4ed8','✈'),'HOTEL':('#fef9c3','#854d0e','🏨'),'TRANSPORT':('#fce7f3','#9d174d','🚌'),'VISA':('#e0f2fe','#0c4a6e','📋'),'INSURANCE':('#f3e8ff','#7e22ce','🛡')}.get(svc.service_type,('#f1f5f9','#475569','•')) %}
-                                        <span class="type-pill" style="background:{{ tc[0] }};color:{{ tc[1] }};">{{ tc[2] }} {{ svc.service_type }}</span>
+                                        {% set tc = {'FLIGHT':('#dbeafe','#1d4ed8','fa-plane'),'HOTEL':('#fef9c3','#854d0e','fa-hotel'),'TRANSPORT':('#fce7f3','#9d174d','fa-bus'),'VISA':('#e0f2fe','#0c4a6e','fa-id-card'),'INSURANCE':('#f3e8ff','#7e22ce','fa-shield-alt')}.get(svc.service_type,('#f1f5f9','#475569','fa-cog')) %}
+                                        <span class="type-pill" style="background:{{ tc[0] }};color:{{ tc[1] }};"><i class="fas {{ tc[2] }} me-1"></i>{{ svc.service_type }}</span>
                                     </td>
-                                    <td class="text-muted" style="font-size:0.77rem;">{{ svc.start_date.strftime('%d %b %Y') if svc.start_date else '—' }}</td>
+                                    <td class="text-muted" style="font-size:0.78rem;">{{ svc.start_date.strftime('%d %b %Y') if svc.start_date else '—' }}</td>
                                     <td>
                                         {% if svc.payment_due_date %}
-                                        <span class="fw-semibold" style="color:#dc2626;font-size:0.8rem;">{{ svc.payment_due_date.strftime('%d %b %Y') }}</span>
-                                        {% else %}<span class="text-muted" style="font-size:0.8rem;">No due date</span>{% endif %}
+                                        <span class="fw-semibold" style="color:#dc2626;font-size:0.8rem;"><i class="fas fa-calendar-times me-1"></i>{{ svc.payment_due_date.strftime('%d %b %Y') }}</span>
+                                        {% else %}<span class="text-muted small">Not set</span>{% endif %}
                                     </td>
-                                    <td class="text-end fw-bold" style="color:#dc2626;">${{ "{:,.2f}".format(svc.cost_amount) }}</td>
+                                    <td class="text-end fw-bold" style="color:#dc2626;font-size:0.9rem;">${{ "{:,.2f}".format(svc.cost_amount) }}</td>
                                     <td>
                                         {% if svc.booking_id %}
-                                        <a href="{{ url_for('booking.details', booking_id=svc.booking_id) }}" class="btn-eye"><i class="fas fa-eye"></i></a>
+                                        <a href="{{ url_for('booking.details', booking_id=svc.booking_id) }}" class="btn-eye" title="View booking"><i class="fas fa-external-link-alt"></i></a>
                                         {% endif %}
                                     </td>
                                 </tr>
@@ -965,7 +998,7 @@
                             <tfoot style="background:#fef2f2;border-top:2px solid #dc2626;">
                                 <tr>
                                     <td colspan="4" class="text-end fw-bold" style="color:#dc2626;font-size:0.82rem;">Total Unpaid:</td>
-                                    <td class="text-end fw-bold" style="color:#dc2626;">${{ "{:,.2f}".format(unpaid_services|sum(attribute='cost_amount')) }}</td>
+                                    <td class="text-end fw-bold" style="color:#dc2626;font-size:0.9rem;">${{ "{:,.2f}".format(unpaid_services|sum(attribute='cost_amount')) }}</td>
                                     <td></td>
                                 </tr>
                             </tfoot>
