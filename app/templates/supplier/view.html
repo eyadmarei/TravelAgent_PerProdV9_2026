@@ -229,17 +229,17 @@
     <div class="row mb-4">
         <div class="col-12">
             <div class="card shadow-sm" style="border-top:3px solid #0B1F3B;">
-                <div class="card-header d-flex justify-content-between align-items-center" style="background:#0B1F3B; color:#fff;">
-                    <h5 class="mb-0">
-                        <i class="fas fa-clipboard-list me-2"></i>Linked Bookings &amp; Services
-                        <span class="badge ms-2" style="background:#F36B21; font-size:0.75rem;">{{ linked_services|length }}</span>
+                <div class="card-header d-flex justify-content-between align-items-center" style="background:#0B1F3B;">
+                    <h5 class="mb-0" style="color:#fff !important;">
+                        <i class="fas fa-clipboard-list me-2" style="color:#fff;"></i>Linked Bookings &amp; Services
+                        <span class="badge ms-2" style="background:#F36B21; font-size:0.75rem; color:#fff;">{{ linked_services|length }}</span>
                     </h5>
-                    <div class="d-flex gap-2">
-                        <span class="small opacity-75">
+                    <div class="d-flex gap-2" style="color:#fff;">
+                        <span class="small" style="opacity:0.85; color:#fff;">
                             Total Cost:
                             <strong>${{ "{:,.2f}".format(linked_services|sum(attribute='cost_amount')) }}</strong>
                         </span>
-                        <span class="small opacity-75 ms-3">
+                        <span class="small ms-3" style="opacity:0.85; color:#fff;">
                             Total Selling:
                             <strong>${{ "{:,.2f}".format(linked_services|sum(attribute='selling_amount')) }}</strong>
                         </span>
