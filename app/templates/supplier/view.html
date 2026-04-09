@@ -50,35 +50,53 @@
     font-size: 0.62rem; font-weight: 700; letter-spacing: 1px;
     padding: 2px 8px; border-radius: 20px;
 }
-.sv-hero .type-tag {
-    background: rgba(243,107,33,.18);
-    color: #F36B21;
-    border: 1px solid rgba(243,107,33,.35);
-    width: 28px; height: 28px;
-    border-radius: 6px;
-    display: inline-flex; align-items: center; justify-content: center;
-    font-size: 0.7rem;
-    flex-shrink: 0;
-    cursor: default;
-    position: relative;
-}
-.sv-hero .type-tag .tt {
-    display: none;
-    position: absolute;
-    bottom: calc(100% + 6px);
-    left: 50%; transform: translateX(-50%);
-    background: #0B1F3B;
-    color: #fff;
-    font-size: 0.65rem; font-weight: 600;
-    padding: 3px 8px; border-radius: 4px;
-    white-space: nowrap;
-    pointer-events: none;
-    box-shadow: 0 2px 8px rgba(0,0,0,.4);
-    z-index: 10;
-}
-.sv-hero .type-tag:hover .tt { display: block; }
 .sv-hero .status-active   { background:#16a34a22;border:1px solid #16a34a55;color:#4ade80;font-size:0.65rem;font-weight:700;padding:2px 10px;border-radius:20px; }
 .sv-hero .status-inactive { background:#dc262622;border:1px solid #dc262655;color:#f87171;font-size:0.65rem;font-weight:700;padding:2px 10px;border-radius:20px; }
+
+/* Services offered strip */
+.sv-svc-strip {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    background: rgba(255,255,255,.06);
+    border: 1px solid rgba(255,255,255,.1);
+    border-radius: 10px;
+    padding: 10px 16px;
+    margin-top: 16px;
+    flex-wrap: wrap;
+}
+.sv-svc-strip-label {
+    font-size: 0.65rem;
+    font-weight: 700;
+    letter-spacing: 0.8px;
+    text-transform: uppercase;
+    color: rgba(255,255,255,.45);
+    white-space: nowrap;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex-shrink: 0;
+}
+.sv-svc-strip-chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+}
+.sv-svc-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    background: rgba(243,107,33,.15);
+    color: #fbb07a;
+    border: 1px solid rgba(243,107,33,.3);
+    font-size: 0.68rem;
+    font-weight: 600;
+    padding: 3px 10px;
+    border-radius: 20px;
+    white-space: nowrap;
+    letter-spacing: 0.1px;
+}
+.sv-svc-chip i { font-size: 0.6rem; opacity: 0.85; }
 
 /* Hero action buttons */
 .sv-hero .btn-hero-primary {
@@ -605,13 +623,6 @@
                         {% else %}
                         <span class="status-inactive"><i class="fas fa-circle me-1" style="font-size:0.45rem;"></i>Inactive</span>
                         {% endif %}
-                        {% if supplier.supplier_type %}
-                        {% set _ti = {'AIRLINE':'fa-plane','HOTEL':'fa-hotel','TRANSPORT':'fa-bus','BUS':'fa-bus-alt','TRAIN':'fa-train','VISA':'fa-passport','INSURANCE':'fa-shield-alt','SPORTS_TICKET':'fa-ticket-alt','TOUR_OPERATOR':'fa-map-marked-alt','CAR_RENTAL':'fa-car','CRUISE':'fa-ship','OTHER':'fa-box'} %}
-                        {% set _tl = {'AIRLINE':'Airline','HOTEL':'Hotel','TRANSPORT':'Transport','BUS':'Bus','TRAIN':'Train','VISA':'Visa','INSURANCE':'Insurance','SPORTS_TICKET':'Sports Ticket','TOUR_OPERATOR':'Tour Operator','CAR_RENTAL':'Car Rental','CRUISE':'Cruise','OTHER':'Other'} %}
-                        {% for t in supplier.supplier_type.split(',') %}{% set t = t.strip() %}{% if t %}
-                        <span class="type-tag"><i class="fas {{ _ti.get(t,'fa-tag') }}"></i><span class="tt">{{ _tl.get(t,t) }}</span></span>
-                        {% endif %}{% endfor %}
-                        {% endif %}
                     </div>
                     <div class="d-flex gap-3 flex-wrap" style="font-size:0.78rem;color:rgba(255,255,255,.6);">
                         {% if supplier.contact_person %}<span><i class="fas fa-user me-1"></i>{{ supplier.contact_person }}</span>{% endif %}
@@ -652,6 +663,23 @@
                 </form>
             </div>
         </div>
+
+        {# Service types strip #}
+        {% if supplier.supplier_type %}
+        {% set _ti = {'AIRLINE':'fa-plane','HOTEL':'fa-hotel','TRANSPORT':'fa-bus','BUS':'fa-bus-alt','TRAIN':'fa-train','VISA':'fa-passport','INSURANCE':'fa-shield-alt','SPORTS_TICKET':'fa-ticket-alt','TOUR_OPERATOR':'fa-map-marked-alt','CAR_RENTAL':'fa-car','CRUISE':'fa-ship','OTHER':'fa-box'} %}
+        {% set _tl = {'AIRLINE':'Airline','HOTEL':'Hotel','TRANSPORT':'Transport','BUS':'Bus','TRAIN':'Train','VISA':'Visa','INSURANCE':'Insurance','SPORTS_TICKET':'Sports Ticket','TOUR_OPERATOR':'Tour Operator','CAR_RENTAL':'Car Rental','CRUISE':'Cruise','OTHER':'Other'} %}
+        <div class="sv-svc-strip">
+            <span class="sv-svc-strip-label"><i class="fas fa-concierge-bell"></i>Services Offered</span>
+            <div class="sv-svc-strip-chips">
+                {% for t in supplier.supplier_type.split(',') %}{% set t = t.strip() %}{% if t %}
+                <span class="sv-svc-chip">
+                    <i class="fas {{ _ti.get(t,'fa-tag') }}"></i>
+                    {{ _tl.get(t, t) }}
+                </span>
+                {% endif %}{% endfor %}
+            </div>
+        </div>
+        {% endif %}
 
         {# Tab nav lives at the bottom of the hero #}
         <div class="sv-tabs-wrap mt-3" style="margin-left:-32px;margin-right:-32px;padding-left:32px;padding-right:32px;">
@@ -800,23 +828,6 @@
                                     <tr>
                                         <td class="ov-lbl"><i class="fas fa-hashtag"></i>Supplier Code</td>
                                         <td class="ov-val"><code class="ov-code">{{ supplier.code }}</code></td>
-                                    </tr>
-                                    {% endif %}
-                                    {% if supplier.supplier_type %}
-                                    <tr class="ov-type-row">
-                                        <td colspan="2">
-                                            <div class="ov-type-lbl"><i class="fas fa-tag" style="color:#cbd5e1;"></i>Service Types</div>
-                                            <div class="ov-type-chips">
-                                            {% set type_icons = {'AIRLINE':'fa-plane','HOTEL':'fa-hotel','TRANSPORT':'fa-bus','BUS':'fa-bus-alt','TRAIN':'fa-train','VISA':'fa-passport','INSURANCE':'fa-shield-alt','SPORTS_TICKET':'fa-ticket-alt','TOUR_OPERATOR':'fa-map-marked-alt','CAR_RENTAL':'fa-car','CRUISE':'fa-ship','OTHER':'fa-box'} %}
-                                            {% set type_labels = {'AIRLINE':'Airline','HOTEL':'Hotel','TRANSPORT':'Transport','BUS':'Bus','TRAIN':'Train','VISA':'Visa','INSURANCE':'Insurance','SPORTS_TICKET':'Sports Ticket','TOUR_OPERATOR':'Tour Operator','CAR_RENTAL':'Car Rental','CRUISE':'Cruise','OTHER':'Other'} %}
-                                            {% for t in supplier.supplier_type.split(',') %}{% set t = t.strip() %}{% if t %}
-                                            <span class="ov-badge-type">
-                                                <i class="fas {{ type_icons.get(t, 'fa-tag') }}" style="font-size:10px;opacity:0.7;"></i>
-                                                {{ type_labels.get(t, t) }}
-                                            </span>
-                                            {% endif %}{% endfor %}
-                                            </div>
-                                        </td>
                                     </tr>
                                     {% endif %}
                                     <tr>
