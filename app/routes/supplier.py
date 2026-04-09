@@ -434,8 +434,18 @@ def supplier_statement(supplier_id):
         opening_balance = sum(line.amount for line in prior_costs) + prior_confirmation_costs - sum(p.amount for p in prior_payments)
     
     transactions = []
-    
+    _seen_pl_keys = set()  # dedup same charge recorded twice
+
     for line in prepayment_lines:
+        if not line.amount:          # skip $0 / null cost lines
+            continue
+        # Dedup key: same booking + same ref + same amount = duplicate entry
+        _pl_ref = line.confirmation_reference or str(line.service_item_id) or str(line.id)
+        _pl_key = (line.booking_id, _pl_ref, round(line.amount, 2))
+        if _pl_key in _seen_pl_keys:
+            continue
+        _seen_pl_keys.add(_pl_key)
+
         booking = Booking.query.get(line.booking_id) if line.booking_id else None
         transactions.append({
             'type': 'cost',
@@ -448,7 +458,7 @@ def supplier_statement(supplier_id):
             'amount': line.amount,
             'payment_status': line.payment_status,
         })
-    
+
     # Add ServiceConfirmation records not already covered by a prepayment line
     for conf in service_confirmations:
         service_item = conf.service_item
@@ -620,8 +630,17 @@ def supplier_statement_pdf(supplier_id):
         opening_balance = sum(line.amount for line in prior_costs) + prior_confirmation_costs - sum(p.amount for p in prior_payments)
     
     transactions = []
-    
+    _seen_pl_keys = set()  # dedup same charge recorded twice
+
     for line in prepayment_lines:
+        if not line.amount:          # skip $0 / null cost lines
+            continue
+        _pl_ref = line.confirmation_reference or str(line.service_item_id) or str(line.id)
+        _pl_key = (line.booking_id, _pl_ref, round(line.amount, 2))
+        if _pl_key in _seen_pl_keys:
+            continue
+        _seen_pl_keys.add(_pl_key)
+
         booking = Booking.query.get(line.booking_id) if line.booking_id else None
         transactions.append({
             'type': 'cost',
@@ -633,7 +652,7 @@ def supplier_statement_pdf(supplier_id):
             'amount': line.amount,
             'payment_status': line.payment_status
         })
-    
+
     # Add ServiceConfirmation records not already covered by a prepayment line
     for conf in service_confirmations:
         service_item = conf.service_item
@@ -820,8 +839,17 @@ def supplier_statement_excel(supplier_id):
         opening_balance = sum(line.amount for line in prior_costs) + prior_confirmation_costs - sum(p.amount for p in prior_payments)
     
     transactions = []
-    
+    _seen_pl_keys = set()  # dedup same charge recorded twice
+
     for line in prepayment_lines:
+        if not line.amount:          # skip $0 / null cost lines
+            continue
+        _pl_ref = line.confirmation_reference or str(line.service_item_id) or str(line.id)
+        _pl_key = (line.booking_id, _pl_ref, round(line.amount, 2))
+        if _pl_key in _seen_pl_keys:
+            continue
+        _seen_pl_keys.add(_pl_key)
+
         booking = Booking.query.get(line.booking_id) if line.booking_id else None
         transactions.append({
             'type': 'cost',
@@ -833,7 +861,7 @@ def supplier_statement_excel(supplier_id):
             'amount': line.amount,
             'payment_status': line.payment_status
         })
-    
+
     # Add ServiceConfirmation records not already covered by a prepayment line
     for conf in service_confirmations:
         service_item = conf.service_item
