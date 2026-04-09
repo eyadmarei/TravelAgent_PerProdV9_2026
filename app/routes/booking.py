@@ -1119,7 +1119,7 @@ def update_item_cost(item_id):
         service_item.cost_price = None
     db.session.commit()
     flash('Supplier cost updated.', 'success')
-    return redirect(url_for('booking.booking_details', booking_id=service_item.booking_id))
+    return redirect(url_for('booking.details', booking_id=service_item.booking_id))
 
 
 @booking_bp.route('/service_item/<int:item_id>/update_status', methods=['POST'])
