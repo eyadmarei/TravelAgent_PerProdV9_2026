@@ -208,14 +208,18 @@ def view_supplier(supplier_id):
             'booking_ref': booking.reference_number if booking else 'N/A'
         })
 
-    # ── Rich linked-services list (ServiceConfirmation → ServiceItem → Booking → Customer) ──
+    # ── Rich linked-services list ──
+    # Source 1: ServiceConfirmation records with supplier_id
     linked_services = []
+    conf_service_item_ids = set()
     for conf in service_confirmations:
         si = conf.service_item
         bk = si.booking if si else None
         customer = bk.customer if bk else None
         selling = conf.selling_amount or (si.amount if si else 0) or 0
         cost    = conf.cost_amount or 0
+        if si:
+            conf_service_item_ids.add(si.id)
         linked_services.append({
             'conf_id':            conf.id,
             'confirmation_ref':   conf.confirmation_reference,
@@ -240,6 +244,44 @@ def view_supplier(supplier_id):
             'is_cancelled':       si.is_cancelled if si else False,
             'confirmation_date':  conf.confirmation_date,
         })
+
+    # Source 2: SupplierPrepaymentLine records whose service_item is NOT already included above
+    for line in deduped_prepayment_lines:
+        if not line.service_item_id or line.service_item_id in conf_service_item_ids:
+            continue
+        si = ServiceItem.query.get(line.service_item_id)
+        if not si:
+            continue
+        bk = si.booking
+        customer = bk.customer if bk else None
+        selling = si.amount or 0
+        cost    = line.amount or 0
+        linked_services.append({
+            'conf_id':            None,
+            'confirmation_ref':   line.confirmation_reference or '—',
+            'booking_id':         bk.id if bk else None,
+            'booking_ref':        bk.reference_number if bk else '—',
+            'booking_source':     bk.booking_source if bk else '—',
+            'booking_status':     bk.status if bk else '—',
+            'customer_name':      customer.name if customer else '—',
+            'customer_company':   getattr(customer, 'company_name', None) if customer else None,
+            'service_type':       si.service_type or '—',
+            'description':        si.description or '',
+            'start_date':         si.start_date,
+            'end_date':           si.end_date,
+            'selling_amount':     selling,
+            'cost_amount':        cost,
+            'margin':             selling - cost,
+            'is_paid':            line.payment_status == 'PAID',
+            'payment_due_date':   None,
+            'payment_date':       None,
+            'service_status':     si.status or '—',
+            'is_invoiced':        si.is_invoiced or False,
+            'is_cancelled':       si.is_cancelled or False,
+            'confirmation_date':  line.created_at,
+        })
+        conf_service_item_ids.add(si.id)
+
     linked_services.sort(
         key=lambda x: x['confirmation_date'] or datetime.min,
         reverse=True
