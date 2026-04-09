@@ -184,14 +184,15 @@
                     <div class="d-flex align-items-center justify-content-between px-4 py-3">
                         <!-- Logo left -->
                         <div class="d-flex align-items-center" style="gap: 16px;">
-                            <img src="{{ url_for('static', filename='images/arabi-travel-logo.png') }}"
-                                 alt="Arab Travel Logo"
-                                 style="height: 70px; width: auto; object-fit: contain; background: white; border-radius: 6px; padding: 4px;"
-                                 onerror="this.style.display='none'">
-                            <div style="border-left: 2px solid rgba(243,107,33,0.6); padding-left: 16px;">
+                            <div style="background: white; border-radius: 8px; padding: 6px; display: flex; align-items: center; justify-content: center; width: 90px; height: 80px; flex-shrink: 0;">
+                                <img src="{{ url_for('static', filename='images/arabi-travel-logo.png') }}"
+                                     alt="Arab Travel Logo"
+                                     style="max-height: 68px; max-width: 78px; width: auto; height: auto; object-fit: contain; display: block;">
+                            </div>
+                            <div style="border-left: 2px solid rgba(243,107,33,0.7); padding-left: 16px;">
                                 <div style="color: #FFFFFF; font-size: 1.1rem; font-weight: 700; letter-spacing: 0.5px;">Arab Office for Travel and Tourism</div>
-                                <div style="color: #F36B21; font-size: 0.85rem;">المكتب العربي للسياحة والسفر</div>
-                                <div style="color: rgba(255,255,255,0.55); font-size: 0.72rem; font-style: italic; letter-spacing: 1px; margin-top: 3px;">Since 1964</div>
+                                <div style="color: #F36B21; font-size: 0.85rem; margin-top: 2px;">المكتب العربي للسياحة والسفر</div>
+                                <div style="color: #d4c9a8; font-size: 0.75rem; font-style: italic; letter-spacing: 1.5px; margin-top: 5px;">— Since 1964 —</div>
                             </div>
                         </div>
                         <!-- Voucher type badge right -->
