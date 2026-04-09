@@ -570,12 +570,12 @@
                                                     <tr>
                                                         <td>{{ loop.index }}</td>
                                                         <td>{{ segment.flight_number or 'N/A' }}</td>
-                                                        <td>{{ segment.departure_city or segment.from or 'N/A' }}{% if segment.departure_terminal %} (T{{ segment.departure_terminal }}){% endif %}</td>
-                                                        <td>{{ segment.arrival_city or segment.to or 'N/A' }}{% if segment.arrival_terminal %} (T{{ segment.arrival_terminal }}){% endif %}</td>
-                                                        <td>{{ segment.date or 'N/A' }}</td>
+                                                        <td>{{ segment.departure_city or segment.from or segment.departure_airport or 'N/A' }}{% if segment.departure_terminal %} (T{{ segment.departure_terminal }}){% endif %}</td>
+                                                        <td>{{ segment.arrival_city or segment.to or segment.arrival_airport or 'N/A' }}{% if segment.arrival_terminal %} (T{{ segment.arrival_terminal }}){% endif %}</td>
+                                                        <td>{{ segment.date or segment.flight_date or 'N/A' }}</td>
                                                         <td>{{ segment.departure_time or 'N/A' }}</td>
                                                         <td>{{ segment.arrival_time or 'N/A' }}</td>
-                                                        <td>{{ segment.class or 'Economy' }}</td>
+                                                        <td>{{ segment.class or segment.travel_class or 'Economy' }}</td>
                                                     </tr>
                                                     {% endfor %}
                                                 </tbody>
