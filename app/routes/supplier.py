@@ -10,12 +10,42 @@ from flask import (
 from flask_login import login_required, current_user
 from weasyprint import HTML
 
+from sqlalchemy import or_
+
 from app import db
 from app.models.supplier import Supplier, SupplierPayment, SupplierPrepaymentLine, SupplierService
 from app.models.booking import Booking
 from app.models.service import ServiceItem, Document, ServiceConfirmation
 from app.models.customer import Customer
 from app.forms.supplier import SupplierForm, SupplierPaymentForm, SupplierStatementForm, SupplierDocumentForm
+
+
+def _get_prepayment_lines(supplier, date_from=None, date_to=None, status_filter=None):
+    """
+    Comprehensive query for SupplierPrepaymentLine records belonging to a supplier.
+    Matches by supplier_name (string) OR by being linked to a SupplierPayment for this supplier.
+    This ensures no records are missed even when supplier_name is null on older rows.
+    """
+    payment_ids_q = db.session.query(SupplierPayment.id).filter(
+        SupplierPayment.supplier_id == supplier.id
+    )
+    query = SupplierPrepaymentLine.query.filter(
+        or_(
+            SupplierPrepaymentLine.supplier_name == supplier.name,
+            SupplierPrepaymentLine.supplier_payment_id.in_(payment_ids_q)
+        )
+    )
+    if date_from:
+        query = query.filter(SupplierPrepaymentLine.created_at >= date_from)
+    if date_to:
+        from datetime import datetime as _dt
+        query = query.filter(SupplierPrepaymentLine.created_at <= _dt.combine(date_to, _dt.max.time()))
+    if status_filter and status_filter != 'ALL':
+        if status_filter == 'PAID':
+            query = query.filter(SupplierPrepaymentLine.payment_status == 'PAID')
+        elif status_filter == 'UNPAID':
+            query = query.filter(SupplierPrepaymentLine.payment_status != 'PAID')
+    return query.order_by(SupplierPrepaymentLine.created_at).all()
 
 supplier_bp = Blueprint('supplier', __name__, url_prefix='/suppliers')
 
@@ -28,9 +58,7 @@ def list_suppliers():
     
     supplier_stats = []
     for supplier in suppliers:
-        prepayment_lines = SupplierPrepaymentLine.query.filter(
-            SupplierPrepaymentLine.supplier_name == supplier.name
-        ).all()
+        prepayment_lines = _get_prepayment_lines(supplier)
         
         service_confirmations = ServiceConfirmation.query.filter(
             ServiceConfirmation.supplier_id == supplier.id
@@ -74,13 +102,7 @@ def view_supplier(supplier_id):
     """View supplier details and confirmations"""
     supplier = Supplier.query.get_or_404(supplier_id)
     
-    prepayment_lines = SupplierPrepaymentLine.query.filter(
-        SupplierPrepaymentLine.supplier_name == supplier.name
-    ).options(
-        db.joinedload(SupplierPrepaymentLine.service_item)
-    ).order_by(
-        SupplierPrepaymentLine.created_at.desc()
-    ).all()
+    prepayment_lines = _get_prepayment_lines(supplier)
     
     service_confirmations = ServiceConfirmation.query.filter(
         ServiceConfirmation.supplier_id == supplier_id
@@ -218,22 +240,7 @@ def supplier_statement(supplier_id):
         except ValueError:
             pass
     
-    prepayment_query = SupplierPrepaymentLine.query.filter(
-        SupplierPrepaymentLine.supplier_name == supplier.name
-    )
-    
-    if from_date:
-        prepayment_query = prepayment_query.filter(SupplierPrepaymentLine.created_at >= from_date)
-    if to_date:
-        to_date_end = datetime.combine(to_date, datetime.max.time())
-        prepayment_query = prepayment_query.filter(SupplierPrepaymentLine.created_at <= to_date_end)
-    if status and status != 'ALL':
-        if status == 'PAID':
-            prepayment_query = prepayment_query.filter(SupplierPrepaymentLine.payment_status == 'PAID')
-        elif status == 'UNPAID':
-            prepayment_query = prepayment_query.filter(SupplierPrepaymentLine.payment_status != 'PAID')
-    
-    prepayment_lines = prepayment_query.order_by(SupplierPrepaymentLine.created_at).all()
+    prepayment_lines = _get_prepayment_lines(supplier, date_from=from_date, date_to=to_date, status_filter=status)
     
     # Also get ServiceConfirmation records for this supplier (includes B2B bookings)
     confirmation_query = ServiceConfirmation.query.filter(
@@ -265,8 +272,14 @@ def supplier_statement(supplier_id):
     
     opening_balance = 0
     if from_date:
+        _prior_payment_ids = db.session.query(SupplierPayment.id).filter(
+            SupplierPayment.supplier_id == supplier_id
+        )
         prior_costs = SupplierPrepaymentLine.query.filter(
-            SupplierPrepaymentLine.supplier_name == supplier.name,
+            or_(
+                SupplierPrepaymentLine.supplier_name == supplier.name,
+                SupplierPrepaymentLine.supplier_payment_id.in_(_prior_payment_ids)
+            ),
             SupplierPrepaymentLine.created_at < from_date
         ).all()
         # Also include prior ServiceConfirmation costs
@@ -395,22 +408,7 @@ def supplier_statement_pdf(supplier_id):
         except ValueError:
             pass
     
-    prepayment_query = SupplierPrepaymentLine.query.filter(
-        SupplierPrepaymentLine.supplier_name == supplier.name
-    )
-    
-    if from_date:
-        prepayment_query = prepayment_query.filter(SupplierPrepaymentLine.created_at >= from_date)
-    if to_date:
-        to_date_end = datetime.combine(to_date, datetime.max.time())
-        prepayment_query = prepayment_query.filter(SupplierPrepaymentLine.created_at <= to_date_end)
-    if status and status != 'ALL':
-        if status == 'PAID':
-            prepayment_query = prepayment_query.filter(SupplierPrepaymentLine.payment_status == 'PAID')
-        elif status == 'UNPAID':
-            prepayment_query = prepayment_query.filter(SupplierPrepaymentLine.payment_status != 'PAID')
-    
-    prepayment_lines = prepayment_query.order_by(SupplierPrepaymentLine.created_at).all()
+    prepayment_lines = _get_prepayment_lines(supplier, date_from=from_date, date_to=to_date, status_filter=status)
     
     # Also get ServiceConfirmation records for this supplier (includes B2B bookings)
     confirmation_query = ServiceConfirmation.query.filter(
@@ -442,8 +440,14 @@ def supplier_statement_pdf(supplier_id):
     
     opening_balance = 0
     if from_date:
+        _prior_payment_ids = db.session.query(SupplierPayment.id).filter(
+            SupplierPayment.supplier_id == supplier_id
+        )
         prior_costs = SupplierPrepaymentLine.query.filter(
-            SupplierPrepaymentLine.supplier_name == supplier.name,
+            or_(
+                SupplierPrepaymentLine.supplier_name == supplier.name,
+                SupplierPrepaymentLine.supplier_payment_id.in_(_prior_payment_ids)
+            ),
             SupplierPrepaymentLine.created_at < from_date
         ).all()
         # Also include prior ServiceConfirmation costs
@@ -585,22 +589,7 @@ def supplier_statement_excel(supplier_id):
         except ValueError:
             pass
     
-    prepayment_query = SupplierPrepaymentLine.query.filter(
-        SupplierPrepaymentLine.supplier_name == supplier.name
-    )
-    
-    if from_date:
-        prepayment_query = prepayment_query.filter(SupplierPrepaymentLine.created_at >= from_date)
-    if to_date:
-        to_date_end = datetime.combine(to_date, datetime.max.time())
-        prepayment_query = prepayment_query.filter(SupplierPrepaymentLine.created_at <= to_date_end)
-    if status and status != 'ALL':
-        if status == 'PAID':
-            prepayment_query = prepayment_query.filter(SupplierPrepaymentLine.payment_status == 'PAID')
-        elif status == 'UNPAID':
-            prepayment_query = prepayment_query.filter(SupplierPrepaymentLine.payment_status != 'PAID')
-    
-    prepayment_lines = prepayment_query.order_by(SupplierPrepaymentLine.created_at).all()
+    prepayment_lines = _get_prepayment_lines(supplier, date_from=from_date, date_to=to_date, status_filter=status)
     
     # Also get ServiceConfirmation records for this supplier (includes B2B bookings)
     confirmation_query = ServiceConfirmation.query.filter(
@@ -632,8 +621,14 @@ def supplier_statement_excel(supplier_id):
     
     opening_balance = 0
     if from_date:
+        _prior_payment_ids = db.session.query(SupplierPayment.id).filter(
+            SupplierPayment.supplier_id == supplier_id
+        )
         prior_costs = SupplierPrepaymentLine.query.filter(
-            SupplierPrepaymentLine.supplier_name == supplier.name,
+            or_(
+                SupplierPrepaymentLine.supplier_name == supplier.name,
+                SupplierPrepaymentLine.supplier_payment_id.in_(_prior_payment_ids)
+            ),
             SupplierPrepaymentLine.created_at < from_date
         ).all()
         # Also include prior ServiceConfirmation costs
