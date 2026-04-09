@@ -380,8 +380,20 @@ def supplier_statement(supplier_id):
     
     service_confirmations = confirmation_query.order_by(ServiceConfirmation.created_at).all()
     
-    # Get service_item_ids that already have prepayment lines
-    prepayment_service_item_ids = set(line.service_item_id for line in prepayment_lines if line.service_item_id)
+    # ── Dedup sets so the same service never appears twice ──
+    # 1. exact service_item_id
+    prepayment_service_item_ids = set(
+        line.service_item_id for line in prepayment_lines if line.service_item_id
+    )
+    # 2. (booking_id, service_type) — catches NULL service_item_id prepayment lines
+    prepayment_booking_svc_keys = set()
+    for _pl in prepayment_lines:
+        if _pl.booking_id and _pl.service_type:
+            prepayment_booking_svc_keys.add((_pl.booking_id, (_pl.service_type or '').upper()))
+    # 3. confirmation_reference — direct ref match
+    prepayment_conf_refs = set(
+        line.confirmation_reference for line in prepayment_lines if line.confirmation_reference
+    )
     
     supplier_payments_query = SupplierPayment.query.filter_by(supplier_id=supplier_id)
     if from_date:
@@ -437,23 +449,34 @@ def supplier_statement(supplier_id):
             'payment_status': line.payment_status,
         })
     
-    # Add ServiceConfirmation records that don't have prepayment lines (typically B2B bookings)
+    # Add ServiceConfirmation records not already covered by a prepayment line
     for conf in service_confirmations:
-        if conf.service_item_id not in prepayment_service_item_ids:
-            service_item = conf.service_item
-            booking = service_item.booking if service_item else None
-            transactions.append({
-                'type': 'cost',
-                'date': conf.created_at.date() if conf.created_at else date.today(),
-                'reference': conf.confirmation_reference or '',
-                'booking_ref': booking.reference_number if booking else '',
-                'booking_id': booking.id if booking else None,
-                'service_type': service_item.service_type if service_item else 'SERVICE',
-                'description': f"{service_item.service_type if service_item else 'Service'} — {booking.reference_number if booking else 'General'}",
-                'amount': conf.cost_amount or 0,
-                'payment_status': 'PAID' if conf.is_paid else 'PENDING',
-            })
-    
+        service_item = conf.service_item
+        booking = service_item.booking if service_item else None
+        # ── Three-layer deduplication ──
+        if conf.service_item_id and conf.service_item_id in prepayment_service_item_ids:
+            continue
+        if conf.confirmation_reference and conf.confirmation_reference in prepayment_conf_refs:
+            continue
+        if booking and service_item:
+            _key = (booking.id, (service_item.service_type or '').upper())
+            if _key in prepayment_booking_svc_keys:
+                continue
+        # Skip zero-cost lines — cost not recorded on this confirmation
+        if not conf.cost_amount:
+            continue
+        transactions.append({
+            'type': 'cost',
+            'date': conf.created_at.date() if conf.created_at else date.today(),
+            'reference': conf.confirmation_reference or '',
+            'booking_ref': booking.reference_number if booking else '',
+            'booking_id': booking.id if booking else None,
+            'service_type': service_item.service_type if service_item else 'SERVICE',
+            'description': f"{service_item.service_type if service_item else 'Service'} — {booking.reference_number if booking else 'General'}",
+            'amount': conf.cost_amount,
+            'payment_status': 'PAID' if conf.is_paid else 'PENDING',
+        })
+
     for payment in supplier_payments:
         if payment.status == 'PAID':
             transactions.append({
@@ -478,16 +501,11 @@ def supplier_statement(supplier_id):
             running_balance -= txn['amount']
         txn['balance'] = running_balance
     
-    # Calculate total costs including prepayment lines and ServiceConfirmation records
-    prepayment_costs = sum(line.amount for line in prepayment_lines)
-    confirmation_costs = sum(
-        conf.cost_amount or 0 for conf in service_confirmations 
-        if conf.service_item_id not in prepayment_service_item_ids
-    )
-    total_costs = prepayment_costs + confirmation_costs
+    # Totals computed directly from the deduped transaction list — guaranteed to match display
+    total_costs = sum(t['amount'] for t in transactions if t['type'] == 'cost')
     total_payments = sum(p.amount for p in supplier_payments if p.status == 'PAID')
     balance_due = opening_balance + total_costs - total_payments
-    
+
     return render_template(
         'supplier/statement.html',
         supplier=supplier,
@@ -548,8 +566,20 @@ def supplier_statement_pdf(supplier_id):
     
     service_confirmations = confirmation_query.order_by(ServiceConfirmation.created_at).all()
     
-    # Get service_item_ids that already have prepayment lines
-    prepayment_service_item_ids = set(line.service_item_id for line in prepayment_lines if line.service_item_id)
+    # ── Dedup sets so the same service never appears twice ──
+    # 1. exact service_item_id
+    prepayment_service_item_ids = set(
+        line.service_item_id for line in prepayment_lines if line.service_item_id
+    )
+    # 2. (booking_id, service_type) — catches NULL service_item_id prepayment lines
+    prepayment_booking_svc_keys = set()
+    for _pl in prepayment_lines:
+        if _pl.booking_id and _pl.service_type:
+            prepayment_booking_svc_keys.add((_pl.booking_id, (_pl.service_type or '').upper()))
+    # 3. confirmation_reference — direct ref match
+    prepayment_conf_refs = set(
+        line.confirmation_reference for line in prepayment_lines if line.confirmation_reference
+    )
     
     supplier_payments_query = SupplierPayment.query.filter_by(supplier_id=supplier_id)
     if from_date:
@@ -604,21 +634,32 @@ def supplier_statement_pdf(supplier_id):
             'payment_status': line.payment_status
         })
     
-    # Add ServiceConfirmation records that don't have prepayment lines (typically B2B bookings)
+    # Add ServiceConfirmation records not already covered by a prepayment line
     for conf in service_confirmations:
-        if conf.service_item_id not in prepayment_service_item_ids:
-            service_item = conf.service_item
-            booking = service_item.booking if service_item else None
-            transactions.append({
-                'type': 'cost',
-                'date': conf.created_at.date() if conf.created_at else date.today(),
-                'reference': conf.confirmation_reference or 'N/A',
-                'booking_ref': booking.reference_number if booking else 'N/A',
-                'service_type': service_item.service_type if service_item else 'N/A',
-                'description': f"{service_item.service_type if service_item else 'Service'} - {booking.reference_number if booking else 'N/A'}",
-                'amount': conf.cost_amount or 0,
-                'payment_status': 'PAID' if conf.is_paid else 'PENDING'
-            })
+        service_item = conf.service_item
+        booking = service_item.booking if service_item else None
+        # ── Three-layer deduplication ──
+        if conf.service_item_id and conf.service_item_id in prepayment_service_item_ids:
+            continue
+        if conf.confirmation_reference and conf.confirmation_reference in prepayment_conf_refs:
+            continue
+        if booking and service_item:
+            _key = (booking.id, (service_item.service_type or '').upper())
+            if _key in prepayment_booking_svc_keys:
+                continue
+        # Skip zero-cost lines — cost was not recorded on this confirmation
+        if not conf.cost_amount:
+            continue
+        transactions.append({
+            'type': 'cost',
+            'date': conf.created_at.date() if conf.created_at else date.today(),
+            'reference': conf.confirmation_reference or 'N/A',
+            'booking_ref': booking.reference_number if booking else 'N/A',
+            'service_type': service_item.service_type if service_item else 'N/A',
+            'description': f"{service_item.service_type if service_item else 'Service'} - {booking.reference_number if booking else 'N/A'}",
+            'amount': conf.cost_amount,
+            'payment_status': 'PAID' if conf.is_paid else 'PENDING'
+        })
     
     for payment in supplier_payments:
         if payment.status == 'PAID':
@@ -644,12 +685,8 @@ def supplier_statement_pdf(supplier_id):
         txn['balance'] = running_balance
     
     # Calculate total costs including prepayment lines and ServiceConfirmation records
-    prepayment_costs = sum(line.amount for line in prepayment_lines)
-    confirmation_costs = sum(
-        conf.cost_amount or 0 for conf in service_confirmations 
-        if conf.service_item_id not in prepayment_service_item_ids
-    )
-    total_costs = prepayment_costs + confirmation_costs
+    # Totals from the deduped transaction list — matches what's displayed
+    total_costs = sum(t['amount'] for t in transactions if t['type'] == 'cost')
     total_payments = sum(p.amount for p in supplier_payments if p.status == 'PAID')
     balance_due = opening_balance + total_costs - total_payments
     
@@ -729,8 +766,20 @@ def supplier_statement_excel(supplier_id):
     
     service_confirmations = confirmation_query.order_by(ServiceConfirmation.created_at).all()
     
-    # Get service_item_ids that already have prepayment lines
-    prepayment_service_item_ids = set(line.service_item_id for line in prepayment_lines if line.service_item_id)
+    # ── Dedup sets so the same service never appears twice ──
+    # 1. exact service_item_id
+    prepayment_service_item_ids = set(
+        line.service_item_id for line in prepayment_lines if line.service_item_id
+    )
+    # 2. (booking_id, service_type) — catches NULL service_item_id prepayment lines
+    prepayment_booking_svc_keys = set()
+    for _pl in prepayment_lines:
+        if _pl.booking_id and _pl.service_type:
+            prepayment_booking_svc_keys.add((_pl.booking_id, (_pl.service_type or '').upper()))
+    # 3. confirmation_reference — direct ref match
+    prepayment_conf_refs = set(
+        line.confirmation_reference for line in prepayment_lines if line.confirmation_reference
+    )
     
     supplier_payments_query = SupplierPayment.query.filter_by(supplier_id=supplier_id)
     if from_date:
@@ -785,21 +834,32 @@ def supplier_statement_excel(supplier_id):
             'payment_status': line.payment_status
         })
     
-    # Add ServiceConfirmation records that don't have prepayment lines (typically B2B bookings)
+    # Add ServiceConfirmation records not already covered by a prepayment line
     for conf in service_confirmations:
-        if conf.service_item_id not in prepayment_service_item_ids:
-            service_item = conf.service_item
-            booking = service_item.booking if service_item else None
-            transactions.append({
-                'type': 'cost',
-                'date': conf.created_at.date() if conf.created_at else date.today(),
-                'reference': conf.confirmation_reference or 'N/A',
-                'booking_ref': booking.reference_number if booking else 'N/A',
-                'service_type': service_item.service_type if service_item else 'N/A',
-                'description': f"{service_item.service_type if service_item else 'Service'} - {booking.reference_number if booking else 'N/A'}",
-                'amount': conf.cost_amount or 0,
-                'payment_status': 'PAID' if conf.is_paid else 'PENDING'
-            })
+        service_item = conf.service_item
+        booking = service_item.booking if service_item else None
+        # ── Three-layer deduplication ──
+        if conf.service_item_id and conf.service_item_id in prepayment_service_item_ids:
+            continue
+        if conf.confirmation_reference and conf.confirmation_reference in prepayment_conf_refs:
+            continue
+        if booking and service_item:
+            _key = (booking.id, (service_item.service_type or '').upper())
+            if _key in prepayment_booking_svc_keys:
+                continue
+        # Skip zero-cost lines — cost was not recorded on this confirmation
+        if not conf.cost_amount:
+            continue
+        transactions.append({
+            'type': 'cost',
+            'date': conf.created_at.date() if conf.created_at else date.today(),
+            'reference': conf.confirmation_reference or 'N/A',
+            'booking_ref': booking.reference_number if booking else 'N/A',
+            'service_type': service_item.service_type if service_item else 'N/A',
+            'description': f"{service_item.service_type if service_item else 'Service'} - {booking.reference_number if booking else 'N/A'}",
+            'amount': conf.cost_amount,
+            'payment_status': 'PAID' if conf.is_paid else 'PENDING'
+        })
     
     for payment in supplier_payments:
         if payment.status == 'PAID':
@@ -825,12 +885,8 @@ def supplier_statement_excel(supplier_id):
         txn['balance'] = running_balance
     
     # Calculate total costs including prepayment lines and ServiceConfirmation records
-    prepayment_costs = sum(line.amount for line in prepayment_lines)
-    confirmation_costs = sum(
-        conf.cost_amount or 0 for conf in service_confirmations 
-        if conf.service_item_id not in prepayment_service_item_ids
-    )
-    total_costs = prepayment_costs + confirmation_costs
+    # Totals from the deduped transaction list — matches what's displayed
+    total_costs = sum(t['amount'] for t in transactions if t['type'] == 'cost')
     total_payments = sum(p.amount for p in supplier_payments if p.status == 'PAID')
     balance_due = opening_balance + total_costs - total_payments
     
