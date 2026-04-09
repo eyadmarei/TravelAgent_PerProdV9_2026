@@ -974,7 +974,6 @@
 
 <script>
 function printVoucher() {
-    const originalTitle = document.title;
     const serviceType = '{{ service_item.service_type }}';
     const ref = '{{ booking.reference_number }}';
     const typeLabel = {
@@ -985,9 +984,75 @@ function printVoucher() {
         'VISA': 'Visa Voucher',
         'SPORTS_TICKET': 'Sports Ticket'
     }[serviceType] || 'Travel Voucher';
-    document.title = typeLabel + ' - ' + ref + ' | Arab Travel';
-    window.print();
-    setTimeout(function() { document.title = originalTitle; }, 1000);
+
+    const voucherEl = document.getElementById('voucherContent');
+    if (!voucherEl) { window.print(); return; }
+
+    // Collect all <link rel="stylesheet"> hrefs from the current page
+    const linkTags = Array.from(document.querySelectorAll('link[rel="stylesheet"]'))
+        .map(l => `<link rel="stylesheet" href="${l.href}">`)
+        .join('\n');
+
+    // Collect inline <style> blocks
+    const styleTags = Array.from(document.querySelectorAll('style'))
+        .map(s => `<style>${s.textContent}</style>`)
+        .join('\n');
+
+    // Compute absolute base URL so /static/... paths resolve correctly
+    const base = window.location.origin;
+
+    // Replace relative /static/ paths in the cloned HTML with absolute URLs
+    let content = voucherEl.outerHTML.replace(
+        /(src|href)=["']\/static\//g,
+        `$1="${base}/static/`
+    );
+
+    const html = `<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>${typeLabel} - ${ref} | Arab Travel</title>
+  ${linkTags}
+  ${styleTags}
+  <style>
+    @page { size: A4 portrait; margin: 8mm; }
+    body  { background: white; margin: 0; padding: 8px; font-family: Arial, sans-serif; }
+    .card { border: none !important; box-shadow: none !important; }
+  </style>
+</head>
+<body>
+  ${content}
+  <script>
+    // Re-calculate hotel nights after DOM loads
+    function parseDate(s) {
+      if (!s || s === 'None') return null;
+      var m = s.match(/^(\\d{4})-(\\d{2})-(\\d{2})/);
+      return m ? new Date(+m[1], +m[2]-1, +m[3]) : null;
+    }
+    window.addEventListener('load', function() {
+      document.querySelectorAll('.display-hotel-nights').forEach(function(el) {
+        var ci = parseDate(el.getAttribute('data-checkin'));
+        var co = parseDate(el.getAttribute('data-checkout'));
+        if (ci && co) {
+          var n = Math.round((co - ci) / 86400000);
+          el.textContent = n > 0 ? n + ' Night' + (n > 1 ? 's' : '') : 'N/A';
+        } else { el.textContent = 'N/A'; }
+      });
+      setTimeout(function() { window.print(); window.close(); }, 600);
+    });
+  <\/script>
+</body>
+</html>`;
+
+    const win = window.open('', '_blank', 'width=900,height=1200,scrollbars=yes');
+    if (!win) {
+        // Popup blocked – fall back to inline print
+        alert('Please allow pop-ups for this site to use the print function, or use your browser\'s print shortcut (Ctrl+P / Cmd+P).');
+        return;
+    }
+    win.document.open();
+    win.document.write(html);
+    win.document.close();
 }
 
 document.addEventListener('DOMContentLoaded', function() {
