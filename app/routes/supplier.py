@@ -380,19 +380,21 @@ def supplier_statement(supplier_id):
     
     service_confirmations = confirmation_query.order_by(ServiceConfirmation.created_at).all()
     
-    # ── Dedup sets so the same service never appears twice ──
+    # ── Dedup sets — only from lines that carry a real cost ──
+    # $0 lines are excluded so they don't silently block ServiceConfirmation entries
+    _non_zero_pl = [l for l in prepayment_lines if l.amount]
     # 1. exact service_item_id
     prepayment_service_item_ids = set(
-        line.service_item_id for line in prepayment_lines if line.service_item_id
+        line.service_item_id for line in _non_zero_pl if line.service_item_id
     )
     # 2. (booking_id, service_type) — catches NULL service_item_id prepayment lines
     prepayment_booking_svc_keys = set()
-    for _pl in prepayment_lines:
+    for _pl in _non_zero_pl:
         if _pl.booking_id and _pl.service_type:
             prepayment_booking_svc_keys.add((_pl.booking_id, (_pl.service_type or '').upper()))
     # 3. confirmation_reference — direct ref match
     prepayment_conf_refs = set(
-        line.confirmation_reference for line in prepayment_lines if line.confirmation_reference
+        line.confirmation_reference for line in _non_zero_pl if line.confirmation_reference
     )
     
     supplier_payments_query = SupplierPayment.query.filter_by(supplier_id=supplier_id)
@@ -576,19 +578,21 @@ def supplier_statement_pdf(supplier_id):
     
     service_confirmations = confirmation_query.order_by(ServiceConfirmation.created_at).all()
     
-    # ── Dedup sets so the same service never appears twice ──
+    # ── Dedup sets — only from lines that carry a real cost ──
+    # $0 lines are excluded so they don't silently block ServiceConfirmation entries
+    _non_zero_pl = [l for l in prepayment_lines if l.amount]
     # 1. exact service_item_id
     prepayment_service_item_ids = set(
-        line.service_item_id for line in prepayment_lines if line.service_item_id
+        line.service_item_id for line in _non_zero_pl if line.service_item_id
     )
     # 2. (booking_id, service_type) — catches NULL service_item_id prepayment lines
     prepayment_booking_svc_keys = set()
-    for _pl in prepayment_lines:
+    for _pl in _non_zero_pl:
         if _pl.booking_id and _pl.service_type:
             prepayment_booking_svc_keys.add((_pl.booking_id, (_pl.service_type or '').upper()))
     # 3. confirmation_reference — direct ref match
     prepayment_conf_refs = set(
-        line.confirmation_reference for line in prepayment_lines if line.confirmation_reference
+        line.confirmation_reference for line in _non_zero_pl if line.confirmation_reference
     )
     
     supplier_payments_query = SupplierPayment.query.filter_by(supplier_id=supplier_id)
@@ -785,19 +789,21 @@ def supplier_statement_excel(supplier_id):
     
     service_confirmations = confirmation_query.order_by(ServiceConfirmation.created_at).all()
     
-    # ── Dedup sets so the same service never appears twice ──
+    # ── Dedup sets — only from lines that carry a real cost ──
+    # $0 lines are excluded so they don't silently block ServiceConfirmation entries
+    _non_zero_pl = [l for l in prepayment_lines if l.amount]
     # 1. exact service_item_id
     prepayment_service_item_ids = set(
-        line.service_item_id for line in prepayment_lines if line.service_item_id
+        line.service_item_id for line in _non_zero_pl if line.service_item_id
     )
     # 2. (booking_id, service_type) — catches NULL service_item_id prepayment lines
     prepayment_booking_svc_keys = set()
-    for _pl in prepayment_lines:
+    for _pl in _non_zero_pl:
         if _pl.booking_id and _pl.service_type:
             prepayment_booking_svc_keys.add((_pl.booking_id, (_pl.service_type or '').upper()))
     # 3. confirmation_reference — direct ref match
     prepayment_conf_refs = set(
-        line.confirmation_reference for line in prepayment_lines if line.confirmation_reference
+        line.confirmation_reference for line in _non_zero_pl if line.confirmation_reference
     )
     
     supplier_payments_query = SupplierPayment.query.filter_by(supplier_id=supplier_id)

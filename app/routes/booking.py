@@ -1111,12 +1111,29 @@ def export_bookings_csv(bookings):
 @login_required
 def update_item_cost(item_id):
     """Update the supplier cost price of a specific service item"""
+    from app.models.supplier import SupplierPrepaymentLine
+    from app.models.service import ServiceConfirmation
+
     service_item = ServiceItem.query.get_or_404(item_id)
     cost_str = request.form.get('cost_price', '').strip()
     try:
-        service_item.cost_price = float(cost_str) if cost_str else None
+        new_cost = float(cost_str) if cost_str else None
     except ValueError:
-        service_item.cost_price = None
+        new_cost = None
+
+    service_item.cost_price = new_cost
+
+    # Keep SupplierPrepaymentLine in sync so supplier statement stays accurate
+    if new_cost is not None:
+        pl = SupplierPrepaymentLine.query.filter_by(service_item_id=service_item.id).first()
+        if pl:
+            pl.amount = new_cost
+
+        # Also sync ServiceConfirmation.cost_amount
+        conf = ServiceConfirmation.query.filter_by(service_item_id=service_item.id).first()
+        if conf:
+            conf.cost_amount = new_cost
+
     db.session.commit()
     flash('Supplier cost updated.', 'success')
     return redirect(url_for('booking.details', booking_id=service_item.booking_id))
