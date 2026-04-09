@@ -2,321 +2,646 @@
 <html>
 <head>
     <meta charset="UTF-8">
-    <title>Supplier Statement - {{ supplier.name }}</title>
+    <title>Supplier Statement — {{ supplier.name }}</title>
     <style>
         @page {
-            margin: 1cm;
             size: A4;
+            margin: 0;
         }
-        
+        * { box-sizing: border-box; margin: 0; padding: 0; }
         body {
-            font-family: Arial, sans-serif;
-            font-size: 10pt;
-            color: #333;
-            line-height: 1.4;
+            font-family: Arial, Helvetica, sans-serif;
+            font-size: 9.5pt;
+            color: #1e293b;
+            background: #ffffff;
         }
-        
+
+        /* ─── PAGE WRAPPER ─── */
+        .page {
+            width: 210mm;
+            min-height: 297mm;
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* ─── HEADER ─── */
         .header {
-            display: flex;
-            justify-content: space-between;
-            margin-bottom: 20px;
-            border-bottom: 2px solid #ffa500;
-            padding-bottom: 15px;
+            background: #0B1F3B;
+            padding: 0;
         }
-        
+        .header-accent-top {
+            height: 5px;
+            background: linear-gradient(90deg, #F36B21 0%, #ffaa5c 50%, #F36B21 100%);
+        }
+        .header-body {
+            padding: 18px 24px 14px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
         .header-left {
-            width: 50%;
+            display: flex;
+            align-items: center;
+            gap: 14px;
         }
-        
+        .logo-wrap {
+            background: #ffffff;
+            border-radius: 8px;
+            padding: 4px 8px;
+            display: flex;
+            align-items: center;
+        }
+        .logo-wrap img {
+            height: 44px;
+            width: auto;
+        }
+        .company-block {}
+        .company-name {
+            font-size: 14pt;
+            font-weight: 800;
+            color: #ffffff;
+            letter-spacing: 0.3px;
+            line-height: 1.1;
+        }
+        .company-sub {
+            font-size: 7.5pt;
+            color: rgba(255,255,255,0.55);
+            margin-top: 2px;
+        }
         .header-right {
-            width: 50%;
             text-align: right;
         }
-        
-        .company-name {
-            font-size: 18pt;
-            font-weight: bold;
-            color: #1e293b;
-            margin-bottom: 5px;
+        .stmt-title {
+            font-size: 11pt;
+            font-weight: 800;
+            color: #F36B21;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            line-height: 1;
         }
-        
-        .statement-title {
-            font-size: 14pt;
-            font-weight: bold;
-            color: #1e293b;
-            margin-top: 10px;
+        .stmt-subtitle {
+            font-size: 7.5pt;
+            color: rgba(255,255,255,0.45);
+            margin-top: 3px;
+            letter-spacing: 0.3px;
         }
-        
-        .info-section {
+        .stmt-ref {
+            margin-top: 6px;
+            display: inline-block;
+            background: rgba(243,107,33,0.2);
+            border: 1px solid rgba(243,107,33,0.4);
+            border-radius: 4px;
+            padding: 2px 10px;
+            font-size: 8pt;
+            color: #ffaa5c;
+            font-weight: 700;
+            letter-spacing: 0.5px;
+        }
+        .header-accent-bottom {
+            height: 3px;
+            background: linear-gradient(90deg, transparent 0%, rgba(243,107,33,0.5) 40%, rgba(243,107,33,0.5) 60%, transparent 100%);
+        }
+
+        /* ─── INFO BAR ─── */
+        .info-bar {
+            background: #f8fafc;
+            border-bottom: 1px solid #e2e8f0;
+            padding: 12px 24px;
             display: flex;
             justify-content: space-between;
-            margin-bottom: 20px;
+            align-items: flex-start;
+            gap: 16px;
         }
-        
-        .info-left, .info-right {
-            width: 48%;
+        .info-block {}
+        .info-label {
+            font-size: 6.5pt;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.8px;
+            color: #94a3b8;
+            margin-bottom: 3px;
         }
-        
-        .info-right {
-            text-align: right;
+        .info-value {
+            font-size: 9.5pt;
+            font-weight: 700;
+            color: #0B1F3B;
         }
-        
-        .section-title {
-            font-size: 11pt;
-            font-weight: bold;
-            color: #1e293b;
-            margin-bottom: 8px;
+        .info-value-sm {
+            font-size: 8pt;
+            color: #475569;
+            margin-top: 1px;
         }
-        
-        .filter-info {
-            background-color: #e7f3ff;
-            padding: 10px;
-            border-radius: 4px;
-            margin-bottom: 15px;
+        .info-divider {
+            width: 1px;
+            background: #e2e8f0;
+            align-self: stretch;
+            flex-shrink: 0;
         }
-        
-        table {
+
+        /* ─── FILTER PILL ─── */
+        .filter-pill {
+            margin: 10px 24px 0;
+            background: #eff6ff;
+            border: 1px solid #bfdbfe;
+            border-radius: 20px;
+            padding: 4px 14px;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            font-size: 8pt;
+            color: #1d4ed8;
+            font-weight: 600;
+        }
+        .filter-dot {
+            width: 6px; height: 6px;
+            background: #3b82f6;
+            border-radius: 50%;
+            display: inline-block;
+        }
+
+        /* ─── BODY ─── */
+        .body-wrap {
+            padding: 14px 24px 0;
+            flex: 1;
+        }
+
+        /* ─── SUMMARY CARDS ─── */
+        .summary-row {
+            display: flex;
+            gap: 8px;
+            margin-bottom: 14px;
+        }
+        .sum-card {
+            flex: 1;
+            border-radius: 8px;
+            padding: 10px 12px;
+            border-left: 4px solid;
+        }
+        .sum-card.opening { background:#f0f4ff; border-color:#6366f1; }
+        .sum-card.charges { background:#fff1f2; border-color:#f43f5e; }
+        .sum-card.payments { background:#f0fdf4; border-color:#22c55e; }
+        .sum-card.balance { background:#fff7ed; border-color:#F36B21; }
+        .sc-label { font-size: 6.5pt; font-weight:700; text-transform:uppercase; letter-spacing:0.8px; color:#64748b; margin-bottom:4px; }
+        .sc-amount { font-size: 12pt; font-weight: 800; line-height:1; }
+        .sc-sub { font-size: 7pt; color: #94a3b8; margin-top:3px; }
+        .sum-card.opening .sc-amount { color: #4f46e5; }
+        .sum-card.charges .sc-amount  { color: #e11d48; }
+        .sum-card.payments .sc-amount { color: #16a34a; }
+        .sum-card.balance .sc-amount  { color: #F36B21; }
+
+        /* ─── SECTION HEADING ─── */
+        .section-heading {
+            font-size: 7.5pt;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.8px;
+            color: #94a3b8;
+            margin-bottom: 6px;
+            padding-bottom: 4px;
+            border-bottom: 1px solid #e2e8f0;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+        .section-heading::before {
+            content: '';
+            display: inline-block;
+            width: 3px; height: 12px;
+            background: #F36B21;
+            border-radius: 2px;
+        }
+
+        /* ─── LEDGER TABLE ─── */
+        table.ledger {
             width: 100%;
             border-collapse: collapse;
-            margin-bottom: 20px;
+            margin-bottom: 16px;
+            font-size: 8.5pt;
         }
-        
-        th {
-            background-color: #1e293b;
-            color: white;
-            padding: 8px 5px;
-            text-align: left;
-            font-size: 9pt;
+        table.ledger thead tr {
+            background: #0B1F3B;
         }
-        
-        th.text-end {
-            text-align: right;
+        table.ledger thead th {
+            color: #ffffff;
+            font-size: 7.5pt;
+            font-weight: 700;
+            letter-spacing: 0.4px;
+            text-transform: uppercase;
+            padding: 8px 7px;
+            border: none;
         }
-        
-        td {
-            padding: 6px 5px;
-            border-bottom: 1px solid #ddd;
-            font-size: 9pt;
+        table.ledger thead th.r { text-align: right; }
+        table.ledger thead th.c { text-align: center; }
+        table.ledger tbody tr {
+            border-bottom: 1px solid #f1f5f9;
         }
-        
-        td.text-end {
-            text-align: right;
+        table.ledger tbody tr:nth-child(even) {
+            background: #fafbfc;
         }
-        
-        .opening-balance-row {
-            background-color: #e7f3ff;
-            font-weight: bold;
+        table.ledger tbody td {
+            padding: 7px 7px;
+            vertical-align: middle;
+            color: #334155;
         }
-        
-        .payment-row {
-            background-color: #f0f9f0;
-        }
-        
-        .payment-amount {
-            color: green;
-            font-weight: bold;
-        }
-        
-        .summary-table {
-            width: 50%;
-            margin-left: 50%;
-        }
-        
-        .summary-table th {
-            background-color: #1e293b;
-            color: white;
-            padding: 8px;
-        }
-        
-        .summary-table td {
-            padding: 8px;
-            text-align: right;
-        }
-        
-        .balance-row {
-            background-color: #fff8dc;
-            font-weight: bold;
-            font-size: 11pt;
-            border: 2px solid #ffa500;
-        }
-        
-        .balance-positive {
-            color: #DC3545;
-        }
-        
-        .balance-zero {
-            color: #28A745;
-        }
-        
-        .footer {
-            margin-top: 30px;
-            padding-top: 15px;
-            border-top: 2px solid #ffa500;
-            text-align: center;
-            font-size: 8pt;
-            color: #666;
-        }
-        
-        .badge {
+        table.ledger tbody td.r { text-align: right; }
+        table.ledger tbody td.c { text-align: center; }
+
+        .row-opening td { background: #eef2ff !important; font-weight: 700; color: #3730a3 !important; }
+        .row-payment td { background: #f0fdf4 !important; color: #166534 !important; }
+
+        .type-badge {
             display: inline-block;
-            padding: 2px 6px;
+            padding: 1px 6px;
             border-radius: 3px;
-            font-size: 8pt;
-            color: white;
+            font-size: 7pt;
+            font-weight: 700;
+            letter-spacing: 0.3px;
         }
-        
-        .badge-primary { background-color: #0d6efd; }
-        .badge-success { background-color: #198754; }
-        .badge-warning { background-color: #ffc107; color: #333; }
-        .badge-info { background-color: #0dcaf0; }
-        .badge-secondary { background-color: #6c757d; }
-        .badge-dark { background-color: #212529; }
+        .t-flight    { background:#dbeafe; color:#1d4ed8; }
+        .t-hotel     { background:#fef9c3; color:#854d0e; }
+        .t-transport { background:#fce7f3; color:#9d174d; }
+        .t-insurance { background:#f3e8ff; color:#7e22ce; }
+        .t-visa      { background:#e0f2fe; color:#0c4a6e; }
+        .t-payment   { background:#dcfce7; color:#166534; }
+        .t-other     { background:#f1f5f9; color:#475569; }
+
+        .charge-amt  { color: #dc2626; font-weight: 700; }
+        .payment-amt { color: #16a34a; font-weight: 700; }
+        .bal-pos     { color: #dc2626; font-weight: 700; }
+        .bal-zero    { color: #16a34a; font-weight: 700; }
+        .bal-neg     { color: #d97706; font-weight: 700; }
+        .dash        { color: #cbd5e1; }
+
+        /* ─── SUMMARY TOTALS ─── */
+        .totals-wrap {
+            display: flex;
+            justify-content: flex-end;
+            margin-bottom: 16px;
+        }
+        .totals-table {
+            width: 52%;
+            border-collapse: collapse;
+            font-size: 9pt;
+            border: 1px solid #e2e8f0;
+            border-radius: 8px;
+            overflow: hidden;
+        }
+        .totals-table td {
+            padding: 8px 12px;
+            border-bottom: 1px solid #f1f5f9;
+        }
+        .totals-table tr:last-child td { border-bottom: none; }
+        .totals-table .tl { color: #64748b; }
+        .totals-table .tr { text-align: right; font-weight: 700; }
+        .total-row-final td {
+            background: #0B1F3B !important;
+            color: #ffffff !important;
+            font-weight: 800;
+            font-size: 10.5pt;
+            border-bottom: none !important;
+        }
+        .total-row-final .tr {
+            color: {% if balance_due > 0 %}#fca5a5{% elif balance_due < 0 %}#86efac{% else %}#6ee7b7{% endif %} !important;
+        }
+        .total-sub {
+            font-size: 6.5pt;
+            font-weight: 400;
+            letter-spacing: 0.4px;
+            color: {% if balance_due > 0 %}#fca5a5{% elif balance_due < 0 %}#86efac{% else %}#6ee7b7{% endif %};
+            display: block;
+        }
+
+        /* ─── BANK DETAILS ─── */
+        .bank-section {
+            background: #f8fafc;
+            border: 1px solid #e2e8f0;
+            border-radius: 8px;
+            padding: 12px 16px;
+            margin-bottom: 0;
+        }
+        .bank-title {
+            font-size: 7pt;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.8px;
+            color: #64748b;
+            margin-bottom: 8px;
+            padding-bottom: 6px;
+            border-bottom: 1px solid #e2e8f0;
+        }
+        .bank-row {
+            display: flex;
+            align-items: flex-start;
+            gap: 10px;
+            margin-bottom: 5px;
+        }
+        .bank-row:last-child { margin-bottom: 0; }
+        .bank-icon {
+            width: 14px; height: 14px;
+            background: #F36B21;
+            border-radius: 50%;
+            flex-shrink: 0;
+            margin-top: 1px;
+        }
+        .bank-text {
+            font-size: 7.5pt;
+            color: #475569;
+            line-height: 1.4;
+        }
+        .bank-name {
+            font-weight: 700;
+            color: #0B1F3B;
+        }
+
+        /* ─── FOOTER ─── */
+        .footer {
+            background: #0B1F3B;
+            margin-top: auto;
+        }
+        .footer-body {
+            padding: 10px 24px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 16px;
+        }
+        .footer-left {
+            font-size: 7pt;
+            color: rgba(255,255,255,0.5);
+            line-height: 1.6;
+        }
+        .footer-right {
+            text-align: right;
+            font-size: 7pt;
+            color: rgba(255,255,255,0.4);
+        }
+        .footer-accent {
+            height: 3px;
+            background: linear-gradient(90deg, #F36B21 0%, #ffaa5c 50%, #F36B21 100%);
+        }
     </style>
 </head>
 <body>
+<div class="page">
+
+    <!-- ═══ HEADER ═══ -->
     <div class="header">
-        <div class="header-left">
-            <div class="company-name">Arab Travel Group</div>
-            <div class="statement-title">SUPPLIER STATEMENT OF ACCOUNT</div>
+        <div class="header-accent-top"></div>
+        <div class="header-body">
+            <div class="header-left">
+                <div class="logo-wrap">
+                    <img src="/static/arabilogo.jpg" alt="Arab Travel Logo">
+                </div>
+                <div class="company-block">
+                    <div class="company-name">Arab Travel Group</div>
+                    <div class="company-sub">The Arab Office for Travel and Tourism · المكتب العربي للسياحة والسفر</div>
+                </div>
+            </div>
+            <div class="header-right">
+                <div class="stmt-title">Supplier Statement</div>
+                <div class="stmt-subtitle">Statement of Account / كشف حساب المورد</div>
+                <div class="stmt-ref"># {{ supplier.code }}</div>
+            </div>
         </div>
-        <div class="header-right">
-            <p><strong>The Arab Office for Travel and Tourism</strong></p>
-            <p>المكتب العربي للسياحة والسفر</p>
-            <p>رام الله – ش.الارسال – عمارة لجنة الزكاة – مقابل مجمع المعراج – ط1</p>
-            <p>Tel: +970 2 2956640 | Fax: +970 2 2951331</p>
+        <div class="header-accent-bottom"></div>
+    </div>
+
+    <!-- ═══ INFO BAR ═══ -->
+    <div class="info-bar">
+        <div class="info-block">
+            <div class="info-label">Supplier</div>
+            <div class="info-value">{{ supplier.name }}</div>
+            {% if supplier.contact_person %}<div class="info-value-sm">{{ supplier.contact_person }}</div>{% endif %}
+            {% if supplier.phone %}<div class="info-value-sm">{{ supplier.phone }}</div>{% endif %}
+        </div>
+        <div class="info-divider"></div>
+        <div class="info-block">
+            <div class="info-label">Statement Date</div>
+            <div class="info-value">{{ statement_date.strftime('%d %B %Y') }}</div>
+        </div>
+        <div class="info-divider"></div>
+        <div class="info-block">
+            <div class="info-label">Period</div>
+            <div class="info-value" style="font-size:9pt;">
+                {% if from_date %}{{ from_date.strftime('%d %b %Y') }}{% else %}All time{% endif %}
+                {% if to_date %} → {{ to_date.strftime('%d %b %Y') }}{% endif %}
+            </div>
+        </div>
+        <div class="info-divider"></div>
+        <div class="info-block">
+            <div class="info-label">Currency</div>
+            <div class="info-value">{{ supplier.default_currency or 'USD' }}</div>
+        </div>
+        <div class="info-divider"></div>
+        <div class="info-block" style="text-align:right;">
+            <div class="info-label">Balance Due</div>
+            <div class="info-value" style="color:{% if balance_due > 0 %}#dc2626{% elif balance_due < 0 %}#d97706{% else %}#16a34a{% endif %}; font-size:13pt;">
+                ${{ "%.2f"|format(balance_due|abs) }}
+            </div>
+            <div class="info-value-sm">
+                {% if balance_due > 0 %}We owe supplier
+                {% elif balance_due < 0 %}Supplier owes us
+                {% else %}Fully settled{% endif %}
+            </div>
         </div>
     </div>
-    
-    <div class="info-section">
-        <div class="info-left">
-            <div class="section-title">Supplier Information</div>
-            <p><strong>{{ supplier.name }}</strong> ({{ supplier.code }})</p>
-            {% if supplier.contact_person %}
-            <p>Contact: {{ supplier.contact_person }}</p>
-            {% endif %}
-            {% if supplier.email %}
-            <p>{{ supplier.email }}</p>
-            {% endif %}
-            {% if supplier.phone %}
-            <p>{{ supplier.phone }}</p>
-            {% endif %}
-        </div>
-        <div class="info-right">
-            <p><strong>Statement Date:</strong> {{ statement_date.strftime('%B %d, %Y') }}</p>
-            <p><strong>Supplier ID:</strong> {{ supplier.id }}</p>
-        </div>
-    </div>
-    
+
     {% if from_date or to_date or status != 'ALL' %}
-    <div class="filter-info">
-        <strong>Filtered View:</strong>
-        {% if from_date %}From {{ from_date.strftime('%b %d, %Y') }}{% endif %}
-        {% if to_date %} To {{ to_date.strftime('%b %d, %Y') }}{% endif %}
-        {% if status and status != 'ALL' %} | Status: {{ status }}{% endif %}
+    <div style="padding: 8px 24px 0;">
+        <div class="filter-pill">
+            <span class="filter-dot"></span>
+            Filtered:
+            {% if from_date %}{{ from_date.strftime('%d %b %Y') }}{% endif %}
+            {% if to_date %} → {{ to_date.strftime('%d %b %Y') }}{% endif %}
+            {% if status and status != 'ALL' %} · {{ status }} only{% endif %}
+        </div>
     </div>
     {% endif %}
-    
-    <div class="section-title">Transaction History</div>
-    <table>
-        <thead>
-            <tr>
-                <th>Date</th>
-                <th>Reference</th>
-                <th>Booking Ref</th>
-                <th>Service Type</th>
-                <th>Description</th>
-                <th class="text-end">Costs</th>
-                <th class="text-end">Payments</th>
-                <th class="text-end">Balance</th>
-            </tr>
-        </thead>
-        <tbody>
-            {% if opening_balance != 0 %}
-            <tr class="opening-balance-row">
-                <td colspan="5"><strong>Opening Balance</strong></td>
-                <td class="text-end">-</td>
-                <td class="text-end">-</td>
-                <td class="text-end">${{ "%.2f"|format(opening_balance) }}</td>
-            </tr>
-            {% endif %}
-            
-            {% if transactions %}
-                {% for txn in transactions %}
-                <tr {% if txn.type == 'payment' %}class="payment-row"{% endif %}>
-                    <td>{{ txn.date.strftime('%b %d, %Y') }}</td>
-                    <td>{{ txn.reference }}</td>
-                    <td>{{ txn.booking_ref }}</td>
-                    <td>
-                        <span class="badge badge-{{ 
-                            'primary' if txn.service_type == 'FLIGHT' else 
-                            'success' if txn.service_type == 'HOTEL' else 
-                            'warning' if txn.service_type == 'TRANSPORT' else 
-                            'info' if txn.service_type == 'VISA' else 
-                            'secondary' if txn.service_type == 'INSURANCE' else 
-                            'dark' if txn.service_type == 'PAYMENT' else
-                            'secondary' 
-                        }}">
-                            {{ txn.service_type }}
+
+    <!-- ═══ BODY ═══ -->
+    <div class="body-wrap">
+
+        <!-- Summary Cards -->
+        <div class="summary-row" style="margin-top:12px;">
+            <div class="sum-card opening">
+                <div class="sc-label">Opening Balance</div>
+                <div class="sc-amount">${{ "%.2f"|format(opening_balance|abs) }}</div>
+                <div class="sc-sub">{% if opening_balance > 0 %}Carried forward{% elif opening_balance < 0 %}Overpaid prior{% else %}Balanced{% endif %}</div>
+            </div>
+            <div class="sum-card charges">
+                <div class="sc-label">Period Charges</div>
+                <div class="sc-amount">${{ "%.2f"|format(total_costs) }}</div>
+                <div class="sc-sub">Services this period</div>
+            </div>
+            <div class="sum-card payments">
+                <div class="sc-label">Payments Made</div>
+                <div class="sc-amount">${{ "%.2f"|format(total_payments) }}</div>
+                <div class="sc-sub">Paid to supplier</div>
+            </div>
+            <div class="sum-card balance">
+                <div class="sc-label">Net Balance Due</div>
+                <div class="sc-amount">${{ "%.2f"|format(balance_due|abs) }}</div>
+                <div class="sc-sub">{% if balance_due > 0 %}Amount payable{% elif balance_due < 0 %}Credit balance{% else %}Settled{% endif %}</div>
+            </div>
+        </div>
+
+        <!-- Transaction Ledger -->
+        <div class="section-heading">Transaction History</div>
+
+        <table class="ledger">
+            <thead>
+                <tr>
+                    <th style="width:68px;">Date</th>
+                    <th style="width:52px;" class="c">Type</th>
+                    <th style="width:100px;">Reference</th>
+                    <th style="width:82px;">Booking</th>
+                    <th>Description</th>
+                    <th class="r" style="width:80px;">Charges</th>
+                    <th class="r" style="width:80px;">Payments</th>
+                    <th class="r" style="width:80px;">Balance</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% if opening_balance != 0 or from_date %}
+                <tr class="row-opening">
+                    <td>{{ from_date.strftime('%d %b %Y') if from_date else '—' }}</td>
+                    <td class="c"><span class="type-badge t-other">OPN</span></td>
+                    <td colspan="3"><strong>Opening Balance</strong>{% if from_date %} <span style="font-weight:400;color:#6366f1;font-size:7.5pt;">(before {{ from_date.strftime('%d %b %Y') }})</span>{% endif %}</td>
+                    <td class="r dash">—</td>
+                    <td class="r dash">—</td>
+                    <td class="r bal-pos">${{ "%.2f"|format(opening_balance) }}</td>
+                </tr>
+                {% endif %}
+
+                {% if transactions %}
+                    {% for txn in transactions %}
+                    <tr class="{% if txn.type == 'payment' %}row-payment{% endif %}">
+                        <td style="white-space:nowrap;font-size:8pt;">{{ txn.date.strftime('%d %b %Y') }}</td>
+                        <td class="c">
+                            {% if txn.type == 'payment' %}
+                                <span class="type-badge t-payment">PMT</span>
+                            {% elif txn.service_type == 'FLIGHT' %}
+                                <span class="type-badge t-flight">FLT</span>
+                            {% elif txn.service_type == 'HOTEL' %}
+                                <span class="type-badge t-hotel">HTL</span>
+                            {% elif txn.service_type == 'TRANSPORT' %}
+                                <span class="type-badge t-transport">TRN</span>
+                            {% elif txn.service_type == 'INSURANCE' %}
+                                <span class="type-badge t-insurance">INS</span>
+                            {% elif txn.service_type == 'VISA' %}
+                                <span class="type-badge t-visa">VISA</span>
+                            {% else %}
+                                <span class="type-badge t-other">SVC</span>
+                            {% endif %}
+                        </td>
+                        <td style="font-size:8pt;">
+                            {% if txn.reference and txn.reference != 'N/A' %}
+                                <strong>{{ txn.reference }}</strong>
+                            {% else %}
+                                <span class="dash">—</span>
+                            {% endif %}
+                        </td>
+                        <td style="font-size:8pt;font-weight:600;color:#0B1F3B;">
+                            {{ txn.booking_ref or '—' }}
+                        </td>
+                        <td style="font-size:8pt;color:#64748b;">{{ txn.description }}</td>
+                        <td class="r">
+                            {% if txn.type == 'cost' %}
+                                <span class="charge-amt">${{ "%.2f"|format(txn.amount) }}</span>
+                            {% else %}
+                                <span class="dash">—</span>
+                            {% endif %}
+                        </td>
+                        <td class="r">
+                            {% if txn.type == 'payment' %}
+                                <span class="payment-amt">${{ "%.2f"|format(txn.amount) }}</span>
+                            {% else %}
+                                <span class="dash">—</span>
+                            {% endif %}
+                        </td>
+                        <td class="r">
+                            <span class="{% if txn.balance > 0.005 %}bal-pos{% elif txn.balance < -0.005 %}bal-neg{% else %}bal-zero{% endif %}">
+                                ${{ "%.2f"|format(txn.balance) }}
+                            </span>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                {% else %}
+                    <tr>
+                        <td colspan="8" style="text-align:center;padding:20px;color:#94a3b8;font-style:italic;">
+                            No transactions found for this period
+                        </td>
+                    </tr>
+                {% endif %}
+            </tbody>
+        </table>
+
+        <!-- Totals -->
+        <div class="totals-wrap">
+            <table class="totals-table">
+                {% if opening_balance != 0 %}
+                <tr>
+                    <td class="tl">Opening Balance</td>
+                    <td class="tr {% if opening_balance > 0 %}bal-pos{% else %}bal-neg{% endif %}">${{ "%.2f"|format(opening_balance) }}</td>
+                </tr>
+                {% endif %}
+                <tr>
+                    <td class="tl">{% if opening_balance != 0 %}Period {% endif %}Charges</td>
+                    <td class="tr charge-amt">+ ${{ "%.2f"|format(total_costs) }}</td>
+                </tr>
+                <tr>
+                    <td class="tl">{% if opening_balance != 0 %}Period {% endif %}Payments</td>
+                    <td class="tr payment-amt">− ${{ "%.2f"|format(total_payments) }}</td>
+                </tr>
+                <tr class="total-row-final">
+                    <td class="tl" style="color:#fff !important;font-weight:800;">Balance Due</td>
+                    <td class="tr">
+                        ${{ "%.2f"|format(balance_due|abs) }}
+                        <span class="total-sub">
+                            {% if balance_due > 0 %}WE OWE SUPPLIER
+                            {% elif balance_due < 0 %}SUPPLIER OWES US
+                            {% else %}FULLY SETTLED{% endif %}
                         </span>
                     </td>
-                    <td>{{ txn.description }}</td>
-                    <td class="text-end">
-                        {% if txn.type == 'cost' %}
-                            ${{ "%.2f"|format(txn.amount) }}
-                        {% else %}
-                            -
-                        {% endif %}
-                    </td>
-                    <td class="text-end">
-                        {% if txn.type == 'payment' %}
-                            <span class="payment-amount">${{ "%.2f"|format(txn.amount) }}</span>
-                        {% else %}
-                            -
-                        {% endif %}
-                    </td>
-                    <td class="text-end" style="font-weight: bold;">${{ "%.2f"|format(txn.balance) }}</td>
                 </tr>
-                {% endfor %}
-            {% else %}
-                <tr>
-                    <td colspan="8" style="text-align: center;">No transactions found for this supplier</td>
-                </tr>
-            {% endif %}
-        </tbody>
-    </table>
-    
-    <table class="summary-table">
-        {% if opening_balance != 0 %}
-        <tr>
-            <th>Opening Balance:</th>
-            <td>${{ "%.2f"|format(opening_balance) }}</td>
-        </tr>
-        {% endif %}
-        <tr>
-            <th>{% if opening_balance != 0 %}Period {% endif %}Costs:</th>
-            <td>${{ "%.2f"|format(total_costs) }}</td>
-        </tr>
-        <tr>
-            <th>{% if opening_balance != 0 %}Period {% endif %}Payments:</th>
-            <td>(${{ "%.2f"|format(total_payments) }})</td>
-        </tr>
-        <tr class="balance-row">
-            <th style="background-color: #fff8dc; color: #1e293b;">Balance Due:</th>
-            <td class="{% if balance_due > 0 %}balance-positive{% else %}balance-zero{% endif %}">
-                ${{ "%.2f"|format(balance_due) }}
-            </td>
-        </tr>
-    </table>
-    
-    <div class="footer">
-        <p><strong>Bank Details:</strong></p>
-        <p>Arab Bank: USD ACC 9070-142464-510 | IBAN: PS76 ARAB 0000 0000 9070 1424 6457 0</p>
-        <p>Bank of Palestine: USD ACC 2220908 | IBAN: PS58 PALS 0458 2220 9080 0130 0000 0</p>
-        <p>Al-Quds Bank (بنك القدس): ACC: 0402/8052590/002/0010/000 | IBAN: PS57 ALDN 0402 8052 5900 0200 1000 0</p>
-        <p style="margin-top: 10px;"><strong>رام الله – ش.الارسال – عمارة لجنة الزكاة – مقابل مجمع المعراج – بجانب الطريفي مول – ط1</strong></p>
-        <p>Tel: +970 2 2956640 | +970 2 2953537 | Fax: +970 2 2951331 | Mob: +970 599 440441 | P.O.Box: 27</p>
-        <p>Corporate (للشركات): Arabi@nowworld.com | Customers (للزباين): Info@arabtravel.ps | Web: www.arabtravel.ps</p>
-        <p>This is a computer-generated statement | Generated on {{ statement_date.strftime('%B %d, %Y at %H:%M') }}</p>
+            </table>
+        </div>
+
+        <!-- Bank Details -->
+        <div class="bank-section">
+            <div class="bank-title">Payment Instructions — Bank Details</div>
+            <div class="bank-row">
+                <div class="bank-icon"></div>
+                <div class="bank-text"><span class="bank-name">Arab Bank USD</span> · ACC: 9070-142464-510 · IBAN: PS76 ARAB 0000 0000 9070 1424 6457 0</div>
+            </div>
+            <div class="bank-row">
+                <div class="bank-icon"></div>
+                <div class="bank-text"><span class="bank-name">Bank of Palestine USD</span> · ACC: 2220908 · IBAN: PS58 PALS 0458 2220 9080 0130 0000 0</div>
+            </div>
+            <div class="bank-row">
+                <div class="bank-icon"></div>
+                <div class="bank-text"><span class="bank-name">Al-Quds Bank (بنك القدس)</span> · ACC: 0402/8052590/002/0010/000 · IBAN: PS57 ALDN 0402 8052 5900 0200 1000 0</div>
+            </div>
+        </div>
+
     </div>
+
+    <!-- ═══ FOOTER ═══ -->
+    <div class="footer" style="margin-top:16px;">
+        <div class="footer-body">
+            <div class="footer-left">
+                <strong style="color:rgba(255,255,255,0.75);">رام الله – ش.الارسال – عمارة لجنة الزكاة – مقابل مجمع المعراج – ط1</strong><br>
+                Tel: +970 2 2956640 | +970 2 2953537 | Fax: +970 2 2951331 | Mob: +970 599 440441 | P.O.Box: 27<br>
+                Corporate: Arabi@nowworld.com · Customers: Info@arabtravel.ps · Web: www.arabtravel.ps
+            </div>
+            <div class="footer-right">
+                Computer-generated statement<br>
+                Generated on {{ statement_date.strftime('%d %B %Y at %H:%M') }}
+            </div>
+        </div>
+        <div class="footer-accent"></div>
+    </div>
+
+</div>
 </body>
 </html>
