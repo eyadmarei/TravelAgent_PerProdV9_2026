@@ -282,7 +282,7 @@
 
             {# Right: actions #}
             <div class="d-flex gap-2 flex-wrap align-items-center pb-2">
-                <button type="button" class="btn-hero-primary btn" data-bs-toggle="modal" data-bs-target="#recordPaymentModal">
+                <button type="button" class="btn-hero-primary btn" data-bs-toggle="modal" data-bs-target="#addPaymentModal">
                     <i class="fas fa-money-bill-wave me-1"></i>Record Payment
                 </button>
                 <a href="{{ url_for('supplier.supplier_statement', supplier_id=supplier.id) }}" class="btn-hero-ghost btn">
@@ -699,7 +699,7 @@
             <div class="strip-bar">
                 <span class="text-muted">{{ supplier_payments|selectattr('status','equalto','PAID')|list|length }} payments recorded · <strong style="color:#16a34a;">${{ "{:,.2f}".format(total_paid) }}</strong> total paid</span>
                 <button type="button" class="btn btn-sm ms-auto fw-semibold" style="background:#0B1F3B;color:#fff;border:none;border-radius:7px;font-size:0.77rem;padding:5px 14px;"
-                        data-bs-toggle="modal" data-bs-target="#recordPaymentModal">
+                        data-bs-toggle="modal" data-bs-target="#addPaymentModal">
                     <i class="fas fa-plus me-1"></i>Record Payment
                 </button>
             </div>
@@ -1085,13 +1085,13 @@
 </div>
 
 <!-- Record Payment Modal -->
-<div class="modal fade" id="recordPaymentModal" tabindex="-1" aria-hidden="true">
+<div class="modal fade" id="addPaymentModal" tabindex="-1" aria-hidden="true">
     <div class="modal-dialog modal-lg"><div class="modal-content">
         <div class="modal-header" style="background:#0B1F3B;">
             <h5 class="modal-title" style="color:#fff;"><i class="fas fa-money-bill-wave me-2" style="color:#F36B21;"></i>Record Payment to {{ supplier.name }}</h5>
             <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
         </div>
-        <form method="POST" action="{{ url_for('supplier.record_payment', supplier_id=supplier.id) }}">
+        <form method="POST" action="{{ url_for('supplier.add_payment', supplier_id=supplier.id) }}">
             <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
             <div class="modal-body">
                 <div class="row g-3">
@@ -1152,7 +1152,7 @@
             <h5 class="modal-title" style="color:#fff;"><i class="fas fa-file-invoice me-2" style="color:#F36B21;"></i>Generate Supplier Invoice</h5>
             <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
         </div>
-        <form method="POST" action="{{ url_for('supplier.generate_supplier_invoice', supplier_id=supplier.id) }}">
+        <form method="POST" action="{{ url_for('supplier.generate_invoice', supplier_id=supplier.id) }}">
             <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
             <div class="modal-body">
                 <div class="mb-3">
