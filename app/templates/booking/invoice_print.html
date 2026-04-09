@@ -7,10 +7,49 @@
   @page { size: A4 portrait; margin: 12mm; }
   * { box-sizing: border-box; margin: 0; padding: 0; }
   body { font-family: 'Segoe UI', Arial, sans-serif; font-size: 13px; color: #333; background: #fff; padding: 20px; }
-  .invoice-header { background: #0B1F3B; color: #fff; padding: 20px; border-radius: 6px; display: flex; align-items: center; gap: 15px; margin-bottom: 20px; }
-  .invoice-header img { width: 80px; height: 80px; object-fit: contain; border-radius: 4px; }
-  .invoice-header h1 { font-size: 22px; margin-bottom: 2px; }
-  .invoice-header .subtitle { font-size: 14px; opacity: 0.8; }
+  /* ── Invoice Header (voucher-style) ── */
+  .invoice-header {
+    display: flex; justify-content: space-between; align-items: center;
+    padding: 22px 28px 20px; border-bottom: 1px solid #E2E8F0;
+    background: #fff; margin-bottom: 0;
+  }
+  .invoice-header .co-left { display: flex; align-items: center; gap: 16px; }
+  .invoice-header img { width: 72px; height: 72px; object-fit: contain; }
+  .invoice-header .co-name {
+    font-size: 21px; font-weight: 800; color: #0B1F3B;
+    margin: 0 0 3px; letter-spacing: -0.3px;
+  }
+  .invoice-header .co-tagline {
+    font-size: 10px; font-weight: 700; color: #F36B21;
+    background: #FFF3E0; padding: 2px 10px; border-radius: 20px;
+    display: inline-block; margin-bottom: 4px; letter-spacing: 0.5px;
+    text-transform: uppercase;
+  }
+  .invoice-header .co-contact { font-size: 10px; color: #94A3B8; }
+  .invoice-header .inv-badge { text-align: right; }
+  .invoice-header .inv-badge .inv-label {
+    font-size: 11px; font-weight: 700; letter-spacing: 3px;
+    text-transform: uppercase; color: #64748B; display: block; margin-bottom: 5px;
+  }
+  .invoice-header .inv-badge .inv-number {
+    font-size: 22px; font-weight: 800; color: #0B1F3B; letter-spacing: 1px; display: block;
+  }
+  .invoice-header .inv-badge .inv-date { font-size: 10px; color: #94A3B8; margin-top: 4px; }
+  /* Orange accent stripe */
+  .inv-accent { height: 4px; background: linear-gradient(to right, #F36B21, #ffaa66, #F36B21 80%); margin-bottom: 20px; }
+  /* Info bar */
+  .inv-infobar {
+    display: flex; background: #F8FAFC; border: 1px solid #E2E8F0;
+    border-radius: 6px; margin-bottom: 18px; overflow: hidden;
+  }
+  .inv-infobar .info-cell {
+    flex: 1; padding: 10px 16px; border-right: 1px solid #E2E8F0;
+    display: flex; flex-direction: column; gap: 2px;
+  }
+  .inv-infobar .info-cell:last-child { border-right: none; }
+  .inv-infobar .info-lbl { font-size: 9px; font-weight: 700; text-transform: uppercase; letter-spacing: 1px; color: #94A3B8; }
+  .inv-infobar .info-val { font-size: 12px; font-weight: 600; color: #1E293B; }
+  .inv-infobar .info-val .badge { font-size: 10px; }
   .section { margin-bottom: 16px; }
   .billed-grid { display: flex; justify-content: space-between; gap: 20px; margin-bottom: 18px; }
   .billed-grid .left, .billed-grid .right { flex: 1; }
@@ -34,22 +73,35 @@
   table.services td:last-child { text-align: right; }
   table.services tfoot td { border-bottom: none; padding: 4px 10px; }
   table.services tfoot tr.total-row td { border-top: 2px solid #0B1F3B; font-weight: bold; font-size: 13px; background: #f5f5f5; }
-  .payment-terms { background: #f8f9fa; padding: 14px 18px; border-radius: 6px; border-left: 4px solid #0B1F3B; margin-bottom: 16px; }
-  .payment-terms h5 { font-size: 14px; margin-bottom: 4px; }
-  .payment-terms p { font-size: 12px; margin: 0; color: #555; }
-  .bank-section { border: 2px solid #2c3e50; border-radius: 6px; overflow: hidden; margin-bottom: 16px; }
-  .bank-header { background: #2c3e50; color: #fff; text-align: center; padding: 8px; font-size: 13px; font-weight: bold; }
-  .bank-body { display: flex; text-align: center; padding: 12px; background: #f8f8f8; }
+  .payment-terms { background: #F8FAFC; padding: 12px 18px; border-radius: 6px; border-left: 4px solid #F36B21; margin-bottom: 16px; }
+  .payment-terms h5 { font-size: 13px; margin-bottom: 3px; color: #0B1F3B; font-weight: 700; }
+  .payment-terms p { font-size: 11px; margin: 0; color: #64748B; }
+  .bank-section { border: 1px solid #E2E8F0; border-radius: 6px; overflow: hidden; margin-bottom: 16px; }
+  .bank-header { background: #0B1F3B; color: #fff; text-align: center; padding: 8px; font-size: 12px; font-weight: 700; letter-spacing: 1px; text-transform: uppercase; }
+  .bank-body { display: flex; text-align: center; padding: 12px; background: #F8FAFC; }
   .bank-body .bank-col { flex: 1; padding: 0 8px; }
   .bank-body .bank-col:not(:last-child) { border-right: 1px solid #ddd; }
   .bank-body h6 { font-size: 12px; font-weight: bold; margin-bottom: 4px; }
   .bank-body p { font-size: 10px; margin: 2px 0; }
-  .thank-you { background: #2c3e50; color: #fff; text-align: center; padding: 10px; border-radius: 5px; margin-bottom: 12px; font-size: 14px; font-weight: bold; }
-  .company-footer { text-align: center; padding: 12px; background: #f5f5f5; border-radius: 5px; }
-  .company-footer p { margin: 2px 0; font-size: 11px; color: #666; }
-  .company-footer .name { font-weight: bold; color: #666; font-size: 12px; }
-  .company-footer .signature { color: #0B1F3B; font-weight: bold; font-style: italic; font-size: 13px; margin-top: 6px; }
-  .company-footer a { color: #2c3e50; }
+  .thank-you {
+    background: linear-gradient(135deg, #0B1F3B 0%, #1a3a6b 100%);
+    color: #fff; text-align: center; padding: 14px 20px;
+    border-radius: 6px; margin-bottom: 12px;
+    font-size: 15px; font-weight: 700; letter-spacing: 0.5px;
+    position: relative; overflow: hidden;
+  }
+  .thank-you::before {
+    content: ''; position: absolute; top: 0; left: 0; right: 0; height: 3px;
+    background: linear-gradient(to right, #F36B21, #ffaa66);
+  }
+  .company-footer {
+    text-align: center; padding: 14px; background: #F8FAFC;
+    border-radius: 6px; border-top: 3px solid #0B1F3B;
+  }
+  .company-footer p { margin: 2px 0; font-size: 11px; color: #555; }
+  .company-footer .name { font-weight: 800; color: #0B1F3B; font-size: 13px; }
+  .company-footer .signature { color: #F36B21; font-weight: 700; font-style: italic; font-size: 12px; margin-top: 5px; }
+  .company-footer a { color: #0B1F3B; }
   .text-danger { color: #dc3545; }
   .text-success { color: #28a745; }
   .text-info { color: #17a2b8; }
@@ -68,50 +120,59 @@
   <button onclick="window.print()" style="margin-left:12px; padding:6px 18px; background:#0B1F3B; color:#fff; border:none; border-radius:4px; cursor:pointer;">Print / Save as PDF</button>
 </div>
 
+<!-- ── Header ── -->
 <div class="invoice-header">
-  <img src="{{ url_for('static', filename='arab_travel_logo.png') }}" alt="Logo">
-  <div>
-    <h1>Arab Office Travel &amp; Tourism</h1>
-    <div class="subtitle">INVOICE</div>
+  <div class="co-left">
+    <img src="{{ url_for('static', filename='arab_travel_logo.png') }}" alt="Logo">
+    <div>
+      <div class="co-name">Arab Office Travel &amp; Tourism</div>
+      <div class="co-tagline">Since 1964 &nbsp;·&nbsp; Arabi Travel</div>
+      <div class="co-contact">+970 2 2956640 &nbsp;|&nbsp; Info@arabtravel.ps &nbsp;|&nbsp; www.arabtravel.ps</div>
+    </div>
+  </div>
+  <div class="inv-badge">
+    <span class="inv-label">Invoice</span>
+    <span class="inv-number">{{ booking.invoice_number }}</span>
+    <div class="inv-date">{{ booking.invoice_date.strftime('%d %B %Y') }}</div>
   </div>
 </div>
 
-<div class="billed-grid">
-  <div class="left">
-    <h5>Billed To:</h5>
-    {% if booking.customer %}
-      <h4>{{ booking.customer.name }}</h4>
-      <p>{{ booking.customer.email }}</p>
-      {% if booking.customer.phone %}<p>{{ booking.customer.phone }}</p>{% endif %}
-      {% if booking.customer.customer_type == 'Corporate' and booking.customer.company_name %}
-        <p>{{ booking.customer.company_name }}</p>
-        {% if booking.customer.tax_number %}<p>Tax ID: {{ booking.customer.tax_number }}</p>{% endif %}
-      {% endif %}
-      {% if booking.customer.address %}<p>{{ booking.customer.get_full_address() }}</p>{% endif %}
-    {% else %}
-      <h4>{{ booking.requester.username }}</h4>
-      <p>{{ booking.requester.email }}</p>
-    {% endif %}
+<!-- ── Orange accent stripe ── -->
+<div class="inv-accent"></div>
+
+<!-- ── Info bar: Billed To + key details ── -->
+<div class="inv-infobar">
+  <div class="info-cell" style="flex:2;">
+    <span class="info-lbl">Billed To</span>
+    <span class="info-val" style="font-size:13px;">
+      {% if booking.customer %}{{ booking.customer.name }}{% else %}{{ booking.requester.username }}{% endif %}
+    </span>
+    <span style="font-size:10px; color:#64748B;">
+      {% if booking.customer %}
+        {{ booking.customer.email }}{% if booking.customer.phone %} &nbsp;·&nbsp; {{ booking.customer.phone }}{% endif %}
+        {% if booking.customer.customer_type == 'Corporate' and booking.customer.company_name %}<br>{{ booking.customer.company_name }}{% if booking.customer.tax_number %} &nbsp;·&nbsp; Tax: {{ booking.customer.tax_number }}{% endif %}{% endif %}
+      {% else %}{{ booking.requester.email }}{% endif %}
+    </span>
   </div>
-  <div class="right">
-    <h5>Invoice Details:</h5>
-    <table class="detail-table" style="margin-left:auto;">
-      <tr><td>Invoice Number:</td><td>{{ booking.invoice_number }}</td></tr>
-      <tr><td>Invoice Date:</td><td>{{ booking.invoice_date.strftime('%d %b %Y') }}</td></tr>
-      <tr><td>Booking Reference:</td><td>{{ booking.reference_number }}</td></tr>
-      <tr>
-        <td>Payment Status:</td>
-        <td>
-          {% if booking.payment_status == 'NONE' %}
-            <span class="badge badge-danger">Unpaid</span>
-          {% elif booking.payment_status == 'PARTIAL' %}
-            <span class="badge badge-warning">Partially Paid</span>
-          {% elif booking.payment_status == 'FULL' %}
-            <span class="badge badge-success">Paid in Full</span>
-          {% endif %}
-        </td>
-      </tr>
-    </table>
+  <div class="info-cell">
+    <span class="info-lbl">Booking Ref</span>
+    <span class="info-val">{{ booking.reference_number }}</span>
+  </div>
+  <div class="info-cell">
+    <span class="info-lbl">Invoice Date</span>
+    <span class="info-val">{{ booking.invoice_date.strftime('%d %b %Y') }}</span>
+  </div>
+  <div class="info-cell">
+    <span class="info-lbl">Payment Status</span>
+    <span class="info-val">
+      {% if booking.payment_status == 'NONE' %}
+        <span class="badge badge-danger">Unpaid</span>
+      {% elif booking.payment_status == 'PARTIAL' %}
+        <span class="badge badge-warning">Partial</span>
+      {% elif booking.payment_status == 'FULL' %}
+        <span class="badge badge-success">Paid</span>
+      {% endif %}
+    </span>
   </div>
 </div>
 
