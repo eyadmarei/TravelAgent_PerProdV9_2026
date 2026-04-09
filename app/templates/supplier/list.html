@@ -146,9 +146,15 @@
                 Manage supplier relationships, track costs, and view statements of account
             </p>
         </div>
-        <a href="/finance/new-supplier" class="btn btn-sm text-white fw-semibold" style="background:#0B1F3B; padding:8px 18px;">
-            <i class="fas fa-plus me-1"></i>Add New Supplier
-        </a>
+        <div class="d-flex gap-2 flex-wrap">
+            <a href="{{ url_for('supplier.export_suppliers', query=query, supplier_type=supplier_type, balance_filter=balance_filter, show_inactive='1' if show_inactive else '0') }}"
+               class="btn btn-sm btn-outline-secondary fw-semibold">
+                <i class="fas fa-download me-1"></i>Export CSV
+            </a>
+            <a href="/finance/new-supplier" class="btn btn-sm text-white fw-semibold" style="background:#0B1F3B; padding:8px 18px;">
+                <i class="fas fa-plus me-1"></i>Add New Supplier
+            </a>
+        </div>
     </div>
 
     <!-- ===== KPI SUMMARY CARDS ===== -->
@@ -247,6 +253,13 @@
                        class="filter-pill {% if balance_filter == 'settled' %}active-settled active{% endif %}">Settled</a>
                 </div>
             </div>
+            <div class="col-12 pt-1">
+                <a href="{{ url_for('supplier.list_suppliers', query=query, supplier_type=supplier_type, balance_filter=balance_filter, show_inactive='0' if show_inactive else '1') }}"
+                   class="btn btn-sm {% if show_inactive %}btn-warning{% else %}btn-outline-secondary{% endif %}" style="font-size:0.77rem;">
+                    <i class="fas fa-{% if show_inactive %}eye-slash{% else %}eye{% endif %} me-1"></i>
+                    {% if show_inactive %}Hide Inactive{% else %}Show Inactive{% if inactive_count %} ({{ inactive_count }}){% endif %}{% endif %}
+                </a>
+            </div>
         </form>
     </div>
 
@@ -284,13 +297,16 @@
                 <tbody>
                     {% for stat in supplier_stats %}
                     {% set s = stat.supplier %}
-                    <tr>
+                    <tr {% if not s.is_active %}style="opacity:0.55;background:#fafafa;"{% endif %}>
                         <!-- Supplier name + code -->
                         <td>
                             <a href="{{ url_for('supplier.view_supplier', supplier_id=s.id) }}"
                                class="supplier-name-link">{{ s.name }}</a>
                             {% if s.code %}
                             <span class="badge ms-1" style="background:#0B1F3B; font-size:0.6rem; font-weight:600;">{{ s.code }}</span>
+                            {% endif %}
+                            {% if not s.is_active %}
+                            <span class="badge ms-1" style="background:#fee2e2;color:#dc2626;font-size:0.58rem;">Inactive</span>
                             {% endif %}
                             {% if s.notes %}
                             <div class="text-muted small text-truncate" style="max-width:200px;">{{ s.notes[:60] }}</div>
@@ -379,14 +395,25 @@
                                    class="action-btn btn-view" title="View supplier">
                                     <i class="fas fa-eye"></i>
                                 </a>
+                                {% if s.is_active %}
                                 <a href="{{ url_for('supplier.supplier_statement', supplier_id=s.id) }}"
                                    class="action-btn btn-stmt" title="Statement">
                                     <i class="fas fa-file-invoice-dollar"></i>
                                 </a>
+                                {% endif %}
                                 <a href="{{ url_for('supplier.edit_supplier', supplier_id=s.id) }}"
                                    class="action-btn btn-edit-s" title="Edit">
                                     <i class="fas fa-edit"></i>
                                 </a>
+                                <form method="POST" action="{{ url_for('supplier.toggle_active', supplier_id=s.id) }}" class="d-inline"
+                                      onsubmit="return confirm('{{ 'Deactivate' if s.is_active else 'Activate' }} {{ s.name }}?');">
+                                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                                    <button type="submit" class="action-btn border-0"
+                                            style="background:{% if s.is_active %}#fee2e2;color:#dc2626;{% else %}#dcfce7;color:#16a34a;{% endif %}cursor:pointer;"
+                                            title="{{ 'Deactivate' if s.is_active else 'Activate' }}">
+                                        <i class="fas fa-{% if s.is_active %}ban{% else %}check-circle{% endif %}"></i>
+                                    </button>
+                                </form>
                             </div>
                         </td>
                     </tr>

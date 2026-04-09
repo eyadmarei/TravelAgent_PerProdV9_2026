@@ -2,10 +2,11 @@ import os
 import sys
 import json
 import io
+import csv
 from datetime import datetime, date
 from flask import (
     Blueprint, render_template, request, redirect, 
-    url_for, flash, jsonify, current_app, send_file
+    url_for, flash, jsonify, current_app, send_file, Response
 )
 from flask_login import login_required, current_user
 from weasyprint import HTML
@@ -57,9 +58,12 @@ def list_suppliers():
     query_str     = request.args.get('query', '').strip()
     supplier_type = request.args.get('supplier_type', '')
     balance_filter = request.args.get('balance_filter', 'all')   # all | owed | settled
+    show_inactive  = request.args.get('show_inactive', '0') == '1'
 
     # Base query
-    q = Supplier.query.filter_by(is_active=True)
+    q = Supplier.query
+    if not show_inactive:
+        q = q.filter_by(is_active=True)
     if query_str:
         like = f'%{query_str}%'
         q = q.filter(
@@ -130,12 +134,16 @@ def list_suppliers():
     total_paid_all    = sum(s['total_paid'] for s in all_stats)
     suppliers_with_balance = sum(1 for s in all_stats if s['outstanding'] > 0.005)
 
+    inactive_count = Supplier.query.filter_by(is_active=False).count()
+
     return render_template(
         'supplier/list.html',
         supplier_stats=supplier_stats,
         query=query_str,
         supplier_type=supplier_type,
         balance_filter=balance_filter,
+        show_inactive=show_inactive,
+        inactive_count=inactive_count,
         total_suppliers=total_suppliers,
         total_outstanding=total_outstanding,
         total_paid_all=total_paid_all,
@@ -218,6 +226,12 @@ def view_supplier(supplier_id):
         key=lambda x: x['confirmation_date'] or datetime.min,
         reverse=True
     )
+
+    # ── Accounting reconciliation ──
+    credit_lines = [pl for pl in prepayment_lines if (pl.payment_status or '') == 'CANCELLED']
+    credit_notes_total = sum(pl.amount for pl in credit_lines)
+    # Balance = Total Cost – Total Paid – Credit Notes
+    net_balance = total_cost - total_paid - credit_notes_total
     
     # Group prepayment lines by invoice_reference to show generated invoices
     invoices = {}
@@ -249,6 +263,23 @@ def view_supplier(supplier_id):
     
     document_form = SupplierDocumentForm()
     
+    # ── Uploaded documents (filesystem) ──
+    import glob as glob_mod
+    upload_dir = os.path.join('uploads', 'suppliers', str(supplier_id))
+    uploaded_files = []
+    if os.path.isdir(upload_dir):
+        for fp in sorted(glob_mod.glob(os.path.join(upload_dir, '*')), reverse=True):
+            fname = os.path.basename(fp)
+            size_kb = os.path.getsize(fp) // 1024
+            # Strip timestamp prefix if present (YYYYMMDDHHmmss_)
+            display_name = fname[15:] if len(fname) > 15 and fname[14] == '_' else fname
+            uploaded_files.append({
+                'filename': fname,
+                'display_name': display_name,
+                'path': fp.replace('\\', '/'),
+                'size_kb': size_kb,
+            })
+
     return render_template(
         'supplier/view.html',
         supplier=supplier,
@@ -260,11 +291,16 @@ def view_supplier(supplier_id):
         total_cost=total_cost,
         total_paid=total_paid,
         total_supplier_costs=total_cost,
+        credit_notes_total=credit_notes_total,
+        credit_lines=credit_lines,
+        net_balance=net_balance,
         payment_form=payment_form,
         statement_form=statement_form,
         document_form=document_form,
         supplier_invoices=supplier_invoices,
-        prepayment_lines=prepayment_lines
+        prepayment_lines=prepayment_lines,
+        uploaded_files=uploaded_files,
+        today=date.today(),
     )
 
 
@@ -1062,11 +1098,10 @@ def upload_document(supplier_id):
     """Upload document for supplier"""
     supplier = Supplier.query.get_or_404(supplier_id)
     
-    if 'document' not in request.files:
+    file = request.files.get('file') or request.files.get('document')
+    if not file:
         flash('No file uploaded', 'error')
         return redirect(url_for('supplier.view_supplier', supplier_id=supplier_id))
-    
-    file = request.files['document']
     if file.filename == '':
         flash('No file selected', 'error')
         return redirect(url_for('supplier.view_supplier', supplier_id=supplier_id))
@@ -1080,11 +1115,15 @@ def upload_document(supplier_id):
         
         filename = secure_filename(file.filename)
         timestamp = datetime.now().strftime('%Y%m%d%H%M%S')
-        saved_filename = f"{timestamp}_{filename}"
+        doc_type   = request.form.get('document_type', '')
+        doc_number = secure_filename(request.form.get('document_number', '').strip()[:30])
+        prefix_parts = [p for p in [doc_type, doc_number] if p]
+        prefix = ('_'.join(prefix_parts) + '_') if prefix_parts else ''
+        saved_filename = f"{timestamp}_{prefix}{filename}"
         file_path = os.path.join(upload_folder, saved_filename)
         file.save(file_path)
         
-        flash(f'Document {filename} uploaded successfully', 'success')
+        flash(f'Document "{filename}" uploaded successfully.', 'success')
         
     except Exception as e:
         flash(f'Error uploading document: {str(e)}', 'error')
@@ -1162,4 +1201,92 @@ def invoice_pdf(supplier_id, invoice_ref):
         mimetype='application/pdf',
         as_attachment=False,
         download_name=f'{invoice_ref}.pdf'
+    )
+
+
+@supplier_bp.route('/<int:supplier_id>/toggle-active', methods=['POST'])
+@login_required
+def toggle_active(supplier_id):
+    """Activate or deactivate a supplier"""
+    supplier = Supplier.query.get_or_404(supplier_id)
+    try:
+        supplier.is_active = not supplier.is_active
+        supplier.updated_at = datetime.utcnow()
+        db.session.commit()
+        status = 'activated' if supplier.is_active else 'deactivated'
+        flash(f'Supplier "{supplier.name}" {status} successfully.', 'success')
+    except Exception as e:
+        db.session.rollback()
+        flash(f'Error updating supplier status: {str(e)}', 'error')
+    return redirect(request.referrer or url_for('supplier.list_suppliers'))
+
+
+@supplier_bp.route('/export')
+@login_required
+def export_suppliers():
+    """Export supplier list as CSV"""
+    query_str     = request.args.get('query', '').strip()
+    supplier_type = request.args.get('supplier_type', '')
+    balance_filter= request.args.get('balance_filter', 'all')
+    show_inactive = request.args.get('show_inactive', '0') == '1'
+
+    q = Supplier.query
+    if not show_inactive:
+        q = q.filter_by(is_active=True)
+    if query_str:
+        like = f'%{query_str}%'
+        q = q.filter(or_(
+            Supplier.name.ilike(like),
+            Supplier.code.ilike(like),
+            Supplier.email.ilike(like),
+            Supplier.contact_person.ilike(like),
+        ))
+    if supplier_type:
+        q = q.filter(Supplier.supplier_type == supplier_type)
+
+    suppliers = q.order_by(Supplier.name).all()
+
+    def generate():
+        output = io.StringIO()
+        writer = csv.writer(output)
+        writer.writerow([
+            'Name', 'Code', 'Type', 'Contact Person', 'Email', 'Phone',
+            'Country', 'City', 'Payment Terms', 'Bank', 'Bank Account',
+            'Tax Number', 'Status', 'Total Cost ($)', 'Total Paid ($)', 'Outstanding ($)',
+            'Services Count', 'Notes',
+        ])
+        for s in suppliers:
+            prepayment_lines = _get_prepayment_lines(s)
+            service_confirmations = ServiceConfirmation.query.filter_by(supplier_id=s.id).all()
+            prepayment_service_item_ids = set(
+                pl.service_item_id for pl in prepayment_lines if pl.service_item_id
+            )
+            supplier_payments = SupplierPayment.query.filter_by(supplier_id=s.id, status='PAID').all()
+            prepayment_cost   = sum(pl.amount for pl in prepayment_lines)
+            confirmation_cost = sum(
+                c.cost_amount or 0 for c in service_confirmations
+                if c.service_item_id not in prepayment_service_item_ids
+            )
+            total_cost  = prepayment_cost + confirmation_cost
+            total_paid  = sum(p.amount for p in supplier_payments)
+            outstanding = total_cost - total_paid
+            services_count = ServiceConfirmation.query.filter_by(supplier_id=s.id).count()
+            writer.writerow([
+                s.name, s.code, s.supplier_type or '',
+                s.contact_person or '', s.email or '', s.phone or '',
+                s.country or '', s.city or '',
+                s.payment_terms or '', s.bank_name or '', s.bank_account or '',
+                s.tax_number or '',
+                'Active' if s.is_active else 'Inactive',
+                f'{total_cost:.2f}', f'{total_paid:.2f}', f'{outstanding:.2f}',
+                services_count, (s.notes or '').replace('\n', ' '),
+            ])
+        output.seek(0)
+        return output.read()
+
+    filename = f'suppliers_{datetime.utcnow().strftime("%Y%m%d")}.csv'
+    return Response(
+        generate(),
+        mimetype='text/csv',
+        headers={'Content-Disposition': f'attachment; filename={filename}'}
     )
