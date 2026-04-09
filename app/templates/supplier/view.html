@@ -888,49 +888,8 @@
                         </div>
                     </div>
 
-                    {# ── RIGHT: Financial KPI + Quick Actions ── #}
+                    {# ── RIGHT: Quick Actions ── #}
                     <div class="col-xl-5 col-lg-5">
-
-                        {# Financial KPI navy card #}
-                        {% set paid_pct = ((total_paid / total_cost * 100) | round(0)) if total_cost > 0 else 0 %}
-                        <div class="ov-fin-card">
-                            <div class="ov-fin-hdr">
-                                <div class="ov-fin-hdr-icon"><i class="fas fa-chart-pie"></i></div>
-                                <span class="ov-fin-hdr-title">Account Summary</span>
-                                <a href="{{ url_for('supplier.supplier_statement', supplier_id=supplier.id) }}" class="ov-edit-btn ms-auto" style="border-color:rgba(255,255,255,.2);color:rgba(255,255,255,.6);">
-                                    <i class="fas fa-external-link-alt me-1"></i>Statement
-                                </a>
-                            </div>
-                            <div class="ov-fin-kpi-grid">
-                                <div class="ov-fin-kpi">
-                                    <div class="ov-fin-kpi-lbl">Total Cost</div>
-                                    <div class="ov-fin-kpi-val orange">${{ "{:,.0f}".format(total_cost) }}</div>
-                                    <div class="ov-fin-kpi-sub">{{ linked_services|length }} service(s)</div>
-                                </div>
-                                <div class="ov-fin-kpi">
-                                    <div class="ov-fin-kpi-lbl">Total Paid</div>
-                                    <div class="ov-fin-kpi-val green">${{ "{:,.0f}".format(total_paid) }}</div>
-                                    <div class="ov-fin-kpi-sub">{{ payments|length }} payment(s)</div>
-                                </div>
-                                <div class="ov-fin-kpi" style="grid-column:1/-1;">
-                                    <div class="ov-fin-kpi-lbl">Outstanding Balance</div>
-                                    {% if net_balance > 0.01 %}
-                                    <div class="ov-fin-kpi-val red" style="font-size:22px;">${{ "{:,.2f}".format(net_balance) }}</div>
-                                    {% else %}
-                                    <div class="ov-fin-kpi-val green" style="font-size:22px;"><i class="fas fa-check-circle me-1"></i>Settled</div>
-                                    {% endif %}
-                                </div>
-                            </div>
-                            <div class="ov-fin-progress">
-                                <div class="ov-fin-progress-lbl">
-                                    <span>Payment Progress</span>
-                                    <span>{{ paid_pct }}%</span>
-                                </div>
-                                <div class="ov-fin-progress-bar">
-                                    <div class="ov-fin-progress-fill" style="width:{{ paid_pct }}%;"></div>
-                                </div>
-                            </div>
-                        </div>
 
                         {# Quick actions card #}
                         <div class="ov-action-card">
