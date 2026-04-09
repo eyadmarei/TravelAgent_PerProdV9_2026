@@ -175,7 +175,25 @@ def view_supplier(supplier_id):
         if conf.service_item_id not in prepayment_service_item_ids
     ]
 
-    prepayment_cost = sum(line.amount for line in prepayment_lines)
+    # Deduplicate prepayment lines by service_item_id — keep the highest amount per item
+    seen_svc_ids = {}
+    deduped_prepayment_lines = []
+    for line in prepayment_lines:
+        if line.service_item_id:
+            if line.service_item_id not in seen_svc_ids:
+                seen_svc_ids[line.service_item_id] = line
+                deduped_prepayment_lines.append(line)
+            else:
+                # Keep the one with the higher amount (or the one with a payment link)
+                existing = seen_svc_ids[line.service_item_id]
+                if (line.amount or 0) > (existing.amount or 0):
+                    deduped_prepayment_lines.remove(existing)
+                    deduped_prepayment_lines.append(line)
+                    seen_svc_ids[line.service_item_id] = line
+        else:
+            deduped_prepayment_lines.append(line)
+
+    prepayment_cost = sum(line.amount for line in deduped_prepayment_lines)
     confirmation_cost = sum(conf.cost_amount or 0 for conf in standalone_confirmations)
     total_cost = prepayment_cost + confirmation_cost
     total_paid = sum(payment.amount for payment in supplier_payments if payment.status == 'PAID')

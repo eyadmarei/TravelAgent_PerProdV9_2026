@@ -2986,28 +2986,35 @@ def confirm_service(item_id):
                             try:
                                 from app.models.supplier import SupplierPrepaymentLine
                                 
-                                # Create the prepayment line
-                                prepayment_line = SupplierPrepaymentLine(
-                                    supplier_payment_id=payment.id,
-                                    booking_id=service_item.booking_id,
-                                    service_item_id=service_item.id,
-                                    amount=cost_amount,
-                                    notes=f"Auto-created for {service_item.service_type} confirmation"
-                                )
-                                
-                                # Add additional fields if they exist in the model
-                                if hasattr(SupplierPrepaymentLine, 'service_type'):
-                                    prepayment_line.service_type = service_item.service_type
-                                if hasattr(SupplierPrepaymentLine, 'supplier_name'):
-                                    prepayment_line.supplier_name = confirmation_data.get('supplier_name', 'Unknown Supplier')
-                                if hasattr(SupplierPrepaymentLine, 'confirmation_reference'):
-                                    prepayment_line.confirmation_reference = confirmation_data.get('confirmation_reference', document.document_number)
-                                if hasattr(SupplierPrepaymentLine, 'payment_status'):
-                                    prepayment_line.payment_status = 'PENDING'
-                                
-                                db.session.add(prepayment_line)
-                                db.session.commit()
-                                print(f"Created supplier prepayment line linking payment {payment.id} to booking {service_item.booking_id} and service {service_item.id}", file=sys.stderr)
+                                # Guard: skip if a prepayment line already exists for this service item
+                                existing_pline = SupplierPrepaymentLine.query.filter_by(
+                                    service_item_id=service_item.id
+                                ).first()
+                                if existing_pline:
+                                    # Just link the existing line to this payment instead of creating a duplicate
+                                    if not existing_pline.supplier_payment_id:
+                                        existing_pline.supplier_payment_id = payment.id
+                                        db.session.commit()
+                                    print(f"Skipped duplicate SupplierPrepaymentLine for service_item {service_item.id} — already exists (id={existing_pline.id})", file=sys.stderr)
+                                else:
+                                    prepayment_line = SupplierPrepaymentLine(
+                                        supplier_payment_id=payment.id,
+                                        booking_id=service_item.booking_id,
+                                        service_item_id=service_item.id,
+                                        amount=cost_amount,
+                                        notes=f"Auto-created for {service_item.service_type} confirmation"
+                                    )
+                                    if hasattr(SupplierPrepaymentLine, 'service_type'):
+                                        prepayment_line.service_type = service_item.service_type
+                                    if hasattr(SupplierPrepaymentLine, 'supplier_name'):
+                                        prepayment_line.supplier_name = confirmation_data.get('supplier_name', 'Unknown Supplier')
+                                    if hasattr(SupplierPrepaymentLine, 'confirmation_reference'):
+                                        prepayment_line.confirmation_reference = confirmation_data.get('confirmation_reference', document.document_number)
+                                    if hasattr(SupplierPrepaymentLine, 'payment_status'):
+                                        prepayment_line.payment_status = 'PENDING'
+                                    db.session.add(prepayment_line)
+                                    db.session.commit()
+                                    print(f"Created supplier prepayment line linking payment {payment.id} to booking {service_item.booking_id} and service {service_item.id}", file=sys.stderr)
                             except Exception as e:
                                 print(f"Error creating supplier prepayment line: {str(e)}", file=sys.stderr)
             except Exception as e:
