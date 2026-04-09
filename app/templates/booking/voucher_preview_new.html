@@ -174,70 +174,98 @@
 <!-- Voucher Content -->
 <div class="row">
     <div class="col-md-12">
-        <div class="card mb-4" id="voucherContent">
-            <div class="card-body p-4">
-                <!-- Header Section -->
-                <div class="row mb-4">
-                    <div class="col-md-6">
-                        <div class="mb-3">
+        <div class="card mb-4" id="voucherContent" style="border: none; box-shadow: 0 4px 20px rgba(11,31,59,0.12);">
+            <div class="card-body p-0">
+
+                <!-- ===== BRANDED HEADER BANNER ===== -->
+                <div style="background: linear-gradient(135deg, #0B1F3B 0%, #1a3a5c 100%); border-radius: 8px 8px 0 0; padding: 0;">
+                    <!-- Top accent stripe -->
+                    <div style="height: 4px; background: linear-gradient(90deg, #F36B21 0%, #ffaa5c 50%, #F36B21 100%);"></div>
+                    <div class="d-flex align-items-center justify-content-between px-4 py-3">
+                        <!-- Logo left -->
+                        <div class="d-flex align-items-center" style="gap: 16px;">
+                            <img src="{{ url_for('static', filename='images/arabi-travel-logo.png') }}"
+                                 alt="Arab Travel Logo"
+                                 style="height: 70px; width: auto; object-fit: contain; filter: brightness(0) invert(1);"
+                                 onerror="this.style.display='none'">
+                            <div style="border-left: 2px solid rgba(243,107,33,0.6); padding-left: 16px;">
+                                <div style="color: #FFFFFF; font-size: 1.1rem; font-weight: 700; letter-spacing: 0.5px;">Arab Office for Travel and Tourism</div>
+                                <div style="color: #F36B21; font-size: 0.85rem;">المكتب العربي للسياحة والسفر</div>
+                            </div>
+                        </div>
+                        <!-- Voucher type badge right -->
+                        <div class="text-end">
+                            <div style="background: rgba(243,107,33,0.15); border: 1px solid rgba(243,107,33,0.5); border-radius: 6px; padding: 8px 18px; display: inline-block;">
+                                <div style="color: #F36B21; font-size: 0.7rem; font-weight: 600; letter-spacing: 1px; text-transform: uppercase;">
+                                    {% if service_item.service_type == 'FLIGHT' %}✈ FLIGHT VOUCHER
+                                    {% elif service_item.service_type == 'HOTEL' %}🏨 HOTEL VOUCHER
+                                    {% elif service_item.service_type == 'INSURANCE' %}🛡 INSURANCE CERTIFICATE
+                                    {% elif service_item.service_type == 'TRANSPORT' or service_item.service_type == 'TRAIN' %}🚌 TRANSPORT VOUCHER
+                                    {% elif service_item.service_type == 'VISA' %}📋 VISA VOUCHER
+                                    {% elif service_item.service_type == 'SPORTS_TICKET' %}🎟 SPORTS TICKET
+                                    {% else %}📄 SERVICE VOUCHER
+                                    {% endif %}
+                                </div>
+                                <div style="color: #FFFFFF; font-size: 1.1rem; font-weight: 700; margin-top: 2px;">{{ booking.reference_number }}</div>
+                            </div>
+                        </div>
+                    </div>
+                    <!-- Bottom accent stripe -->
+                    <div style="height: 2px; background: linear-gradient(90deg, transparent 0%, rgba(243,107,33,0.4) 50%, transparent 100%);"></div>
+                </div>
+
+                <!-- ===== CUSTOMER / VOUCHER INFO ROW ===== -->
+                <div class="px-4 py-3" style="background: #f8fafc; border-bottom: 1px solid #e2e8f0;">
+                    <div class="row align-items-center">
+                        <div class="col-md-7">
                             {% if booking.booking_source == 'B2B' and booking.agency_invoice and booking.agency_invoice.agency %}
-                            <h5 class="text-muted mb-1">Agency:</h5>
-                            <h4 style="color: #0B1F3B;">{{ booking.agency_invoice.agency.name }}</h4>
+                            <span class="text-muted small text-uppercase fw-semibold">Agency:</span>
+                            <div class="fw-bold" style="color: #0B1F3B; font-size: 1.15rem;">{{ booking.agency_invoice.agency.name }}</div>
                             {% if booking.agency_invoice.agency.company_name %}
-                            <p class="mb-0 text-muted">{{ booking.agency_invoice.agency.company_name }}</p>
+                            <div class="text-muted small">{{ booking.agency_invoice.agency.company_name }}</div>
                             {% endif %}
                             {% if booking.lead_guest_first_name or booking.lead_guest_last_name %}
-                            <p class="mb-0 mt-2"><strong>Guest:</strong> {{ booking.lead_guest_first_name or '' }} {{ booking.lead_guest_last_name or '' }}</p>
+                            <div class="mt-1 small"><span class="text-muted">Guest:</span> <strong>{{ booking.lead_guest_first_name or '' }} {{ booking.lead_guest_last_name or '' }}</strong></div>
                             {% endif %}
                             {% else %}
-                            <h5 class="text-muted mb-1">Customer:</h5>
+                            <span class="text-muted small text-uppercase fw-semibold">Customer:</span>
                             {% if booking.customer %}
-                                <h4 style="color: #0B1F3B;">{{ booking.customer.name }}</h4>
-                                {% if booking.customer.customer_type == 'Agency' %}
-                                <p class="mb-0 text-muted"><i class="fas fa-building me-1"></i>Travel Agency</p>
-                                {% endif %}
-                                {% if booking.customer.company_name %}
-                                <p class="mb-0 text-muted">{{ booking.customer.company_name }}</p>
-                                {% endif %}
-                                <p class="mb-0">{{ booking.customer.email }}</p>
-                                {% if booking.customer.phone %}
-                                    <p class="mb-0">{{ booking.customer.phone }}</p>
-                                {% endif %}
+                                <div class="fw-bold" style="color: #0B1F3B; font-size: 1.15rem;">{{ booking.customer.name }}</div>
+                                {% if booking.customer.company_name %}<div class="text-muted small">{{ booking.customer.company_name }}</div>{% endif %}
+                                {% if booking.customer.email %}<div class="small text-muted">{{ booking.customer.email }}</div>{% endif %}
+                                {% if booking.customer.phone %}<div class="small text-muted">{{ booking.customer.phone }}</div>{% endif %}
                             {% else %}
-                                <h4 style="color: #0B1F3B;">{{ booking.requester.username }}</h4>
-                                <p class="mb-0">{{ booking.requester.email }}</p>
+                                <div class="fw-bold" style="color: #0B1F3B; font-size: 1.15rem;">{{ booking.requester.username }}</div>
+                                <div class="small text-muted">{{ booking.requester.email }}</div>
                             {% endif %}
                             {% endif %}
                         </div>
-                    </div>
-                    <div class="col-md-6 text-md-end">
-                        <div class="mb-3">
-                            <h5 class="text-muted mb-1">Voucher Details:</h5>
-                            <table class="ms-md-auto">
+                        <div class="col-md-5">
+                            <table class="ms-md-auto table table-sm table-borderless mb-0" style="width: auto; float: right;">
                                 <tr>
-                                    <td class="pe-3"><strong>Booking Ref:</strong></td>
-                                    <td>{{ booking.reference_number }}</td>
+                                    <td class="text-muted pe-3 small">Booking Ref:</td>
+                                    <td class="fw-bold" style="color: #0B1F3B;">{{ booking.reference_number }}</td>
                                 </tr>
                                 {% if booking.booking_source == 'B2B' and booking.agency_invoice %}
                                 <tr>
-                                    <td class="pe-3"><strong>Agency:</strong></td>
-                                    <td style="color: #0B1F3B;"><strong>{{ booking.agency_invoice.agency.name if booking.agency_invoice.agency else 'N/A' }}</strong></td>
+                                    <td class="text-muted pe-3 small">Agency:</td>
+                                    <td class="fw-bold" style="color: #0B1F3B;">{{ booking.agency_invoice.agency.name if booking.agency_invoice.agency else '' }}</td>
                                 </tr>
                                 {% endif %}
                                 <tr>
-                                    <td class="pe-3"><strong>Issue Date:</strong></td>
-                                    <td>{{ booking.created_at.strftime('%d %b %Y') if booking.created_at else 'N/A' }}</td>
+                                    <td class="text-muted pe-3 small">Issue Date:</td>
+                                    <td>{{ booking.created_at.strftime('%d %b %Y') if booking.created_at else '' }}</td>
                                 </tr>
                                 <tr>
-                                    <td class="pe-3"><strong>Status:</strong></td>
-                                    <td>
-                                        <span class="badge bg-success">CONFIRMED</span>
-                                    </td>
+                                    <td class="text-muted pe-3 small">Status:</td>
+                                    <td><span class="badge" style="background:#15803d; font-size:0.75rem;">CONFIRMED</span></td>
                                 </tr>
                             </table>
                         </div>
                     </div>
                 </div>
+
+                <div class="p-4">
 
                 <!-- Service Details Section -->
                 <div class="card mb-4" style="border: 2px solid #0B1F3B;">
@@ -936,8 +964,9 @@
                         <p class="text-muted mt-3 mb-0"><em>Thank you for choosing Arab Travel for your journey</em></p>
                     </div>
                 </div>
-            </div>
-        </div>
+                </div><!-- /p-4 content wrapper -->
+            </div><!-- /card-body p-0 -->
+        </div><!-- /#voucherContent -->
     </div>
 </div>
 
