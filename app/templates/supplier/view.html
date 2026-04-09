@@ -123,6 +123,137 @@
 }
 .sv-tabs .nav-link.active .tab-badge { background: #F36B21; }
 
+/* ── Overview table cards ── */
+.ov-card {
+    background: #fff;
+    border: 1px solid #e2e8f0;
+    border-radius: 12px;
+    overflow: hidden;
+    box-shadow: 0 1px 8px rgba(11,31,59,.06);
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+}
+.ov-card-hdr {
+    background: linear-gradient(90deg, #0B1F3B 0%, #163260 100%);
+    color: #fff;
+    padding: 11px 20px;
+    font-size: 0.8rem;
+    font-weight: 700;
+    letter-spacing: 0.2px;
+    display: flex;
+    align-items: center;
+    gap: 4px;
+}
+.ov-card-hdr i { color: #F36B21; }
+.ov-edit-btn {
+    color: rgba(255,255,255,.65);
+    font-size: 0.72rem;
+    font-weight: 600;
+    text-decoration: none;
+    padding: 3px 10px;
+    border: 1px solid rgba(255,255,255,.2);
+    border-radius: 6px;
+    transition: all .15s;
+    white-space: nowrap;
+}
+.ov-edit-btn:hover { background: rgba(255,255,255,.15); color: #fff; }
+
+/* The detail table */
+.ov-tbl { width: 100%; border-collapse: collapse; }
+.ov-tbl tr { border-bottom: 1px solid #f1f5f9; }
+.ov-tbl tr:last-child { border-bottom: none; }
+.ov-tbl tr:nth-child(even) td { background: #fafcff; }
+.ov-tbl tr:hover td { background: #f4f7fb !important; }
+.ov-lbl {
+    width: 42%;
+    padding: 11px 20px;
+    font-size: 0.75rem;
+    font-weight: 600;
+    color: #64748b;
+    white-space: nowrap;
+    vertical-align: middle;
+}
+.ov-val {
+    padding: 11px 20px 11px 8px;
+    font-size: 0.82rem;
+    color: #1e293b;
+    vertical-align: middle;
+    word-break: break-word;
+}
+.ov-icon { color: #F36B21; width: 14px; text-align: center; display: inline-block; }
+.ov-empty { color: #cbd5e1; font-style: italic; }
+.ov-link { color: #0B1F3B; text-decoration: none; font-weight: 500; }
+.ov-link:hover { text-decoration: underline; color: #F36B21; }
+.ov-code {
+    background: #f1f5f9;
+    color: #0B1F3B;
+    padding: 2px 8px;
+    border-radius: 5px;
+    font-size: 0.77rem;
+    font-family: 'Courier New', monospace;
+    font-weight: 600;
+    border: 1px solid #e2e8f0;
+}
+.ov-badge-type {
+    background: rgba(243,107,33,.1);
+    color: #c2410c;
+    border: 1px solid rgba(243,107,33,.25);
+    font-size: 0.7rem;
+    font-weight: 700;
+    padding: 2px 10px;
+    border-radius: 20px;
+}
+.ov-badge-active {
+    background: #dcfce7;
+    color: #16a34a;
+    border: 1px solid #bbf7d0;
+    font-size: 0.7rem;
+    font-weight: 700;
+    padding: 2px 10px;
+    border-radius: 20px;
+}
+.ov-badge-inactive {
+    background: #fee2e2;
+    color: #dc2626;
+    border: 1px solid #fecaca;
+    font-size: 0.7rem;
+    font-weight: 700;
+    padding: 2px 10px;
+    border-radius: 20px;
+}
+/* Section divider row inside ov-tbl */
+.ov-section-row td { background: #f4f7fb !important; border-top: 2px solid #e2e8f0; }
+.ov-section-lbl {
+    padding: 8px 20px;
+    font-size: 0.65rem;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 0.8px;
+    color: #0B1F3B;
+}
+.ov-section-lbl i { color: #F36B21; }
+/* Notes block at bottom of card */
+.ov-notes {
+    margin: 0;
+    padding: 14px 20px;
+    background: #fffbf5;
+    border-top: 1px solid #fed7aa;
+}
+.ov-notes-lbl {
+    font-size: 0.65rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.6px;
+    color: #c2410c;
+    margin-bottom: 6px;
+}
+.ov-notes-text {
+    font-size: 0.82rem;
+    color: #334155;
+    line-height: 1.55;
+}
+
 /* ── Section header ── */
 .sec-hdr {
     background: linear-gradient(90deg, #0B1F3B 0%, #12294d 100%);
@@ -429,81 +560,177 @@
         <div class="tab-pane fade show active" id="tab-overview">
             <div class="tab-inner">
                 <div class="row g-4">
-                    {# Contact card #}
-                    <div class="col-lg-6">
-                        <div class="info-card h-100">
-                            <div class="sec-hdr">
-                                <h6><i class="fas fa-address-card me-2" style="color:#F36B21;"></i>Contact Information</h6>
+
+                    {# ── Contact Information ── #}
+                    <div class="col-xl-6">
+                        <div class="ov-card">
+                            <div class="ov-card-hdr">
+                                <i class="fas fa-address-card me-2"></i>Contact Information
+                                <a href="{{ url_for('supplier.edit_supplier', supplier_id=supplier.id) }}" class="ov-edit-btn ms-auto">
+                                    <i class="fas fa-pencil-alt me-1"></i>Edit
+                                </a>
                             </div>
-                            <div class="info-block">
-                                <div class="row g-3">
-                                    {% macro irow(label, value, icon='') %}
-                                    <div class="col-sm-6">
-                                        <span class="info-lbl">{% if icon %}<i class="fas {{ icon }} me-1"></i>{% endif %}{{ label }}</span>
-                                        <span class="info-val d-block">{{ value or '—' }}</span>
-                                    </div>
-                                    {% endmacro %}
-                                    {{ irow('Contact Person', supplier.contact_person, 'fa-user') }}
-                                    {{ irow('Phone', supplier.phone, 'fa-phone') }}
-                                    <div class="col-sm-12">
-                                        <span class="info-lbl"><i class="fas fa-envelope me-1"></i>Email</span>
-                                        <span class="info-val d-block">
-                                            {% if supplier.email %}<a href="mailto:{{ supplier.email }}" style="color:#0B1F3B;">{{ supplier.email }}</a>{% else %}—{% endif %}
-                                        </span>
-                                    </div>
+                            <table class="ov-tbl">
+                                <tbody>
+                                    <tr>
+                                        <td class="ov-lbl"><i class="fas fa-building me-2 ov-icon"></i>Supplier Name</td>
+                                        <td class="ov-val fw-semibold">{{ supplier.name }}</td>
+                                    </tr>
+                                    {% if supplier.code %}
+                                    <tr>
+                                        <td class="ov-lbl"><i class="fas fa-hashtag me-2 ov-icon"></i>Supplier Code</td>
+                                        <td class="ov-val"><code class="ov-code">{{ supplier.code }}</code></td>
+                                    </tr>
+                                    {% endif %}
+                                    <tr>
+                                        <td class="ov-lbl"><i class="fas fa-tag me-2 ov-icon"></i>Type</td>
+                                        <td class="ov-val">
+                                            {% if supplier.supplier_type %}
+                                            <span class="ov-badge-type">{{ supplier.supplier_type }}</span>
+                                            {% else %}<span class="ov-empty">—</span>{% endif %}
+                                        </td>
+                                    </tr>
+                                    <tr>
+                                        <td class="ov-lbl"><i class="fas fa-toggle-on me-2 ov-icon"></i>Status</td>
+                                        <td class="ov-val">
+                                            {% if supplier.is_active %}
+                                            <span class="ov-badge-active"><i class="fas fa-circle me-1" style="font-size:0.4rem;vertical-align:middle;"></i>Active</span>
+                                            {% else %}
+                                            <span class="ov-badge-inactive"><i class="fas fa-circle me-1" style="font-size:0.4rem;vertical-align:middle;"></i>Inactive</span>
+                                            {% endif %}
+                                        </td>
+                                    </tr>
+                                    <tr>
+                                        <td class="ov-lbl"><i class="fas fa-user me-2 ov-icon"></i>Contact Person</td>
+                                        <td class="ov-val">{{ supplier.contact_person or '' }}<span class="ov-empty">{% if not supplier.contact_person %}—{% endif %}</span></td>
+                                    </tr>
+                                    <tr>
+                                        <td class="ov-lbl"><i class="fas fa-phone me-2 ov-icon"></i>Phone</td>
+                                        <td class="ov-val">
+                                            {% if supplier.phone %}<a href="tel:{{ supplier.phone }}" class="ov-link">{{ supplier.phone }}</a>{% else %}<span class="ov-empty">—</span>{% endif %}
+                                        </td>
+                                    </tr>
+                                    <tr>
+                                        <td class="ov-lbl"><i class="fas fa-envelope me-2 ov-icon"></i>Email</td>
+                                        <td class="ov-val">
+                                            {% if supplier.email %}<a href="mailto:{{ supplier.email }}" class="ov-link">{{ supplier.email }}</a>{% else %}<span class="ov-empty">—</span>{% endif %}
+                                        </td>
+                                    </tr>
                                     {% if supplier.website %}
-                                    <div class="col-sm-12">
-                                        <span class="info-lbl"><i class="fas fa-globe me-1"></i>Website</span>
-                                        <span class="info-val d-block"><a href="{{ supplier.website }}" target="_blank" style="color:#0B1F3B;">{{ supplier.website }}</a></span>
-                                    </div>
+                                    <tr>
+                                        <td class="ov-lbl"><i class="fas fa-globe me-2 ov-icon"></i>Website</td>
+                                        <td class="ov-val"><a href="{{ supplier.website }}" target="_blank" class="ov-link">{{ supplier.website }}<i class="fas fa-external-link-alt ms-1" style="font-size:0.65rem;opacity:0.5;"></i></a></td>
+                                    </tr>
                                     {% endif %}
-                                    {{ irow('Country', supplier.country, 'fa-globe') }}
-                                    {{ irow('City', supplier.city, 'fa-map-marker-alt') }}
+                                    <tr>
+                                        <td class="ov-lbl"><i class="fas fa-map-marker-alt me-2 ov-icon"></i>City / Country</td>
+                                        <td class="ov-val">
+                                            {% if supplier.city or supplier.country %}
+                                            {{ supplier.city }}{% if supplier.city and supplier.country %}, {% endif %}{{ supplier.country }}
+                                            {% else %}<span class="ov-empty">—</span>{% endif %}
+                                        </td>
+                                    </tr>
                                     {% if supplier.address %}
-                                    <div class="col-12">
-                                        <span class="info-lbl"><i class="fas fa-map me-1"></i>Address</span>
-                                        <span class="info-val d-block">{{ supplier.address }}</span>
-                                    </div>
+                                    <tr>
+                                        <td class="ov-lbl"><i class="fas fa-map me-2 ov-icon"></i>Address</td>
+                                        <td class="ov-val">{{ supplier.address }}</td>
+                                    </tr>
                                     {% endif %}
-                                </div>
-                            </div>
+                                    {% if supplier.linked_customer %}
+                                    <tr>
+                                        <td class="ov-lbl"><i class="fas fa-link me-2 ov-icon"></i>Linked Customer</td>
+                                        <td class="ov-val">
+                                            <a href="{{ url_for('customer.view_customer', customer_id=supplier.linked_customer.id) }}" class="ov-link fw-semibold">{{ supplier.linked_customer.name }}</a>
+                                        </td>
+                                    </tr>
+                                    {% endif %}
+                                </tbody>
+                            </table>
                         </div>
                     </div>
 
-                    {# Financial card #}
-                    <div class="col-lg-6">
-                        <div class="info-card h-100">
-                            <div class="sec-hdr">
-                                <h6><i class="fas fa-university me-2" style="color:#F36B21;"></i>Financial & Banking</h6>
+                    {# ── Financial & Banking ── #}
+                    <div class="col-xl-6">
+                        <div class="ov-card">
+                            <div class="ov-card-hdr">
+                                <i class="fas fa-university me-2"></i>Financial &amp; Banking
+                                <a href="{{ url_for('supplier.edit_supplier', supplier_id=supplier.id) }}" class="ov-edit-btn ms-auto">
+                                    <i class="fas fa-pencil-alt me-1"></i>Edit
+                                </a>
                             </div>
-                            <div class="info-block">
-                                <div class="row g-3">
-                                    {% macro irow2(label, value, icon='') %}
-                                    <div class="col-sm-6">
-                                        <span class="info-lbl">{% if icon %}<i class="fas {{ icon }} me-1"></i>{% endif %}{{ label }}</span>
-                                        <span class="info-val d-block">{{ value or '—' }}</span>
-                                    </div>
-                                    {% endmacro %}
-                                    {{ irow2('Payment Terms',    supplier.payment_terms,    'fa-file-invoice') }}
-                                    {{ irow2('Default Currency', supplier.default_currency, 'fa-dollar-sign') }}
-                                    {{ irow2('Bank Name',        supplier.bank_name,        'fa-university') }}
-                                    {{ irow2('Bank Account',     supplier.bank_account,     'fa-credit-card') }}
-                                    {{ irow2('Tax / VAT No.',    supplier.tax_number,       'fa-receipt') }}
-                                </div>
-                                {% if supplier.notes %}
-                                <div class="mt-4 p-3" style="background:#f8fafc;border-radius:8px;border-left:3px solid #F36B21;">
-                                    <span class="info-lbl"><i class="fas fa-sticky-note me-1"></i>Notes</span>
-                                    <p class="mb-0 mt-1" style="font-size:0.84rem;color:#334155;">{{ supplier.notes }}</p>
-                                </div>
-                                {% endif %}
+                            <table class="ov-tbl">
+                                <tbody>
+                                    <tr>
+                                        <td class="ov-lbl"><i class="fas fa-file-invoice me-2 ov-icon"></i>Payment Terms</td>
+                                        <td class="ov-val">{{ supplier.payment_terms or '' }}<span class="ov-empty">{% if not supplier.payment_terms %}—{% endif %}</span></td>
+                                    </tr>
+                                    <tr>
+                                        <td class="ov-lbl"><i class="fas fa-dollar-sign me-2 ov-icon"></i>Default Currency</td>
+                                        <td class="ov-val">
+                                            {% if supplier.default_currency %}
+                                            <span class="ov-badge-type">{{ supplier.default_currency }}</span>
+                                            {% else %}<span class="ov-empty">—</span>{% endif %}
+                                        </td>
+                                    </tr>
+                                    <tr>
+                                        <td class="ov-lbl"><i class="fas fa-university me-2 ov-icon"></i>Bank Name</td>
+                                        <td class="ov-val">{{ supplier.bank_name or '' }}<span class="ov-empty">{% if not supplier.bank_name %}—{% endif %}</span></td>
+                                    </tr>
+                                    <tr>
+                                        <td class="ov-lbl"><i class="fas fa-credit-card me-2 ov-icon"></i>Bank Account</td>
+                                        <td class="ov-val">
+                                            {% if supplier.bank_account %}
+                                            <code class="ov-code">{{ supplier.bank_account }}</code>
+                                            {% else %}<span class="ov-empty">—</span>{% endif %}
+                                        </td>
+                                    </tr>
+                                    <tr>
+                                        <td class="ov-lbl"><i class="fas fa-receipt me-2 ov-icon"></i>Tax / VAT No.</td>
+                                        <td class="ov-val">
+                                            {% if supplier.tax_number %}
+                                            <code class="ov-code">{{ supplier.tax_number }}</code>
+                                            {% else %}<span class="ov-empty">—</span>{% endif %}
+                                        </td>
+                                    </tr>
+                                    {# ── Financial summary rows ── #}
+                                    <tr class="ov-section-row">
+                                        <td colspan="2" class="ov-section-lbl"><i class="fas fa-chart-bar me-2"></i>Account Summary</td>
+                                    </tr>
+                                    <tr>
+                                        <td class="ov-lbl"><i class="fas fa-file-invoice-dollar me-2 ov-icon"></i>Total Services</td>
+                                        <td class="ov-val fw-semibold">{{ linked_services|length }} confirmed service(s)</td>
+                                    </tr>
+                                    <tr>
+                                        <td class="ov-lbl"><i class="fas fa-coins me-2 ov-icon"></i>Total Cost</td>
+                                        <td class="ov-val fw-bold" style="color:#F36B21;">${{ "{:,.2f}".format(total_cost) }}</td>
+                                    </tr>
+                                    <tr>
+                                        <td class="ov-lbl"><i class="fas fa-check-circle me-2 ov-icon"></i>Total Paid</td>
+                                        <td class="ov-val fw-bold" style="color:#16a34a;">${{ "{:,.2f}".format(total_paid) }}</td>
+                                    </tr>
+                                    <tr>
+                                        <td class="ov-lbl"><i class="fas fa-balance-scale me-2 ov-icon"></i>Outstanding Balance</td>
+                                        <td class="ov-val fw-bold" style="color:{% if net_balance > 0.01 %}#dc2626{% else %}#16a34a{% endif %};">
+                                            {% if net_balance > 0.01 %}${{ "{:,.2f}".format(net_balance) }}{% else %}Settled <i class="fas fa-check-circle ms-1"></i>{% endif %}
+                                        </td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                            {% if supplier.notes %}
+                            <div class="ov-notes">
+                                <div class="ov-notes-lbl"><i class="fas fa-sticky-note me-2"></i>Notes</div>
+                                <div class="ov-notes-text">{{ supplier.notes }}</div>
                             </div>
+                            {% endif %}
                         </div>
                     </div>
+
                 </div>
 
+                {# Actions row #}
                 <div class="d-flex gap-2 flex-wrap mt-4 pt-3" style="border-top:1px solid #e8eef7;">
-                    <a href="{{ url_for('supplier.edit_supplier', supplier_id=supplier.id) }}" class="btn btn-sm fw-semibold" style="background:#0B1F3B;color:#fff;padding:7px 16px;border-radius:8px;font-size:0.78rem;">
-                        <i class="fas fa-edit me-1"></i>Edit Profile
+                    <a href="{{ url_for('supplier.edit_supplier', supplier_id=supplier.id) }}" class="btn btn-sm fw-semibold" style="background:#0B1F3B;color:#fff;padding:7px 18px;border-radius:8px;font-size:0.78rem;">
+                        <i class="fas fa-edit me-1"></i>Edit Supplier
                     </a>
                     <a href="{{ url_for('supplier.supplier_statement', supplier_id=supplier.id) }}" class="btn btn-sm fw-semibold btn-outline-secondary" style="font-size:0.78rem;">
                         <i class="fas fa-file-invoice-dollar me-1"></i>Full Statement
