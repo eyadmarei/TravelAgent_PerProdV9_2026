@@ -574,7 +574,9 @@
                         <span class="status-inactive"><i class="fas fa-circle me-1" style="font-size:0.45rem;"></i>Inactive</span>
                         {% endif %}
                         {% if supplier.supplier_type %}
-                        <span class="type-tag">{{ supplier.supplier_type }}</span>
+                        {% for t in supplier.supplier_type.split(',') %}{% if t.strip() %}
+                        <span class="type-tag">{{ t.strip() }}</span>
+                        {% endif %}{% endfor %}
                         {% endif %}
                     </div>
                     <div class="d-flex gap-3 flex-wrap" style="font-size:0.78rem;color:rgba(255,255,255,.6);">
@@ -770,7 +772,9 @@
                                         <td class="ov-lbl"><i class="fas fa-tag"></i>Type</td>
                                         <td class="ov-val">
                                             {% if supplier.supplier_type %}
-                                            <span class="ov-badge-type">{{ supplier.supplier_type }}</span>
+                                            <span class="d-flex flex-wrap gap-1">
+                                            {% for t in supplier.supplier_type.split(',') %}{% if t.strip() %}<span class="ov-badge-type">{{ t.strip() }}</span>{% endif %}{% endfor %}
+                                            </span>
                                             {% else %}<span class="ov-empty">—</span>{% endif %}
                                         </td>
                                     </tr>

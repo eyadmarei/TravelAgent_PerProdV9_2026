@@ -18,7 +18,7 @@ from app.models.supplier import Supplier, SupplierPayment, SupplierPrepaymentLin
 from app.models.booking import Booking
 from app.models.service import ServiceItem, Document, ServiceConfirmation
 from app.models.customer import Customer
-from app.forms.supplier import SupplierForm, SupplierPaymentForm, SupplierStatementForm, SupplierDocumentForm
+from app.forms.supplier import SupplierForm, SupplierPaymentForm, SupplierStatementForm, SupplierDocumentForm, SUPPLIER_TYPE_CHOICES
 
 
 def _get_prepayment_lines(supplier, date_from=None, date_to=None, status_filter=None):
@@ -76,7 +76,7 @@ def list_suppliers():
             )
         )
     if supplier_type:
-        q = q.filter(Supplier.supplier_type == supplier_type)
+        q = q.filter(Supplier.supplier_type.ilike(f'%{supplier_type}%'))
 
     suppliers = q.order_by(Supplier.name).all()
 
@@ -322,6 +322,9 @@ def edit_supplier(supplier_id):
             form.linked_customer_id.data = None
             form.populate_obj(supplier)
             supplier.linked_customer_id = linked_val if linked_val else None
+            # Handle multi-type checkboxes (not in WTForms obj)
+            selected_types = request.form.getlist('supplier_types')
+            supplier.supplier_type = ','.join(selected_types) if selected_types else None
             supplier.updated_at = datetime.utcnow()
             db.session.commit()
             flash(f'Supplier {supplier.name} updated successfully', 'success')
@@ -333,7 +336,12 @@ def edit_supplier(supplier_id):
     if not form.is_submitted():
         form.linked_customer_id.data = supplier.linked_customer_id or 0
     
-    return render_template('supplier/edit.html', form=form, supplier=supplier, is_new=False)
+    # Parse existing types for checkbox pre-selection
+    selected_types = [t.strip() for t in (supplier.supplier_type or '').split(',') if t.strip()]
+    
+    return render_template('supplier/edit.html', form=form, supplier=supplier, is_new=False,
+                           supplier_type_choices=SUPPLIER_TYPE_CHOICES,
+                           selected_types=selected_types)
 
 
 @supplier_bp.route('/<int:supplier_id>/statement')
@@ -1332,7 +1340,7 @@ def export_suppliers():
             Supplier.contact_person.ilike(like),
         ))
     if supplier_type:
-        q = q.filter(Supplier.supplier_type == supplier_type)
+        q = q.filter(Supplier.supplier_type.ilike(f'%{supplier_type}%'))
 
     suppliers = q.order_by(Supplier.name).all()
 

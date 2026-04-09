@@ -3259,31 +3259,17 @@ def confirm_service(item_id):
         SupplierService.service_type == service_item.service_type
     ).order_by(Supplier.name).all()
     
-    # Also include suppliers with matching main supplier_type for backward compatibility
-    if service_item.service_type == 'FLIGHT':
-        legacy_suppliers = [s for s in all_suppliers if s.supplier_type == 'AIRLINE']
-    elif service_item.service_type == 'HOTEL':
-        legacy_suppliers = [s for s in all_suppliers if s.supplier_type == 'HOTEL']
-    elif service_item.service_type == 'TRANSPORT':
-        legacy_suppliers = [s for s in all_suppliers if s.supplier_type == 'TRANSPORT']
-    elif service_item.service_type == 'BUS':
-        legacy_suppliers = [s for s in all_suppliers if s.supplier_type == 'BUS']
-    elif service_item.service_type == 'VISA':
-        legacy_suppliers = [s for s in all_suppliers if s.supplier_type == 'VISA']
-    elif service_item.service_type == 'INSURANCE':
-        legacy_suppliers = [s for s in all_suppliers if s.supplier_type == 'INSURANCE']
-    elif service_item.service_type == 'SPORTS_TICKET':
-        legacy_suppliers = [s for s in all_suppliers if s.supplier_type == 'SPORTS_TICKET']
-    elif service_item.service_type == 'TRAIN':
-        legacy_suppliers = [s for s in all_suppliers if s.supplier_type == 'TRAIN']
-    elif service_item.service_type == 'CAR_RENTAL':
-        legacy_suppliers = [s for s in all_suppliers if s.supplier_type == 'CAR_RENTAL']
-    elif service_item.service_type == 'CRUISE':
-        legacy_suppliers = [s for s in all_suppliers if s.supplier_type == 'CRUISE']
-    elif service_item.service_type == 'TOUR':
-        legacy_suppliers = [s for s in all_suppliers if s.supplier_type == 'TOUR']
-    else:
-        legacy_suppliers = []
+    # Also include suppliers whose comma-separated supplier_type contains the matching type
+    _svc_to_type_map = {
+        'FLIGHT': 'AIRLINE', 'HOTEL': 'HOTEL', 'TRANSPORT': 'TRANSPORT',
+        'BUS': 'BUS', 'VISA': 'VISA', 'INSURANCE': 'INSURANCE',
+        'SPORTS_TICKET': 'SPORTS_TICKET', 'TRAIN': 'TRAIN',
+        'CAR_RENTAL': 'CAR_RENTAL', 'CRUISE': 'CRUISE', 'TOUR': 'TOUR_OPERATOR',
+    }
+    _target_type = _svc_to_type_map.get(service_item.service_type, '')
+    def _has_type(s, t):
+        return t and t in [x.strip() for x in (s.supplier_type or '').split(',')]
+    legacy_suppliers = [s for s in all_suppliers if _has_type(s, _target_type)]
     
     # Combine both lists and remove duplicates
     combined_suppliers = suppliers_with_service + legacy_suppliers

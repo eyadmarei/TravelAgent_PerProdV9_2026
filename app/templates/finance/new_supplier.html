@@ -56,30 +56,21 @@
                     <small class="text-muted">Unique code for this supplier</small>
                 </div>
                 
-                <div class="col-md-6">
-                    <label for="supplier_type" class="form-label">Primary Supplier Type</label>
-                    {{ form.supplier_type(class="form-select") }}
-                </div>
-
                 <div class="col-12">
-                    <label class="form-label">Service Types *</label>
-                    <small class="text-muted d-block mb-2">Select all service types this supplier offers</small>
-                    <div class="row">
-                        {% for value, label in form.service_types.choices %}
-                        <div class="col-md-4 col-sm-6">
-                            <div class="form-check">
-                                <input class="form-check-input" type="checkbox" value="{{ value }}" 
-                                       id="service_{{ value }}" name="service_types">
-                                <label class="form-check-label" for="service_{{ value }}">
-                                    {{ label }}
-                                </label>
-                            </div>
-                        </div>
+                    <label class="form-label fw-semibold">Service Types <span class="text-muted fw-normal">(select all that apply)</span></label>
+                    <div class="d-flex flex-wrap gap-2 mt-1">
+                        {% for value, label in supplier_type_choices %}
+                        <label class="d-flex align-items-center gap-2 px-3 py-2 rounded-2 border"
+                               style="cursor:pointer; background:#f8fafc; border-color:#dee2e6; color:#1a2335; font-size:13px; font-weight:500; user-select:none; transition:all .15s;"
+                               onclick="toggleType(this, '{{ value }}')">
+                            <input type="checkbox" name="supplier_types" value="{{ value }}"
+                                   style="display:none;">
+                            <i class="fas {% if value == 'AIRLINE' %}fa-plane{% elif value == 'HOTEL' %}fa-hotel{% elif value == 'TRANSPORT' %}fa-bus{% elif value == 'BUS' %}fa-bus-alt{% elif value == 'TRAIN' %}fa-train{% elif value == 'VISA' %}fa-passport{% elif value == 'INSURANCE' %}fa-shield-alt{% elif value == 'SPORTS_TICKET' %}fa-ticket-alt{% elif value == 'TOUR_OPERATOR' %}fa-map-marked-alt{% elif value == 'CAR_RENTAL' %}fa-car{% elif value == 'CRUISE' %}fa-ship{% else %}fa-box{% endif %} me-1" style="font-size:12px;"></i>
+                            {{ label }}
+                        </label>
                         {% endfor %}
                     </div>
-                    {% for error in form.service_types.errors %}
-                    <div class="text-danger small mt-1">{{ error }}</div>
-                    {% endfor %}
+                    <small class="text-muted mt-1 d-block">Click to toggle — highlighted in navy means selected</small>
                 </div>
 
                 <div class="col-md-6">
@@ -162,4 +153,23 @@
         </div>
     </div>
 </div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+function toggleType(label, value) {
+    const cb = label.querySelector('input[type=checkbox]');
+    const isChecked = !cb.checked;
+    cb.checked = isChecked;
+    if (isChecked) {
+        label.style.background = '#0B1F3B';
+        label.style.borderColor = '#0B1F3B';
+        label.style.color = '#fff';
+    } else {
+        label.style.background = '#f8fafc';
+        label.style.borderColor = '#dee2e6';
+        label.style.color = '#1a2335';
+    }
+}
+</script>
 {% endblock %}

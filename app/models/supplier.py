@@ -35,7 +35,7 @@ class Supplier(db.Model):
     id = db.Column(db.Integer, primary_key=True)
     name = db.Column(db.String(100), nullable=False)
     code = db.Column(db.String(20), nullable=False, unique=True)  # Short supplier code like "BA" for British Airways
-    supplier_type = db.Column(db.String(20))  # AIRLINE, HOTEL, TRANSPORT, VISA, INSURANCE
+    supplier_type = db.Column(db.String(500))  # Comma-separated: AIRLINE,HOTEL,TRANSPORT,VISA,INSURANCE
     
     # Contact information
     email = db.Column(db.String(120))

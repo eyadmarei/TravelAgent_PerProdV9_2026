@@ -2034,17 +2034,23 @@ def list_suppliers():
 
 def new_supplier():
     """Create a new supplier"""
-    from app.forms.supplier import SupplierForm
-    from app.models.supplier import Supplier
+    from app.forms.supplier import SupplierForm, SUPPLIER_TYPE_CHOICES
+    from app.models.supplier import Supplier, SupplierService
+    from flask import request as _req
     
     form = SupplierForm()
+    customers = Customer.query.order_by(Customer.first_name).all()
+    form.linked_customer_id.choices = [(0, '-- None --')] + [
+        (c.id, f"{c.name} ({c.customer_type})") for c in customers
+    ]
     
     if form.validate_on_submit():
         try:
+            selected_types = _req.form.getlist('supplier_types')
             supplier = Supplier(
                 name=form.name.data,
                 code=form.code.data,
-                supplier_type=form.supplier_type.data,
+                supplier_type=','.join(selected_types) if selected_types else None,
                 contact_person=form.contact_person.data,
                 email=form.email.data,
                 phone=form.phone.data,
@@ -2057,43 +2063,39 @@ def new_supplier():
                 bank_name=form.bank_name.data,
                 bank_account=form.bank_account.data,
                 tax_number=form.tax_number.data,
-                notes=form.notes.data
+                notes=form.notes.data,
+                linked_customer_id=form.linked_customer_id.data or None,
             )
             
             db.session.add(supplier)
-            db.session.flush()  # Get the supplier ID before creating services
+            db.session.flush()
             
-            # Create SupplierService records for each selected service type
-            from app.models.supplier import SupplierService
-            for service_type in form.service_types.data:
-                # Default commission rates per service type
-                default_rates = {
-                    'FLIGHT': 8.0,
-                    'HOTEL': 15.0,
-                    'TRANSPORT': 12.0,
-                    'VISA': 10.0,
-                    'INSURANCE': 25.0,
-                    'SPORTS_TICKET': 10.0
-                }
-                
-                service = SupplierService(
+            # Create SupplierService records for each selected type
+            default_rates = {
+                'AIRLINE': 8.0, 'HOTEL': 15.0, 'TRANSPORT': 12.0, 'BUS': 12.0,
+                'TRAIN': 10.0, 'VISA': 10.0, 'INSURANCE': 25.0,
+                'SPORTS_TICKET': 10.0, 'TOUR_OPERATOR': 10.0,
+                'CAR_RENTAL': 12.0, 'CRUISE': 10.0,
+            }
+            for stype in selected_types:
+                db.session.add(SupplierService(
                     supplier_id=supplier.id,
-                    service_type=service_type,
-                    service_name=f"{service_type.title()} Services",
-                    commission_rate=default_rates.get(service_type, 10.0)
-                )
-                db.session.add(service)
+                    service_type=stype,
+                    service_name=f"{stype.replace('_', ' ').title()} Services",
+                    commission_rate=default_rates.get(stype, 10.0)
+                ))
             
             db.session.commit()
-            
-            flash('Supplier created successfully with selected service types!', 'success')
-            return redirect(url_for('finance.list_suppliers'))
+            flash(f'Supplier {supplier.name} created successfully!', 'success')
+            return redirect(url_for('supplier.view_supplier', supplier_id=supplier.id))
             
         except Exception as e:
             db.session.rollback()
             flash(f'Error creating supplier: {str(e)}', 'error')
     
-    return render_template('finance/new_supplier.html', form=form, is_new=True)
+    return render_template('finance/new_supplier.html', form=form, is_new=True,
+                           supplier_type_choices=SUPPLIER_TYPE_CHOICES,
+                           selected_types=[])
 
 @finance.route('/supplier-costs')
 @login_required
