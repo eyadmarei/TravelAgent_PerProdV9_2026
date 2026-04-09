@@ -1279,45 +1279,6 @@
                 </table>
             </div>
 
-            {# Generated Invoices #}
-            <div class="strip-bar" style="border-top:2px solid #e8eef7;">
-                <span class="fw-semibold" style="color:#0B1F3B;"><i class="fas fa-file-invoice me-2" style="color:#F36B21;"></i>Generated Invoices</span>
-                <button type="button" class="btn btn-sm ms-auto fw-semibold" style="background:#F36B21;color:#fff;border:none;border-radius:7px;font-size:0.77rem;padding:5px 14px;"
-                        data-bs-toggle="modal" data-bs-target="#generateInvoiceModal">
-                    <i class="fas fa-file-invoice me-1"></i>Generate Invoice
-                </button>
-            </div>
-            <div class="table-responsive">
-                <table class="sv-tbl">
-                    <thead><tr><th>Invoice Ref</th><th>Date</th><th>Items</th><th class="text-end">Total</th><th class="text-center">Actions</th></tr></thead>
-                    <tbody>
-                        {% for inv in supplier_invoices %}
-                        <tr>
-                            <td class="fw-bold" style="color:#F36B21;"><i class="fas fa-file-invoice me-1"></i>{{ inv.reference }}</td>
-                            <td class="fw-semibold" style="font-size:0.82rem;">{{ inv.created_at.strftime('%d %b %Y') }}</td>
-                            <td><span class="st-badge" style="background:#f1f5f9;color:#475569;">{{ inv.lines|length }} items</span></td>
-                            <td class="text-end fw-bold" style="color:#16a34a;">${{ "%.2f"|format(inv.total) }}</td>
-                            <td class="text-center">
-                                <div class="d-flex gap-1 justify-content-center">
-                                    <button type="button" class="btn btn-sm btn-outline-secondary view-invoice-btn py-0 px-2" style="font-size:0.7rem;"
-                                            data-invoice-ref="{{ inv.reference }}" data-invoice-total="{{ inv.total }}"
-                                            data-bs-toggle="modal" data-bs-target="#viewInvoiceModal" title="View"><i class="fas fa-eye"></i></button>
-                                    <a href="{{ url_for('supplier.print_invoice', supplier_id=supplier.id, invoice_ref=inv.reference) }}"
-                                       class="btn btn-sm btn-outline-primary py-0 px-2" style="font-size:0.7rem;" target="_blank" title="Print"><i class="fas fa-print"></i></a>
-                                </div>
-                            </td>
-                        </tr>
-                        {% else %}
-                        <tr>
-                            <td colspan="5" class="text-center py-4">
-                                <i class="fas fa-file-invoice fa-2x d-block mb-2" style="color:#cbd5e1;"></i>
-                                <div style="color:#64748b;">No invoices generated yet</div>
-                            </td>
-                        </tr>
-                        {% endfor %}
-                    </tbody>
-                </table>
-            </div>
         </div>
 
         {# ══════ TAB 5: ACCOUNTING ══════ #}
@@ -1476,6 +1437,51 @@
                     </div>
                 </div>
                 {% endif %}
+
+                {# Generated Invoices — accounting documents #}
+                <div class="mt-4 pt-3" style="border-top:1px solid #e8eef7;">
+                    <div class="d-flex align-items-center justify-content-between mb-3">
+                        <div style="font-size:0.75rem;font-weight:700;text-transform:uppercase;letter-spacing:0.5px;color:#94a3b8;">
+                            <i class="fas fa-file-invoice me-2" style="color:#F36B21;"></i>Generated Invoices
+                        </div>
+                        <button type="button" class="btn btn-sm fw-semibold" style="background:#F36B21;color:#fff;border:none;border-radius:7px;font-size:0.75rem;padding:5px 14px;"
+                                data-bs-toggle="modal" data-bs-target="#generateInvoiceModal">
+                            <i class="fas fa-plus me-1"></i>Generate Invoice
+                        </button>
+                    </div>
+                    <div class="table-responsive" style="border-radius:10px;overflow:hidden;border:1px solid #e2e8f0;">
+                        <table class="sv-tbl">
+                            <thead><tr><th>Invoice Ref</th><th>Date</th><th>Items</th><th class="text-end">Total</th><th class="text-center">Actions</th></tr></thead>
+                            <tbody>
+                                {% for inv in supplier_invoices %}
+                                <tr>
+                                    <td class="fw-bold" style="color:#F36B21;"><i class="fas fa-file-invoice me-1"></i>{{ inv.reference }}</td>
+                                    <td class="fw-semibold" style="font-size:0.82rem;">{{ inv.created_at.strftime('%d %b %Y') }}</td>
+                                    <td><span class="st-badge" style="background:#f1f5f9;color:#475569;">{{ inv.lines|length }} items</span></td>
+                                    <td class="text-end fw-bold" style="color:#16a34a;">${{ "%.2f"|format(inv.total) }}</td>
+                                    <td class="text-center">
+                                        <div class="d-flex gap-1 justify-content-center">
+                                            <button type="button" class="btn btn-sm btn-outline-secondary view-invoice-btn py-0 px-2" style="font-size:0.7rem;"
+                                                    data-invoice-ref="{{ inv.reference }}" data-invoice-total="{{ inv.total }}"
+                                                    data-bs-toggle="modal" data-bs-target="#viewInvoiceModal" title="View"><i class="fas fa-eye"></i></button>
+                                            <a href="{{ url_for('supplier.print_invoice', supplier_id=supplier.id, invoice_ref=inv.reference) }}"
+                                               class="btn btn-sm btn-outline-primary py-0 px-2" style="font-size:0.7rem;" target="_blank" title="Print"><i class="fas fa-print"></i></a>
+                                        </div>
+                                    </td>
+                                </tr>
+                                {% else %}
+                                <tr>
+                                    <td colspan="5" class="text-center py-4">
+                                        <i class="fas fa-file-invoice fa-2x d-block mb-2" style="color:#cbd5e1;"></i>
+                                        <div style="color:#64748b;">No invoices generated yet</div>
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
             </div>
         </div>
 
