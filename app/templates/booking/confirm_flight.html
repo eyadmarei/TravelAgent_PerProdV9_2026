@@ -421,7 +421,7 @@
                     <div class="mb-3">
                         <h6 class="text-muted mb-2"><i class="fas fa-ticket-alt me-2"></i>Travel Voucher</h6>
                         <div class="d-grid gap-2">
-                            <a href="{{ url_for('voucher.voucher_preview', booking_id=service_item.booking_id) }}" class="btn btn-outline-primary">
+                            <a href="{{ url_for('voucher.service_voucher_preview', service_item_id=service_item.id) }}" class="btn btn-outline-primary">
                                 <i class="fas fa-eye me-2"></i>Preview Voucher
                             </a>
                             <form action="{{ url_for('voucher.generate_voucher', booking_id=service_item.booking_id) }}" method="POST" class="d-grid">
