@@ -54,46 +54,90 @@ supplier_bp = Blueprint('supplier', __name__, url_prefix='/suppliers')
 @login_required
 def list_suppliers():
     """List all suppliers with financial summary"""
-    suppliers = Supplier.query.filter_by(is_active=True).order_by(Supplier.name).all()
-    
+    query_str     = request.args.get('query', '').strip()
+    supplier_type = request.args.get('supplier_type', '')
+    balance_filter = request.args.get('balance_filter', 'all')   # all | owed | settled
+
+    # Base query
+    q = Supplier.query.filter_by(is_active=True)
+    if query_str:
+        like = f'%{query_str}%'
+        q = q.filter(
+            db.or_(
+                Supplier.name.ilike(like),
+                Supplier.code.ilike(like),
+                Supplier.email.ilike(like),
+                Supplier.contact_person.ilike(like),
+                Supplier.country.ilike(like),
+            )
+        )
+    if supplier_type:
+        q = q.filter(Supplier.supplier_type == supplier_type)
+
+    suppliers = q.order_by(Supplier.name).all()
+
     supplier_stats = []
     for supplier in suppliers:
         prepayment_lines = _get_prepayment_lines(supplier)
-        
+
         service_confirmations = ServiceConfirmation.query.filter(
             ServiceConfirmation.supplier_id == supplier.id
         ).all()
-        
-        prepayment_service_item_ids = set(line.service_item_id for line in prepayment_lines if line.service_item_id)
-        
+
+        prepayment_service_item_ids = set(
+            line.service_item_id for line in prepayment_lines if line.service_item_id
+        )
+
         supplier_payments = SupplierPayment.query.filter_by(
-            supplier_id=supplier.id,
-            status='PAID'
+            supplier_id=supplier.id, status='PAID'
         ).all()
-        
-        prepayment_cost = sum(line.amount for line in prepayment_lines)
+
+        prepayment_cost   = sum(line.amount for line in prepayment_lines)
         confirmation_cost = sum(
-            conf.cost_amount or 0 for conf in service_confirmations 
+            conf.cost_amount or 0 for conf in service_confirmations
             if conf.service_item_id not in prepayment_service_item_ids
         )
-        total_cost = prepayment_cost + confirmation_cost
-        total_paid = sum(payment.amount for payment in supplier_payments)
+        total_cost  = prepayment_cost + confirmation_cost
+        total_paid  = sum(p.amount for p in supplier_payments)
         outstanding = total_cost - total_paid
-        
+
         confirmation_count = len(prepayment_lines) + len([
-            c for c in service_confirmations 
+            c for c in service_confirmations
             if c.service_item_id not in prepayment_service_item_ids
         ])
-        
+
         supplier_stats.append({
-            'supplier': supplier,
-            'total_cost': total_cost,
-            'total_paid': total_paid,
-            'outstanding': outstanding,
-            'confirmation_count': confirmation_count
+            'supplier':           supplier,
+            'total_cost':         total_cost,
+            'total_paid':         total_paid,
+            'outstanding':        outstanding,
+            'confirmation_count': confirmation_count,
         })
-    
-    return render_template('supplier/list.html', supplier_stats=supplier_stats)
+
+    # Apply balance filter after computing balances
+    if balance_filter == 'owed':
+        supplier_stats = [s for s in supplier_stats if s['outstanding'] > 0.005]
+    elif balance_filter == 'settled':
+        supplier_stats = [s for s in supplier_stats if s['outstanding'] <= 0.005]
+
+    # Aggregate totals for summary cards
+    all_stats = supplier_stats  # already filtered
+    total_suppliers   = len(all_stats)
+    total_outstanding = sum(s['outstanding'] for s in all_stats if s['outstanding'] > 0)
+    total_paid_all    = sum(s['total_paid'] for s in all_stats)
+    suppliers_with_balance = sum(1 for s in all_stats if s['outstanding'] > 0.005)
+
+    return render_template(
+        'supplier/list.html',
+        supplier_stats=supplier_stats,
+        query=query_str,
+        supplier_type=supplier_type,
+        balance_filter=balance_filter,
+        total_suppliers=total_suppliers,
+        total_outstanding=total_outstanding,
+        total_paid_all=total_paid_all,
+        suppliers_with_balance=suppliers_with_balance,
+    )
 
 
 @supplier_bp.route('/<int:supplier_id>')

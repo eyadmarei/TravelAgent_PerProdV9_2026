@@ -1,123 +1,462 @@
 {% extends 'base.html' %}
-
 {% block title %}Suppliers{% endblock %}
 
+{% block extra_css %}
+<style>
+/* ===== SUMMARY CARDS ===== */
+.kpi-card {
+    border: none;
+    border-radius: 10px;
+    padding: 20px 24px;
+    position: relative;
+    overflow: hidden;
+    background: #fff;
+    box-shadow: 0 2px 12px rgba(11,31,59,0.08);
+}
+.kpi-card::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; bottom: 0;
+    width: 4px;
+    border-radius: 4px 0 0 4px;
+}
+.kpi-card.total::before    { background: #0B1F3B; }
+.kpi-card.owed::before     { background: #DC2626; }
+.kpi-card.paid-k::before   { background: #16A34A; }
+.kpi-card.alert-k::before  { background: #F36B21; }
+
+.kpi-icon {
+    width: 44px; height: 44px;
+    border-radius: 10px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 1.1rem;
+    flex-shrink: 0;
+}
+.kpi-label { font-size: 0.7rem; font-weight: 700; text-transform: uppercase; letter-spacing: 1px; color: #64748b; margin-bottom: 4px; }
+.kpi-value { font-size: 1.55rem; font-weight: 800; line-height: 1; }
+.kpi-sub   { font-size: 0.72rem; color: #94a3b8; margin-top: 3px; }
+
+/* ===== FILTER BAR ===== */
+.filter-bar {
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
+    border-radius: 10px;
+    padding: 14px 18px;
+}
+.filter-pill {
+    border-radius: 20px;
+    font-size: 0.78rem;
+    font-weight: 600;
+    padding: 5px 14px;
+    cursor: pointer;
+    border: 1.5px solid #e2e8f0;
+    background: #fff;
+    color: #475569;
+    transition: all 0.15s;
+    text-decoration: none;
+}
+.filter-pill:hover, .filter-pill.active {
+    background: #0B1F3B;
+    color: #fff;
+    border-color: #0B1F3B;
+}
+.filter-pill.active-owed  { background: #DC2626; color: #fff; border-color: #DC2626; }
+.filter-pill.active-settled { background: #16A34A; color: #fff; border-color: #16A34A; }
+
+/* ===== SUPPLIER TABLE ===== */
+.supplier-table thead tr { background: #0B1F3B; }
+.supplier-table thead th {
+    color: #fff;
+    font-size: 0.72rem;
+    font-weight: 600;
+    letter-spacing: 0.5px;
+    text-transform: uppercase;
+    border: none;
+    padding: 12px 12px;
+}
+.supplier-table tbody tr {
+    border-bottom: 1px solid #f1f5f9;
+    transition: background 0.12s;
+}
+.supplier-table tbody tr:hover { background: #f8fafc; }
+.supplier-table tbody td { padding: 13px 12px; vertical-align: middle; font-size: 0.875rem; }
+
+/* Supplier name cell */
+.supplier-name-link {
+    color: #0B1F3B;
+    font-weight: 700;
+    text-decoration: none;
+    font-size: 0.9rem;
+}
+.supplier-name-link:hover { color: #F36B21; text-decoration: underline; }
+
+/* Type badge */
+.type-badge {
+    font-size: 0.65rem;
+    padding: 2px 8px;
+    border-radius: 4px;
+    font-weight: 700;
+    letter-spacing: 0.4px;
+}
+
+/* Balance cell */
+.bal-owed    { color: #DC2626; font-weight: 700; }
+.bal-settled { color: #16A34A; font-weight: 600; }
+.bal-credit  { color: #F36B21; font-weight: 700; }
+
+/* Action buttons */
+.action-btn {
+    padding: 4px 9px;
+    font-size: 0.75rem;
+    border-radius: 5px;
+    font-weight: 600;
+    text-decoration: none;
+    display: inline-block;
+    line-height: 1.5;
+    transition: all 0.15s;
+}
+.btn-view    { background: #0B1F3B; color: #fff; border: 1px solid #0B1F3B; }
+.btn-view:hover { background: #1a3a5c; color: #fff; }
+.btn-stmt    { background: #fff; color: #0B1F3B; border: 1px solid #0B1F3B; }
+.btn-stmt:hover { background: #f0f4ff; color: #0B1F3B; }
+.btn-edit-s  { background: #fff; color: #64748b; border: 1px solid #e2e8f0; }
+.btn-edit-s:hover { background: #f8fafc; color: #0B1F3B; }
+
+/* Empty state */
+.empty-state { text-align: center; padding: 60px 20px; color: #94a3b8; }
+.empty-state i { font-size: 3rem; margin-bottom: 16px; display: block; }
+
+/* Search input icon */
+.search-icon-wrap { position: relative; }
+.search-icon-wrap i { position: absolute; left: 12px; top: 50%; transform: translateY(-50%); color: #94a3b8; font-size: 0.85rem; }
+.search-icon-wrap input { padding-left: 34px; }
+</style>
+{% endblock %}
+
 {% block content %}
-<div class="container mt-4">
-    <div class="row mb-4">
-        <div class="col-lg-8">
-            <h1 class="mb-3"><i class="fas fa-building me-2"></i>Suppliers</h1>
-            <p class="lead">Manage your suppliers and view their statement of accounts</p>
+<div class="container-fluid px-4 py-3">
+
+    <!-- ===== PAGE HEADER ===== -->
+    <div class="d-flex justify-content-between align-items-start mb-4">
+        <div>
+            <h2 class="fw-bold mb-1" style="color:#0B1F3B;">
+                <i class="fas fa-building me-2" style="color:#F36B21;"></i>Suppliers
+            </h2>
+            <p class="text-muted mb-0" style="font-size:0.875rem;">
+                Manage supplier relationships, track costs, and view statements of account
+            </p>
         </div>
-        <div class="col-lg-4 text-end">
-            <a href="/finance/new-supplier" class="btn btn-primary">
-                <i class="fas fa-plus-circle me-1"></i> Add New Supplier
-            </a>
-        </div>
+        <a href="/finance/new-supplier" class="btn btn-sm text-white fw-semibold" style="background:#0B1F3B; padding:8px 18px;">
+            <i class="fas fa-plus me-1"></i>Add New Supplier
+        </a>
     </div>
 
-    <!-- Search Form -->
-    <div class="card mb-4 shadow-sm">
-        <div class="card-header bg-light">
-            <h5 class="mb-0"><i class="fas fa-search me-2"></i>Search Suppliers</h5>
-        </div>
-        <div class="card-body">
-            <form method="GET" action="{{ url_for('supplier.list_suppliers') }}" class="row g-3">
-                <div class="col-md-6">
-                    <label for="query" class="form-label">Search</label>
-                    <input type="text" id="query" name="query" class="form-control" value="{{ query|default('', true) }}" placeholder="Name, code, email...">
+    <!-- ===== KPI SUMMARY CARDS ===== -->
+    <div class="row g-3 mb-4">
+        <div class="col-lg-3 col-md-6">
+            <div class="kpi-card total">
+                <div class="d-flex align-items-center gap-3">
+                    <div class="kpi-icon" style="background:#e8eef7;">
+                        <i class="fas fa-building" style="color:#0B1F3B;"></i>
+                    </div>
+                    <div>
+                        <div class="kpi-label">Total Suppliers</div>
+                        <div class="kpi-value" style="color:#0B1F3B;">{{ total_suppliers }}</div>
+                        <div class="kpi-sub">{{ suppliers_with_balance }} with outstanding balance</div>
+                    </div>
                 </div>
-                <div class="col-md-4">
-                    <label for="supplier_type" class="form-label">Supplier Type</label>
-                    <select id="supplier_type" name="supplier_type" class="form-select">
-                        <option value="">All Types</option>
-                        <option value="AIRLINE" {% if supplier_type == 'AIRLINE' %}selected{% endif %}>Airline</option>
-                        <option value="HOTEL" {% if supplier_type == 'HOTEL' %}selected{% endif %}>Hotel</option>
-                        <option value="TRANSPORT" {% if supplier_type == 'TRANSPORT' %}selected{% endif %}>Transport</option>
-                        <option value="VISA" {% if supplier_type == 'VISA' %}selected{% endif %}>Visa Service</option>
-                        <option value="INSURANCE" {% if supplier_type == 'INSURANCE' %}selected{% endif %}>Insurance</option>
-                        <option value="SPORTS_TICKET" {% if supplier_type == 'SPORTS_TICKET' %}selected{% endif %}>Sports Ticket</option>
-                    </select>
-                </div>
-                <div class="col-md-2 d-flex align-items-end">
-                    <button type="submit" class="btn btn-primary w-100">
-                        <i class="fas fa-search me-1"></i> Search
-                    </button>
-                </div>
-            </form>
+            </div>
         </div>
-    </div>
-
-    <!-- Suppliers List -->
-    <div class="card shadow-sm">
-        <div class="card-header bg-light">
-            <h5 class="mb-0"><i class="fas fa-list me-2"></i>Suppliers List</h5>
+        <div class="col-lg-3 col-md-6">
+            <div class="kpi-card owed">
+                <div class="d-flex align-items-center gap-3">
+                    <div class="kpi-icon" style="background:#fee2e2;">
+                        <i class="fas fa-arrow-up" style="color:#DC2626;"></i>
+                    </div>
+                    <div>
+                        <div class="kpi-label">Total Outstanding</div>
+                        <div class="kpi-value text-danger">${{ "%.2f"|format(total_outstanding) }}</div>
+                        <div class="kpi-sub">Owed to suppliers</div>
+                    </div>
+                </div>
+            </div>
         </div>
-        <div class="card-body p-0">
-            <div class="table-responsive">
-                <table class="table table-hover mb-0">
-                    <thead class="table-light">
-                        <tr>
-                            <th>Name</th>
-                            <th>Code</th>
-                            <th>Contact</th>
-                            <th>Country</th>
-                            <th>Outstanding Balance</th>
-                            <th>Actions</th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        {% for stat in supplier_stats %}
-                        {% set supplier = stat.supplier %}
-                        <tr>
-                            <td>
-                                <a href="{{ url_for('supplier.view_supplier', supplier_id=supplier.id) }}" class="text-decoration-none">
-                                    {{ supplier.name }}
-                                </a>
-                            </td>
-                            <td><span class="badge bg-secondary">{{ supplier.code }}</span></td>
-                            <td>
-                                {% if supplier.email %}
-                                <small><i class="fas fa-envelope me-1"></i>{{ supplier.email }}</small><br>
-                                {% endif %}
-                                {% if supplier.phone %}
-                                <small><i class="fas fa-phone me-1"></i>{{ supplier.phone }}</small>
-                                {% endif %}
-                            </td>
-                            <td>{{ supplier.country or 'N/A' }}</td>
-                            <td>
-                                {% if stat.outstanding > 0 %}
-                                <span class="text-danger fw-bold">${{ "%.2f"|format(stat.outstanding) }}</span>
-                                {% else %}
-                                <span class="text-success">Paid</span>
-                                {% endif %}
-                            </td>
-                            <td>
-                                <a href="{{ url_for('supplier.view_supplier', supplier_id=supplier.id) }}" class="btn btn-sm btn-outline-primary">
-                                    <i class="fas fa-eye"></i>
-                                </a>
-                                <a href="{{ url_for('supplier.edit_supplier', supplier_id=supplier.id) }}" class="btn btn-sm btn-outline-secondary">
-                                    <i class="fas fa-edit"></i>
-                                </a>
-                                <a href="{{ url_for('supplier.supplier_statement', supplier_id=supplier.id) }}" class="btn btn-sm btn-outline-info">
-                                    <i class="fas fa-file-invoice-dollar"></i>
-                                </a>
-                            </td>
-                        </tr>
-                        {% else %}
-                        <tr>
-                            <td colspan="6" class="text-center py-4">
-                                <p class="text-muted mb-0">No suppliers found.</p>
-                                <a href="/finance/new-supplier" class="btn btn-sm btn-primary mt-2">
-                                    <i class="fas fa-plus-circle me-1"></i> Add New Supplier
-                                </a>
-                            </td>
-                        </tr>
-                        {% endfor %}
-                    </tbody>
-                </table>
+        <div class="col-lg-3 col-md-6">
+            <div class="kpi-card paid-k">
+                <div class="d-flex align-items-center gap-3">
+                    <div class="kpi-icon" style="background:#dcfce7;">
+                        <i class="fas fa-check-circle" style="color:#16A34A;"></i>
+                    </div>
+                    <div>
+                        <div class="kpi-label">Total Paid</div>
+                        <div class="kpi-value text-success">${{ "%.2f"|format(total_paid_all) }}</div>
+                        <div class="kpi-sub">Payments made to date</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-lg-3 col-md-6">
+            <div class="kpi-card alert-k">
+                <div class="d-flex align-items-center gap-3">
+                    <div class="kpi-icon" style="background:#fff7ed;">
+                        <i class="fas fa-exclamation-circle" style="color:#F36B21;"></i>
+                    </div>
+                    <div>
+                        <div class="kpi-label">Needs Payment</div>
+                        <div class="kpi-value" style="color:#F36B21;">{{ suppliers_with_balance }}</div>
+                        <div class="kpi-sub">Suppliers with open balance</div>
+                    </div>
+                </div>
             </div>
         </div>
     </div>
+
+    <!-- ===== SEARCH + FILTER BAR ===== -->
+    <div class="filter-bar mb-3">
+        <form method="GET" action="{{ url_for('supplier.list_suppliers') }}" class="row g-2 align-items-end">
+            <div class="col-md-4 col-sm-8">
+                <div class="search-icon-wrap">
+                    <i class="fas fa-search"></i>
+                    <input type="text" class="form-control form-control-sm" name="query"
+                           value="{{ query }}" placeholder="Search by name, code, email, contact, country…">
+                </div>
+            </div>
+            <div class="col-md-3 col-sm-4">
+                <select class="form-select form-select-sm" name="supplier_type">
+                    <option value="">All Types</option>
+                    <option value="AIRLINE"      {% if supplier_type == 'AIRLINE'      %}selected{% endif %}>✈ Airline</option>
+                    <option value="HOTEL"        {% if supplier_type == 'HOTEL'        %}selected{% endif %}>🏨 Hotel</option>
+                    <option value="TRANSPORT"    {% if supplier_type == 'TRANSPORT'    %}selected{% endif %}>🚌 Transport</option>
+                    <option value="VISA"         {% if supplier_type == 'VISA'         %}selected{% endif %}>📋 Visa</option>
+                    <option value="INSURANCE"    {% if supplier_type == 'INSURANCE'    %}selected{% endif %}>🛡 Insurance</option>
+                    <option value="SPORTS_TICKET"{% if supplier_type == 'SPORTS_TICKET'%}selected{% endif %}>🎟 Sports</option>
+                </select>
+            </div>
+            <input type="hidden" name="balance_filter" value="{{ balance_filter }}">
+            <div class="col-md-5 d-flex gap-2 flex-wrap align-items-center">
+                <button type="submit" class="btn btn-sm text-white" style="background:#0B1F3B;">
+                    <i class="fas fa-search me-1"></i>Search
+                </button>
+                <a href="{{ url_for('supplier.list_suppliers') }}" class="btn btn-sm btn-outline-secondary">Clear</a>
+                <div class="ms-auto d-flex gap-1 flex-wrap">
+                    <a href="{{ url_for('supplier.list_suppliers', query=query, supplier_type=supplier_type, balance_filter='all') }}"
+                       class="filter-pill {% if balance_filter == 'all' %}active{% endif %}">All</a>
+                    <a href="{{ url_for('supplier.list_suppliers', query=query, supplier_type=supplier_type, balance_filter='owed') }}"
+                       class="filter-pill {% if balance_filter == 'owed' %}active-owed active{% endif %}">Has Balance</a>
+                    <a href="{{ url_for('supplier.list_suppliers', query=query, supplier_type=supplier_type, balance_filter='settled') }}"
+                       class="filter-pill {% if balance_filter == 'settled' %}active-settled active{% endif %}">Settled</a>
+                </div>
+            </div>
+        </form>
+    </div>
+
+    <!-- ===== RESULTS COUNT ===== -->
+    <div class="d-flex justify-content-between align-items-center mb-2">
+        <div class="text-muted small">
+            Showing <strong>{{ supplier_stats|length }}</strong> supplier{% if supplier_stats|length != 1 %}s{% endif %}
+            {% if query %} matching "<strong>{{ query }}</strong>"{% endif %}
+            {% if supplier_type %} · type: <strong>{{ supplier_type }}</strong>{% endif %}
+            {% if balance_filter == 'owed' %} · <span class="text-danger">with open balance</span>{% endif %}
+            {% if balance_filter == 'settled' %} · <span class="text-success">fully settled</span>{% endif %}
+        </div>
+        <a href="{{ url_for('supplier.list_suppliers', balance_filter='owed') }}" class="btn btn-outline-secondary btn-sm">
+            <i class="fas fa-file-invoice-dollar me-1"></i>Show Outstanding
+        </a>
+    </div>
+
+    <!-- ===== SUPPLIER TABLE ===== -->
+    <div class="card shadow-sm" style="border:none;">
+        <div class="table-responsive">
+            <table class="table supplier-table mb-0">
+                <thead>
+                    <tr>
+                        <th style="width:26%;">Supplier</th>
+                        <th style="width:10%;">Type</th>
+                        <th style="width:18%;">Contact</th>
+                        <th style="width:7%;">Country</th>
+                        <th style="width:8%;" class="text-end">Services</th>
+                        <th style="width:10%;" class="text-end">Total Cost</th>
+                        <th style="width:10%;" class="text-end">Paid</th>
+                        <th style="width:11%;" class="text-end">Outstanding</th>
+                        <th style="width:13%;" class="text-center">Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for stat in supplier_stats %}
+                    {% set s = stat.supplier %}
+                    <tr>
+                        <!-- Supplier name + code -->
+                        <td>
+                            <a href="{{ url_for('supplier.view_supplier', supplier_id=s.id) }}"
+                               class="supplier-name-link">{{ s.name }}</a>
+                            {% if s.code %}
+                            <span class="badge ms-1" style="background:#0B1F3B; font-size:0.6rem; font-weight:600;">{{ s.code }}</span>
+                            {% endif %}
+                            {% if s.notes %}
+                            <div class="text-muted small text-truncate" style="max-width:200px;">{{ s.notes[:60] }}</div>
+                            {% endif %}
+                        </td>
+                        <!-- Type -->
+                        <td>
+                            {% if s.supplier_type == 'AIRLINE' %}
+                                <span class="type-badge" style="background:#dbeafe; color:#1d4ed8;">✈ Airline</span>
+                            {% elif s.supplier_type == 'HOTEL' %}
+                                <span class="type-badge" style="background:#fef9c3; color:#854d0e;">🏨 Hotel</span>
+                            {% elif s.supplier_type == 'TRANSPORT' %}
+                                <span class="type-badge" style="background:#fce7f3; color:#9d174d;">🚌 Transport</span>
+                            {% elif s.supplier_type == 'INSURANCE' %}
+                                <span class="type-badge" style="background:#f3e8ff; color:#7e22ce;">🛡 Insurance</span>
+                            {% elif s.supplier_type == 'VISA' %}
+                                <span class="type-badge" style="background:#e0f2fe; color:#0c4a6e;">📋 Visa</span>
+                            {% elif s.supplier_type == 'SPORTS_TICKET' %}
+                                <span class="type-badge" style="background:#fdf2f8; color:#9d174d;">🎟 Sports</span>
+                            {% else %}
+                                <span class="type-badge" style="background:#f1f5f9; color:#475569;">General</span>
+                            {% endif %}
+                        </td>
+                        <!-- Contact -->
+                        <td>
+                            {% if s.contact_person %}
+                            <div class="fw-semibold small">{{ s.contact_person }}</div>
+                            {% endif %}
+                            {% if s.email %}
+                            <div class="small text-muted">
+                                <i class="fas fa-envelope me-1" style="color:#94a3b8;"></i>{{ s.email }}
+                            </div>
+                            {% endif %}
+                            {% if s.phone %}
+                            <div class="small text-muted">
+                                <i class="fas fa-phone me-1" style="color:#94a3b8;"></i>{{ s.phone }}
+                            </div>
+                            {% endif %}
+                        </td>
+                        <!-- Country -->
+                        <td class="small text-muted">{{ s.country or '—' }}</td>
+                        <!-- Services count -->
+                        <td class="text-end">
+                            {% if stat.confirmation_count > 0 %}
+                            <span class="badge rounded-pill" style="background:#e8eef7; color:#0B1F3B;">
+                                {{ stat.confirmation_count }}
+                            </span>
+                            {% else %}
+                            <span class="text-muted">—</span>
+                            {% endif %}
+                        </td>
+                        <!-- Total cost -->
+                        <td class="text-end small fw-semibold" style="color:#334155;">
+                            {% if stat.total_cost > 0 %}
+                                ${{ "%.2f"|format(stat.total_cost) }}
+                            {% else %}
+                                <span class="text-muted">—</span>
+                            {% endif %}
+                        </td>
+                        <!-- Paid -->
+                        <td class="text-end small text-success fw-semibold">
+                            {% if stat.total_paid > 0 %}
+                                ${{ "%.2f"|format(stat.total_paid) }}
+                            {% else %}
+                                <span class="text-muted">—</span>
+                            {% endif %}
+                        </td>
+                        <!-- Outstanding balance -->
+                        <td class="text-end">
+                            {% if stat.outstanding > 0.005 %}
+                                <span class="bal-owed">${{ "%.2f"|format(stat.outstanding) }}</span>
+                            {% elif stat.outstanding < -0.005 %}
+                                <span class="bal-credit" title="Overpaid">
+                                    <i class="fas fa-arrow-down me-1" style="font-size:0.7rem;"></i>${{ "%.2f"|format(stat.outstanding|abs) }}
+                                </span>
+                            {% else %}
+                                <span class="bal-settled">
+                                    <i class="fas fa-check me-1" style="font-size:0.7rem;"></i>Settled
+                                </span>
+                            {% endif %}
+                        </td>
+                        <!-- Actions -->
+                        <td class="text-center">
+                            <div class="d-flex justify-content-center gap-1 flex-wrap">
+                                <a href="{{ url_for('supplier.view_supplier', supplier_id=s.id) }}"
+                                   class="action-btn btn-view" title="View supplier">
+                                    <i class="fas fa-eye"></i>
+                                </a>
+                                <a href="{{ url_for('supplier.supplier_statement', supplier_id=s.id) }}"
+                                   class="action-btn btn-stmt" title="Statement">
+                                    <i class="fas fa-file-invoice-dollar"></i>
+                                </a>
+                                <a href="{{ url_for('supplier.edit_supplier', supplier_id=s.id) }}"
+                                   class="action-btn btn-edit-s" title="Edit">
+                                    <i class="fas fa-edit"></i>
+                                </a>
+                            </div>
+                        </td>
+                    </tr>
+                    {% else %}
+                    <tr>
+                        <td colspan="9">
+                            <div class="empty-state">
+                                <i class="fas fa-building text-muted"></i>
+                                {% if query or supplier_type or balance_filter != 'all' %}
+                                    <h6 class="text-muted mb-2">No suppliers match your filters</h6>
+                                    <a href="{{ url_for('supplier.list_suppliers') }}" class="btn btn-outline-secondary btn-sm">
+                                        Clear Filters
+                                    </a>
+                                {% else %}
+                                    <h6 class="text-muted mb-2">No suppliers yet</h6>
+                                    <a href="/finance/new-supplier" class="btn btn-sm text-white" style="background:#0B1F3B;">
+                                        <i class="fas fa-plus me-1"></i>Add First Supplier
+                                    </a>
+                                {% endif %}
+                            </div>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <!-- ===== TOTALS FOOTER (only when data exists) ===== -->
+    {% if supplier_stats %}
+    <div class="row mt-3">
+        <div class="col-md-4 ms-auto">
+            <table class="table table-sm mb-0" style="font-size:0.85rem;">
+                <tr style="background:#f8fafc;">
+                    <td class="text-muted py-2 ps-3">Total Cost (filtered)</td>
+                    <td class="text-end pe-3 fw-semibold" style="color:#334155;">
+                        ${{ "%.2f"|format(supplier_stats|sum(attribute='total_cost')) }}
+                    </td>
+                </tr>
+                <tr style="background:#f0fdf4;">
+                    <td class="text-muted py-2 ps-3">Total Paid (filtered)</td>
+                    <td class="text-end pe-3 fw-semibold text-success">
+                        ${{ "%.2f"|format(total_paid_all) }}
+                    </td>
+                </tr>
+                <tr style="background:#0B1F3B;">
+                    <td class="py-2 ps-3 fw-bold" style="color:#fff;">Outstanding Balance</td>
+                    <td class="text-end pe-3 fw-bold" style="color:{% if total_outstanding > 0 %}#fca5a5{% else %}#6ee7b7{% endif %};">
+                        ${{ "%.2f"|format(total_outstanding) }}
+                    </td>
+                </tr>
+            </table>
+        </div>
+    </div>
+    {% endif %}
+
 </div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+// Preserve balance_filter when submitting the search form
+document.querySelector('form').addEventListener('submit', function() {
+    // balance_filter is already in a hidden input, no action needed
+});
+// Allow clicking type badges/filter pills without page flicker
+document.querySelectorAll('.filter-pill').forEach(function(pill) {
+    pill.addEventListener('click', function() {
+        document.querySelectorAll('.filter-pill').forEach(p => p.classList.remove('active', 'active-owed', 'active-settled'));
+    });
+});
+</script>
 {% endblock %}
