@@ -192,34 +192,6 @@
     <!-- ===== STATEMENT DOCUMENT ===== -->
     <div class="card statement-card shadow-sm" id="statementDoc">
 
-        <!-- Branded Print Header -->
-        <div class="print-brand-header">
-            <div class="brand-accent-top"></div>
-            <div class="d-flex align-items-center justify-content-between px-4 py-3">
-                <div class="d-flex align-items-center" style="gap:14px;">
-                    <div style="background:white; border-radius:7px; padding:5px; width:80px; height:70px; display:flex; align-items:center; justify-content:center; flex-shrink:0;">
-                        <img src="{{ url_for('static', filename='images/arabi-travel-logo.png') }}"
-                             alt="Arab Travel"
-                             style="max-height:60px; max-width:70px; object-fit:contain;"
-                             onerror="this.parentElement.style.display='none'">
-                    </div>
-                    <div style="border-left:2px solid rgba(243,107,33,0.7); padding-left:14px;">
-                        <div style="color:#fff; font-size:1.05rem; font-weight:700;">Arab Office for Travel and Tourism</div>
-                        <div style="color:#F36B21; font-size:0.82rem; margin-top:2px;">المكتب العربي للسياحة والسفر</div>
-                        <div style="color:#d4c9a8; font-size:0.72rem; font-style:italic; letter-spacing:1.2px; margin-top:4px;">— Since 1964 —</div>
-                    </div>
-                </div>
-                <div class="text-end">
-                    <div style="background:rgba(243,107,33,0.15); border:1px solid rgba(243,107,33,0.5); border-radius:6px; padding:8px 16px; display:inline-block;">
-                        <div style="color:#F36B21; font-size:0.68rem; font-weight:700; letter-spacing:1px; text-transform:uppercase;">📋 Supplier Statement</div>
-                        <div style="color:#fff; font-size:1rem; font-weight:700; margin-top:2px;">{{ supplier.name }}</div>
-                        {% if supplier.code %}<div style="color:#d4c9a8; font-size:0.75rem;">Code: {{ supplier.code }}</div>{% endif %}
-                    </div>
-                </div>
-            </div>
-            <div class="brand-accent-bottom"></div>
-        </div>
-
         <div class="card-body p-4">
 
             <!-- Supplier Info + Statement Meta -->
