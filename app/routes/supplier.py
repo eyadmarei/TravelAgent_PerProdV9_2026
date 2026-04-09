@@ -294,13 +294,13 @@ def supplier_statement(supplier_id):
         transactions.append({
             'type': 'cost',
             'date': line.created_at.date() if line.created_at else date.today(),
-            'reference': line.confirmation_reference or line.invoice_reference or 'N/A',
-            'booking_ref': booking.reference_number if booking else 'N/A',
-            'service_type': line.service_type or 'N/A',
-            'description': f"{line.service_type or 'Service'} - {booking.reference_number if booking else 'N/A'}",
+            'reference': line.confirmation_reference or line.invoice_reference or '',
+            'booking_ref': booking.reference_number if booking else '',
+            'booking_id': booking.id if booking else None,
+            'service_type': line.service_type or 'SERVICE',
+            'description': f"{line.service_type or 'Service'} — {booking.reference_number if booking else 'General'}",
             'amount': line.amount,
             'payment_status': line.payment_status,
-            'line': line
         })
     
     # Add ServiceConfirmation records that don't have prepayment lines (typically B2B bookings)
@@ -311,13 +311,13 @@ def supplier_statement(supplier_id):
             transactions.append({
                 'type': 'cost',
                 'date': conf.created_at.date() if conf.created_at else date.today(),
-                'reference': conf.confirmation_reference or 'N/A',
-                'booking_ref': booking.reference_number if booking else 'N/A',
-                'service_type': service_item.service_type if service_item else 'N/A',
-                'description': f"{service_item.service_type if service_item else 'Service'} - {booking.reference_number if booking else 'N/A'}",
+                'reference': conf.confirmation_reference or '',
+                'booking_ref': booking.reference_number if booking else '',
+                'booking_id': booking.id if booking else None,
+                'service_type': service_item.service_type if service_item else 'SERVICE',
+                'description': f"{service_item.service_type if service_item else 'Service'} — {booking.reference_number if booking else 'General'}",
                 'amount': conf.cost_amount or 0,
                 'payment_status': 'PAID' if conf.is_paid else 'PENDING',
-                'confirmation': conf
             })
     
     for payment in supplier_payments:
@@ -325,13 +325,13 @@ def supplier_statement(supplier_id):
             transactions.append({
                 'type': 'payment',
                 'date': payment.payment_date,
-                'reference': payment.payment_reference or payment.invoice_number or 'N/A',
-                'booking_ref': '-',
+                'reference': payment.payment_reference or payment.invoice_number or '',
+                'booking_ref': '',
+                'booking_id': None,
                 'service_type': 'PAYMENT',
-                'description': f"Payment - {payment.payment_method or 'N/A'}",
+                'description': f"Payment via {payment.payment_method or 'Transfer'}",
                 'amount': payment.amount,
                 'payment_status': 'PAID',
-                'payment': payment
             })
     
     transactions.sort(key=lambda x: x['date'])
