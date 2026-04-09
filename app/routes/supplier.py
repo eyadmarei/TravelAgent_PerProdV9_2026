@@ -781,6 +781,14 @@ def supplier_statement_pdf(supplier_id):
     total_payments = sum(p.amount for p in supplier_payments if p.status == 'PAID')
     balance_due = opening_balance + total_costs - total_payments
     
+    import base64, os as _os
+    _logo_path = _os.path.join(_os.path.dirname(__file__), '..', 'static', 'arabilogo.jpg')
+    _logo_path = _os.path.normpath(_logo_path)
+    logo_b64 = ''
+    if _os.path.exists(_logo_path):
+        with open(_logo_path, 'rb') as _f:
+            logo_b64 = 'data:image/jpeg;base64,' + base64.b64encode(_f.read()).decode()
+
     html_content = render_template(
         'supplier/statement_pdf.html',
         supplier=supplier,
@@ -792,9 +800,10 @@ def supplier_statement_pdf(supplier_id):
         from_date=from_date,
         to_date=to_date,
         status=status,
-        statement_date=datetime.utcnow()
+        statement_date=datetime.utcnow(),
+        logo_b64=logo_b64
     )
-    
+
     pdf = HTML(string=html_content, base_url=request.host_url).write_pdf()
     
     buffer = io.BytesIO(pdf)
