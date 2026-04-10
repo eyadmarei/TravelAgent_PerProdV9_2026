@@ -782,12 +782,17 @@ def supplier_statement_pdf(supplier_id):
     balance_due = opening_balance + total_costs - total_payments
     
     import base64, os as _os
-    _logo_path = _os.path.join(_os.path.dirname(__file__), '..', 'static', 'arabilogo.jpg')
-    _logo_path = _os.path.normpath(_logo_path)
     logo_b64 = ''
-    if _os.path.exists(_logo_path):
-        with open(_logo_path, 'rb') as _f:
-            logo_b64 = 'data:image/jpeg;base64,' + base64.b64encode(_f.read()).decode()
+    for _lp in [
+        _os.path.join(_os.getcwd(), 'app', 'static', 'arabilogo.jpg'),
+        _os.path.join(_os.getcwd(), 'static', 'arabilogo.jpg'),
+        _os.path.join(_os.path.dirname(__file__), '..', 'static', 'arabilogo.jpg'),
+    ]:
+        _lp = _os.path.normpath(_lp)
+        if _os.path.exists(_lp):
+            with open(_lp, 'rb') as _f:
+                logo_b64 = 'data:image/jpeg;base64,' + base64.b64encode(_f.read()).decode()
+            break
 
     html_content = render_template(
         'supplier/statement_pdf.html',
