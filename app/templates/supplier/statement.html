@@ -241,6 +241,7 @@
                             <th style="width:80px;">Type</th>
                             <th>Reference</th>
                             <th>Booking</th>
+                            <th>Passenger</th>
                             <th>Description</th>
                             <th class="text-end" style="width:110px;">Charges</th>
                             <th class="text-end" style="width:110px;">Payments</th>
@@ -253,7 +254,7 @@
                         {% if opening_balance != 0 or from_date %}
                         <tr class="opening-row">
                             <td>{{ from_date.strftime('%d %b %Y') if from_date else '—' }}</td>
-                            <td colspan="4"><strong>Opening Balance</strong>{% if from_date %} <span class="text-muted fw-normal small">(before {{ from_date.strftime('%d %b %Y') }})</span>{% endif %}</td>
+                            <td colspan="5"><strong>Opening Balance</strong>{% if from_date %} <span class="text-muted fw-normal small">(before {{ from_date.strftime('%d %b %Y') }})</span>{% endif %}</td>
                             <td class="text-end">—</td>
                             <td class="text-end">—</td>
                             <td class="text-end">
@@ -306,6 +307,9 @@
                                     {% else %}
                                         <span class="text-muted">—</span>
                                     {% endif %}
+                                </td>
+                                <td class="small fw-semibold" style="color:#334155;">
+                                    {{ txn.lead_passenger or '—' }}
                                 </td>
                                 <td class="small text-muted">{{ txn.description }}</td>
                                 <td class="text-end">

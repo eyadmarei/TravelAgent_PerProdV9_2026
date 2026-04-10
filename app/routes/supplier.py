@@ -517,6 +517,7 @@ def supplier_statement(supplier_id):
         _seen_pl_keys.add(_pl_key)
 
         booking = Booking.query.get(line.booking_id) if line.booking_id else None
+        _lg = (booking.lead_guest_name or f"{booking.lead_guest_first_name or ''} {booking.lead_guest_last_name or ''}".strip()) if booking else ''
         transactions.append({
             'type': 'cost',
             'date': line.created_at.date() if line.created_at else date.today(),
@@ -527,6 +528,7 @@ def supplier_statement(supplier_id):
             'description': f"{line.service_type or 'Service'} — {booking.reference_number if booking else 'General'}",
             'amount': line.amount,
             'payment_status': line.payment_status,
+            'lead_passenger': _lg,
         })
 
     # Add ServiceConfirmation records not already covered by a prepayment line
@@ -545,6 +547,7 @@ def supplier_statement(supplier_id):
         # Skip zero-cost lines — cost not recorded on this confirmation
         if not conf.cost_amount:
             continue
+        _lg2 = (booking.lead_guest_name or f"{booking.lead_guest_first_name or ''} {booking.lead_guest_last_name or ''}".strip()) if booking else ''
         transactions.append({
             'type': 'cost',
             'date': conf.created_at.date() if conf.created_at else date.today(),
@@ -555,6 +558,7 @@ def supplier_statement(supplier_id):
             'description': f"{service_item.service_type if service_item else 'Service'} — {booking.reference_number if booking else 'General'}",
             'amount': conf.cost_amount,
             'payment_status': 'PAID' if conf.is_paid else 'PENDING',
+            'lead_passenger': _lg2,
         })
 
     for payment in supplier_payments:
@@ -568,6 +572,7 @@ def supplier_statement(supplier_id):
                 'service_type': 'PAYMENT',
                 'description': f"Payment via {payment.payment_method or 'Transfer'}",
                 'amount': payment.amount,
+                'lead_passenger': '',
                 'payment_status': 'PAID',
             })
     
@@ -714,6 +719,7 @@ def supplier_statement_pdf(supplier_id):
         _seen_pl_keys.add(_pl_key)
 
         booking = Booking.query.get(line.booking_id) if line.booking_id else None
+        _plg = (booking.lead_guest_name or f"{booking.lead_guest_first_name or ''} {booking.lead_guest_last_name or ''}".strip()) if booking else ''
         transactions.append({
             'type': 'cost',
             'date': line.created_at.date() if line.created_at else date.today(),
@@ -722,7 +728,8 @@ def supplier_statement_pdf(supplier_id):
             'service_type': line.service_type or 'N/A',
             'description': f"{line.service_type or 'Service'} - {booking.reference_number if booking else 'N/A'}",
             'amount': line.amount,
-            'payment_status': line.payment_status
+            'payment_status': line.payment_status,
+            'lead_passenger': _plg,
         })
 
     # Add ServiceConfirmation records not already covered by a prepayment line
@@ -741,6 +748,7 @@ def supplier_statement_pdf(supplier_id):
         # Skip zero-cost lines — cost was not recorded on this confirmation
         if not conf.cost_amount:
             continue
+        _clg = (booking.lead_guest_name or f"{booking.lead_guest_first_name or ''} {booking.lead_guest_last_name or ''}".strip()) if booking else ''
         transactions.append({
             'type': 'cost',
             'date': conf.created_at.date() if conf.created_at else date.today(),
@@ -749,9 +757,10 @@ def supplier_statement_pdf(supplier_id):
             'service_type': service_item.service_type if service_item else 'N/A',
             'description': f"{service_item.service_type if service_item else 'Service'} - {booking.reference_number if booking else 'N/A'}",
             'amount': conf.cost_amount,
-            'payment_status': 'PAID' if conf.is_paid else 'PENDING'
+            'payment_status': 'PAID' if conf.is_paid else 'PENDING',
+            'lead_passenger': _clg,
         })
-    
+
     for payment in supplier_payments:
         if payment.status == 'PAID':
             transactions.append({
@@ -762,7 +771,8 @@ def supplier_statement_pdf(supplier_id):
                 'service_type': 'PAYMENT',
                 'description': f"Payment - {payment.payment_method or 'N/A'}",
                 'amount': payment.amount,
-                'payment_status': 'PAID'
+                'payment_status': 'PAID',
+                'lead_passenger': '',
             })
     
     transactions.sort(key=lambda x: x['date'])
@@ -939,6 +949,7 @@ def supplier_statement_excel(supplier_id):
         _seen_pl_keys.add(_pl_key)
 
         booking = Booking.query.get(line.booking_id) if line.booking_id else None
+        _plg = (booking.lead_guest_name or f"{booking.lead_guest_first_name or ''} {booking.lead_guest_last_name or ''}".strip()) if booking else ''
         transactions.append({
             'type': 'cost',
             'date': line.created_at.date() if line.created_at else date.today(),
@@ -947,7 +958,8 @@ def supplier_statement_excel(supplier_id):
             'service_type': line.service_type or 'N/A',
             'description': f"{line.service_type or 'Service'} - {booking.reference_number if booking else 'N/A'}",
             'amount': line.amount,
-            'payment_status': line.payment_status
+            'payment_status': line.payment_status,
+            'lead_passenger': _plg,
         })
 
     # Add ServiceConfirmation records not already covered by a prepayment line
@@ -966,6 +978,7 @@ def supplier_statement_excel(supplier_id):
         # Skip zero-cost lines — cost was not recorded on this confirmation
         if not conf.cost_amount:
             continue
+        _clg = (booking.lead_guest_name or f"{booking.lead_guest_first_name or ''} {booking.lead_guest_last_name or ''}".strip()) if booking else ''
         transactions.append({
             'type': 'cost',
             'date': conf.created_at.date() if conf.created_at else date.today(),
@@ -974,9 +987,10 @@ def supplier_statement_excel(supplier_id):
             'service_type': service_item.service_type if service_item else 'N/A',
             'description': f"{service_item.service_type if service_item else 'Service'} - {booking.reference_number if booking else 'N/A'}",
             'amount': conf.cost_amount,
-            'payment_status': 'PAID' if conf.is_paid else 'PENDING'
+            'payment_status': 'PAID' if conf.is_paid else 'PENDING',
+            'lead_passenger': _clg,
         })
-    
+
     for payment in supplier_payments:
         if payment.status == 'PAID':
             transactions.append({
@@ -987,7 +1001,8 @@ def supplier_statement_excel(supplier_id):
                 'service_type': 'PAYMENT',
                 'description': f"Payment - {payment.payment_method or 'N/A'}",
                 'amount': payment.amount,
-                'payment_status': 'PAID'
+                'payment_status': 'PAID',
+                'lead_passenger': '',
             })
     
     transactions.sort(key=lambda x: x['date'])
