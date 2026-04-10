@@ -518,6 +518,9 @@ def supplier_statement(supplier_id):
 
         booking = Booking.query.get(line.booking_id) if line.booking_id else None
         _lg = (booking.lead_guest_name or f"{booking.lead_guest_first_name or ''} {booking.lead_guest_last_name or ''}".strip()) if booking else ''
+        _lg_svc_item = ServiceItem.query.get(line.service_item_id) if line.service_item_id else None
+        _lg_svc_desc = (_lg_svc_item.description or '').strip() if _lg_svc_item else ''
+        _lg_desc = _lg_svc_desc or f"{(line.service_type or 'Service').title()} — {booking.reference_number if booking else 'General'}"
         transactions.append({
             'type': 'cost',
             'date': line.created_at.date() if line.created_at else date.today(),
@@ -525,7 +528,7 @@ def supplier_statement(supplier_id):
             'booking_ref': booking.reference_number if booking else '',
             'booking_id': booking.id if booking else None,
             'service_type': line.service_type or 'SERVICE',
-            'description': f"{line.service_type or 'Service'} — {booking.reference_number if booking else 'General'}",
+            'description': _lg_desc,
             'amount': line.amount,
             'payment_status': line.payment_status,
             'lead_passenger': _lg,
@@ -548,6 +551,8 @@ def supplier_statement(supplier_id):
         if not conf.cost_amount:
             continue
         _lg2 = (booking.lead_guest_name or f"{booking.lead_guest_first_name or ''} {booking.lead_guest_last_name or ''}".strip()) if booking else ''
+        _lg2_svc_desc = (service_item.description or '').strip() if service_item else ''
+        _lg2_desc = _lg2_svc_desc or f"{(service_item.service_type if service_item else 'Service').title()} — {booking.reference_number if booking else 'General'}"
         transactions.append({
             'type': 'cost',
             'date': conf.created_at.date() if conf.created_at else date.today(),
@@ -555,7 +560,7 @@ def supplier_statement(supplier_id):
             'booking_ref': booking.reference_number if booking else '',
             'booking_id': booking.id if booking else None,
             'service_type': service_item.service_type if service_item else 'SERVICE',
-            'description': f"{service_item.service_type if service_item else 'Service'} — {booking.reference_number if booking else 'General'}",
+            'description': _lg2_desc,
             'amount': conf.cost_amount,
             'payment_status': 'PAID' if conf.is_paid else 'PENDING',
             'lead_passenger': _lg2,
@@ -720,13 +725,16 @@ def supplier_statement_pdf(supplier_id):
 
         booking = Booking.query.get(line.booking_id) if line.booking_id else None
         _plg = (booking.lead_guest_name or f"{booking.lead_guest_first_name or ''} {booking.lead_guest_last_name or ''}".strip()) if booking else ''
+        _pl_svc_item = ServiceItem.query.get(line.service_item_id) if line.service_item_id else None
+        _pl_svc_desc = (_pl_svc_item.description or '').strip() if _pl_svc_item else ''
+        _pl_desc = _pl_svc_desc or f"{(line.service_type or 'Service').title()} — {booking.reference_number if booking else 'General'}"
         transactions.append({
             'type': 'cost',
             'date': line.created_at.date() if line.created_at else date.today(),
-            'reference': line.confirmation_reference or line.invoice_reference or 'N/A',
-            'booking_ref': booking.reference_number if booking else 'N/A',
-            'service_type': line.service_type or 'N/A',
-            'description': f"{line.service_type or 'Service'} - {booking.reference_number if booking else 'N/A'}",
+            'reference': line.confirmation_reference or line.invoice_reference or '',
+            'booking_ref': booking.reference_number if booking else '',
+            'service_type': line.service_type or 'SERVICE',
+            'description': _pl_desc,
             'amount': line.amount,
             'payment_status': line.payment_status,
             'lead_passenger': _plg,
@@ -749,13 +757,15 @@ def supplier_statement_pdf(supplier_id):
         if not conf.cost_amount:
             continue
         _clg = (booking.lead_guest_name or f"{booking.lead_guest_first_name or ''} {booking.lead_guest_last_name or ''}".strip()) if booking else ''
+        _c_svc_desc = (service_item.description or '').strip() if service_item else ''
+        _c_desc = _c_svc_desc or f"{(service_item.service_type if service_item else 'Service').title()} — {booking.reference_number if booking else 'General'}"
         transactions.append({
             'type': 'cost',
             'date': conf.created_at.date() if conf.created_at else date.today(),
-            'reference': conf.confirmation_reference or 'N/A',
-            'booking_ref': booking.reference_number if booking else 'N/A',
-            'service_type': service_item.service_type if service_item else 'N/A',
-            'description': f"{service_item.service_type if service_item else 'Service'} - {booking.reference_number if booking else 'N/A'}",
+            'reference': conf.confirmation_reference or '',
+            'booking_ref': booking.reference_number if booking else '',
+            'service_type': service_item.service_type if service_item else 'SERVICE',
+            'description': _c_desc,
             'amount': conf.cost_amount,
             'payment_status': 'PAID' if conf.is_paid else 'PENDING',
             'lead_passenger': _clg,
@@ -766,10 +776,10 @@ def supplier_statement_pdf(supplier_id):
             transactions.append({
                 'type': 'payment',
                 'date': payment.payment_date,
-                'reference': payment.payment_reference or payment.invoice_number or 'N/A',
-                'booking_ref': '-',
+                'reference': payment.payment_reference or payment.invoice_number or '',
+                'booking_ref': '',
                 'service_type': 'PAYMENT',
-                'description': f"Payment - {payment.payment_method or 'N/A'}",
+                'description': f"Payment via {payment.payment_method or 'Transfer'}",
                 'amount': payment.amount,
                 'payment_status': 'PAID',
                 'lead_passenger': '',
@@ -950,13 +960,16 @@ def supplier_statement_excel(supplier_id):
 
         booking = Booking.query.get(line.booking_id) if line.booking_id else None
         _plg = (booking.lead_guest_name or f"{booking.lead_guest_first_name or ''} {booking.lead_guest_last_name or ''}".strip()) if booking else ''
+        _pl_svc_item = ServiceItem.query.get(line.service_item_id) if line.service_item_id else None
+        _pl_svc_desc = (_pl_svc_item.description or '').strip() if _pl_svc_item else ''
+        _pl_desc = _pl_svc_desc or f"{(line.service_type or 'Service').title()} — {booking.reference_number if booking else 'General'}"
         transactions.append({
             'type': 'cost',
             'date': line.created_at.date() if line.created_at else date.today(),
-            'reference': line.confirmation_reference or line.invoice_reference or 'N/A',
-            'booking_ref': booking.reference_number if booking else 'N/A',
-            'service_type': line.service_type or 'N/A',
-            'description': f"{line.service_type or 'Service'} - {booking.reference_number if booking else 'N/A'}",
+            'reference': line.confirmation_reference or line.invoice_reference or '',
+            'booking_ref': booking.reference_number if booking else '',
+            'service_type': line.service_type or 'SERVICE',
+            'description': _pl_desc,
             'amount': line.amount,
             'payment_status': line.payment_status,
             'lead_passenger': _plg,
@@ -979,13 +992,15 @@ def supplier_statement_excel(supplier_id):
         if not conf.cost_amount:
             continue
         _clg = (booking.lead_guest_name or f"{booking.lead_guest_first_name or ''} {booking.lead_guest_last_name or ''}".strip()) if booking else ''
+        _c_svc_desc = (service_item.description or '').strip() if service_item else ''
+        _c_desc = _c_svc_desc or f"{(service_item.service_type if service_item else 'Service').title()} — {booking.reference_number if booking else 'General'}"
         transactions.append({
             'type': 'cost',
             'date': conf.created_at.date() if conf.created_at else date.today(),
-            'reference': conf.confirmation_reference or 'N/A',
-            'booking_ref': booking.reference_number if booking else 'N/A',
-            'service_type': service_item.service_type if service_item else 'N/A',
-            'description': f"{service_item.service_type if service_item else 'Service'} - {booking.reference_number if booking else 'N/A'}",
+            'reference': conf.confirmation_reference or '',
+            'booking_ref': booking.reference_number if booking else '',
+            'service_type': service_item.service_type if service_item else 'SERVICE',
+            'description': _c_desc,
             'amount': conf.cost_amount,
             'payment_status': 'PAID' if conf.is_paid else 'PENDING',
             'lead_passenger': _clg,
@@ -996,10 +1011,10 @@ def supplier_statement_excel(supplier_id):
             transactions.append({
                 'type': 'payment',
                 'date': payment.payment_date,
-                'reference': payment.payment_reference or payment.invoice_number or 'N/A',
-                'booking_ref': '-',
+                'reference': payment.payment_reference or payment.invoice_number or '',
+                'booking_ref': '',
                 'service_type': 'PAYMENT',
-                'description': f"Payment - {payment.payment_method or 'N/A'}",
+                'description': f"Payment via {payment.payment_method or 'Transfer'}",
                 'amount': payment.amount,
                 'payment_status': 'PAID',
                 'lead_passenger': '',
