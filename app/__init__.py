@@ -27,19 +27,7 @@ def create_app():
     # Configure secret key and database URI
     app.secret_key = os.environ.get("SESSION_SECRET", "dev-key-for-testing")
 
-    # Determine the database URL — prefer NEW_DATABASE_URL if set (used for recovery)
-    _db_url = os.environ.get("NEW_DATABASE_URL") or os.environ.get("DATABASE_URL")
-    # Test the connection before committing to it; fall back to SQLite if unreachable
-    if _db_url and _db_url.startswith("postgresql"):
-        try:
-            import psycopg2
-            _conn = psycopg2.connect(_db_url, connect_timeout=5)
-            _conn.close()
-        except Exception as _e:
-            print(f"[DB] Primary database unreachable ({_e}). Falling back to SQLite.")
-            _db_url = "sqlite:///travelbookpro.db"
-
-    app.config["SQLALCHEMY_DATABASE_URI"] = _db_url or "sqlite:///travelbookpro.db"
+    app.config["SQLALCHEMY_DATABASE_URI"] = os.environ.get("DATABASE_URL")
     app.config["SQLALCHEMY_ENGINE_OPTIONS"] = {
         "pool_recycle": 300,
         "pool_pre_ping": True,
