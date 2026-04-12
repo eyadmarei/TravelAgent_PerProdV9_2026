@@ -580,56 +580,80 @@
                                 <div class="row">
                                     <div class="col-md-12">
                                         {% if data.segments and data.segments|length > 0 %}
-                                        <h6 class="mb-3"><i class="fas fa-route me-2"></i>Flight Itinerary</h6>
+                                        <h6 class="mb-3 fw-bold" style="color:#0B1F3B;"><i class="fas fa-route me-2" style="color:#F36B21;"></i>Flight Itinerary</h6>
                                         <div class="table-responsive">
-                                            <table class="table table-bordered">
-                                                <thead class="table-light">
-                                                    <tr>
-                                                        <th>#</th>
-                                                        <th>Flight</th>
-                                                        <th>From</th>
-                                                        <th>To</th>
-                                                        <th>Date</th>
-                                                        <th>Departure</th>
-                                                        <th>Arrival</th>
-                                                        <th>Class</th>
+                                            <table class="table table-bordered mb-0" style="font-size:0.82em; border-color:#dee2e6;">
+                                                <thead>
+                                                    <tr class="print-header" style="background:#0B1F3B; color:#fff; text-align:center;">
+                                                        <th rowspan="2" style="vertical-align:middle; background:#0B1F3B; color:#fff; border-color:#1a3a5c; min-width:28px;">#</th>
+                                                        <th rowspan="2" style="vertical-align:middle; background:#0B1F3B; color:#fff; border-color:#1a3a5c;">Flight No<br><small style="opacity:.75;font-weight:400;">رقم الطيارة</small></th>
+                                                        <th rowspan="2" style="vertical-align:middle; background:#0B1F3B; color:#fff; border-color:#1a3a5c;">PNR / Booking Ref<br><small style="opacity:.75;font-weight:400;">رقم الحجز</small></th>
+                                                        <th colspan="2" style="background:#112d52; color:#fff; border-color:#1a3a5c;">Departure &nbsp;·&nbsp; المغادرة</th>
+                                                        <th colspan="2" style="background:#112d52; color:#fff; border-color:#1a3a5c;">Arrival &nbsp;·&nbsp; الوصول</th>
+                                                        <th rowspan="2" style="vertical-align:middle; background:#0B1F3B; color:#fff; border-color:#1a3a5c;">Class<br><small style="opacity:.75;font-weight:400;">الدرجة</small></th>
+                                                        <th rowspan="2" style="vertical-align:middle; background:#0B1F3B; color:#fff; border-color:#1a3a5c;">Baggage<br><small style="opacity:.75;font-weight:400;">الوزن</small></th>
+                                                        <th rowspan="2" style="vertical-align:middle; background:#0B1F3B; color:#fff; border-color:#1a3a5c;">Meal<br><small style="opacity:.75;font-weight:400;">الوجبة</small></th>
+                                                    </tr>
+                                                    <tr class="print-header" style="background:#0B1F3B; color:#fff; text-align:center; font-size:0.9em;">
+                                                        <th style="background:#1a3a5c; color:#fff; border-color:#2a4a6c;">City &amp; Terminal<br><small style="opacity:.75;font-weight:400;">المدينة · المبنى</small></th>
+                                                        <th style="background:#1a3a5c; color:#fff; border-color:#2a4a6c;">Date &amp; Time<br><small style="opacity:.75;font-weight:400;">التاريخ والساعة</small></th>
+                                                        <th style="background:#1a3a5c; color:#fff; border-color:#2a4a6c;">City &amp; Terminal<br><small style="opacity:.75;font-weight:400;">المدينة · المبنى</small></th>
+                                                        <th style="background:#1a3a5c; color:#fff; border-color:#2a4a6c;">Date &amp; Time<br><small style="opacity:.75;font-weight:400;">التاريخ والساعة</small></th>
                                                     </tr>
                                                 </thead>
                                                 <tbody>
                                                     {% for segment in data.segments %}
-                                                    <tr>
-                                                        <td>{{ loop.index }}</td>
-                                                        <td>{{ segment.flight_number or 'N/A' }}</td>
-                                                        <td>{{ segment.departure_city or segment.from or segment.departure_airport or 'N/A' }}{% if segment.departure_terminal %} (T{{ segment.departure_terminal }}){% endif %}</td>
-                                                        <td>{{ segment.arrival_city or segment.to or segment.arrival_airport or 'N/A' }}{% if segment.arrival_terminal %} (T{{ segment.arrival_terminal }}){% endif %}</td>
-                                                        <td>{{ segment.date or segment.flight_date or 'N/A' }}</td>
-                                                        <td>{{ segment.departure_time or 'N/A' }}</td>
-                                                        <td>{{ segment.arrival_time or 'N/A' }}</td>
-                                                        <td>{{ segment.class or segment.travel_class or 'Economy' }}</td>
+                                                    <tr style="{% if loop.index is odd %}background:#f9fbfd;{% else %}background:#fff;{% endif %} vertical-align:middle; text-align:center;">
+                                                        <td class="fw-bold" style="color:#0B1F3B;">{{ loop.index }}</td>
+                                                        <td class="fw-bold" style="color:#0B1F3B; white-space:nowrap;">{{ segment.flight_number or '—' }}</td>
+                                                        <td style="font-family:monospace; font-weight:600; color:#F36B21; white-space:nowrap;">{{ segment.pnr or data.pnr or data.booking_reference or data.confirmation_reference or '—' }}</td>
+                                                        <td class="text-start">
+                                                            <strong>{{ segment.departure_city or segment.from or segment.departure_airport or '—' }}</strong>
+                                                            {% if segment.departure_terminal %}
+                                                            <br><span class="badge" style="background:#e8f0fb; color:#0B1F3B; font-size:0.75em; font-weight:600;">T{{ segment.departure_terminal }}</span>
+                                                            {% endif %}
+                                                        </td>
+                                                        <td>
+                                                            <div style="color:#555; font-size:0.9em;">{{ segment.flight_date or segment.date or '—' }}</div>
+                                                            <div class="fw-bold" style="color:#0B1F3B; font-size:1.05em;">{{ segment.departure_time or '—' }}</div>
+                                                        </td>
+                                                        <td class="text-start">
+                                                            <strong>{{ segment.arrival_city or segment.to or segment.arrival_airport or '—' }}</strong>
+                                                            {% if segment.arrival_terminal %}
+                                                            <br><span class="badge" style="background:#e8f0fb; color:#0B1F3B; font-size:0.75em; font-weight:600;">T{{ segment.arrival_terminal }}</span>
+                                                            {% endif %}
+                                                        </td>
+                                                        <td>
+                                                            <div style="color:#555; font-size:0.9em;">{{ segment.arrival_date or segment.flight_date or segment.date or '—' }}</div>
+                                                            <div class="fw-bold" style="color:#0B1F3B; font-size:1.05em;">{{ segment.arrival_time or '—' }}</div>
+                                                        </td>
+                                                        <td><span class="badge" style="background:#0B1F3B; color:#fff; padding:4px 8px;">{{ segment.class or segment.travel_class or 'Economy' }}</span></td>
+                                                        <td style="white-space:nowrap; font-weight:600;">{{ segment.baggage_allowance or segment.baggage or data.baggage_allowance or data.baggage or '—' }}</td>
+                                                        <td style="font-weight:600;">{{ segment.meal or data.meal or '—' }}</td>
                                                     </tr>
                                                     {% endfor %}
                                                 </tbody>
                                             </table>
                                         </div>
                                         {% endif %}
-                                        
+
                                         {% if data.passengers and data.passengers|length > 0 %}
-                                        <h6 class="mt-4 mb-3"><i class="fas fa-users me-2"></i>Passengers</h6>
+                                        <h6 class="mt-4 mb-2 fw-bold" style="color:#0B1F3B;"><i class="fas fa-users me-2" style="color:#F36B21;"></i>Passengers &amp; Ticket Numbers &nbsp;·&nbsp; الركاب وأرقام التذاكر</h6>
                                         <div class="table-responsive">
-                                            <table class="table table-bordered">
-                                                <thead class="table-light">
+                                            <table class="table table-bordered mb-0" style="font-size:0.85em;">
+                                                <thead class="print-header" style="background:#0B1F3B; color:#fff; text-align:center;">
                                                     <tr>
-                                                        <th>#</th>
-                                                        <th>Passenger Name</th>
-                                                        <th>Ticket Number</th>
+                                                        <th style="background:#0B1F3B; color:#fff; width:40px;">#</th>
+                                                        <th style="background:#0B1F3B; color:#fff; text-align:left;">Passenger Name &nbsp;·&nbsp; اسم الراكب</th>
+                                                        <th style="background:#0B1F3B; color:#fff;">Ticket Number &nbsp;·&nbsp; رقم التذكرة</th>
                                                     </tr>
                                                 </thead>
                                                 <tbody>
                                                     {% for pax in data.passengers %}
-                                                    <tr>
-                                                        <td>{{ loop.index }}</td>
-                                                        <td>{{ pax.name if pax.name else pax }}</td>
-                                                        <td>{{ pax.ticket_number if pax.ticket_number else 'E-Ticket' }}</td>
+                                                    <tr style="{% if loop.index is odd %}background:#f9fbfd;{% else %}background:#fff;{% endif %}">
+                                                        <td class="text-center fw-bold" style="color:#0B1F3B;">{{ loop.index }}</td>
+                                                        <td style="font-weight:600;">{{ pax.name if pax.name else pax }}</td>
+                                                        <td class="text-center" style="font-family:monospace; font-weight:700; color:#F36B21; font-size:1.0em; letter-spacing:0.5px;">{{ pax.ticket_number if pax.ticket_number else '—' }}</td>
                                                     </tr>
                                                     {% endfor %}
                                                 </tbody>
