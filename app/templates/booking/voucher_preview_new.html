@@ -16,151 +16,129 @@
 }
 
 @media print {
+    /* ── Force colors to print ── */
     * {
         -webkit-print-color-adjust: exact !important;
         print-color-adjust: exact !important;
         color-adjust: exact !important;
     }
-    
+
+    /* ── CRITICAL: Kill flex/height layout that causes blank pages ──
+       base.html sets body { display:flex; min-height:100vh } which
+       creates an empty full-page before content. Override completely. */
+    html {
+        display: block !important;
+        min-height: 0 !important;
+        height: auto !important;
+    }
     body {
-        -webkit-print-color-adjust: exact !important;
-        print-color-adjust: exact !important;
-        color-adjust: exact !important;
+        display: block !important;
+        min-height: 0 !important;
+        height: auto !important;
+        margin: 0 !important;
+        padding: 0 !important;
         background: white !important;
     }
-    
-    .no-print, .navbar, .sidebar, footer, .btn, nav {
-        display: none !important;
+    .app-container {
+        display: block !important;
+        min-height: 0 !important;
+        height: auto !important;
+        flex: none !important;
     }
-    
+    #content {
+        display: block !important;
+        margin-left: 0 !important;
+        min-height: 0 !important;
+        height: auto !important;
+        flex: none !important;
+        padding: 0 !important;
+    }
+
+    /* ── Hide all navigation & UI chrome ── */
+    #sidebar, #sidebar-overlay, #main-sidebar-toggle,
+    .no-print, .navbar, nav, footer, .btn,
+    .burger-toggle-container, .burger-menu-btn, .theme-btn,
+    .app-container > nav, .row.mb-4:first-child,
+    *[style*="position: fixed"], *[style*="position:fixed"],
+    .fixed-bottom, .fixed-top, .sticky-top,
+    .ai-chat-widget, .toast-container, .modal, .modal-backdrop {
+        display: none !important;
+        visibility: hidden !important;
+        height: 0 !important;
+        overflow: hidden !important;
+        position: static !important;
+    }
+
+    /* ── Voucher content area ── */
     #voucherContent {
         margin: 0 !important;
-        padding: 15px !important;
+        padding: 0 !important;
         box-shadow: none !important;
         border: none !important;
     }
-    
+    .container, .container-fluid {
+        max-width: 100% !important;
+        padding: 0 !important;
+        margin: 0 !important;
+    }
+    .col-md-9, .col-md-12, .col-md-3, .col-md-6 {
+        width: 100% !important;
+        max-width: 100% !important;
+        flex: none !important;
+    }
+
+    /* ── Cards ── */
     .card {
         border: 1px solid #dee2e6 !important;
         box-shadow: none !important;
+        page-break-inside: avoid;
     }
-    
     .card-header {
         background-color: #0B1F3B !important;
-        -webkit-print-color-adjust: exact !important;
-        print-color-adjust: exact !important;
-        color-adjust: exact !important;
+        color: #FFFFFF !important;
         border: 2px solid #0B1F3B !important;
     }
-    
-    .card-header h5, .card-header th {
-        color: #FFFFFF !important;
-    }
-    
-    .print-header {
-        background-color: #0B1F3B !important;
-        -webkit-print-color-adjust: exact !important;
-        print-color-adjust: exact !important;
-        color-adjust: exact !important;
-    }
-    
-    .print-header th {
-        background-color: #0B1F3B !important;
-        color: #FFFFFF !important;
-        -webkit-print-color-adjust: exact !important;
-        print-color-adjust: exact !important;
-    }
-    
+    .card-header h5, .card-header th, .card-header * { color: #FFFFFF !important; }
+
+    /* ── Table headers ── */
+    .print-header, .print-header th, .print-header td,
     table thead tr.print-header,
-    table thead tr[style*="background-color: #0B1F3B"],
-    table thead tr[style*="background-color:#0B1F3B"] {
-        background-color: #0B1F3B !important;
-        -webkit-print-color-adjust: exact !important;
-        print-color-adjust: exact !important;
-    }
-    
-    table thead tr.print-header th,
     table thead tr[style*="background-color: #0B1F3B"] th,
     table thead tr[style*="background-color:#0B1F3B"] th {
-        color: #FFFFFF !important;
         background-color: #0B1F3B !important;
-        -webkit-print-color-adjust: exact !important;
+        color: #FFFFFF !important;
         border: 1px solid #0B1F3B !important;
     }
-    
     .print-subheader th {
         background-color: #f0f0f0 !important;
         color: #0B1F3B !important;
         font-weight: bold !important;
         border: 1px solid #ccc !important;
-        -webkit-print-color-adjust: exact !important;
     }
-    
-    td[style*="background-color: #f8f9fa"],
-    td[style*="background-color:#f8f9fa"],
-    th[style*="background-color: #f8f9fa"],
-    th[style*="background-color:#f8f9fa"] {
+
+    /* ── Tables ── */
+    .table-bordered { border-collapse: collapse !important; }
+    .table-bordered td, .table-bordered th { border: 1px solid #333 !important; }
+    .table td, .table th { border: 1px solid #dee2e6 !important; padding: 6px !important; }
+    .table { page-break-inside: avoid; }
+
+    /* ── Badges ── */
+    .badge { border: 1px solid currentColor !important; }
+    .badge.bg-success { background-color: #198754 !important; color: white !important; }
+    .badge.bg-primary { background-color: #0B1F3B !important; color: white !important; }
+    .badge.bg-warning { background-color: #ffc107 !important; }
+
+    /* ── Misc ── */
+    .bg-light, td[style*="background-color: #f8f9fa"], th[style*="background-color: #f8f9fa"] {
         background-color: #f0f0f0 !important;
-        -webkit-print-color-adjust: exact !important;
     }
-    
-    .badge {
-        -webkit-print-color-adjust: exact !important;
-        print-color-adjust: exact !important;
-        border: 1px solid currentColor !important;
-    }
-    
-    .badge.bg-success {
-        background-color: #198754 !important;
-        color: white !important;
-    }
-    
-    .table-bordered {
-        border-collapse: collapse !important;
-    }
-    
-    .table-bordered td, .table-bordered th {
-        border: 1px solid #333 !important;
-    }
-    
-    .container-fluid {
-        max-width: 100% !important;
-        padding: 0 !important;
-    }
+    .text-primary, [style*="color: #F36B21"] { color: #F36B21 !important; }
+    .row.mt-4.pt-4 { page-break-inside: avoid; }
+}
 
-    /* Kill the full-height layout that causes blank pages */
-    body {
-        display: block !important;
-        min-height: 0 !important;
-        height: auto !important;
-    }
-
-    .app-container {
-        display: block !important;
-        min-height: 0 !important;
-        height: auto !important;
-    }
-
-    #sidebar, #sidebar-overlay, #main-sidebar-toggle {
-        display: none !important;
-    }
-
-    #content {
-        margin-left: 0 !important;
-        min-height: 0 !important;
-        height: auto !important;
-        display: block !important;
-    }
-
-    main {
-        margin: 0 !important;
-        padding: 0 !important;
-    }
-
-    @page {
-        margin: 0.5in;
-        size: A4;
-    }
+@page {
+    size: A4 portrait;
+    margin: 10mm;
 }
 </style>
 {% endblock %}
@@ -1157,76 +1135,4 @@ document.addEventListener('DOMContentLoaded', function() {
     });
 });
 </script>
-
-<style>
-@media print {
-    /* Hide navigation and buttons */
-    .btn, nav, .breadcrumb, footer, .sidebar, .navbar, .top-bar, .theme-toggle, .help-btn, .logout-btn, 
-    a[href*="logout"], a[href*="help"], .fa-sign-out-alt, .fa-question-circle,
-    header, .header, #header, .nav-container, .navigation,
-    .burger-toggle-container, .burger-menu-btn, .theme-btn, #sidebar, #main-sidebar-toggle,
-    .app-container > nav, .row.mb-4:first-child { display: none !important; visibility: hidden !important; height: 0 !important; overflow: hidden !important; }
-    
-    /* Force print colors */
-    * { -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; color-adjust: exact !important; }
-    
-    /* Preserve card styling */
-    .card { box-shadow: none !important; }
-    #voucherContent { border: 1px solid #ddd !important; }
-    #voucherContent .card { border: 2px solid #0B1F3B !important; }
-    
-    /* Preserve header colors */
-    .card-header[style*="background-color: #0B1F3B"] {
-        background-color: #0B1F3B !important;
-        color: #FFFFFF !important;
-    }
-    .card-header[style*="background-color: #0B1F3B"] * {
-        color: #FFFFFF !important;
-    }
-    
-    /* Preserve table styling */
-    .table thead { background-color: #f8f9fa !important; }
-    .table thead th { background-color: #f8f9fa !important; border-bottom: 2px solid #dee2e6 !important; }
-    .table td, .table th { border: 1px solid #dee2e6 !important; padding: 8px !important; }
-    
-    /* Preserve badges */
-    .badge.bg-success { background-color: #198754 !important; color: white !important; }
-    .badge.bg-primary { background-color: #0B1F3B !important; color: white !important; }
-    .badge.bg-warning { background-color: #ffc107 !important; }
-    .badge.bg-info { background-color: #0dcaf0 !important; }
-    
-    /* Preserve info boxes */
-    .bg-light { background-color: #f8f9fa !important; }
-    .text-center.p-3.rounded { border: 1px solid #dee2e6 !important; background-color: #f8f9fa !important; }
-    
-    /* Preserve colored text */
-    .text-primary, [style*="color: #F36B21"] { color: #F36B21 !important; }
-    
-    /* Layout adjustments */
-    .container, .container-fluid { max-width: 100% !important; padding: 0 !important; margin: 0 !important; }
-    body { background: white !important; padding-top: 0 !important; margin-top: 0 !important; }
-    .col-md-9, .col-md-12, .col-md-3, .col-md-6 { width: 100% !important; max-width: 100% !important; flex: none !important; }
-    .main-content { margin-left: 0 !important; padding-top: 0 !important; }
-    .app-container { display: block !important; }
-    
-    /* Page breaks */
-    .table { page-break-inside: avoid; }
-    .row.mt-4.pt-4 { page-break-inside: avoid; }
-    .card { page-break-inside: avoid; }
-
-    /* Hide ALL fixed/floating UI elements (chatbot, fab buttons, modals, toasts) */
-    *[style*="position: fixed"],
-    *[style*="position:fixed"],
-    .fixed-bottom, .fixed-top, .sticky-top,
-    .ai-chat-widget, .ai-chat-toggle-btn, .ai-chat-btn,
-    #ai-chat-widget, #chat-widget, .chat-widget,
-    .menu-button-float,
-    .fab, .fab-btn, [class*="chatbot"], [id*="chat"],
-    .toast-container, .modal, .modal-backdrop { display: none !important; }
-}
-@page {
-    size: A4 portrait;
-    margin: 10mm;
-}
-</style>
 {% endblock %}
