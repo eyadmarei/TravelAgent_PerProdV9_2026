@@ -16,10 +16,25 @@ def supplier_redirect(supplier_id):
     return redirect(url_for('finance.supplier_details', supplier_id=supplier_id))
 
 @main_bp.route('/')
-@login_required
 def index():
-    """Home page - redirect to hub"""
-    return redirect(url_for('main.hub'))
+    """Home page - returns 200 with auto-redirect for Replit preview compatibility"""
+    from flask_login import current_user
+    if current_user.is_authenticated:
+        dest = url_for('main.hub')
+    else:
+        dest = url_for('auth.login')
+    return f'''<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta http-equiv="refresh" content="0;url={dest}">
+<style>body{{margin:0;background:#0B1F3B;display:flex;align-items:center;justify-content:center;height:100vh;font-family:sans-serif;color:white;}}</style>
+</head>
+<body>
+<script>window.location.replace("{dest}");</script>
+<p>Loading Arab Travel Group...</p>
+</body>
+</html>''', 200
 
 @main_bp.route('/hub')
 @login_required
