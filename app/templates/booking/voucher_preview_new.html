@@ -580,92 +580,105 @@
                                 <div class="row">
                                     <div class="col-md-12">
                                         {% if data.segments and data.segments|length > 0 %}
-                                        <!-- Flight Itinerary - modern card-style rows -->
-                                        <div style="background:#0B1F3B; border-radius:10px 10px 0 0; padding:14px 18px 10px; display:flex; align-items:center; gap:10px;">
-                                            <i class="fas fa-plane" style="color:#F36B21; font-size:1.1em;"></i>
-                                            <span style="color:#fff; font-weight:700; font-size:0.95em; letter-spacing:0.5px; text-transform:uppercase;">Flight Itinerary</span>
-                                            <span style="color:#8ba3c1; font-size:0.8em; margin-left:4px;">· {{ data.segments|length }} segment{{ 's' if data.segments|length != 1 else '' }}</span>
-                                        </div>
-                                        <div style="border:1px solid #dee2e6; border-top:none; border-radius:0 0 10px 10px; overflow:hidden; margin-bottom:0;">
-                                            <!-- Column labels -->
-                                            <div style="display:grid; grid-template-columns:38px 90px 110px 1fr 16px 1fr 80px 110px 60px; background:#f0f4f8; border-bottom:1px solid #dee2e6; padding:6px 12px; font-size:0.72em; font-weight:700; text-transform:uppercase; letter-spacing:0.5px; color:#6b7f96; gap:8px; align-items:center;">
-                                                <div>#</div>
-                                                <div><i class="fas fa-hashtag me-1"></i>Flight</div>
-                                                <div><i class="fas fa-qrcode me-1"></i>PNR / Ref</div>
-                                                <div><i class="fas fa-plane-departure me-1"></i>Departure</div>
-                                                <div></div>
-                                                <div><i class="fas fa-plane-arrival me-1"></i>Arrival</div>
-                                                <div><i class="fas fa-chair me-1"></i>Class</div>
-                                                <div><i class="fas fa-suitcase me-1"></i>Baggage</div>
-                                                <div><i class="fas fa-utensils me-1"></i>Meal</div>
-                                            </div>
-                                            {% for segment in data.segments %}
-                                            <div style="display:grid; grid-template-columns:38px 90px 110px 1fr 16px 1fr 80px 110px 60px; padding:12px 12px; gap:8px; align-items:center; border-bottom:{{ '1px solid #eef2f6' if not loop.last else 'none' }}; background:{{ '#fafcff' if loop.index is odd else '#ffffff' }};">
-                                                <!-- # -->
-                                                <div style="width:26px; height:26px; background:#0B1F3B; color:#fff; border-radius:50%; display:flex; align-items:center; justify-content:center; font-size:0.8em; font-weight:700;">{{ loop.index }}</div>
-                                                <!-- Flight Number -->
-                                                <div>
-                                                    <div style="font-weight:800; font-size:1.0em; color:#F36B21; letter-spacing:0.5px;">{{ segment.flight_number or '—' }}</div>
-                                                    {% if segment.airline %}<div style="font-size:0.72em; color:#888; margin-top:1px;">{{ segment.airline }}</div>{% endif %}
-                                                </div>
-                                                <!-- PNR -->
-                                                <div style="font-family:'Courier New', monospace; font-weight:700; font-size:0.88em; color:#0B1F3B; background:#e8f0fb; padding:3px 7px; border-radius:5px; text-align:center; letter-spacing:1px;">{{ segment.pnr or data.pnr or data.booking_reference or data.confirmation_reference or '—' }}</div>
-                                                <!-- Departure -->
-                                                <div>
-                                                    <div style="font-weight:700; font-size:0.95em; color:#0B1F3B;">{{ segment.departure_city or segment.from or segment.departure_airport or '—' }}</div>
-                                                    {% if segment.departure_terminal %}<div style="font-size:0.72em; color:#666; margin-top:1px;">Terminal {{ segment.departure_terminal }}</div>{% endif %}
-                                                    <div style="margin-top:4px; display:flex; align-items:baseline; gap:5px;">
-                                                        <span style="font-size:0.72em; color:#888;">{{ segment.flight_date or segment.date or '' }}</span>
-                                                        <span style="font-weight:700; font-size:1.05em; color:#0B1F3B;">{{ segment.departure_time or '—' }}</span>
-                                                    </div>
-                                                </div>
-                                                <!-- Arrow -->
-                                                <div style="text-align:center; color:#F36B21; font-size:0.9em;">&#8594;</div>
-                                                <!-- Arrival -->
-                                                <div>
-                                                    <div style="font-weight:700; font-size:0.95em; color:#0B1F3B;">{{ segment.arrival_city or segment.to or segment.arrival_airport or '—' }}</div>
-                                                    {% if segment.arrival_terminal %}<div style="font-size:0.72em; color:#666; margin-top:1px;">Terminal {{ segment.arrival_terminal }}</div>{% endif %}
-                                                    <div style="margin-top:4px; display:flex; align-items:baseline; gap:5px;">
-                                                        <span style="font-size:0.72em; color:#888;">{{ segment.arrival_date or segment.flight_date or segment.date or '' }}</span>
-                                                        <span style="font-weight:700; font-size:1.05em; color:#0B1F3B;">{{ segment.arrival_time or '—' }}</span>
-                                                    </div>
-                                                </div>
-                                                <!-- Class -->
-                                                <div>
-                                                    {% set cls = segment.class or segment.travel_class or 'Economy' %}
-                                                    <span style="background:{% if 'Business' in cls or 'First' in cls %}#F36B21{% else %}#0B1F3B{% endif %}; color:#fff; font-size:0.72em; font-weight:700; padding:3px 8px; border-radius:12px; white-space:nowrap; text-transform:uppercase;">{{ cls }}</span>
-                                                </div>
-                                                <!-- Baggage -->
-                                                <div style="font-size:0.82em; font-weight:600; color:#333;">{{ segment.baggage_allowance or segment.baggage or data.baggage_allowance or data.baggage or '—' }}</div>
-                                                <!-- Meal -->
-                                                <div style="font-size:0.82em; font-weight:600; color:#333; text-align:center;">{{ segment.meal or data.meal or '—' }}</div>
-                                            </div>
-                                            {% endfor %}
-                                        </div>
+                                        <!-- Flight Itinerary -->
+                                        <table width="100%" cellspacing="0" cellpadding="0" style="border-collapse:separate; border-spacing:0; border-radius:10px; overflow:hidden; border:1px solid #dee2e6; margin-bottom:0;">
+                                            <thead>
+                                                <tr style="background:#0B1F3B;" class="print-header">
+                                                    <th colspan="9" style="background:#0B1F3B; color:#fff; padding:12px 16px; font-size:0.88em; font-weight:700; letter-spacing:0.8px; text-transform:uppercase; border:none;">
+                                                        <i class="fas fa-plane" style="color:#F36B21; margin-right:8px;"></i>Flight Itinerary
+                                                        <span style="color:#8ba3c1; font-weight:400; font-size:0.85em; margin-left:8px;">· {{ data.segments|length }} segment{{ 's' if data.segments|length != 1 else '' }}</span>
+                                                    </th>
+                                                </tr>
+                                                <tr style="background:#f0f4f8;">
+                                                    <th style="padding:7px 8px; font-size:0.7em; font-weight:700; text-transform:uppercase; letter-spacing:0.5px; color:#6b7f96; border-bottom:1px solid #dee2e6; border-right:1px solid #dee2e6; text-align:center; width:4%;">#</th>
+                                                    <th style="padding:7px 8px; font-size:0.7em; font-weight:700; text-transform:uppercase; letter-spacing:0.5px; color:#6b7f96; border-bottom:1px solid #dee2e6; border-right:1px solid #dee2e6; width:10%;"><i class="fas fa-hashtag" style="margin-right:4px;"></i>Flight</th>
+                                                    <th style="padding:7px 8px; font-size:0.7em; font-weight:700; text-transform:uppercase; letter-spacing:0.5px; color:#6b7f96; border-bottom:1px solid #dee2e6; border-right:1px solid #dee2e6; text-align:center; width:11%;"><i class="fas fa-qrcode" style="margin-right:4px;"></i>PNR / Ref</th>
+                                                    <th style="padding:7px 8px; font-size:0.7em; font-weight:700; text-transform:uppercase; letter-spacing:0.5px; color:#6b7f96; border-bottom:1px solid #dee2e6; border-right:1px solid #dee2e6; width:18%;"><i class="fas fa-plane-departure" style="margin-right:4px;"></i>Departure</th>
+                                                    <th style="padding:7px 8px; font-size:0.7em; border-bottom:1px solid #dee2e6; border-right:1px solid #dee2e6; width:3%; text-align:center;"></th>
+                                                    <th style="padding:7px 8px; font-size:0.7em; font-weight:700; text-transform:uppercase; letter-spacing:0.5px; color:#6b7f96; border-bottom:1px solid #dee2e6; border-right:1px solid #dee2e6; width:18%;"><i class="fas fa-plane-arrival" style="margin-right:4px;"></i>Arrival</th>
+                                                    <th style="padding:7px 8px; font-size:0.7em; font-weight:700; text-transform:uppercase; letter-spacing:0.5px; color:#6b7f96; border-bottom:1px solid #dee2e6; border-right:1px solid #dee2e6; text-align:center; width:8%;"><i class="fas fa-chair" style="margin-right:4px;"></i>Class</th>
+                                                    <th style="padding:7px 8px; font-size:0.7em; font-weight:700; text-transform:uppercase; letter-spacing:0.5px; color:#6b7f96; border-bottom:1px solid #dee2e6; border-right:1px solid #dee2e6; width:16%;"><i class="fas fa-suitcase" style="margin-right:4px;"></i>Baggage</th>
+                                                    <th style="padding:7px 8px; font-size:0.7em; font-weight:700; text-transform:uppercase; letter-spacing:0.5px; color:#6b7f96; border-bottom:1px solid #dee2e6; text-align:center; width:10%;"><i class="fas fa-utensils" style="margin-right:4px;"></i>Meal</th>
+                                                </tr>
+                                            </thead>
+                                            <tbody>
+                                                {% for segment in data.segments %}
+                                                <tr style="background:{{ '#fafcff' if loop.index is odd else '#ffffff' }}; vertical-align:middle;">
+                                                    <!-- # -->
+                                                    <td style="padding:11px 8px; border-bottom:{{ '1px solid #eef2f6' if not loop.last else 'none' }}; border-right:1px solid #eef2f6; text-align:center;">
+                                                        <span style="display:inline-block; width:22px; height:22px; background:#0B1F3B; color:#fff; border-radius:50%; font-size:0.75em; font-weight:700; line-height:22px; text-align:center;">{{ loop.index }}</span>
+                                                    </td>
+                                                    <!-- Flight -->
+                                                    <td style="padding:11px 8px; border-bottom:{{ '1px solid #eef2f6' if not loop.last else 'none' }}; border-right:1px solid #eef2f6;">
+                                                        <div style="font-weight:800; font-size:0.95em; color:#F36B21; letter-spacing:0.5px;">{{ segment.flight_number or '—' }}</div>
+                                                        {% if segment.airline %}<div style="font-size:0.7em; color:#999; margin-top:2px;">{{ segment.airline }}</div>{% endif %}
+                                                    </td>
+                                                    <!-- PNR -->
+                                                    <td style="padding:11px 8px; border-bottom:{{ '1px solid #eef2f6' if not loop.last else 'none' }}; border-right:1px solid #eef2f6; text-align:center;">
+                                                        <span style="font-family:'Courier New',monospace; font-weight:700; font-size:0.82em; color:#0B1F3B; background:#e8f0fb; padding:3px 6px; border-radius:4px; letter-spacing:0.5px; white-space:nowrap;">{{ segment.pnr or data.pnr or data.booking_reference or data.confirmation_reference or '—' }}</span>
+                                                    </td>
+                                                    <!-- Departure -->
+                                                    <td style="padding:11px 8px; border-bottom:{{ '1px solid #eef2f6' if not loop.last else 'none' }}; border-right:1px solid #eef2f6;">
+                                                        <div style="font-weight:700; font-size:0.9em; color:#0B1F3B;">{{ segment.departure_city or segment.from or segment.departure_airport or '—' }}</div>
+                                                        {% if segment.departure_terminal %}<div style="font-size:0.68em; color:#888; margin-top:1px;">Terminal {{ segment.departure_terminal }}</div>{% endif %}
+                                                        <div style="margin-top:5px;">
+                                                            <span style="font-size:0.7em; color:#999;">{{ segment.flight_date or segment.date or '' }}</span>
+                                                            <span style="font-weight:700; font-size:0.9em; color:#0B1F3B; margin-left:4px;">{{ segment.departure_time or '' }}</span>
+                                                        </div>
+                                                    </td>
+                                                    <!-- Arrow -->
+                                                    <td style="padding:11px 4px; border-bottom:{{ '1px solid #eef2f6' if not loop.last else 'none' }}; border-right:1px solid #eef2f6; text-align:center; font-size:1.1em; color:#F36B21; font-weight:700;">&#8594;</td>
+                                                    <!-- Arrival -->
+                                                    <td style="padding:11px 8px; border-bottom:{{ '1px solid #eef2f6' if not loop.last else 'none' }}; border-right:1px solid #eef2f6;">
+                                                        <div style="font-weight:700; font-size:0.9em; color:#0B1F3B;">{{ segment.arrival_city or segment.to or segment.arrival_airport or '—' }}</div>
+                                                        {% if segment.arrival_terminal %}<div style="font-size:0.68em; color:#888; margin-top:1px;">Terminal {{ segment.arrival_terminal }}</div>{% endif %}
+                                                        <div style="margin-top:5px;">
+                                                            <span style="font-size:0.7em; color:#999;">{{ segment.arrival_date or segment.flight_date or segment.date or '' }}</span>
+                                                            <span style="font-weight:700; font-size:0.9em; color:#0B1F3B; margin-left:4px;">{{ segment.arrival_time or '' }}</span>
+                                                        </div>
+                                                    </td>
+                                                    <!-- Class -->
+                                                    <td style="padding:11px 8px; border-bottom:{{ '1px solid #eef2f6' if not loop.last else 'none' }}; border-right:1px solid #eef2f6; text-align:center;">
+                                                        {% set cls = segment.class or segment.travel_class or 'Economy' %}
+                                                        <span style="background:{% if 'Business' in cls or 'First' in cls %}#F36B21{% else %}#0B1F3B{% endif %}; color:#fff; font-size:0.68em; font-weight:700; padding:3px 7px; border-radius:10px; text-transform:uppercase; white-space:nowrap; -webkit-print-color-adjust:exact; print-color-adjust:exact;">{{ cls }}</span>
+                                                    </td>
+                                                    <!-- Baggage -->
+                                                    <td style="padding:11px 8px; border-bottom:{{ '1px solid #eef2f6' if not loop.last else 'none' }}; border-right:1px solid #eef2f6; font-size:0.8em; font-weight:600; color:#333;">{{ segment.baggage_allowance or segment.baggage or data.baggage_allowance or data.baggage or '—' }}</td>
+                                                    <!-- Meal -->
+                                                    <td style="padding:11px 8px; border-bottom:{{ '1px solid #eef2f6' if not loop.last else 'none' }}; font-size:0.82em; font-weight:600; color:#333; text-align:center;">{{ segment.meal or data.meal or '—' }}</td>
+                                                </tr>
+                                                {% endfor %}
+                                            </tbody>
+                                        </table>
                                         {% endif %}
 
                                         {% if data.passengers and data.passengers|length > 0 %}
-                                        <!-- Passengers - modern card list -->
-                                        <div style="margin-top:20px;">
-                                            <div style="background:#0B1F3B; border-radius:10px 10px 0 0; padding:12px 18px; display:flex; align-items:center; gap:10px;">
-                                                <i class="fas fa-users" style="color:#F36B21; font-size:1.0em;"></i>
-                                                <span style="color:#fff; font-weight:700; font-size:0.95em; letter-spacing:0.5px; text-transform:uppercase;">Passengers &amp; Ticket Numbers</span>
-                                            </div>
-                                            <div style="border:1px solid #dee2e6; border-top:none; border-radius:0 0 10px 10px; overflow:hidden;">
-                                                <div style="display:grid; grid-template-columns:38px 1fr 200px; background:#f0f4f8; border-bottom:1px solid #dee2e6; padding:6px 12px; font-size:0.72em; font-weight:700; text-transform:uppercase; letter-spacing:0.5px; color:#6b7f96; gap:8px;">
-                                                    <div>#</div>
-                                                    <div><i class="fas fa-user me-1"></i>Passenger Name</div>
-                                                    <div><i class="fas fa-ticket-alt me-1"></i>Ticket Number</div>
-                                                </div>
+                                        <!-- Passengers -->
+                                        <table width="100%" cellspacing="0" cellpadding="0" style="border-collapse:separate; border-spacing:0; border-radius:10px; overflow:hidden; border:1px solid #dee2e6; margin-top:18px; margin-bottom:0;">
+                                            <thead>
+                                                <tr style="background:#0B1F3B;" class="print-header">
+                                                    <th colspan="3" style="background:#0B1F3B; color:#fff; padding:11px 16px; font-size:0.88em; font-weight:700; letter-spacing:0.8px; text-transform:uppercase; border:none;">
+                                                        <i class="fas fa-users" style="color:#F36B21; margin-right:8px;"></i>Passengers &amp; Ticket Numbers
+                                                    </th>
+                                                </tr>
+                                                <tr style="background:#f0f4f8;">
+                                                    <th style="padding:7px 10px; font-size:0.7em; font-weight:700; text-transform:uppercase; letter-spacing:0.5px; color:#6b7f96; border-bottom:1px solid #dee2e6; border-right:1px solid #dee2e6; text-align:center; width:6%;">#</th>
+                                                    <th style="padding:7px 10px; font-size:0.7em; font-weight:700; text-transform:uppercase; letter-spacing:0.5px; color:#6b7f96; border-bottom:1px solid #dee2e6; border-right:1px solid #dee2e6;"><i class="fas fa-user" style="margin-right:4px;"></i>Passenger Name</th>
+                                                    <th style="padding:7px 10px; font-size:0.7em; font-weight:700; text-transform:uppercase; letter-spacing:0.5px; color:#6b7f96; border-bottom:1px solid #dee2e6;"><i class="fas fa-ticket-alt" style="margin-right:4px;"></i>Ticket Number</th>
+                                                </tr>
+                                            </thead>
+                                            <tbody>
                                                 {% for pax in data.passengers %}
-                                                <div style="display:grid; grid-template-columns:38px 1fr 200px; padding:10px 12px; gap:8px; align-items:center; border-bottom:{{ '1px solid #eef2f6' if not loop.last else 'none' }}; background:{{ '#fafcff' if loop.index is odd else '#ffffff' }};">
-                                                    <div style="width:26px; height:26px; background:#0B1F3B; color:#fff; border-radius:50%; display:flex; align-items:center; justify-content:center; font-size:0.8em; font-weight:700;">{{ loop.index }}</div>
-                                                    <div style="font-weight:600; font-size:0.92em; color:#222;">{{ pax.name if pax.name else pax }}</div>
-                                                    <div style="font-family:'Courier New', monospace; font-weight:700; color:#F36B21; font-size:0.95em; letter-spacing:1px;">{{ pax.ticket_number if pax.ticket_number else '—' }}</div>
-                                                </div>
+                                                <tr style="background:{{ '#fafcff' if loop.index is odd else '#ffffff' }};">
+                                                    <td style="padding:10px; border-bottom:{{ '1px solid #eef2f6' if not loop.last else 'none' }}; border-right:1px solid #eef2f6; text-align:center;">
+                                                        <span style="display:inline-block; width:22px; height:22px; background:#0B1F3B; color:#fff; border-radius:50%; font-size:0.75em; font-weight:700; line-height:22px; text-align:center;">{{ loop.index }}</span>
+                                                    </td>
+                                                    <td style="padding:10px; border-bottom:{{ '1px solid #eef2f6' if not loop.last else 'none' }}; border-right:1px solid #eef2f6; font-weight:600; font-size:0.9em; color:#222;">{{ pax.name if pax.name else pax }}</td>
+                                                    <td style="padding:10px; border-bottom:{{ '1px solid #eef2f6' if not loop.last else 'none' }}; font-family:'Courier New',monospace; font-weight:700; color:#F36B21; font-size:0.92em; letter-spacing:1px;">{{ pax.ticket_number if pax.ticket_number else '—' }}</td>
+                                                </tr>
                                                 {% endfor %}
-                                            </div>
-                                        </div>
+                                            </tbody>
+                                        </table>
                                         {% endif %}
                                     </div>
                                 </div>
