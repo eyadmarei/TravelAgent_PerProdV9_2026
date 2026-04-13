@@ -2792,9 +2792,9 @@ def confirm_service(item_id):
                     pass
             
             if service_confirmation:
-                # Update existing confirmation
-                if conf_supplier_id:
-                    service_confirmation.supplier_id = conf_supplier_id
+                # Update existing confirmation — always sync supplier_id so clearing
+                # the supplier actually removes this service from the old supplier's statement
+                service_confirmation.supplier_id = conf_supplier_id if conf_supplier_id else None
                 if conf_reference:
                     service_confirmation.confirmation_reference = conf_reference
                 service_confirmation.selling_amount = conf_selling_amount
@@ -2805,7 +2805,27 @@ def confirm_service(item_id):
                     service_confirmation.payment_due_date = conf_payment_due_date
                 service_confirmation.is_paid = is_paid
                 service_confirmation.notes = form_notes
-                print(f"✅ Updated ServiceConfirmation #{service_confirmation.id} - ref: {conf_reference}, selling: {conf_selling_amount}", file=sys.stderr)
+                print(f"✅ Updated ServiceConfirmation #{service_confirmation.id} - ref: {conf_reference}, supplier: {conf_supplier_id}, cost: {conf_cost_amount}", file=sys.stderr)
+
+                # Sync SupplierPrepaymentLine: delete old unlinked lines, create fresh one
+                from app.models.supplier import SupplierPrepaymentLine as SPL, Supplier as Sup
+                old_spl = SPL.query.filter_by(service_item_id=service_item.id, supplier_payment_id=None).all()
+                for old in old_spl:
+                    db.session.delete(old)
+                db.session.flush()
+                if conf_supplier_id and conf_cost_amount and conf_cost_amount > 0:
+                    _sup = Sup.query.get(conf_supplier_id)
+                    new_spl = SPL(
+                        supplier_payment_id=None,
+                        booking_id=service_item.booking_id,
+                        service_item_id=service_item.id,
+                        amount=conf_cost_amount,
+                        supplier_name=_sup.name if _sup else "Unknown",
+                        service_type=service_item.service_type,
+                        payment_status='PENDING',
+                        notes=f"Supplier cost for {service_item.service_type}"
+                    )
+                    db.session.add(new_spl)
             else:
                 # Create new ServiceConfirmation only if we have a supplier
                 if conf_supplier_id and conf_reference:

@@ -72,38 +72,46 @@ def add_supplier_confirmation(item_id):
             booking.calculate_total()
             db.session.commit()
         
-        # Directly create a Supplier Prepayment Line to track supplier costs
-        from app.models.supplier import SupplierPrepaymentLine
+        # Sync supplier cost line — delete old lines for this service item first
+        from app.models.supplier import SupplierPrepaymentLine, Supplier
         from app.models.service import Document
-        
-        # Check if document exists
-        confirmation_doc = Document.query.filter_by(
-            service_item_id=service_item.id, 
-            document_type='CONFIRMATION'
-        ).first()
-        
-        # Get the supplier details
-        from app.models.supplier import Supplier
-        supplier = Supplier.query.get(confirmation.supplier_id)
-        supplier_name = supplier.name if supplier else "Unknown Supplier"
-        
-        # Create the prepayment line directly - with no link to a payment
-        prepayment_line = SupplierPrepaymentLine(
-            supplier_payment_id=None,  # Will NOT be linked to a payment
-            booking_id=service_item.booking_id,
+
+        # Remove any existing unlinked prepayment lines for this service item
+        # so re-saving the confirmation doesn't leave stale entries on the old supplier
+        old_lines = SupplierPrepaymentLine.query.filter_by(
             service_item_id=service_item.id,
-            amount=confirmation.cost_amount,
-            supplier_name=supplier_name,
-            service_type=service_item.service_type,
-            confirmation_reference=confirmation_doc.document_number if confirmation_doc else None,
-            payment_status='PENDING',
-            notes=f"Supplier cost for {service_item.service_type} confirmation {confirmation.confirmation_reference}"
-        )
-        db.session.add(prepayment_line)
-        db.session.commit()
-        
-        # Log the creation of the supplier cost
-        print(f"Created supplier cost line of ${confirmation.cost_amount} for booking #{service_item.booking_id}", file=sys.stderr)
+            supplier_payment_id=None
+        ).all()
+        for old_line in old_lines:
+            db.session.delete(old_line)
+        db.session.flush()
+
+        # Only create a new line if a supplier is selected and cost > 0
+        if confirmation.supplier_id and confirmation.cost_amount and confirmation.cost_amount > 0:
+            # Check if document exists
+            confirmation_doc = Document.query.filter_by(
+                service_item_id=service_item.id,
+                document_type='CONFIRMATION'
+            ).first()
+
+            supplier = Supplier.query.get(confirmation.supplier_id)
+            supplier_name = supplier.name if supplier else "Unknown Supplier"
+
+            prepayment_line = SupplierPrepaymentLine(
+                supplier_payment_id=None,
+                booking_id=service_item.booking_id,
+                service_item_id=service_item.id,
+                amount=confirmation.cost_amount,
+                supplier_name=supplier_name,
+                service_type=service_item.service_type,
+                confirmation_reference=confirmation_doc.document_number if confirmation_doc else None,
+                payment_status='PENDING',
+                notes=f"Supplier cost for {service_item.service_type} confirmation {confirmation.confirmation_reference}"
+            )
+            db.session.add(prepayment_line)
+            print(f"Created supplier cost line of ${confirmation.cost_amount} for booking #{service_item.booking_id}", file=sys.stderr)
+        else:
+            print(f"No supplier/cost set — cleared supplier cost lines for service item #{service_item.id}", file=sys.stderr)
         
         flash('Supplier cost recorded and linked to booking successfully', 'success')
         
