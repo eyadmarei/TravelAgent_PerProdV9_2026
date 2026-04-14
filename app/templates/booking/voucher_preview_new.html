@@ -1075,9 +1075,23 @@ function printVoucher() {
   ${linkTags}
   ${styleTags}
   <style>
+    /* ── CRITICAL: always override flex/min-height from base.html ── */
+    html, body {
+      display: block !important;
+      min-height: 0 !important;
+      height: auto !important;
+      margin: 0 !important;
+      padding: 0 !important;
+      background: white !important;
+      font-family: Arial, sans-serif;
+      -webkit-print-color-adjust: exact !important;
+      print-color-adjust: exact !important;
+    }
+    .app-container, #content, #sidebar, nav, footer,
+    .burger-toggle-container, .no-print { display: none !important; }
     @page { size: A4 portrait; margin: 8mm; }
-    body  { background: white; margin: 0; padding: 8px; font-family: Arial, sans-serif; }
     .card { border: none !important; box-shadow: none !important; }
+    * { -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; }
   </style>
 </head>
 <body>
