@@ -86,6 +86,16 @@ def create_app():
     def pprint_filter(value):
         import pprint
         return pprint.pformat(value)
+
+    @app.template_filter('next_date')
+    def next_date_filter(date_str):
+        """Return the next calendar day for a YYYY-MM-DD string."""
+        from datetime import datetime, timedelta
+        try:
+            dt = datetime.strptime(str(date_str), '%Y-%m-%d')
+            return (dt + timedelta(days=1)).strftime('%Y-%m-%d')
+        except (ValueError, TypeError):
+            return date_str
     
     with app.app_context():
         # Import essential models to ensure they are registered with SQLAlchemy

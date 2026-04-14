@@ -640,8 +640,17 @@
                                                         <div style="font-weight:700; font-size:0.9em; color:#0B1F3B;">{{ segment.arrival_city or segment.to or segment.arrival_airport or '—' }}</div>
                                                         {% if segment.arrival_terminal %}<div style="font-size:0.68em; color:#888; margin-top:1px;">Terminal {{ segment.arrival_terminal }}</div>{% endif %}
                                                         <div style="margin-top:5px;">
-                                                            <span style="font-size:0.7em; color:#999;">{{ segment.arrival_date or segment.flight_date or segment.date or '' }}</span>
-                                                            <span style="font-weight:700; font-size:0.9em; color:#0B1F3B; margin-left:4px;">{{ segment.arrival_time or '' }}</span>
+                                                            {% set dep_date = segment.flight_date or segment.date or '' %}
+                                                            {% set arr_date = segment.arrival_date or dep_date %}
+                                                            {% set dep_t = segment.departure_time or '' %}
+                                                            {% set arr_t = segment.arrival_time or '' %}
+                                                            {% if dep_t and arr_t and arr_t < dep_t and not segment.arrival_date %}
+                                                                <span style="font-size:0.7em; color:#999;">{{ dep_date | next_date }}</span>
+                                                                <span style="font-size:0.65em; color:#F36B21; font-weight:700; margin-left:2px;" title="Next day">+1</span>
+                                                            {% else %}
+                                                                <span style="font-size:0.7em; color:#999;">{{ arr_date }}</span>
+                                                            {% endif %}
+                                                            <span style="font-weight:700; font-size:0.9em; color:#0B1F3B; margin-left:4px;">{{ arr_t }}</span>
                                                         </div>
                                                     </td>
                                                     <!-- Class -->
