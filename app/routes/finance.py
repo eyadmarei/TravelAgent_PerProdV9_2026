@@ -2036,6 +2036,7 @@ def new_supplier():
     """Create a new supplier"""
     from app.forms.supplier import SupplierForm, SUPPLIER_TYPE_CHOICES
     from app.models.supplier import Supplier, SupplierService
+    from app.models.customer import Customer
     from flask import request as _req
     
     form = SupplierForm()
