@@ -1048,14 +1048,11 @@ function printVoucher() {
     const voucherEl = document.getElementById('voucherContent');
     if (!voucherEl) { window.print(); return; }
 
-    // Collect all <link rel="stylesheet"> hrefs from the current page
+    // Only collect external stylesheet links (Bootstrap, FA) — NOT inline <style> blocks
+    // Inline styles from base.html contain "body{display:flex;min-height:100vh}" which
+    // causes a blank first page in the print popup. We provide our own clean styles below.
     const linkTags = Array.from(document.querySelectorAll('link[rel="stylesheet"]'))
         .map(l => `<link rel="stylesheet" href="${l.href}">`)
-        .join('\n');
-
-    // Collect inline <style> blocks
-    const styleTags = Array.from(document.querySelectorAll('style'))
-        .map(s => `<style>${s.textContent}</style>`)
         .join('\n');
 
     // Compute absolute base URL so /static/... paths resolve correctly
@@ -1073,25 +1070,34 @@ function printVoucher() {
   <meta charset="UTF-8">
   <title>${typeLabel} - ${ref} | Arab Travel</title>
   ${linkTags}
-  ${styleTags}
   <style>
-    /* ── CRITICAL: always override flex/min-height from base.html ── */
+    /* Clean slate — no flex, no min-height, no sidebar layout */
+    *, *::before, *::after { box-sizing: border-box; }
     html, body {
-      display: block !important;
-      min-height: 0 !important;
-      height: auto !important;
-      margin: 0 !important;
-      padding: 0 !important;
-      background: white !important;
-      font-family: Arial, sans-serif;
+      display: block;
+      margin: 0;
+      padding: 0;
+      min-height: 0;
+      height: auto;
+      background: #ffffff;
+      font-family: 'Segoe UI', Arial, sans-serif;
+      font-size: 14px;
+      color: #212529;
       -webkit-print-color-adjust: exact !important;
       print-color-adjust: exact !important;
     }
-    .app-container, #content, #sidebar, nav, footer,
-    .burger-toggle-container, .no-print { display: none !important; }
-    @page { size: A4 portrait; margin: 8mm; }
-    .card { border: none !important; box-shadow: none !important; }
-    * { -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; }
+    @page { size: A4 portrait; margin: 10mm; }
+    /* Preserve brand colors in print */
+    .print-header, .print-header th, .print-header td,
+    [style*="background-color: #0B1F3B"], [style*="background:#0B1F3B"] {
+      -webkit-print-color-adjust: exact !important;
+      print-color-adjust: exact !important;
+    }
+    .card { border: 1px solid #dee2e6 !important; box-shadow: none !important; }
+    .card-header { -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; }
+    img { max-width: 100%; }
+    table { border-collapse: collapse; width: 100%; }
+    th, td { border: 1px solid #dee2e6; padding: 6px 10px; }
   </style>
 </head>
 <body>
