@@ -28,6 +28,10 @@ class Booking(db.Model):
     agency_invoice_id = db.Column(db.Integer, db.ForeignKey('agency_invoice.id'), nullable=True)  # Links to monthly agency invoice
     billing_agency_id = db.Column(db.Integer, db.ForeignKey('customer.id'), nullable=True)  # Agency that handles payment for this retail booking
     
+    # Accounting date — defaults to created_at, can be overridden per booking
+    # Drives customer statement filtering and B2B billing period assignment
+    accounting_date = db.Column(db.Date, nullable=True)
+
     # Payment tracking
     deposit_amount = db.Column(db.Float, default=0.0)
     payment_status = db.Column(db.String(20), default=PAYMENT_NONE)
@@ -43,6 +47,15 @@ class Booking(db.Model):
     def __repr__(self):
         return f'<Booking {self.reference_number}>'
     
+    @property
+    def effective_accounting_date(self):
+        """Returns accounting_date if set, else falls back to created_at date."""
+        if self.accounting_date:
+            return self.accounting_date
+        if self.created_at:
+            return self.created_at.date()
+        return None
+
     def calculate_total(self):
         """Calculate the total amount for this booking"""
         total = sum(item.amount for item in self.service_items if self.service_items)

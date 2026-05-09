@@ -280,7 +280,7 @@
                             {% for service_item in booking.service_items %}
                             {% set ns.running_balance = ns.running_balance + (service_item.amount or 0) %}
                             <tr>
-                                <td>{{ service_item.start_date.strftime('%b %d, %Y') if service_item.start_date else (booking.created_at.strftime('%b %d, %Y') if booking.created_at else '-') }}</td>
+                                <td>{{ (booking.accounting_date or booking.created_at.date()).strftime('%b %d, %Y') if (booking.accounting_date or booking.created_at) else '-' }}</td>
                                 <td>
                                     {% if loop.first %}
                                         {{ booking.reference_number }}<br><small>{{ booking.status }}</small>
@@ -317,7 +317,7 @@
                         {% else %}
                             {% set ns.running_balance = ns.running_balance + booking_total %}
                             <tr>
-                                <td>{{ booking.created_at.strftime('%b %d, %Y') if booking.created_at else '-' }}</td>
+                                <td>{{ (booking.accounting_date or booking.created_at.date()).strftime('%b %d, %Y') if (booking.accounting_date or booking.created_at) else '-' }}</td>
                                 <td>{{ booking.reference_number }}<br><small>{{ booking.status }}</small></td>
                                 <td>
                                     {{ booking.invoice_number or '-' }}

@@ -995,6 +995,28 @@ def add_service_item(booking_id):
     
     return redirect(url_for('booking.details', booking_id=booking.id))
 
+@booking_bp.route('/<int:booking_id>/set_accounting_date', methods=['POST'])
+@login_required
+def set_accounting_date(booking_id):
+    """Set or update the accounting date for a booking."""
+    booking = Booking.query.get_or_404(booking_id)
+    from datetime import date as date_type
+    raw = request.form.get('accounting_date', '').strip()
+    if raw:
+        try:
+            from datetime import datetime as dt
+            booking.accounting_date = dt.strptime(raw, '%Y-%m-%d').date()
+            db.session.commit()
+            flash(f'Accounting date updated to {booking.accounting_date.strftime("%d %b %Y")}', 'success')
+        except ValueError:
+            flash('Invalid date format', 'danger')
+    else:
+        # Reset to default (created_at)
+        booking.accounting_date = booking.created_at.date() if booking.created_at else None
+        db.session.commit()
+        flash('Accounting date reset to booking creation date', 'info')
+    return redirect(url_for('booking.details', booking_id=booking.id))
+
 @booking_bp.route('/<int:booking_id>/update_status', methods=['POST'])
 @login_required
 def update_booking_status(booking_id):

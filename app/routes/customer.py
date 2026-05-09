@@ -481,42 +481,46 @@ def statement(customer_id):
     end_date = request.args.get('end_date')
     status = request.args.get('status', '')
     
-    # Build query for bookings
+    # Build query for bookings — filter by accounting_date (falls back to created_at)
+    from sqlalchemy import func, cast
+    from sqlalchemy import Date as SADate
     bookings_query = Booking.query.filter_by(customer_id=customer_id)
-    
-    # Apply date filters
+
+    # Helper: effective accounting date SQL expression
+    acct_date_expr = func.coalesce(Booking.accounting_date, func.cast(Booking.created_at, SADate))
+
+    # Apply date filters using accounting_date
     if start_date:
         try:
-            start_dt = datetime.strptime(start_date, '%Y-%m-%d')
-            bookings_query = bookings_query.filter(Booking.created_at >= start_dt)
+            start_dt = datetime.strptime(start_date, '%Y-%m-%d').date()
+            bookings_query = bookings_query.filter(acct_date_expr >= start_dt)
         except ValueError:
             pass
-    
+
     if end_date:
         try:
-            end_dt = datetime.strptime(end_date, '%Y-%m-%d')
-            bookings_query = bookings_query.filter(Booking.created_at <= end_dt)
+            end_dt = datetime.strptime(end_date, '%Y-%m-%d').date()
+            bookings_query = bookings_query.filter(acct_date_expr <= end_dt)
         except ValueError:
             pass
-    
+
     # Apply status filter
     if status:
         bookings_query = bookings_query.filter(Booking.status == status)
-    
-    # Get filtered bookings
-    filtered_bookings = bookings_query.order_by(Booking.created_at).all()
-    
+
+    # Get filtered bookings ordered by effective accounting date
+    filtered_bookings = bookings_query.order_by(acct_date_expr).all()
+
     # Also include bookings with payments/credits in the period (even if booking is outside period)
     additional_bookings = []
     if start_date or end_date:
         all_bookings_for_customer = Booking.query.filter_by(customer_id=customer_id).all()
         filtered_ids = {b.id for b in filtered_bookings}
-        
+
         for booking in all_bookings_for_customer:
             if booking.id in filtered_ids:
                 continue
             has_period_activity = False
-            # Check payments in period
             for payment in booking.payments:
                 if payment.payment_date:
                     in_period = True
@@ -535,7 +539,6 @@ def statement(customer_id):
                     if in_period:
                         has_period_activity = True
                         break
-            # Check credit memos in period
             if not has_period_activity:
                 for memo in Invoice.query.filter_by(booking_id=booking.id, is_credit_memo=True).all():
                     if memo.invoice_date:
@@ -557,95 +560,84 @@ def statement(customer_id):
                             break
             if has_period_activity:
                 additional_bookings.append(booking)
-    
-    # Combine and sort all bookings (handle None created_at)
-    bookings = sorted(filtered_bookings + additional_bookings, key=lambda b: b.created_at or datetime.min)
-    
-    # Mark which bookings are cross-period (for template to skip their charges)
+
+    # Combine and sort all bookings by effective accounting date
+    from datetime import date as date_cls
+    bookings = sorted(
+        filtered_bookings + additional_bookings,
+        key=lambda b: b.effective_accounting_date or date_cls.min
+    )
+
+    # Mark which bookings are cross-period (template skips their charges)
     cross_period_booking_ids = {b.id for b in additional_bookings}
-    
-    # Calculate opening balance (transactions before start_date)
+
+    # Calculate opening balance (transactions before start_date, by accounting_date)
     opening_balance = 0
     if start_date:
         try:
-            start_dt = datetime.strptime(start_date, '%Y-%m-%d')
-            
-            # All bookings for this customer
+            start_dt_date = datetime.strptime(start_date, '%Y-%m-%d').date()
             all_bookings = Booking.query.filter_by(customer_id=customer_id).all()
-            
             for booking in all_bookings:
-                # Add charges from bookings created before start_date
-                if booking.created_at and booking.created_at < start_dt:
+                # Use accounting_date for this booking
+                b_acct_date = booking.effective_accounting_date
+                if b_acct_date and b_acct_date < start_dt_date:
                     opening_balance += (booking.total_amount or 0)
-                
-                # Subtract payments dated before start_date
                 for payment in booking.payments:
-                    if payment.payment_date and payment.payment_date < start_dt.date():
+                    if payment.payment_date and payment.payment_date < start_dt_date:
                         opening_balance -= payment.amount
-                
-                # Subtract credit memos dated before start_date
                 credit_memos = Invoice.query.filter_by(booking_id=booking.id, is_credit_memo=True).all()
                 for memo in credit_memos:
-                    if memo.invoice_date and memo.invoice_date < start_dt.date():
+                    if memo.invoice_date and memo.invoice_date < start_dt_date:
                         opening_balance -= abs(memo.total_amount)
         except ValueError:
             pass
-    
-    # Calculate totals - only count charges from period bookings (not cross-period)
+
+    # Calculate totals
     total_invoiced = sum(booking.total_amount or 0 for booking in filtered_bookings)
     total_paid = 0
     total_credits = 0
-    
-    # Get all bookings for this customer to find period payments/credits
+
     all_customer_bookings = Booking.query.filter_by(customer_id=customer_id).all()
-    
-    # Collect payments and credit memos from the filtered period
     for booking in all_customer_bookings:
         for payment in booking.payments:
-            # Include payment if it's in the date range
             if payment.payment_date:
                 include_payment = True
                 if start_date:
                     try:
-                        start_dt = datetime.strptime(start_date, '%Y-%m-%d').date()
-                        if payment.payment_date < start_dt:
+                        if payment.payment_date < datetime.strptime(start_date, '%Y-%m-%d').date():
                             include_payment = False
                     except ValueError:
                         pass
                 if end_date and include_payment:
                     try:
-                        end_dt = datetime.strptime(end_date, '%Y-%m-%d').date()
-                        if payment.payment_date > end_dt:
+                        if payment.payment_date > datetime.strptime(end_date, '%Y-%m-%d').date():
                             include_payment = False
                     except ValueError:
                         pass
                 if include_payment:
                     total_paid += payment.amount
-        
-        # Get credit memos in the filtered period
+
         credit_memos = Invoice.query.filter_by(booking_id=booking.id, is_credit_memo=True).all()
         for memo in credit_memos:
             if memo.invoice_date:
                 include_memo = True
                 if start_date:
                     try:
-                        start_dt = datetime.strptime(start_date, '%Y-%m-%d').date()
-                        if memo.invoice_date < start_dt:
+                        if memo.invoice_date < datetime.strptime(start_date, '%Y-%m-%d').date():
                             include_memo = False
                     except ValueError:
                         pass
                 if end_date and include_memo:
                     try:
-                        end_dt = datetime.strptime(end_date, '%Y-%m-%d').date()
-                        if memo.invoice_date > end_dt:
+                        if memo.invoice_date > datetime.strptime(end_date, '%Y-%m-%d').date():
                             include_memo = False
                     except ValueError:
                         pass
                 if include_memo:
                     total_credits += abs(memo.total_amount)
-    
+
     balance_due = opening_balance + total_invoiced - total_paid - total_credits
-    
+
     # Convert date strings to date objects for template
     start_date_obj = None
     end_date_obj = None
@@ -659,7 +651,7 @@ def statement(customer_id):
             end_date_obj = datetime.strptime(end_date, '%Y-%m-%d').date()
         except ValueError:
             pass
-    
+
     return render_template(
         'customer/statement.html',
         customer=customer,
@@ -710,20 +702,36 @@ def statement_pdf(customer_id):
     if status:
         bookings_query = bookings_query.filter(Booking.status == status)
     
-    # Get filtered bookings
-    filtered_bookings = bookings_query.order_by(Booking.created_at).all()
-    
+    # Filter and sort by accounting_date (coalesced with created_at)
+    from sqlalchemy import func
+    from sqlalchemy import Date as SADate
+    acct_date_expr = func.coalesce(Booking.accounting_date, func.cast(Booking.created_at, SADate))
+
+    if start_date:
+        try:
+            start_dt = datetime.strptime(start_date, '%Y-%m-%d').date()
+            bookings_query = bookings_query.filter(acct_date_expr >= start_dt)
+        except ValueError:
+            pass
+    if end_date:
+        try:
+            end_dt = datetime.strptime(end_date, '%Y-%m-%d').date()
+            bookings_query = bookings_query.filter(acct_date_expr <= end_dt)
+        except ValueError:
+            pass
+
+    # Get filtered bookings ordered by effective accounting date
+    filtered_bookings = bookings_query.order_by(acct_date_expr).all()
+
     # Also include bookings with payments/credits in the period (even if booking is outside period)
     additional_bookings = []
     if start_date or end_date:
         all_bookings_for_customer = Booking.query.filter_by(customer_id=customer_id).all()
         filtered_ids = {b.id for b in filtered_bookings}
-        
         for booking in all_bookings_for_customer:
             if booking.id in filtered_ids:
                 continue
             has_period_activity = False
-            # Check payments in period
             for payment in booking.payments:
                 if payment.payment_date:
                     in_period = True
@@ -742,7 +750,6 @@ def statement_pdf(customer_id):
                     if in_period:
                         has_period_activity = True
                         break
-            # Check credit memos in period
             if not has_period_activity:
                 for memo in Invoice.query.filter_by(booking_id=booking.id, is_credit_memo=True).all():
                     if memo.invoice_date:
@@ -764,95 +771,79 @@ def statement_pdf(customer_id):
                             break
             if has_period_activity:
                 additional_bookings.append(booking)
-    
-    # Combine and sort all bookings (handle None created_at)
-    bookings = sorted(filtered_bookings + additional_bookings, key=lambda b: b.created_at or datetime.min)
-    
-    # Mark which bookings are cross-period (for template to skip their charges)
+
+    from datetime import date as date_cls
+    bookings = sorted(
+        filtered_bookings + additional_bookings,
+        key=lambda b: b.effective_accounting_date or date_cls.min
+    )
+
     cross_period_booking_ids = {b.id for b in additional_bookings}
-    
-    # Calculate opening balance (transactions before start_date)
+
+    # Opening balance: all charges/payments before start_date by accounting_date
     opening_balance = 0
     if start_date:
         try:
-            start_dt = datetime.strptime(start_date, '%Y-%m-%d')
-            
-            # All bookings for this customer
+            start_dt_date = datetime.strptime(start_date, '%Y-%m-%d').date()
             all_bookings = Booking.query.filter_by(customer_id=customer_id).all()
-            
             for booking in all_bookings:
-                # Add charges from bookings created before start_date
-                if booking.created_at and booking.created_at < start_dt:
+                b_acct_date = booking.effective_accounting_date
+                if b_acct_date and b_acct_date < start_dt_date:
                     opening_balance += (booking.total_amount or 0)
-                
-                # Subtract payments dated before start_date
                 for payment in booking.payments:
-                    if payment.payment_date and payment.payment_date < start_dt.date():
+                    if payment.payment_date and payment.payment_date < start_dt_date:
                         opening_balance -= payment.amount
-                
-                # Subtract credit memos dated before start_date
                 credit_memos = Invoice.query.filter_by(booking_id=booking.id, is_credit_memo=True).all()
                 for memo in credit_memos:
-                    if memo.invoice_date and memo.invoice_date < start_dt.date():
+                    if memo.invoice_date and memo.invoice_date < start_dt_date:
                         opening_balance -= abs(memo.total_amount)
         except ValueError:
             pass
-    
-    # Calculate totals - only count charges from period bookings (not cross-period)
+
     total_invoiced = sum(booking.total_amount or 0 for booking in filtered_bookings)
     total_paid = 0
     total_credits = 0
-    
-    # Get all bookings for this customer to find period payments/credits
+
     all_customer_bookings = Booking.query.filter_by(customer_id=customer_id).all()
-    
-    # Collect payments and credit memos from the filtered period
     for booking in all_customer_bookings:
         for payment in booking.payments:
-            # Include payment if it's in the date range
             if payment.payment_date:
                 include_payment = True
                 if start_date:
                     try:
-                        start_dt = datetime.strptime(start_date, '%Y-%m-%d').date()
-                        if payment.payment_date < start_dt:
+                        if payment.payment_date < datetime.strptime(start_date, '%Y-%m-%d').date():
                             include_payment = False
                     except ValueError:
                         pass
                 if end_date and include_payment:
                     try:
-                        end_dt = datetime.strptime(end_date, '%Y-%m-%d').date()
-                        if payment.payment_date > end_dt:
+                        if payment.payment_date > datetime.strptime(end_date, '%Y-%m-%d').date():
                             include_payment = False
                     except ValueError:
                         pass
                 if include_payment:
                     total_paid += payment.amount
-        
-        # Get credit memos in the filtered period
         credit_memos = Invoice.query.filter_by(booking_id=booking.id, is_credit_memo=True).all()
         for memo in credit_memos:
             if memo.invoice_date:
                 include_memo = True
                 if start_date:
                     try:
-                        start_dt = datetime.strptime(start_date, '%Y-%m-%d').date()
-                        if memo.invoice_date < start_dt:
+                        if memo.invoice_date < datetime.strptime(start_date, '%Y-%m-%d').date():
                             include_memo = False
                     except ValueError:
                         pass
                 if end_date and include_memo:
                     try:
-                        end_dt = datetime.strptime(end_date, '%Y-%m-%d').date()
-                        if memo.invoice_date > end_dt:
+                        if memo.invoice_date > datetime.strptime(end_date, '%Y-%m-%d').date():
                             include_memo = False
                     except ValueError:
                         pass
                 if include_memo:
                     total_credits += abs(memo.total_amount)
-    
+
     balance_due = opening_balance + total_invoiced - total_paid - total_credits
-    
+
     # Convert date strings to date objects for template
     start_date_obj = None
     end_date_obj = None
