@@ -39,6 +39,8 @@
     
     <!-- Tutorial CSS -->
     <link rel="stylesheet" href="{{ url_for('static', filename='css/tutorial.css', v=1) }}">
+    <!-- Turbo Drive: SPA-like navigation — no full page reloads -->
+    <script type="module" src="https://cdn.jsdelivr.net/npm/@hotwired/turbo@8.0.12/dist/turbo.es2017.esm.js"></script>
     
     <style>
         /* Burger Menu Button */
@@ -449,7 +451,7 @@
     <!-- Top bar removed as requested -->
     
     <!-- Burger Menu Toggle -->
-    <div class="burger-toggle-container">
+    <div class="burger-toggle-container" id="sidebar-burger-wrap" data-turbo-permanent>
         <button class="burger-menu-btn" id="main-sidebar-toggle" title="Toggle Menu">
             <i class="fas fa-bars"></i>
         </button>
@@ -457,7 +459,7 @@
     
     <div class="app-container">
         <!-- Sidebar -->
-        <nav id="sidebar">
+        <nav id="sidebar" data-turbo-permanent>
             <!-- Header: brand left, close button right -->
             <div class="sidebar-header">
                 <a href="{{ url_for('main.index') }}" class="sidebar-brand-row" style="text-decoration:none;">
@@ -607,7 +609,7 @@
     </div><!-- end of .app-container -->
     
     <!-- Sidebar Overlay for Mobile -->
-    <div id="sidebar-overlay"></div>
+    <div id="sidebar-overlay" data-turbo-permanent></div>
     
     <!-- jQuery -->
     <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
@@ -631,9 +633,9 @@
     <!-- Tutorial JS -->
     <script src="{{ url_for('static', filename='js/tutorial.js', v=1) }}"></script>
     
-    <!-- Sidebar Toggle JS -->
-    <script>
-        $(document).ready(function() {
+    <!-- Sidebar Toggle JS — data-turbo-eval="false" so it runs once (sidebar is permanent) -->
+    <script data-turbo-eval="false">
+        (function() {
             const SIDEBAR_STATE_KEY = 'travelpulse.sidebarState';
 
             function getSidebarState() {
@@ -642,9 +644,12 @@
 
             function applySidebarState(state) {
                 const isCollapsed = state === 'collapsed';
-                $('html').toggleClass('sidebar-collapsed', isCollapsed).toggleClass('sidebar-open', !isCollapsed);
-                $('#sidebar').toggleClass('collapsed', isCollapsed);
-                $('#content').toggleClass('expanded', isCollapsed);
+                document.documentElement.classList.toggle('sidebar-collapsed', isCollapsed);
+                document.documentElement.classList.toggle('sidebar-open', !isCollapsed);
+                const sidebar = document.getElementById('sidebar');
+                const content = document.getElementById('content');
+                if (sidebar) sidebar.classList.toggle('collapsed', isCollapsed);
+                if (content) content.classList.toggle('expanded', isCollapsed);
             }
 
             function toggleSidebar() {
@@ -653,92 +658,70 @@
                 applySidebarState(nextState);
             }
 
-            // Apply saved state (html classes already set in <head>, but also sync #sidebar / #content)
+            // Apply saved state on first load
             applySidebarState(getSidebarState());
 
-            // Toggle buttons
-            $('#toggle-sidebar, #mobile-sidebar-toggle, #mobile-menu-button, #main-sidebar-toggle').on('click', function(e) {
-                e.preventDefault();
-                toggleSidebar();
+            // Toggle buttons (bound once, sidebar is permanent so handlers persist)
+            ['toggle-sidebar', 'mobile-sidebar-toggle', 'mobile-menu-button', 'main-sidebar-toggle'].forEach(function(id) {
+                var el = document.getElementById(id);
+                if (el) el.addEventListener('click', function(e) { e.preventDefault(); toggleSidebar(); });
             });
 
-            // Close sidebar when clicking overlay (mobile) — does NOT save state
-            $('#sidebar-overlay').on('click', function() {
-                toggleSidebar();
-            });
+            var overlay = document.getElementById('sidebar-overlay');
+            if (overlay) overlay.addEventListener('click', toggleSidebar);
 
-            // On mobile: visually close sidebar on nav-link click but DO NOT change saved state
-            // (page navigates anyway, next page will restore the saved state)
-            $('.sidebar-nav a').on('click', function() {
-                if ($(window).width() < 768) {
-                    $('#sidebar').addClass('collapsed');
-                    $('#content').addClass('expanded');
+            // Update active sidebar link on each Turbo navigation
+            function updateActiveLink() {
+                var path = window.location.pathname;
+                document.querySelectorAll('.sidebar-nav a[href]').forEach(function(link) {
+                    var href = link.getAttribute('href');
+                    var isActive = href === path ||
+                        (href !== '/' && href !== '/hub' && path.startsWith(href)) ||
+                        (href === '/hub' && (path === '/hub' || path === '/'));
+                    link.classList.toggle('active', isActive);
+                });
+            }
+
+            // Run on initial load and every Turbo navigation
+            updateActiveLink();
+            document.addEventListener('turbo:load', updateActiveLink);
+
+            // On mobile: visually close sidebar when a link is clicked (page navigates, state restored from localStorage)
+            document.querySelector('.sidebar-nav')?.addEventListener('click', function(e) {
+                if (e.target.closest('a') && window.innerWidth < 768) {
+                    var sidebar = document.getElementById('sidebar');
+                    var content = document.getElementById('content');
+                    if (sidebar) sidebar.classList.add('collapsed');
+                    if (content) content.classList.add('expanded');
                 }
             });
-        });
+
+            // Clean up flash messages before Turbo caches the page (prevents stale alerts on back navigation)
+            document.addEventListener('turbo:before-cache', function() {
+                document.querySelectorAll('.alert').forEach(function(el) { el.remove(); });
+            });
+        })();
     </script>
     
     
     {% block scripts %}{% endblock %}
 
-    <!-- Navigation performance: NProgress + instant prefetch -->
+    <!-- Navigation performance: NProgress hooked to Turbo events -->
     <script src="https://cdn.jsdelivr.net/npm/nprogress@0.2.0/nprogress.min.js"></script>
     <style>
         #nprogress .bar { background: #F36B21 !important; height: 3px !important; }
         #nprogress .peg { box-shadow: 0 0 10px #F36B21, 0 0 5px #F36B21 !important; }
     </style>
-    <script>
-        NProgress.configure({ showSpinner: false, speed: 250, minimum: 0.08, trickleSpeed: 60 });
+    <script data-turbo-eval="false">
+        NProgress.configure({ showSpinner: false, speed: 200, minimum: 0.08, trickleSpeed: 50 });
 
-        // ── Instant prefetch cache ──────────────────────────────────────────────
-        var _prefetchCache = {};
+        // Turbo Drive events — smooth progress bar with no page flash
+        document.addEventListener('turbo:click',        function() { NProgress.start(); });
+        document.addEventListener('turbo:before-fetch-response', function() { NProgress.set(0.7); });
+        document.addEventListener('turbo:load',         function() { NProgress.done(); });
+        document.addEventListener('turbo:fetch-request-error', function() { NProgress.done(); });
 
-        function _prefetchUrl(href) {
-            if (!href || href === '#' || href.startsWith('javascript') || _prefetchCache[href]) return;
-            if (href.startsWith('http') && !href.startsWith(location.origin)) return;
-            _prefetchCache[href] = true;
-            // High-priority fetch (warms server + browser cache)
-            fetch(href, { credentials: 'same-origin', headers: { 'X-Prefetch': '1' } })
-                .catch(function() {});
-        }
-
-        // ── Start NProgress on mousedown (100-200ms before click fires) ─────────
-        function _onNavMousedown(e) {
-            var link = e.target.closest('a[href]');
-            if (!link) return;
-            var href = link.getAttribute('href');
-            if (!href || href === '#' || e.metaKey || e.ctrlKey || e.shiftKey) return;
-            NProgress.start();
-        }
-
-        // ── Prefetch on first hover (pointer enters the link) ───────────────────
-        function _onNavMouseenter(e) {
-            var link = e.target.closest('a[href]');
-            if (link) _prefetchUrl(link.getAttribute('href'));
-        }
-
-        // Attach to sidebar nav and any in-page nav links
-        ['sidebar-nav', 'navbar', 'breadcrumb'].forEach(function(cls) {
-            var containers = document.querySelectorAll('.' + cls);
-            containers.forEach(function(container) {
-                container.addEventListener('mouseenter', _onNavMouseenter, true);
-                container.addEventListener('mousedown', _onNavMousedown, true);
-            });
-        });
-
-        // Also attach globally to all internal anchor tags for broader coverage
-        document.addEventListener('mousedown', _onNavMousedown, true);
-
-        // ── Idle-time prefetch: queue all sidebar links when browser is idle ────
-        if ('requestIdleCallback' in window) {
-            requestIdleCallback(function() {
-                document.querySelectorAll('.sidebar-nav a[href]').forEach(function(link) {
-                    _prefetchUrl(link.getAttribute('href'));
-                });
-            }, { timeout: 2000 });
-        }
-
-        // Complete the bar when the new page finishes loading
+        // Fallback for non-Turbo navigations (forms, programmatic redirects)
         window.addEventListener('load', function() { NProgress.done(); });
     </script>
 </body>
