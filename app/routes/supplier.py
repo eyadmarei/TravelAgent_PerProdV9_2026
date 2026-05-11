@@ -80,46 +80,78 @@ def list_suppliers():
 
     suppliers = q.order_by(Supplier.name).all()
 
+    # ── BULK QUERIES: 4 queries total regardless of supplier count ──────────
     supplier_stats = []
-    for supplier in suppliers:
-        prepayment_lines = _get_prepayment_lines(supplier)
+    if suppliers:
+        supplier_ids   = [s.id   for s in suppliers]
+        supplier_names = [s.name for s in suppliers]
 
-        service_confirmations = ServiceConfirmation.query.filter(
-            ServiceConfirmation.supplier_id == supplier.id
+        # 1. All PAID payments for these suppliers
+        all_paid_payments = SupplierPayment.query.filter(
+            SupplierPayment.supplier_id.in_(supplier_ids),
+            SupplierPayment.status == 'PAID'
         ).all()
+        paid_by_supplier = {}
+        all_payment_ids  = []
+        for p in all_paid_payments:
+            paid_by_supplier[p.supplier_id] = paid_by_supplier.get(p.supplier_id, 0.0) + p.amount
+            all_payment_ids.append(p.id)
 
-        prepayment_service_item_ids = set(
-            line.service_item_id for line in prepayment_lines if line.service_item_id
+        # 2. All prepayment lines for these suppliers (by payment FK or supplier_name string)
+        prep_filter = []
+        if all_payment_ids:
+            prep_filter.append(SupplierPrepaymentLine.supplier_payment_id.in_(all_payment_ids))
+        if supplier_names:
+            prep_filter.append(SupplierPrepaymentLine.supplier_name.in_(supplier_names))
+        all_prep_lines = (
+            SupplierPrepaymentLine.query.filter(or_(*prep_filter)).all()
+            if prep_filter else []
         )
+        payment_to_supplier = {p.id: p.supplier_id for p in all_paid_payments}
+        name_to_sid         = {s.name: s.id for s in suppliers}
+        prep_by_supplier: dict = {}
+        for line in all_prep_lines:
+            sid = None
+            if line.supplier_payment_id and line.supplier_payment_id in payment_to_supplier:
+                sid = payment_to_supplier[line.supplier_payment_id]
+            elif line.supplier_name and line.supplier_name in name_to_sid:
+                sid = name_to_sid[line.supplier_name]
+            if sid:
+                prep_by_supplier.setdefault(sid, []).append(line)
 
-        supplier_payments = SupplierPayment.query.filter_by(
-            supplier_id=supplier.id, status='PAID'
+        # 3. All service confirmations for these suppliers
+        all_confs = ServiceConfirmation.query.filter(
+            ServiceConfirmation.supplier_id.in_(supplier_ids)
         ).all()
+        confs_by_supplier: dict = {}
+        for conf in all_confs:
+            confs_by_supplier.setdefault(conf.supplier_id, []).append(conf)
 
-        prepayment_cost   = sum(line.amount for line in prepayment_lines)
-        confirmation_cost = sum(
-            conf.cost_amount or 0 for conf in service_confirmations
-            if conf.service_item_id not in prepayment_service_item_ids
-        )
-        total_cost  = prepayment_cost + confirmation_cost
-        total_paid  = sum(p.amount for p in supplier_payments)
-        outstanding = total_cost - total_paid
+        # ── Compute per-supplier stats entirely in Python ───────────────────
+        for supplier in suppliers:
+            prepayment_lines      = prep_by_supplier.get(supplier.id, [])
+            service_confirmations = confs_by_supplier.get(supplier.id, [])
 
-        confirmation_count = len(prepayment_lines) + len([
-            c for c in service_confirmations
-            if c.service_item_id not in prepayment_service_item_ids
-        ])
+            prepayment_service_item_ids = {
+                line.service_item_id for line in prepayment_lines if line.service_item_id
+            }
 
-        # Services count = actual ServiceConfirmation records (each = one real service item)
-        services_count = ServiceConfirmation.query.filter_by(supplier_id=supplier.id).count()
+            prepayment_cost   = sum(line.amount for line in prepayment_lines)
+            confirmation_cost = sum(
+                conf.cost_amount or 0 for conf in service_confirmations
+                if conf.service_item_id not in prepayment_service_item_ids
+            )
+            total_cost  = prepayment_cost + confirmation_cost
+            total_paid  = paid_by_supplier.get(supplier.id, 0.0)
+            outstanding = total_cost - total_paid
 
-        supplier_stats.append({
-            'supplier':           supplier,
-            'total_cost':         total_cost,
-            'total_paid':         total_paid,
-            'outstanding':        outstanding,
-            'confirmation_count': services_count,
-        })
+            supplier_stats.append({
+                'supplier':           supplier,
+                'total_cost':         total_cost,
+                'total_paid':         total_paid,
+                'outstanding':        outstanding,
+                'confirmation_count': len(service_confirmations),
+            })
 
     # Apply balance filter after computing balances
     if balance_filter == 'owed':
