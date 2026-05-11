@@ -1191,58 +1191,92 @@ def supplier_statement_excel(supplier_id):
 @supplier_bp.route('/<int:supplier_id>/payment', methods=['GET', 'POST'])
 @login_required
 def add_payment(supplier_id):
-    """Record a payment to supplier"""
+    """Record a payment to supplier — handles both the modal quick-form and the dedicated payment page."""
     supplier = Supplier.query.get_or_404(supplier_id)
-    form = SupplierPaymentForm()
 
-    # Populate SelectField choices BEFORE any validation or rendering
+    if request.method == 'POST':
+        # Parse values directly from request.form so we work for both
+        # the view-page modal (raw HTML) and the dedicated payment form.
+        try:
+            raw_amount = request.form.get('amount', '0')
+            amount = float(raw_amount) if raw_amount else 0.0
+
+            raw_date = request.form.get('payment_date', '')
+            from datetime import date as _date
+            try:
+                payment_date = _date.fromisoformat(raw_date) if raw_date else _date.today()
+            except ValueError:
+                payment_date = _date.today()
+
+            raw_inv_date = request.form.get('invoice_date', '')
+            invoice_date = None
+            try:
+                invoice_date = _date.fromisoformat(raw_inv_date) if raw_inv_date else None
+            except ValueError:
+                pass
+
+            raw_due_date = request.form.get('due_date', '')
+            due_date = None
+            try:
+                due_date = _date.fromisoformat(raw_due_date) if raw_due_date else None
+            except ValueError:
+                pass
+
+            raw_conf_id = request.form.get('service_confirmation_id', '')
+            conf_id = int(raw_conf_id) if raw_conf_id and raw_conf_id.isdigit() else None
+
+            payment_method = request.form.get('payment_method', '') or None
+
+            if amount <= 0:
+                flash('Payment amount must be greater than zero.', 'error')
+                return redirect(url_for('supplier.view_supplier', supplier_id=supplier_id))
+
+            payment = SupplierPayment(
+                supplier_id=supplier_id,
+                service_confirmation_id=conf_id,
+                amount=amount,
+                payment_date=payment_date,
+                payment_reference=request.form.get('payment_reference', '') or None,
+                payment_method=payment_method,
+                invoice_number=request.form.get('invoice_number', '') or None,
+                invoice_date=invoice_date,
+                due_date=due_date,
+                notes=request.form.get('notes', '') or None,
+                status='PAID'
+            )
+            db.session.add(payment)
+
+            # If linked from a prepayment line, mark it paid too
+            document_id = request.args.get('document_id')
+            if document_id:
+                pl = SupplierPrepaymentLine.query.get(document_id)
+                if pl:
+                    pl.payment_status = 'PAID'
+
+            db.session.commit()
+            flash(f'Payment of ${amount:.2f} recorded successfully', 'success')
+
+        except Exception as e:
+            db.session.rollback()
+            flash(f'Error recording payment: {str(e)}', 'error')
+
+        return redirect(url_for('supplier.view_supplier', supplier_id=supplier_id))
+
+    # GET — render the dedicated payment page
+    form = SupplierPaymentForm()
     confirmations = ServiceConfirmation.query.filter_by(supplier_id=supplier_id).all()
-    form.service_confirmation_id.choices = [('', '— General Payment (no service) —')] + [
-        (str(c.id), f'{c.confirmation_reference} — ${c.cost_amount:.2f}')
-        for c in confirmations
-    ]
 
     document_id = request.args.get('document_id')
     prepayment_line = None
     if document_id:
         prepayment_line = SupplierPrepaymentLine.query.get(document_id)
 
-    if form.validate_on_submit():
-        try:
-            conf_id = form.service_confirmation_id.data
-            payment = SupplierPayment(
-                supplier_id=supplier_id,
-                service_confirmation_id=int(conf_id) if conf_id else None,
-                amount=form.amount.data,
-                payment_date=form.payment_date.data,
-                payment_reference=form.payment_reference.data,
-                payment_method=form.payment_method.data,
-                invoice_number=form.invoice_number.data,
-                invoice_date=form.invoice_date.data,
-                due_date=form.due_date.data,
-                notes=form.notes.data,
-                status='PAID'
-            )
-
-            db.session.add(payment)
-
-            if prepayment_line:
-                prepayment_line.payment_status = 'PAID'
-
-            db.session.commit()
-
-            flash(f'Payment of ${form.amount.data:.2f} recorded successfully', 'success')
-            return redirect(url_for('supplier.view_supplier', supplier_id=supplier_id))
-
-        except Exception as e:
-            db.session.rollback()
-            flash(f'Error recording payment: {str(e)}', 'error')
-
     return render_template(
         'supplier/create_payment.html',
         form=form,
         supplier=supplier,
         prepayment_line=prepayment_line,
+        confirmations=confirmations,
         confirmation=None
     )
 
