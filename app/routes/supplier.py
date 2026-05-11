@@ -1194,44 +1194,56 @@ def add_payment(supplier_id):
     """Record a payment to supplier"""
     supplier = Supplier.query.get_or_404(supplier_id)
     form = SupplierPaymentForm()
-    
+
+    # Populate SelectField choices BEFORE any validation or rendering
+    confirmations = ServiceConfirmation.query.filter_by(supplier_id=supplier_id).all()
+    form.service_confirmation_id.choices = [('', '— General Payment (no service) —')] + [
+        (str(c.id), f'{c.confirmation_reference} — ${c.cost_amount:.2f}')
+        for c in confirmations
+    ]
+
     document_id = request.args.get('document_id')
     prepayment_line = None
     if document_id:
         prepayment_line = SupplierPrepaymentLine.query.get(document_id)
-    
+
     if form.validate_on_submit():
         try:
+            conf_id = form.service_confirmation_id.data
             payment = SupplierPayment(
                 supplier_id=supplier_id,
+                service_confirmation_id=int(conf_id) if conf_id else None,
                 amount=form.amount.data,
                 payment_date=form.payment_date.data,
                 payment_reference=form.payment_reference.data,
                 payment_method=form.payment_method.data,
                 invoice_number=form.invoice_number.data,
+                invoice_date=form.invoice_date.data,
+                due_date=form.due_date.data,
                 notes=form.notes.data,
                 status='PAID'
             )
-            
+
             db.session.add(payment)
-            
+
             if prepayment_line:
                 prepayment_line.payment_status = 'PAID'
-            
+
             db.session.commit()
-            
+
             flash(f'Payment of ${form.amount.data:.2f} recorded successfully', 'success')
             return redirect(url_for('supplier.view_supplier', supplier_id=supplier_id))
-            
+
         except Exception as e:
             db.session.rollback()
             flash(f'Error recording payment: {str(e)}', 'error')
-    
+
     return render_template(
         'supplier/create_payment.html',
         form=form,
         supplier=supplier,
-        prepayment_line=prepayment_line
+        prepayment_line=prepayment_line,
+        confirmation=None
     )
 
 
