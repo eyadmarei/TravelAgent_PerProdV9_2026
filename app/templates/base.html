@@ -433,6 +433,17 @@
         
     </style>
     {% block head %}{% endblock %}
+    <!-- Apply sidebar state IMMEDIATELY before render to prevent flash -->
+    <script>
+        (function() {
+            var state = localStorage.getItem('travelpulse.sidebarState');
+            if (state === 'collapsed') {
+                document.documentElement.classList.add('sidebar-collapsed');
+            } else {
+                document.documentElement.classList.add('sidebar-open');
+            }
+        })();
+    </script>
 </head>
 <body>
     <!-- Top bar removed as requested -->
@@ -631,49 +642,38 @@
 
             function applySidebarState(state) {
                 const isCollapsed = state === 'collapsed';
-                $('html').toggleClass('sidebar-collapsed', isCollapsed);
-                $('html').toggleClass('sidebar-open', !isCollapsed);
+                $('html').toggleClass('sidebar-collapsed', isCollapsed).toggleClass('sidebar-open', !isCollapsed);
                 $('#sidebar').toggleClass('collapsed', isCollapsed);
                 $('#content').toggleClass('expanded', isCollapsed);
-                $('#sidebar-overlay').toggleClass('active', isCollapsed && $(window).width() < 768);
             }
 
-            // Toggle sidebar function
             function toggleSidebar() {
                 const nextState = getSidebarState() === 'collapsed' ? 'open' : 'collapsed';
                 localStorage.setItem(SIDEBAR_STATE_KEY, nextState);
                 applySidebarState(nextState);
             }
-            
-            // Toggle sidebar with all buttons
+
+            // Apply saved state (html classes already set in <head>, but also sync #sidebar / #content)
+            applySidebarState(getSidebarState());
+
+            // Toggle buttons
             $('#toggle-sidebar, #mobile-sidebar-toggle, #mobile-menu-button, #main-sidebar-toggle').on('click', function(e) {
                 e.preventDefault();
                 toggleSidebar();
             });
-            
-            // Close sidebar when clicking on overlay
+
+            // Close sidebar when clicking overlay (mobile) — does NOT save state
             $('#sidebar-overlay').on('click', function() {
                 toggleSidebar();
             });
-            
-            // Close sidebar when clicking a nav link on mobile
+
+            // On mobile: visually close sidebar on nav-link click but DO NOT change saved state
+            // (page navigates anyway, next page will restore the saved state)
             $('.sidebar-nav a').on('click', function() {
                 if ($(window).width() < 768) {
-                    toggleSidebar();
+                    $('#sidebar').addClass('collapsed');
+                    $('#content').addClass('expanded');
                 }
-            });
-            
-            // Auto-handle sidebar on different screen sizes
-            function handleResize() {
-                applySidebarState(getSidebarState());
-            }
-            
-            // Run on page load
-            handleResize();
-            
-            // Run on window resize
-            $(window).on('resize', function() {
-                handleResize();
             });
         });
     </script>
