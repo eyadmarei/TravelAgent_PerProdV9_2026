@@ -706,22 +706,38 @@
     
     {% block scripts %}{% endblock %}
 
-    <!-- Navigation performance: NProgress hooked to Turbo events -->
+    <!-- Navigation performance: NProgress bar -->
     <script src="https://cdn.jsdelivr.net/npm/nprogress@0.2.0/nprogress.min.js"></script>
     <style>
         #nprogress .bar { background: #F36B21 !important; height: 3px !important; }
         #nprogress .peg { box-shadow: 0 0 10px #F36B21, 0 0 5px #F36B21 !important; }
     </style>
     <script data-turbo-eval="false">
-        NProgress.configure({ showSpinner: false, speed: 200, minimum: 0.08, trickleSpeed: 50 });
+        NProgress.configure({ showSpinner: false, speed: 250, minimum: 0.08, trickleSpeed: 60 });
 
-        // Turbo Drive events — smooth progress bar with no page flash
-        document.addEventListener('turbo:click',        function() { NProgress.start(); });
+        // ── START: mousedown fires 100-200ms before click, always visible ──
+        document.addEventListener('mousedown', function(e) {
+            var link = e.target.closest('a[href]');
+            if (!link) return;
+            var href = link.getAttribute('href');
+            if (!href || href === '#' || href.startsWith('javascript') ||
+                href.startsWith('mailto') || href.startsWith('tel') ||
+                e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+            // Skip download links and external URLs
+            if (link.hasAttribute('download')) return;
+            if (href.startsWith('http') && !href.startsWith(location.origin)) return;
+            NProgress.start();
+        }, true);
+
+        // Also catch form submissions
+        document.addEventListener('submit', function() { NProgress.start(); }, true);
+
+        // ── DONE: Turbo events (fast path) ──────────────────────────────────
         document.addEventListener('turbo:before-fetch-response', function() { NProgress.set(0.7); });
-        document.addEventListener('turbo:load',         function() { NProgress.done(); });
-        document.addEventListener('turbo:fetch-request-error', function() { NProgress.done(); });
+        document.addEventListener('turbo:load',                  function() { NProgress.done(); });
+        document.addEventListener('turbo:fetch-request-error',   function() { NProgress.done(); });
 
-        // Fallback for non-Turbo navigations (forms, programmatic redirects)
+        // ── DONE: fallback for full-page navigations (non-Turbo) ────────────
         window.addEventListener('load', function() { NProgress.done(); });
     </script>
 </body>
