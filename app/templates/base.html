@@ -130,6 +130,7 @@
             border-right: 1px solid rgba(255, 255, 255, 0.1);
             display: flex;
             flex-direction: column;
+            overflow: hidden;
         }
         
         #sidebar.collapsed {
@@ -413,6 +414,22 @@
                 display: block;
             }
         }
+
+        html.sidebar-collapsed #sidebar {
+            transform: translateX(-100%);
+        }
+
+        html.sidebar-collapsed #content {
+            margin-left: 0;
+        }
+
+        html.sidebar-open #sidebar {
+            transform: translateX(0);
+        }
+
+        html.sidebar-open #content {
+            margin-left: 260px;
+        }
         
     </style>
     {% block head %}{% endblock %}
@@ -606,11 +623,26 @@
     <!-- Sidebar Toggle JS -->
     <script>
         $(document).ready(function() {
+            const SIDEBAR_STATE_KEY = 'travelpulse.sidebarState';
+
+            function getSidebarState() {
+                return localStorage.getItem(SIDEBAR_STATE_KEY) || 'open';
+            }
+
+            function applySidebarState(state) {
+                const isCollapsed = state === 'collapsed';
+                $('html').toggleClass('sidebar-collapsed', isCollapsed);
+                $('html').toggleClass('sidebar-open', !isCollapsed);
+                $('#sidebar').toggleClass('collapsed', isCollapsed);
+                $('#content').toggleClass('expanded', isCollapsed);
+                $('#sidebar-overlay').toggleClass('active', isCollapsed && $(window).width() < 768);
+            }
+
             // Toggle sidebar function
             function toggleSidebar() {
-                $('#sidebar').toggleClass('collapsed');
-                $('#content').toggleClass('expanded');
-                $('#sidebar-overlay').toggleClass('active');
+                const nextState = getSidebarState() === 'collapsed' ? 'open' : 'collapsed';
+                localStorage.setItem(SIDEBAR_STATE_KEY, nextState);
+                applySidebarState(nextState);
             }
             
             // Toggle sidebar with all buttons
@@ -633,15 +665,7 @@
             
             // Auto-handle sidebar on different screen sizes
             function handleResize() {
-                if ($(window).width() < 768) {
-                    // On mobile, collapse sidebar by default
-                    $('#sidebar').addClass('collapsed');
-                    $('#content').addClass('expanded');
-                } else {
-                    // On desktop, show sidebar by default
-                    $('#sidebar').removeClass('collapsed');
-                    $('#content').removeClass('expanded');
-                }
+                applySidebarState(getSidebarState());
             }
             
             // Run on page load
