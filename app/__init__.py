@@ -27,6 +27,9 @@ def create_app():
     # Configure secret key and database URI
     app.secret_key = os.environ.get("SESSION_SECRET", "dev-key-for-testing")
 
+    # Cache static files aggressively (1 year) — filenames have v= cache-busters
+    app.config["SEND_FILE_MAX_AGE_DEFAULT"] = 31536000
+
     app.config["SQLALCHEMY_DATABASE_URI"] = os.environ.get("DATABASE_URL")
     app.config["SQLALCHEMY_ENGINE_OPTIONS"] = {
         "pool_recycle": 300,

@@ -681,38 +681,62 @@
     
     {% block scripts %}{% endblock %}
 
-    <!-- Navigation performance: NProgress + prefetch -->
+    <!-- Navigation performance: NProgress + instant prefetch -->
     <script src="https://cdn.jsdelivr.net/npm/nprogress@0.2.0/nprogress.min.js"></script>
     <style>
         #nprogress .bar { background: #F36B21 !important; height: 3px !important; }
         #nprogress .peg { box-shadow: 0 0 10px #F36B21, 0 0 5px #F36B21 !important; }
     </style>
     <script>
-        NProgress.configure({ showSpinner: false, speed: 300, minimum: 0.1, trickleSpeed: 80 });
+        NProgress.configure({ showSpinner: false, speed: 250, minimum: 0.08, trickleSpeed: 60 });
 
-        // Start progress bar immediately on any sidebar navigation click
-        document.querySelectorAll('.sidebar-nav a').forEach(function(link) {
-            link.addEventListener('click', function(e) {
-                if (!e.metaKey && !e.ctrlKey && !e.shiftKey) {
-                    NProgress.start();
-                }
+        // ── Instant prefetch cache ──────────────────────────────────────────────
+        var _prefetchCache = {};
+
+        function _prefetchUrl(href) {
+            if (!href || href === '#' || href.startsWith('javascript') || _prefetchCache[href]) return;
+            if (href.startsWith('http') && !href.startsWith(location.origin)) return;
+            _prefetchCache[href] = true;
+            // High-priority fetch (warms server + browser cache)
+            fetch(href, { credentials: 'same-origin', headers: { 'X-Prefetch': '1' } })
+                .catch(function() {});
+        }
+
+        // ── Start NProgress on mousedown (100-200ms before click fires) ─────────
+        function _onNavMousedown(e) {
+            var link = e.target.closest('a[href]');
+            if (!link) return;
+            var href = link.getAttribute('href');
+            if (!href || href === '#' || e.metaKey || e.ctrlKey || e.shiftKey) return;
+            NProgress.start();
+        }
+
+        // ── Prefetch on first hover (pointer enters the link) ───────────────────
+        function _onNavMouseenter(e) {
+            var link = e.target.closest('a[href]');
+            if (link) _prefetchUrl(link.getAttribute('href'));
+        }
+
+        // Attach to sidebar nav and any in-page nav links
+        ['sidebar-nav', 'navbar', 'breadcrumb'].forEach(function(cls) {
+            var containers = document.querySelectorAll('.' + cls);
+            containers.forEach(function(container) {
+                container.addEventListener('mouseenter', _onNavMouseenter, true);
+                container.addEventListener('mousedown', _onNavMousedown, true);
             });
         });
 
-        // Prefetch sidebar pages on hover so they load faster when clicked
-        var prefetched = {};
-        document.querySelectorAll('.sidebar-nav a[href]').forEach(function(link) {
-            link.addEventListener('mouseenter', function() {
-                var href = link.getAttribute('href');
-                if (href && href !== '#' && !prefetched[href]) {
-                    prefetched[href] = true;
-                    var el = document.createElement('link');
-                    el.rel = 'prefetch';
-                    el.href = href;
-                    document.head.appendChild(el);
-                }
-            });
-        });
+        // Also attach globally to all internal anchor tags for broader coverage
+        document.addEventListener('mousedown', _onNavMousedown, true);
+
+        // ── Idle-time prefetch: queue all sidebar links when browser is idle ────
+        if ('requestIdleCallback' in window) {
+            requestIdleCallback(function() {
+                document.querySelectorAll('.sidebar-nav a[href]').forEach(function(link) {
+                    _prefetchUrl(link.getAttribute('href'));
+                });
+            }, { timeout: 2000 });
+        }
 
         // Complete the bar when the new page finishes loading
         window.addEventListener('load', function() { NProgress.done(); });
