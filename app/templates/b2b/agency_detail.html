@@ -248,7 +248,7 @@
                                     <span class="text-muted">-</span>
                                 {% endif %}
                             </td>
-                            <td>{{ booking.created_at.strftime('%b %d, %Y') }}</td>
+                            <td>{{ booking.effective_accounting_date.strftime('%b %d, %Y') }}</td>
                             <td>${{ "%.2f"|format(booking.total_amount) }}</td>
                             <td>
                                 <span class="badge bg-navy">{{ booking.status }}</span>
