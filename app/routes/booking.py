@@ -1742,6 +1742,9 @@ def confirm_service(item_id):
             # Update existing document - don't overwrite notes yet, just update the doc number
             document.document_number = confirmation_reference
             print(f"Updating existing confirmation document: {document.id}")
+            # Sync confirmation reference to booking reference_number
+            if confirmation_reference:
+                service_item.booking.reference_number = confirmation_reference
         else:
             # Create new document - notes will be set later with the JSON data
             document = Document(
@@ -1751,6 +1754,9 @@ def confirm_service(item_id):
                 notes=""  # Will be set below with service-specific data
             )
             print(f"Creating new confirmation document for service item: {service_item.id}")
+            # Sync confirmation reference to booking reference_number
+            if confirmation_reference:
+                service_item.booking.reference_number = confirmation_reference
         
         # Store the service-specific details as JSON in the notes field
         import json
