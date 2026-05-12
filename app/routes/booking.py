@@ -1825,10 +1825,11 @@ def confirm_service(item_id):
                     'ticket_numbers': segment_ticket_numbers,
                 }
                 
-                # Add segment if it has essential data (route or flight info)
+                # Add segment if it has essential data (route, flight info, or date)
                 has_route = segment_data['departure_airport'] or segment_data['arrival_airport']
                 has_flight = segment_data['airline'] or segment_data['flight_number']
-                if has_route or has_flight:
+                has_date = bool(segment_data['flight_date'])
+                if has_route or has_flight or has_date:
                     segments.append(segment_data)
                     print(f"Added segment {segment_index + 1}: {segment_data['departure_airport']}-{segment_data['arrival_airport']} ({segment_data.get('airline', '')} {segment_data.get('flight_number', '')}) with {len(segment_passenger_names)} passengers", file=sys.stderr)
                 
