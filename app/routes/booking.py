@@ -1017,6 +1017,20 @@ def set_accounting_date(booking_id):
         flash('Accounting date reset to booking creation date', 'info')
     return redirect(url_for('booking.details', booking_id=booking.id))
 
+@booking_bp.route('/<int:booking_id>/set_reference_number', methods=['POST'])
+@login_required
+def set_reference_number(booking_id):
+    """Set or update the reference number for a booking."""
+    booking = Booking.query.get_or_404(booking_id)
+    raw = request.form.get('reference_number', '').strip()
+    if raw:
+        booking.reference_number = raw
+        db.session.commit()
+        flash(f'Reference updated to {raw}', 'success')
+    else:
+        flash('Reference cannot be empty', 'danger')
+    return redirect(url_for('booking.details', booking_id=booking.id))
+
 @booking_bp.route('/<int:booking_id>/update_status', methods=['POST'])
 @login_required
 def update_booking_status(booking_id):

@@ -465,13 +465,28 @@
                             <h5 class="mb-0" style="color: #000000; font-weight: bold;">Booking Details</h5>
                         </div>
                         <div class="ms-4">
-                            <p class="mb-1" style="color: #000000;"><strong>Reference:</strong> {{ booking.reference_number }}</p>
+                            <p class="mb-1" style="color: #000000;">
+                                <strong>Reference:</strong>
+                                <span id="ref-display">{{ booking.reference_number }}</span>
+                                <button class="btn btn-sm btn-link p-0 ms-1" onclick="document.getElementById('ref-form').classList.toggle('d-none')" title="Edit reference">
+                                    <i class="fas fa-pencil-alt" style="font-size:0.7rem; color:#F36B21;"></i>
+                                </button>
+                                <form id="ref-form" class="d-none mt-1" method="POST" action="{{ url_for('booking.set_reference_number', booking_id=booking.id) }}">
+                                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                                    <div class="input-group input-group-sm" style="max-width:240px;">
+                                        <input type="text" name="reference_number" class="form-control form-control-sm" value="{{ booking.reference_number }}" placeholder="e.g. B-MAY-014">
+                                        <button type="submit" class="btn btn-sm btn-primary">Save</button>
+                                    </div>
+                                </form>
+                            </p>
                             <p class="mb-1" style="color: #000000;"><strong>Created:</strong> {{ booking.created_at.strftime('%d %b %Y, %H:%M') if booking.created_at else 'N/A' }}</p>
                             <p class="mb-1" style="color: #000000;"><strong>Updated:</strong> {{ booking.updated_at.strftime('%d %b %Y, %H:%M') if booking.updated_at else 'N/A' }}</p>
                             <p class="mb-1" style="color: #000000;">
                                 <strong>Accounting Date:</strong>
+                                {% set _first_start = booking.service_items[0].start_date if booking.service_items and booking.service_items[0].start_date else none %}
+                                {% set _acct = booking.accounting_date or _first_start %}
                                 <span id="acct-date-display">
-                                    {{ (booking.accounting_date or booking.created_at.date()).strftime('%d %b %Y') if (booking.accounting_date or booking.created_at) else 'N/A' }}
+                                    {{ _acct.strftime('%d %b %Y') if _acct else (booking.created_at.date().strftime('%d %b %Y') if booking.created_at else 'N/A') }}
                                     {% if not booking.accounting_date %}<small class="text-muted">(default)</small>{% endif %}
                                 </span>
                                 <button class="btn btn-sm btn-link p-0 ms-1" onclick="document.getElementById('acct-date-form').classList.toggle('d-none')" title="Edit accounting date">
@@ -481,9 +496,9 @@
                                     <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
                                     <div class="input-group input-group-sm" style="max-width:240px;">
                                         <input type="date" name="accounting_date" class="form-control form-control-sm"
-                                               value="{{ booking.accounting_date.strftime('%Y-%m-%d') if booking.accounting_date else (booking.created_at.date().strftime('%Y-%m-%d') if booking.created_at else '') }}">
+                                               value="{{ booking.accounting_date.strftime('%Y-%m-%d') if booking.accounting_date else (_first_start.strftime('%Y-%m-%d') if _first_start else (booking.created_at.date().strftime('%Y-%m-%d') if booking.created_at else '')) }}">
                                         <button type="submit" class="btn btn-sm btn-primary">Save</button>
-                                        <button type="submit" name="accounting_date" value="" class="btn btn-sm btn-outline-secondary" title="Reset to created date">Reset</button>
+                                        <button type="submit" name="accounting_date" value="" class="btn btn-sm btn-outline-secondary" title="Reset">Reset</button>
                                     </div>
                                 </form>
                             </p>
