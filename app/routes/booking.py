@@ -2011,13 +2011,15 @@ def confirm_service(item_id):
             # Save the flight details to the document
             document.notes = json.dumps(flight_details)
             
-            # Update service_item.start_date from the first segment's flight_date
+            # Update service_item.start_date and booking.accounting_date from the first segment's flight_date
             first_flight_date = segments[0].get('flight_date', '') if segments else ''
             if first_flight_date:
                 try:
                     from datetime import datetime as _dt
-                    service_item.start_date = _dt.strptime(first_flight_date, '%Y-%m-%d').date()
-                    print(f"Updated service_item.start_date to: {service_item.start_date}", file=sys.stderr)
+                    parsed_date = _dt.strptime(first_flight_date, '%Y-%m-%d').date()
+                    service_item.start_date = parsed_date
+                    service_item.booking.accounting_date = parsed_date
+                    print(f"Updated service_item.start_date and booking.accounting_date to: {parsed_date}", file=sys.stderr)
                 except ValueError:
                     print(f"Could not parse flight_date: {first_flight_date}", file=sys.stderr)
             
